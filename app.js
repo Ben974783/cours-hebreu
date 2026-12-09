@@ -20,7 +20,7 @@ const plural=(n,a,b)=>n+' '+(n>1?b:a);
  hist   : 40 dernières séances terminées (ajouté : bilan du jour)                            */
 const KEY='hebreu-quotidien-v1';
 const DEFAULT_SET={nik:true,tr:true,rate:0.8,size:'m'};
-const fresh=()=>({items:{},done:{},streak:0,last:'',days:{},set:Object.assign({},DEFAULT_SET),prog:{},resume:null,hist:[],ver:2});
+const fresh=()=>({items:{},done:{},streak:0,last:'',days:{},set:Object.assign({},DEFAULT_SET),prog:{},resume:null,hist:[],placement:null,ver:2});
 let S=fresh(),storageOK=true,storageCorrupt=false;
 function normalise(p){
   const o=fresh();if(!p||typeof p!=='object')return o;
@@ -33,6 +33,7 @@ function normalise(p){
   if(p.prog&&typeof p.prog==='object')o.prog=p.prog;
   if(p.resume&&typeof p.resume==='object')o.resume=p.resume;
   if(Array.isArray(p.hist))o.hist=p.hist.slice(-40);
+  if(p.placement&&typeof p.placement==='object'&&Number.isFinite(p.placement.mod))o.placement={level:'faux',mod:p.placement.mod,t:p.placement.t||0};
   return o}
 try{const r=localStorage.getItem(KEY);
   if(r){try{S=normalise(JSON.parse(r))}catch(e){storageCorrupt=true;try{localStorage.setItem(KEY+'-corrompu',r)}catch(_){}}}}
@@ -321,10 +322,10 @@ const SECS=[['rule','Grammaire'],['dialog','Texte'],['words','Vocabulaire'],['ve
 const OBJ={l1:'dire qui je suis et où j’habite',l2:'désigner une chose (ceci, cela) et dire ce que je fais'};
 const TEST_PDF={1:3,2:6,4:13,8:25,12:47,13:49};  /* vérifié : au moins la moitié des phrases du test figurent dans ce PDF */
 const lessonById=id=>LESSONS.find(l=>l.id===id);
-const nextLesson=()=>LESSONS.find(l=>!S.done[l.id]);
+const nextLesson=()=>placementNext()||LESSONS.find(l=>!S.done[l.id]);
 const lessonSecs=L=>SECS.filter(t=>t[0]==='rule'||t[0]==='use'||(t[0]==='dialog'&&L.dialogue.length)||(t[0]==='words'&&L.words.length)||(t[0]==='verbs'&&L.verbs.length)||t[0]==='train');
-const lessonStatus=id=>S.done[id]?'done':((S.prog[id]&&S.prog[id].seen&&S.prog[id].seen.length)||(S.resume&&S.resume.ctx&&S.resume.ctx.ref===id)?'doing':'todo');
-const STATUS_LBL={done:'Terminée',doing:'En cours',todo:'À faire'};
+const lessonStatus=id=>S.done[id]?'done':((S.prog[id]&&S.prog[id].seen&&S.prog[id].seen.length)||(S.resume&&S.resume.ctx&&S.resume.ctx.ref===id)?'doing':isSkipped(id)?'skip':'todo');
+const STATUS_LBL={done:'Terminée',doing:'En cours',todo:'À faire',skip:'Passée après le test'};
 const lessonInProgress=()=>LESSONS.find(l=>lessonStatus(l.id)==='doing');
 const modOf=lid=>MODULES.find(m=>m.lessons&&m.lessons.includes(lid));
 const modDone=m=>m.lessons.every(l=>S.done[l]);
@@ -345,14 +346,18 @@ function route(){
   if(p[0]==='quiz'){
     if(!Q){Q=restoreResume();if(!Q){S.resume=null;history.replaceState(null,'','#/');return route()}}
     view={tab:'today'};$('#app').dataset.w='quiz';renderNav();return renderQ()}
+  if(PT&&!(p[0]==='niveaux'&&p[1]==='test'))PT=null;
+  if(p[0]==='niveaux'){const sub=p[1]==='test'?'test':p[1]==='debutant'&&p[2]==='apercu'?'apercu':p[1]||'';
+    view={tab:'course',lv:sub||'list'};$('#app').dataset.w=sub==='test'||sub==='apercu'?'read':'wide';renderNav();
+    $('#app').innerHTML=sub==='test'?rTest():sub==='apercu'?rPreview():sub?rProgram(sub):rLevels();window.scrollTo(0,0);const t=$('#app h1');if(t){t.tabIndex=-1;t.focus({preventScroll:true})}return}
   if(p[0]==='pdf'){const n=+p[1];view={tab:'course',pdf:n};$('#app').dataset.w='pdf';renderNav();$('#app').innerHTML=rPdf(n);window.scrollTo(0,0);pdfMount(n);return}
-  if(p[0]==='cours'){v={tab:'course'};
+  if(p[0]==='cours'){v={tab:'course'};if(p[1]==='faux')v.faux=true;
     if(p[1]&&lessonById(p[1])){v.lesson=p[1];v.ltab=SECS.some(s=>s[0]===p[2])?p[2]:(p[2]==='chat'?null:(S.prog[p[1]]&&S.prog[p[1]].sec)||'rule');v.lexp=SECS.some(s=>s[0]===p[2]);if(p[2]==='chat'){if(C&&C.id===p[1])v.chat=p[1];else{history.replaceState(null,'','#/cours/'+p[1])}}}}
   else if(p[0]==='vocab'){v={tab:'vocab'};if(p[1]==='f'&&FICHES.find(f=>f.id===p[2]))v.fiche=p[2];else if(p[1]==='mots'){v.sub='mots';if(q.get('f')){memo.filter=q.get('f');history.replaceState(null,'','#/vocab/mots')}}}
   else if(p[0]==='reglages')v={tab:'set'};
   view=v;renderNav();$('#app').dataset.w=v.lesson&&!v.chat?'lesson':(v.fiche||v.chat)?'read':'wide';
   if(v.tab==='today')html=rToday();
-  else if(v.tab==='course')html=v.chat?rChat():v.lesson?rLesson(v.lesson,v.ltab||'rule'):rCourse();
+  else if(v.tab==='course')html=v.chat?rChat():v.lesson?rLesson(v.lesson,v.ltab||'rule'):v.faux?rCourse():rLevels();
   else if(v.tab==='vocab')html=v.fiche?rFiche(v.fiche):rVocab(v.sub);
   else html=rSettings();
   $('#app').innerHTML=html;
@@ -380,6 +385,7 @@ function reviewCard(primary){
   return`<section class="card2 stack"><h2>Réviser mes mots</h2><p class="good-t">✓ Rien à réviser pour le moment.</p>${nd?`<p class="muted small">Prochaine révision : ${dayLabel(nd.day)} (${plural(nd.n,'mot','mots')}).</p>`:''}
     <button class="btn ghost" data-act="free">S’entraîner quand même</button><p class="muted small">Entraînement libre : une bonne réponse ne change pas les dates de révision, une erreur remet le mot à revoir.</p></section>`}
 function lessonCard(L,label,primary,extra){
+  const pl=placementOf(),pm=modOf(L.id);if(pl&&pm&&pm.n===pl.mod&&!S.done[L.id])extra='Point de départ conseillé · module '+pm.n;
   const obj=OBJ[L.id]?'Tu apprends à '+OBJ[L.id]+'.':L.sub;
   if(primary)return heroCard({eyebrow:extra||'Leçon suivante',title:'Leçon '+L.n+' · '+L.title,he:L.words[0]?L.words[0][0]:'',text:obj,btn:`<a class="btn" href="#/cours/${L.id}">${esc(label)}</a>`,extra:`<p class="meta">Grammaire, texte, vocabulaire, verbes, puis exercices.</p>`});
   return`<section class="card2 stack"><p class="eyebrow">${esc(extra||'Leçon suivante')}</p><h2>Leçon ${L.n} · ${esc(L.title)}</h2><p>${esc(obj)}</p><a class="btn ghost" href="#/cours/${L.id}">${esc(label)}</a></section>`}
@@ -420,7 +426,8 @@ function rToday(){
 const openMods=new Set();
 function rCourse(){
   const nl=nextLesson();const cur=nl?modOf(nl.id):null;const lp=lessonInProgress()||nl;
-  let h=`<div class="top"><h1>Cours</h1></div><div class="stack">`;
+  let h=`<div class="top"><a class="back" href="#/cours">‹ Niveaux</a><h1>Faux débutant</h1></div><div class="stack">`;
+  {const pl=placementOf();if(pl)h+=`<p class="note-gen">Point de départ conseillé par le test : <b>module ${pl.mod}</b>. Les modules précédents restent consultables ; ils ne sont pas marqués comme terminés.</p>`}
   if(lp){const m=modOf(lp.id);h+=`<a class="card cur" href="#/cours/${lp.id}"><span class="q-label">${lessonStatus(lp.id)==='doing'?'Leçon en cours':'À faire ensuite'}</span><br><b>${m?'Module '+m.n+' · ':''}Leçon ${lp.n} · ${esc(lp.title)}</b></a>`}
   MODULES.filter(m=>m.test&&modDone(m)&&!S.done['test'+m.n]).forEach(m=>{h+=`<button class="card cur" data-act="test" data-n="${m.n}"><span class="q-label">Test prêt</span><br><b>Test du module ${m.n} · ${esc(m.t)}</b></button>`});
   MODULES.forEach(m=>{
@@ -436,7 +443,7 @@ function rCourse(){
     h+=`</div></details>`});
   const ks=Object.keys(PDFS).map(Number).sort((a,b)=>a-b);
   h+=`<details class="card mod" data-mod="pdf"><summary><span class="num">PDF</span><span class="grow"><b>Documents PDF originaux</b><br><span class="muted small">Les ${ks.length} leçons « Faux débutants », à lire telles quelles</span></span></summary><div class="list">`+ks.map(n=>{const L=LESSONS.find(x=>x.n===n);const tm=Object.keys(TEST_PDF).find(k=>TEST_PDF[k]===n);
-    const tag=L?`<a class="small" href="#/cours/${L.id}">Leçon interactive ›</a>`:tm?`<a class="small" href="#/cours">Test du module ${tm} dans l’app</a>`:'<span class="small muted">PDF seul</span>';
+    const tag=L?`<a class="small" href="#/cours/${L.id}">Leçon interactive ›</a>`:tm?`<a class="small" href="#/cours/faux">Test du module ${tm} dans l’app</a>`:'<span class="small muted">PDF seul</span>';
     return`<div class="item"><span class="num">${n}</span><span class="grow"><b>${esc(PDF_TITLES[n]||('Leçon '+n))}</b><br>${tag}</span><a class="pill" href="#/pdf/${n}" data-pid="pdf${n}">Lire le PDF</a></div>`}).join('')+`</div></details></div>`;
   return h}
 
@@ -446,7 +453,7 @@ function rLesson(id,tab){
   const m=modOf(id);const obj=OBJ[id]?'Objectif : '+OBJ[id]+'.':'Au programme : '+L.sub;
   const toc=`<nav class="ltoc" aria-label="Sommaire de la leçon"><ol>${secs.map(t=>`<li><a href="#/cours/${id}/${t[0]}" data-jump="${t[0]}" ${t[0]===tab?'aria-current="location"':''}>${t[1]}</a></li>`).join('')}</ol></nav>`;
   const sec=(k,title,body,extra)=>`<section class="lsec" id="sec-${k}" data-sec="${k}" aria-labelledby="h-${k}"><div class="sec-t"><h2 id="h-${k}">${title}</h2>${extra||''}</div>${body}</section>`;
-  let h=`<div class="top"><a class="back" href="#/cours" data-ret="${id}">‹ Cours</a><h1>Leçon ${L.n} · ${esc(L.title)}</h1></div>
+  let h=`<div class="top"><a class="back" href="#/cours/faux" data-ret="${id}">‹ Cours</a><h1>Leçon ${L.n} · ${esc(L.title)}</h1></div>
   <p class="muted lesson-obj">${m?'Module '+m.n+' · '+esc(m.t)+'<br>':''}${esc(obj)}</p>
   <div class="lesson-grid"><div class="ltoc-wrap">${toc}</div><div class="lbody">`;
   secs.forEach(t=>{const k=t[0];
@@ -682,6 +689,7 @@ document.addEventListener('click',async e=>{
   if(b.dataset.back!==undefined&&Q&&!Q.locked){const i=+b.dataset.back;Q.sel=Q.sel.filter(x=>x!==i);b.remove();document.querySelector(`[data-tok="${i}"]`).hidden=false;$('#check').disabled=!Q.sel.length;return}
   if(b.dataset.m&&Q){mClick(b);return}
   const a=b.dataset.act;if(!a)return;
+  if(lvAct(a,b))return;
   switch(a){
     case'trad':S.set.fr=!S.set.fr;save();document.querySelectorAll('.dlg .fr').forEach(x=>x.hidden=!S.set.fr);b.textContent=S.set.fr?'Masquer la traduction':'Voir la traduction';b.setAttribute('aria-pressed',String(!!S.set.fr));break;
     case'pdfclose':pdfClose();break;case'pdfz':pdfZoom(+b.dataset.d);break;case'pdfp':pdfPage(+b.dataset.d);break;

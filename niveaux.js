@@ -1,0 +1,222 @@
+/* Niveaux, programmes, leçon Débutant en aperçu, ateliers et test de placement « Trouver mon niveau ».
+   Chargé avant app.js : aucune référence à app.js au chargement, seulement à l'exécution. */
+
+/* ---------- Données : les cinq parcours ---------- */
+const LEVELS=[
+ {id:'debutant',name:'Débutant',sub:'À partir de zéro',color:'#C26A1F',status:'soon',
+  help:'Pour toi si tu ne connais pas encore les lettres : on apprend à lire, puis à dire quelques mots.',
+  program:{pre:['Aucun : tu n’as pas besoin de connaître l’alphabet.'],
+   goals:['Reconnaître les lettres et leurs formes finales.','Comprendre le sens de lecture (de droite à gauche) et le rôle des voyelles.','Lire de premiers mots avec les voyelles.','Utiliser quelques expressions simples (saluer, se présenter en une phrase).'],
+   modules:[['Lire de droite à gauche','Le sens de lecture et les premières lettres.'],['Les voyelles','Les signes de voyelles les plus courants.'],['Lire ses premiers mots','Associer lettres et voyelles pour lire de petits mots.'],['Lettres à double son et lettres finales','Les formes qui changent en fin de mot.'],['Expressions simples','Saluer, se présenter, remercier.']],
+   ex:{q:'Quelle lettre se lit « m » ?',opts:['מ','ל','נ','ר'],he:true,a:0,why:'Le « mem » (מ) fait le son « m ». ל = « l », נ = « n », ר = « r ».'}},
+  preview:true},
+ {id:'faux',name:'Faux débutant',sub:'Reprendre les bases, les appliquer',color:'#303D91',status:'open',
+  help:'Pour toi si tu connais déjà les lettres : on reprend les bases et on les applique à des situations concrètes.',
+  program:{pre:['Reconnaître les lettres et lire des mots avec les voyelles.'],
+   goals:['Utiliser les pronoms et les verbes courants au présent.','Se présenter, demander et donner une direction, faire ses courses.','Raconter un événement simple au passé (module 12).'],
+   modules:null,ex:null}},
+ {id:'inter',name:'Intermédiaire',sub:'Raconter, comprendre, élargir',color:'#176346',status:'soon',
+  help:'Pour raconter des événements passés, suivre des dialogues plus longs et élargir ton vocabulaire du quotidien.',
+  program:{pre:['Avoir terminé Faux débutant, ou obtenir ce résultat au test de niveau.','Savoir utiliser les pronoms, le présent et un premier passé.'],
+   goals:['Raconter des événements au passé.','Comprendre des dialogues de dix à douze répliques.','Élargir le vocabulaire du quotidien : transports, santé, travail.','Lire un court texte avec voyelles.'],
+   modules:[['Raconter sa semaine','Le passé des verbes courants.'],['Comprendre des dialogues plus longs','Repérer qui parle, de quoi, et pourquoi.'],['Transports et services','Le vocabulaire utile au quotidien.'],['Lire un petit texte','Comprendre l’essentiel d’un texte d’une centaine de mots.']],
+   ex:{q:'Complète : אֶתְמוֹל ___ לַשּׁוּק.',opts:['הָלַכְתִּי','אֵלֵךְ','הוֹלֵךְ'],he:true,a:0,why:'« אֶתְמוֹל » veut dire « hier » : il faut le passé, première personne. « הָלַכְתִּי » = je suis allé(e). « אֵלֵךְ » est le futur et « הוֹלֵךְ » le présent.'}}},
+ {id:'interplus',name:'Intermédiaire plus',sub:'Projets, futur, choix',color:'#6B4A9A',status:'soon',
+  help:'Pour parler de tes projets, travailler le futur, expliquer tes choix et suivre des conversations plus développées.',
+  program:{pre:['Avoir terminé le niveau Intermédiaire.','Être à l’aise avec le présent et le passé.'],
+   goals:['Parler de ses projets au futur.','Expliquer ses choix (parce que, mais, pour que).','Comprendre des conversations plus développées.'],
+   modules:[['Le futur des verbes courants','Dire ce que l’on fera.'],['Expliquer un choix','Cause, but et opposition.'],['Projets de vacances et de travail','Parler d’avenir dans des situations réelles.'],['Suivre une conversation','Comprendre un échange à rythme naturel.']],
+   ex:{q:'Complète : מָחָר ___ עִבְרִית.',opts:['אֶלְמַד','לָמַדְתִּי','לוֹמֵד'],he:true,a:0,why:'« מָחָר » veut dire « demain » : il faut le futur, première personne. « אֶלְמַד » = j’étudierai. « לָמַדְתִּי » est le passé et « לוֹמֵד » le présent.'}}},
+ {id:'avance',name:'Avancé',sub:'Textes, registres, opinion',color:'#8C3A2D',status:'soon',
+  help:'Pour lire des textes plus exigeants, distinguer les registres de langue et exprimer une opinion nuancée.',
+  program:{pre:['Avoir terminé le niveau Intermédiaire plus.'],
+   goals:['Lire des textes plus exigeants (articles, récits).','Distinguer les registres : courant, soutenu, familier.','Exprimer une opinion nuancée et argumenter.'],
+   modules:[['Lire la presse','Titres, articles courts, vocabulaire de l’actualité.'],['Les registres de langue','Reconnaître et choisir le bon registre.'],['Argumenter et nuancer','Donner son avis sans l’imposer.'],['Culture et médias','Comprendre des contenus authentiques.']],
+   ex:{q:'Laquelle de ces phrases exprime une opinion nuancée ?',opts:['C’est faux.','Je n’en suis pas certain, mais il me semble que…','Tout le monde le sait.'],he:false,a:1,why:'Une opinion nuancée marque le doute ou la prudence. (Dans le niveau publié, cet exercice sera en hébreu.)'}}}
+];
+const ATELIERS=[
+ {t:'Les verbes en pratique',lv:'Faux débutant à Intermédiaire',d:'S’entraîner à conjuguer à partir de situations.'},
+ {t:'Compréhension orale',lv:'Dès Faux débutant',d:'Écouter de courtes scènes et répondre à des questions.'},
+ {t:'Les médias',lv:'Intermédiaire plus et Avancé',d:'Titres et brèves d’actualité, vocabulaire des médias.'},
+ {t:'Culture et traditions',lv:'Tous niveaux',d:'Fêtes, usages et repères culturels.'}];
+const levelById=id=>LEVELS.find(l=>l.id===id);
+
+/* Leçon 1 Débutant : aperçu (contenu original, en attente de validation) */
+const PREVIEW={title:'Lire de droite à gauche',goal:'Lire de droite à gauche et reconnaître quatre lettres : מ (m), ל (l), נ (n), ר (r).',
+ read:[['נֵר','ner','une bougie'],['רָם','ram','haut, élevé'],['מַר','mar','amer']],
+ ex1:{he:'נֵר',steps:[['נ','n','La première lettre est à droite.'],['ֵ','é','La voyelle est sous la lettre.'],['ר','r','On finit à gauche.']],read:'ner'},
+ quiz:{q:'Quel mot se lit « ram » ?',opts:['רָם','מָר','נָר'],a:0,fb:['Bravo : de droite à gauche, ר (r), ָ (a), ם (m) donnent « ram ».','Tu as lu de gauche à droite : מָר se lit « mar ». Relis en partant de la lettre de droite.','נָר commence par נ (n) : il se lit « nar ».']}};
+
+/* ---------- Placement : état ---------- */
+const placementOf=()=>S.placement&&S.placement.level==='faux'?S.placement:null;
+const modOfLesson=id=>MODULES.find(m=>m.lessons&&m.lessons.includes(id));
+const fauxModules=()=>MODULES.filter(m=>m.lessons);
+function startLessonOf(n){const m=MODULES.find(x=>x.n===n);return m&&m.lessons?(m.lessons.map(lessonById).find(l=>!S.done[l.id])||lessonById(m.lessons[0])):null}
+function placementNext(){const pl=placementOf();if(!pl)return null;
+  const mods=fauxModules().filter(m=>m.n>=pl.mod);for(const m of mods){const l=m.lessons.map(lessonById).find(x=>!S.done[x.id]);if(l)return l}return null}
+const isSkipped=id=>{const pl=placementOf();const m=modOfLesson(id);return !!(pl&&m&&m.n<pl.mod&&!S.done[id])};
+
+/* ---------- Écran « Les niveaux » ---------- */
+function lvStats(l){
+  if(l.id==='faux'){const ms=fauxModules();const tests=MODULES.filter(m=>m.test).length;const done=LESSONS.filter(x=>S.done[x.id]).length;
+    return{line:`${ms.length} modules · ${LESSONS.length} leçons · ${tests} tests`,done,total:LESSONS.length}}
+  const n=l.program&&l.program.modules?l.program.modules.length:0;
+  return{line:n?`Programme prévu : ${n} modules`:'Programme en préparation',done:0,total:0}}
+function exBlock(ex,id){const op=ex.opts.map((o,i)=>`<button class="opt" data-act="lvex" data-ex="${id}" data-i="${i}">${ex.he?`<span class="he" lang="he" dir="rtl">${esc(o)}</span>`:esc(o)}</button>`).join('');
+  return`<div class="card stack ex" id="ex-${id}"><p class="eyebrow">Exemple d’exercice</p><p><b>${ex.he&&/[א-ת]/.test(ex.q)?esc(ex.q).replace(/([֐-׿]+(?:[ ֐-׿]*[֐-׿])?)/g,'<span class="he" lang="he" dir="rtl">$1</span>'):esc(ex.q)}</b></p><div class="opts">${op}</div><p class="exfb muted small" role="status" aria-live="polite"></p></div>`}
+function rLevels(){
+  const pl=placementOf();const started=Object.keys(S.done).length||Object.keys(S.prog).length||knownIds().length;
+  let h=`<div class="top"><h1>Les niveaux</h1></div><div class="stack">`;
+  h+=`<section class="card2 find stack" aria-labelledby="find-t"><h2 id="find-t">Trouver mon niveau</h2><p>Un test facultatif de quelques minutes te propose un point de départ. Tu peux aussi choisir ton parcours directement.</p><a class="btn" href="#/niveaux/test">${pl?'Refaire le test':'Faire le test'}</a>
+   ${pl?`<p class="muted small">Point de départ actuel : <b>Faux débutant · module ${pl.mod}</b>. Tes leçons, mots et révisions ne changent pas si tu refais le test.</p><button class="linkbtn" data-act="plclear">Retirer mon point de départ</button>`:''}</section>`;
+  h+=`<div class="levels">`+LEVELS.map(l=>{const st=lvStats(l);const open=l.status==='open';
+    const act=open?(started?'Reprendre':'Commencer'):'À venir';
+    return`<article class="card lvl" style="--lv:${l.color}" aria-labelledby="lv-${l.id}"><div class="lvl-bar" aria-hidden="true"></div>
+     <div class="lvl-body stack"><h2 id="lv-${l.id}">${esc(l.name)}</h2><p class="lvl-sub">${esc(l.sub)}</p><p>${esc(l.help)}</p>
+     <p class="muted small">${esc(st.line)}</p>${open&&st.total?`<div class="bar sm" role="img" aria-label="${st.done} leçons terminées sur ${st.total}"><i style="width:${Math.round(100*st.done/st.total)}%"></i></div><p class="muted small">${st.done} leçon${st.done>1?'s':''} sur ${st.total}</p>`:''}
+     <div class="lvl-act">${open?`<a class="btn" href="#/cours/faux">${act}</a><a class="btn ghost" href="#/niveaux/faux">Voir le programme</a>`:`<span class="pill soon">À venir</span><a class="btn ghost" href="#/niveaux/${l.id}">Voir le programme</a>`}</div></div></article>`}).join('')+`</div>`;
+  h+=`<section class="stack" aria-labelledby="at-t"><h2 id="at-t">Ateliers</h2><p class="muted small">Des séances à thème, à côté des parcours. Contenus en préparation.</p><div class="levels">`+ATELIERS.map(a=>`<div class="card2 stack"><h3>${esc(a.t)}</h3><p class="muted small">Niveau conseillé : ${esc(a.lv)}</p><p>${esc(a.d)}</p><span class="pill soon">À venir</span></div>`).join('')+`</div></section></div>`;
+  return h}
+function rProgram(id){
+  const l=levelById(id);if(!l)return`<div class="top"><a class="back" href="#/niveaux">‹ Niveaux</a><h1>Niveau introuvable</h1></div>`;
+  const p=l.program;const mods=p.modules||fauxModules().map(m=>[m.t,m.lessons.length+' leçon'+(m.lessons.length>1?'s':'')+(m.test?' et un test':'')]);
+  let h=`<div class="top"><a class="back" href="#/niveaux">‹ Niveaux</a><h1>${esc(l.name)} · programme</h1></div><div class="stack" style="--lv:${l.color}">
+   ${l.status==='soon'?`<p class="note-gen"><b>Programme en préparation.</b> Les contenus de ce niveau ne sont pas encore publiés ; ce programme est en attente de validation.</p>`:''}
+   <section class="card stack"><h2>Prérequis</h2><ul class="plain">${p.pre.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></section>
+   <section class="card stack"><h2>À la fin du parcours</h2><ul class="plain">${p.goals.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></section>
+   <section class="card stack"><h2>${p.modules?'Modules proposés':'Modules'}</h2><ol class="plain num">${mods.map(m=>`<li><b>${esc(m[0])}</b><br><span class="muted small">${esc(m[1])}</span></li>`).join('')}</ol></section>
+   ${p.ex?exBlock(p.ex,l.id):''}
+   <div class="stack">${l.preview?`<a class="btn" href="#/niveaux/debutant/apercu">Aperçu de la première leçon</a>`:''}${l.status==='open'?`<a class="btn" href="#/cours/faux">Ouvrir les modules</a>`:''}<a class="btn ghost" href="#/niveaux/test">Trouver mon niveau</a></div></div>`;
+  return h}
+function rPreview(){
+  const P=PREVIEW;
+  const hs=(s)=>`<span class="he" lang="he" dir="rtl">${esc(s)}</span>`;
+  return`<div class="top"><a class="back" href="#/niveaux/debutant">‹ Programme</a><h1>Débutant · Leçon 1 · ${esc(P.title)}</h1></div><div class="stack">
+  <p class="note-gen"><b>Aperçu.</b> Cette leçon est en attente de validation (hébreu, phonétique et consignes). Elle n’est pas comptée dans ta progression.</p>
+  <section class="card stack"><h2>Objectif</h2><p>${esc(P.goal).replace(/([֐-׿])/,'$1')}</p></section>
+  <section class="card stack"><h2>À lire</h2><p class="muted small">En hébreu, on lit de droite à gauche. Commence par la lettre de droite.</p>${P.read.map(r=>`<div class="wrow">${hs(r[0])}<div class="grow"><b>${esc(r[2])}</b><br>${trHtml(r[1])}</div>${spk(r[0])}</div>`).join('')}</section>
+  <section class="card stack"><h2>Exemple expliqué : ${hs(P.ex1.he)}</h2><ol class="plain num">${P.ex1.steps.map(s=>`<li>${hs(s[0])} se lit « ${esc(s[1])} ». ${esc(s[2])}</li>`).join('')}</ol><p><b>On lit : « ${esc(P.ex1.read)} »</b> (une bougie).</p></section>
+  <section class="card stack ex" id="ex-prev"><h2>Exercice corrigé</h2><p><b>${esc(P.quiz.q)}</b></p><div class="opts">${P.quiz.opts.map((o,i)=>`<button class="opt" data-act="prevex" data-i="${i}">${hs(o)}</button>`).join('')}</div><p class="exfb" role="status" aria-live="polite"></p></section>
+  <a class="btn ghost" href="#/niveaux/debutant">Retour au programme</a></div>`}
+
+/* ---------- Test de placement ---------- */
+let PT=null;
+const PT_LETTERS=[
+ {comp:'Sens de lecture',p:'Dans quel sens lit-on l’hébreu ?',o:['De droite à gauche','De gauche à droite','De haut en bas'],a:0},
+ {comp:'Reconnaître une lettre',p:'Quelle lettre se lit « m » ?',o:['מ','ל','נ','ר'],a:0,he:true},
+ {comp:'Lire un mot avec voyelles',p:'Comment se lit ce mot ?',big:'נֵר',o:['ner','ren','mar','lar'],a:0},
+ {comp:'Lire un mot avec voyelles',p:'Comment se lit ce mot ?',big:'רָם',o:['ram','mar','nar','lam'],a:0}];
+const PT_MODS=[1,2,4,8,12];
+const heTxt=s=>`<span class="he" lang="he" dir="rtl">${esc(s)}</span>`;
+function ptUniq(a){return a.filter((x,i)=>a.indexOf(x)===i)}
+/* questions tirées des leçons publiées (contenu déjà validé dans l'application) */
+function ptPool(mn){const m=MODULES.find(x=>x.n===mn);const Ls=m.lessons.map(lessonById);const lab=m.t;const out={fill:[],phrase:[],word:[]};
+  Ls.forEach(L=>{
+    (L.fills||[]).forEach(f=>out.fill.push({comp:'Conjuguer et accorder en contexte · '+lab,p:'Complète la phrase.',big:f.s,bigHe:true,o:[f.a,...f.o],a:0,he:true,shuffle:true,fr:f.fr}));
+    const lines=L.dialogue.filter(d=>d[3]&&d[1].length>8);
+    lines.forEach(d=>{const others=ptUniq(Ls.flatMap(x=>x.dialogue).map(x=>x[3]).filter(x=>x&&x!==d[3]));
+      if(others.length>=3)out.phrase.push({comp:'Comprendre une phrase · '+lab,p:'Que veut dire cette phrase ?',big:d[1],bigHe:true,o:[d[3],...shuffle(others).slice(0,3)],a:0,shuffle:true})});
+    L.words.filter(w=>strip(w[0]).length>2).forEach(w=>{const others=ptUniq(Ls.flatMap(x=>x.words).map(x=>x[2]).filter(x=>x&&x!==w[2]));
+      if(others.length>=3)out.word.push({comp:'Vocabulaire · '+lab,p:'Que veut dire ce mot ?',big:w[0],bigHe:true,o:[w[2],...shuffle(others).slice(0,3)],a:0,shuffle:true,say:w[0]})})});
+  return out}
+function ptProbeQs(mn){const pl=ptPool(mn);const seq=[];const kinds=['phrase','fill','word','fill','phrase','word'];const used=new Set();
+  const P={fill:shuffle(pl.fill),phrase:shuffle(pl.phrase),word:shuffle(pl.word)};
+  kinds.forEach(k=>{const q=P[k].shift();if(q&&!used.has(q.big)){used.add(q.big);seq.push(q)}});
+  if(mn===2&&PT&&PT.audio){const L=lessonById('l4');const w=shuffle(L.words.filter(x=>strip(x[0]).length>2))[0];const oth=shuffle(ptUniq(L.words.map(x=>x[2]).filter(x=>x!==w[2]))).slice(0,3);
+    seq.splice(1,0,{comp:'Écoute · '+MODULES[1].t,p:'Écoute le mot, puis choisis son sens.',audio:w[0],o:[w[2],...oth],a:0,shuffle:true})}
+  return seq}
+function audioOK(){return typeof voiceState!=='undefined'&&voiceState==='ok'}
+function ptStart(){
+  PT={step:'q',audio:audioOK(),phase:'A',aIdx:0,aLog:[],probes:[],mods:PT_MODS.slice(),pi:0,cur:null,qn:0,done:false,failed:null,contrast:false,log:[]};
+  ptNextQ()}
+function ptMk(q){const o=q.o.map((t,i)=>({t,ok:i===q.a}));return Object.assign({},q,{opts:q.shuffle||q.he===undefined?shuffle(o):shuffle(o)})}
+function ptNextQ(){
+  if(PT.phase==='A'){
+    const ok=PT.aLog.filter(x=>x.ok===true).length,n=PT.aLog.length;
+    if(n>=2&&ok===n&&n===2){PT.aPass=true;PT.phase='B'}
+    else if(n>=4){PT.aPass=ok>=3;if(!PT.aPass){PT.done=true;PT.step='res';return}PT.phase='B'}
+    else{PT.cur=ptMk(PT_LETTERS[n]);PT.qn++;return}}
+  if(PT.phase==='B'){
+    for(;;){
+      let pr=PT.probes[PT.pi];
+      if(!pr){if(PT.pi>=PT.mods.length){PT.done=true;PT.step='res';return}pr={mod:PT.mods[PT.pi],qs:ptProbeQs(PT.mods[PT.pi]),log:[],status:null};PT.probes.push(pr)}
+      const ok=pr.log.filter(x=>x.ok===true).length,ev=pr.log.filter(x=>x.ok!==null).length,n=pr.log.length;
+      if(pr.status===null&&n>=2&&ev===n&&ok===n){pr.status='pass'}
+      else if(pr.status===null&&(n>=3||n>=pr.qs.length)){pr.status=ev<2?'unknown':(ok>=2?'pass':'fail')}
+      if(pr.status){
+        if(pr.status==='fail'){if(PT.failed===null)PT.failed=pr.mod;else PT.contrast=true}
+        if(PT.failed!==null&&pr.status==='pass'&&PT.failed!==pr.mod)PT.contrast=true;
+        if(PT.failed!==null&&pr.mod!==PT.failed&&!PT.extra){PT.extra=true}
+        PT.pi++;
+        if(PT.failed!==null&&(PT.extra||PT.pi>=PT.mods.length)){PT.done=true;PT.step='res';return}
+        continue}
+      PT.curProbe=pr;PT.cur=ptMk(pr.qs[n]);PT.qn++;return}}}
+function ptAnswer(i,kind){const q=PT.cur;let ok=null;if(kind==='ans')ok=!!q.opts[i].ok;else if(kind==='dk')ok=false;
+  const rec={ok,dk:kind==='dk',comp:q.comp};
+  if(PT.phase==='A')PT.aLog.push(rec);else PT.curProbe.log.push(rec);PT.log.push(rec);ptNextQ()}
+/* résultat */
+function ptResult(){
+  const aud=PT.audio;const r={audioNote:!aud||!PT.log.some(x=>/^Écoute/.test(x.comp))?'L’écoute n’a pas été évaluée : l’audio n’est pas disponible sur cet appareil.':''};
+  if(PT.phase==='A'||PT.aPass===false){r.level='debutant';r.mod=null;r.strong=[];r.weak=[...new Set(PT.aLog.filter(x=>!x.ok).map(x=>x.comp))];r.skips=PT.log.filter(x=>x.ok===null).length;return r}
+  const ps=PT.probes;const passed=ps.filter(p=>p.status==='pass'),unk=ps.filter(p=>p.status==='unknown');
+  let lastPass=0;for(const p of ps){if(p.status==='pass')lastPass=p.mod;else break}
+  r.level='faux';r.strong=passed.map(p=>MODULES.find(m=>m.n===p.mod).t);r.unknown=unk.map(p=>MODULES.find(m=>m.n===p.mod).t);
+  if(passed.length<2&&PT.failed===null){r.insufficient=true;r.mod=1;r.weak=[]}
+  else if(PT.failed===null&&ps.length&&ps.every(p=>p.status!=='fail')){r.beyond=true;r.mod=13;r.weak=[]}
+  else{const nxt=PT_MODS[PT_MODS.indexOf(lastPass)+1];const next=lastPass===0?1:(lastPass===12?13:lastPass+1);r.mod=next;const failMod=PT.failed;
+    r.weak=failMod?[MODULES.find(m=>m.n===failMod).t]:[];r.contrast=!!PT.contrast}
+  return r}
+function ptHtml(){
+  if(!PT)return'';
+  if(PT.step==='q'){const q=PT.cur;
+    const bigEl=q.audio?`<div class="ptq-big"><button class="btn small" data-say="${esc(q.audio)}">🔊 Écouter le mot</button></div>`:q.big?`<div class="ptq-big">${q.bigHe===undefined&&!/[א-ת]/.test(q.big)?esc(q.big):heTxt(H(q.big))}</div>`:'';
+    return`<div class="ptq card read stack"><p class="eyebrow">Question ${PT.qn}</p><h2 id="ptq-h" tabindex="-1">${esc(q.p)}</h2>${bigEl}
+     <div class="opts" role="group" aria-label="Réponses">${q.opts.map((o,i)=>`<button class="opt" data-act="ptans" data-i="${i}">${q.he?heTxt(o.t):esc(o.t)}</button>`).join('')}</div>
+     <div class="pt-alt"><button class="btn ghost" data-act="ptdk" data-i="0">Je ne sais pas</button><button class="btn ghost" data-act="ptskip">Passer cette question</button></div></div>
+     <p class="muted small ptnote">Le test s’adapte à tes réponses : il n’a pas de nombre de questions fixé. Aucune réponse n’est notée en rouge ni ne compte dans ta progression.</p>`}
+  const r=ptResult();PT.res=r;
+  const lvl=r.level==='debutant'?levelById('debutant'):levelById('faux');
+  let title,expl='',avail=true,mod=r.mod;
+  if(r.level==='debutant'){title='Débutant · À partir de zéro';expl='Les premières lettres et le sens de lecture demandent encore de la pratique. Le niveau Débutant est « À venir » : en attendant, le parcours disponible le plus proche est Faux débutant, module 1.';avail=false}
+  else if(r.insufficient){title='Résultat incertain';expl='Trop peu de réponses exploitables pour recommander un niveau. Tu peux commencer au module 1 de Faux débutant, choisir un autre niveau ou refaire le test plus tard.'}
+  else if(r.beyond){title='Faux débutant : compétences évaluées maîtrisées';expl='Tu réussis les questions de tous les modules évalués. Le niveau Intermédiaire est « À venir ». La banque de questions ne couvre pas encore assez ce niveau pour recommander un module : ce résultat se limite aux compétences évaluées. Le contenu disponible le plus proche est le module 13.'}
+  else{title='Faux débutant · Module '+r.mod+' conseillé';
+    expl=(r.strong.length?'Tu réussis : '+r.strong.join(' ; ')+'. ':'')+(r.weak.length?'À consolider : '+r.weak.join(' ; ')+'. ':'')+(r.contrast?'Tes résultats sont contrastés : je te propose de commencer au premier module où une compétence reste à consolider. ':'')+(r.unknown&&r.unknown.length?'Peu de réponses exploitables pour : '+r.unknown.join(' ; ')+'. ':'')+'Ce module fait partie du parcours publié.'}
+  const startMod=r.level==='debutant'?1:r.mod;
+  return`<div class="card read stack ptres"><p class="eyebrow">Résultat · niveau recommandé</p><h2 id="ptr-h" tabindex="-1">${esc(title)}</h2><p>${esc(expl)}</p>
+   ${r.audioNote?`<p class="muted small">${esc(r.audioNote)}</p>`:''}
+   <p class="muted small">Ce résultat est une suggestion, pas un jugement. ${r.skips?'Tu as passé '+r.skips+' question'+(r.skips>1?'s':'')+' : elles ne comptent pas.':''}</p>
+   <div class="stack"><button class="btn" data-act="ptaccept" data-m="${startMod}">${avail?'Commencer au module recommandé':'Commencer Faux débutant · module 1'}</button>
+   ${startMod>1?`<button class="btn ghost" data-act="ptreview" data-m="${startMod}">Revoir les modules précédents</button>`:''}
+   ${!avail?`<a class="btn ghost" href="#/niveaux/debutant">Voir le programme Débutant</a>`:''}
+   ${r.beyond?`<a class="btn ghost" href="#/niveaux/inter">Voir le programme Intermédiaire</a>`:''}
+   <a class="btn ghost" href="#/niveaux">Choisir un autre niveau</a>${placementOf()?`<button class="linkbtn" data-act="ptkeep">Garder mon point de départ actuel</button>`:''}</div></div>`}
+function rTest(){
+  if(!PT)return`<div class="top"><a class="back" href="#/niveaux">‹ Niveaux</a><h1>Trouver mon niveau</h1></div><div class="stack"><section class="card read stack"><p>Ce test est <b>facultatif</b>. Il pose une question à la fois, plus précise si tu réponds juste, et te propose un point de départ.</p>
+   <ul class="plain"><li>Tu peux répondre « Je ne sais pas » ou passer une question.</li><li>${audioOK()?'L’écoute fait partie du test.':'L’audio n’est pas disponible ici : l’écoute ne sera pas évaluée.'}</li><li>Faire le test ne marque aucune leçon comme terminée et ne crée ni mot acquis ni révision.</li></ul>
+   <button class="btn" data-act="ptstart">Commencer le test</button><a class="btn ghost" href="#/niveaux">Choisir un parcours directement</a></section></div>`;
+  return`<div class="top"><button class="back" data-act="ptquit">‹ Quitter le test</button><h1>Trouver mon niveau</h1></div><div class="stack" id="ptbox">${ptHtml()}</div>`}
+function ptRedraw(){const b=$('#ptbox');if(!b)return;b.innerHTML=ptHtml();const h=$('#ptq-h')||$('#ptr-h');if(h)h.focus({preventScroll:true});window.scrollTo(0,0);if(PT&&PT.step==='q')announce('Question '+PT.qn);else announce('Résultat du test')}
+
+/* ---------- Actions (appelées depuis app.js) ---------- */
+function lvAct(a,b){
+  switch(a){
+   case'ptstart':ptStart();$('#app').innerHTML=rTest();{const h=$('#ptq-h');if(h)h.focus({preventScroll:true})}return true;
+   case'ptans':ptAnswer(+b.dataset.i,'ans');ptRedraw();return true;
+   case'ptdk':ptAnswer(0,'dk');ptRedraw();return true;
+   case'ptskip':ptAnswer(0,'skip');ptRedraw();return true;
+   case'ptquit':PT=null;go('#/niveaux');return true;
+   case'ptkeep':PT=null;toast('Ton point de départ actuel est conservé.');go('#/niveaux');return true;
+   case'ptreview':{PT=null;openMods.clear();fauxModules().filter(m=>m.n<+b.dataset.m).forEach(m=>openMods.add(m.n));go('#/cours/faux');return true}
+   case'ptaccept':{const m=+b.dataset.m;
+     ask({title:'Enregistrer ce point de départ ?',body:`<p>Faux débutant · module ${m} deviendra ta prochaine leçon suggérée.</p><p>Rien n’est marqué comme terminé : les modules précédents restent consultables, et tes mots, révisions et séances en pause ne changent pas.</p>`,actions:[{l:'Enregistrer',v:'yes',primary:true},{l:'Annuler',v:'no'}]}).then(v=>{
+       if(v!=='yes')return;S.placement={level:'faux',mod:m,t:Date.now()};save();PT=null;toast('Point de départ enregistré.');go('#/')})
+     return true}
+   case'plclear':S.placement=null;save();toast('Point de départ retiré.');route();return true;
+   case'lvex':{const id=b.dataset.ex;const l=levelById(id);const ex=l&&l.program.ex;if(!ex)return true;const i=+b.dataset.i;const box=document.getElementById('ex-'+id);
+     box.querySelectorAll('.opt').forEach((x,k)=>{x.disabled=true;if(k===ex.a)x.classList.add('right');else if(k===i)x.classList.add('wrong')});
+     box.querySelector('.exfb').textContent=(i===ex.a?'Bonne réponse. ':'Pas tout à fait. La bonne réponse est « '+ex.opts[ex.a]+' ». ')+ex.why;return true}
+   case'prevex':{const q=PREVIEW.quiz;const i=+b.dataset.i;const box=document.getElementById('ex-prev');
+     box.querySelectorAll('.opt').forEach((x,k)=>{x.disabled=true;if(k===q.a)x.classList.add('right');else if(k===i)x.classList.add('wrong')});
+     box.querySelector('.exfb').textContent=q.fb[i];return true}}
+  return false}
