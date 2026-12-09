@@ -430,3 +430,47 @@ body:has(#pdfv){padding:0;overflow:hidden}
 .pt-alt{display:flex;gap:8px;flex-wrap:wrap}.pt-alt .btn{flex:1 1 140px}
 .ptnote{text-align:center}
 #app[data-w="read"] .ptq,#app[data-w="read"] .ptres{margin-inline:auto}
+
+/* ===== Dictionnaire ===== */
+.lead{margin:2px 0 12px}
+.dsearch{position:sticky;top:0;z-index:4;background:var(--bg);padding:6px 0 8px}
+.dsearch input{width:100%;min-height:48px;border:1.5px solid var(--line);background:var(--surface);color:var(--fg);border-radius:12px;padding:10px 14px;font:inherit;font-size:1.05rem}
+.dsearch input:focus-visible{outline:3px solid var(--accent);outline-offset:1px;border-color:var(--accent)}
+.dr-list{display:flex;flex-direction:column;gap:8px;margin:6px 0 14px}
+.dr{display:flex;align-items:center;gap:12px;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:10px 14px;min-height:60px;text-decoration:none;color:inherit}
+a.dr:hover{background:var(--soft)}
+.dr-he{min-width:84px;max-width:40%;text-align:right;overflow-wrap:anywhere}
+.dr-b{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.dr-b .tr{display:block}
+.dr-src{font-size:.8rem;color:var(--muted)}a.dr-src{text-decoration:underline}
+.dr-found{font-size:.85rem;color:var(--muted)}
+.dr-n{margin:4px 0 8px}
+.dr-more{display:inline-block;margin-top:8px;font-size:.9rem;font-weight:600}
+.cj-head{display:flex;flex-direction:column;gap:6px;margin-bottom:12px}
+.cj-inf{display:flex;align-items:center;gap:12px;justify-content:space-between}
+.cj-inf .he{font-size:calc(2rem*var(--he-scale))}
+.cj{margin-bottom:12px}
+.cj h2{margin-bottom:6px}
+.cjr{display:flex;align-items:center;gap:12px;padding:8px 0;border-top:1px solid var(--line)}
+.cj h2+.cjr,.cj p+.cjr{border-top:0}
+.cjp{flex:0 0 38%;display:flex;flex-direction:column;min-width:0}
+.cjp small{color:var(--muted);font-size:.8rem}
+.cjp .he{font-size:calc(1.05em*var(--he-scale))}
+.cjf{flex:1;min-width:0;display:flex;flex-direction:column}
+.cjf .tr{display:block}
+.vcmp{grid-template-columns:auto minmax(0,1fr) minmax(0,1fr)}
+.vcmp .vc{min-width:0;overflow-wrap:anywhere}
+@media (max-width:520px){.vcmp .spk .spk-t{display:none}}
+
+/* ===== Retour après une réponse : tout tient à l'écran, la faute est mise en avant ===== */
+#nx{margin-top:4px}
+.q-wrap{min-height:0;padding-bottom:16px}
+.feedback .he{font-size:calc(1.5rem*var(--he-scale));line-height:1.6}
+.feedback .fb-you,.feedback .fb-ans{display:flex;flex-direction:column;gap:2px}
+.feedback .fb-you>b,.feedback .fb-ans>b{font-size:.85rem}
+.feedback .fb-you .he,.feedback .fb-ans .he{display:block}
+mark.bad,mark.badw mark.bad{background:var(--bad);color:var(--bad-bg);border-radius:5px;padding:0 3px;font-weight:700;text-decoration:none}
+mark.badw{background:transparent;color:inherit;text-decoration:underline wavy var(--bad);text-underline-offset:6px;text-decoration-thickness:2px}
+mark.miss{background:var(--good);color:var(--good-bg);border-radius:5px;padding:0 3px;font-weight:700}
+.fb-fix{margin:0;padding:10px 12px;list-style:none;background:var(--surface);border-radius:10px;color:var(--fg);display:flex;flex-direction:column;gap:6px;font-size:1rem}
+.fb-fix mark{font-size:1.15em;font-family:var(--font-he)}

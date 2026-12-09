@@ -262,6 +262,45 @@ function expl(it){
   if(m)return m[1]==='fém'?'C’est la forme féminine : elle se dit pour une femme ou un nom féminin.':'C’est la forme masculine : elle se dit pour un homme ou un nom masculin.';
   return''}
 const correctText=q=>q.t==='fr2he'?q.item.he:q.f?q.f.s.replace('___',q.f.a):(q.t==='order'||q.t==='type')?(q.target||q.item.he):q.item?q.item.fr:'';
+
+/* ===== comparaison de la réponse écrite avec la bonne réponse : met la faute en évidence ===== */
+function lcsFlags(a,b){const n=a.length,m=b.length,t=Array.from({length:n+1},()=>new Array(m+1).fill(0));
+  for(let i=n-1;i>=0;i--)for(let j=m-1;j>=0;j--)t[i][j]=a[i]===b[j]?t[i+1][j+1]+1:Math.max(t[i+1][j],t[i][j+1]);
+  const fa=new Array(n).fill(false),fb=new Array(m).fill(false);let i=0,j=0;
+  while(i<n&&j<m){if(a[i]===b[j]){fa[i]=fb[j]=true;i++;j++}else if(t[i+1][j]>=t[i][j+1])i++;else j++}
+  return[fa,fb,t[0][0]]}
+const isMark=c=>/[֑-ׇ]/.test(c);
+function markChars(raw,flags){let k=0,o='';
+  for(const c of raw){if(isMark(c)||!/[א-ת]/.test(c)){o+=esc(c);continue}
+    const bad=flags[k++]===false;o+=bad?`<mark class="bad">${esc(c)}</mark>`:esc(c)}
+  return o}
+function diffAnswer(you,target){
+  const ut=String(you).trim().split(/\s+/).filter(Boolean),tt=String(target).trim().split(/\s+/).filter(Boolean);
+  const nu=ut.map(normT),nt=tt.map(normT);
+  const [fu,ft]=lcsFlags(nu,nt);
+  nu.forEach((x,i)=>{if(!x)fu[i]=true});nt.forEach((x,i)=>{if(!x)ft[i]=true});
+  /* appariement des mots faux situés au même endroit */
+  const pair=new Map();let i=0,j=0;
+  while(i<nu.length||j<nt.length){
+    if(i<nu.length&&j<nt.length&&fu[i]&&ft[j]){i++;j++;continue}
+    const si=i,sj=j;while(i<nu.length&&!fu[i])i++;while(j<nt.length&&!ft[j])j++;
+    for(let k=0;si+k<i&&sj+k<j;k++)pair.set(si+k,sj+k);
+    if(i===si&&j===sj){i++;j++}}
+  const fix=[];let uh=[],th=[];
+  ut.forEach((w,a)=>{
+    if(fu[a]){uh.push(esc(w));return}
+    const b=pair.get(a);let h;
+    if(b!=null){const [cf,,len]=lcsFlags([...nu[a]],[...nt[b]]);
+      h=len*2>=Math.max(nu[a].length,nt[b].length)?`<mark class="badw">${markChars(w,cf)}</mark>`:`<mark class="bad">${esc(w)}</mark>`;
+      fix.push(`Tu as écrit <mark class="bad">${esc(H(w))}</mark> au lieu de <mark class="miss">${esc(H(tt[b]))}</mark>.`)}
+    else{h=`<mark class="bad">${esc(w)}</mark>`;fix.push(`<mark class="bad">${esc(H(w))}</mark> est en trop.`)}
+    uh.push(h)});
+  const used=new Set(pair.values());
+  tt.forEach((w,b)=>{
+    if(ft[b]){th.push(esc(H(w)));return}
+    th.push(`<mark class="miss">${esc(H(w))}</mark>`);
+    if(!used.has(b))fix.push(`Il manque <mark class="miss">${esc(H(w))}</mark>.`)});
+  return{user:uh.join(' '),target:th.join(' '),fix}}
 function applyFb(q,live){
   const fb=Q.fb;const ok=fb.ok;
   if(q.opts){document.querySelectorAll('.opt').forEach(x=>x.disabled=true);
@@ -269,13 +308,16 @@ function applyFb(q,live){
     const mark=(i,cls,txt)=>{const b=document.querySelector(`[data-opt="${i}"]`);if(b){b.classList.add(cls);b.insertAdjacentHTML('beforeend',`<span class="mk">${txt}</span>`)}};
     if(fb.chosen===ci)mark(ci,'right','✓ Ta réponse · correcte');else{if(fb.chosen!=null&&fb.chosen>=0)mark(fb.chosen,'wrong','✗ Ta réponse');mark(ci,'right','✓ Bonne réponse')}}
   if(q.t==='order'||q.t==='type'){const ck=$('#check');if(ck)ck.hidden=true;document.querySelectorAll('#bank .chip,.ans .chip').forEach(c=>c.disabled=true);
-    const i=$('#tin');if(i){i.disabled=true;i.value=fb.you||''}const k=$('#kb');if(k)k.hidden=true}
+    const i=$('#tin');if(i){i.disabled=true;i.value=fb.you||''}const k=$('#kb');if(k)k.hidden=true;
+    ['#bank','#ans','#tin','#kb'].forEach(x=>{const e=$(x);if(e)e.hidden=true});document.querySelectorAll('.kbt').forEach(e=>{const r=e.closest('.row');if(r)r.hidden=true});const cr=ck&&ck.closest('.row');if(cr)cr.hidden=true}
   const it=q.item;const he=q.f?q.f.s.replace('___',q.f.a):(q.t==='order'||q.t==='type')&&q.target?q.target:(it?it.he:'');
   const fr=q.f?q.f.fr:(it?it.fr:'');const tr=it?it.tr:'';
   const ex=expl(it);const nextLbl=(Q.i+1>=Q.qs.length&&!(Q.i+1===Q.mainN&&Q.redo.length))?'Voir le bilan':'Question suivante';
-  const you=(!ok&&fb.you&&(q.t==='order'||q.t==='type'))?`<p class="fb-you"><b>✗ Ta réponse :</b> <span class="he" lang="he" dir="rtl">${esc(H(fb.you))}</span></p>`:'';
-  $('#fb').innerHTML=`<div class="feedback ${ok?'ok':'ko'}"><p class="fb-h">${ok?'✓ Bonne réponse':'✗ Pas tout à fait'}</p>${you}
-    ${he?`<p class="fb-ans"><b>${ok?'Réponse :':'✓ Bonne réponse :'}</b> ${heHtml(he)}</p>`:''}${fr?`<p class="fb-fr">${esc(fr)}</p>`:''}${tr&&S.set.tr?`<p class="tr">${esc(tr)}</p>`:''}
+  const written=!ok&&fb.you&&(q.t==='order'||q.t==='type');
+  const df=written?diffAnswer(fb.you,he):null;
+  const you=written?`<p class="fb-you"><b>✗ Ta réponse</b><span class="he" lang="he" dir="rtl">${df.user}</span></p>`:'';
+  $('#fb').innerHTML=`<div class="feedback ${ok?'ok':'ko'}"><p class="fb-h">${ok?'✓ Bonne réponse':'✗ Pas tout à fait'}</p>${written&&df.fix.length?`<ul class="fb-fix">${df.fix.slice(0,4).map(x=>`<li>${x}</li>`).join('')}</ul>`:''}${you}
+    ${he?`<p class="fb-ans"><b>${ok?'Réponse':'✓ Bonne réponse'}</b>${written?`<span class="he" lang="he" dir="rtl">${df.target}</span>`:heHtml(he)}</p>`:''}${fr?`<p class="fb-fr">${esc(fr)}</p>`:''}${tr&&S.set.tr?`<p class="tr">${esc(tr)}</p>`:''}
     ${ex?`<p class="fb-ex">${esc(ex)}</p>`:''}</div>`;
   $('#nx').innerHTML=`<div class="stick"><button class="btn" data-act="next" id="nextbtn">${nextLbl}</button></div>`;
   if(live){announce((ok?'Bonne réponse.':'Pas tout à fait. Bonne réponse : '+strip(correctText(q))+'.'));const nb=$('#nextbtn');if(nb)nb.focus({preventScroll:true});$('#fb').scrollIntoView({block:'nearest',behavior:'smooth'})}}
@@ -327,7 +369,8 @@ function ask({title,body,actions}){return new Promise(res=>{
   const d=$('#dlg');d.innerHTML=`<form method="dialog" class="dlg-in"><h2 id="dlg-t">${esc(title)}</h2><div class="dlg-b">${body}</div><div class="dlg-a">${actions.map(a=>`<button class="btn ${a.primary?'':'ghost'} ${a.danger?'danger':''}" value="${a.v}">${esc(a.l)}</button>`).join('')}</div></form>`;
   d.setAttribute('aria-labelledby','dlg-t');d.onclose=()=>res(d.returnValue||'no');d.returnValue='';
   try{d.showModal()}catch(e){res('no')}})}
-const SECS=[['rule','Grammaire'],['dialog','Texte'],['words','Vocabulaire'],['verbs','Verbes'],['use','Phrases utiles'],['train','Entraînement']];
+const SECS=[['words','Vocabulaire'],['verbs','Verbes'],['dialog','Texte'],['rule','Grammaire'],['use','Phrases utiles'],['train','Entraînement']];
+const DEF_SEC='words';
 const OBJ={l1:'dire qui je suis et où j’habite',l2:'désigner une chose (ceci, cela) et dire ce que je fais'};
 const TEST_PDF={1:3,2:6,4:13,8:25,12:47,13:49};  /* vérifié : au moins la moitié des phrases du test figurent dans ce PDF */
 const lessonById=id=>LESSONS.find(l=>l.id===id);
@@ -338,8 +381,8 @@ const STATUS_LBL={done:'Terminée',doing:'En cours',todo:'À faire',skip:'Passé
 const lessonInProgress=()=>LESSONS.find(l=>lessonStatus(l.id)==='doing');
 const modOf=lid=>MODULES.find(m=>m.lessons&&m.lessons.includes(lid));
 const modDone=m=>m.lessons.every(l=>S.done[l]);
-const ICON={today:'<path d="M3 12 12 4l9 8"/><path d="M5 10v10h14V10"/>',course:'<path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M4 21V5"/>',vocab:'<path d="M4 6h16M4 12h16M4 18h10"/>',set:'<circle cx="12" cy="12" r="3"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M5.6 18.4l2.1-2.1M16.3 7.7l2.1-2.1"/>'};
-function renderNav(){const t=[['today','#/','Aujourd’hui'],['course','#/cours','Cours'],['vocab','#/vocab','Vocabulaire'],['set','#/reglages','Réglages']];
+const ICON={today:'<path d="M3 12 12 4l9 8"/><path d="M5 10v10h14V10"/>',course:'<path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M4 21V5"/>',vocab:'<path d="M4 6h16M4 12h16M4 18h10"/>',dico:'<circle cx="11" cy="11" r="6"/><path d="m20 20-4.2-4.2"/>',set:'<circle cx="12" cy="12" r="3"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M5.6 18.4l2.1-2.1M16.3 7.7l2.1-2.1"/>'};
+function renderNav(){const t=[['today','#/','Aujourd’hui'],['course','#/cours','Cours'],['vocab','#/vocab','Vocabulaire'],['dico','#/dico','Dico'],['set','#/reglages','Réglages']];
   $('#nav').innerHTML='<span class="brand" aria-hidden="true"><span class="he" lang="he">א</span>Hébreu au quotidien</span>'+t.map(x=>`<a href="${x[1]}" ${view&&view.tab===x[0]?'aria-current="page"':''}><svg viewBox="0 0 24 24" aria-hidden="true">${ICON[x[0]]}</svg><span>${x[2]}</span></a>`).join('');
   $('#nav').hidden=!!Q||!!(view&&view.pdf)}
 
@@ -359,14 +402,16 @@ function route(){
   if(p[0]==='niveaux'){const sub=p[1]==='test'?'test':p[1]==='debutant'&&p[2]==='apercu'?'apercu':p[1]||'';
     view={tab:'course',lv:sub||'list'};$('#app').dataset.w=sub==='test'||sub==='apercu'?'read':'wide';renderNav();
     $('#app').innerHTML=sub==='test'?rTest():sub==='apercu'?rPreview():sub?rProgram(sub):rLevels();window.scrollTo(0,0);const t=$('#app h1');if(t){t.tabIndex=-1;t.focus({preventScroll:true})}return}
+  if(p[0]==='dico'){const vk=p[1]==='v'&&p[2]?decodeURIComponent(p[2]):null;view={tab:'dico'};$('#app').dataset.w=vk?'read':'wide';renderNav();
+    $('#app').innerHTML=vk?rDicoVerb(vk):rDico();window.scrollTo(0,0);const t=$('#app h1');if(t){t.tabIndex=-1;t.focus({preventScroll:true})}if(!vk)dicoMount();return}
   if(p[0]==='pdf'){const n=+p[1];view={tab:'course',pdf:n};$('#app').dataset.w='pdf';renderNav();$('#app').innerHTML=rPdf(n);window.scrollTo(0,0);pdfMount(n);return}
   if(p[0]==='cours'){v={tab:'course'};if(p[1]==='faux')v.faux=true;
-    if(p[1]&&lessonById(p[1])){v.lesson=p[1];v.ltab=SECS.some(s=>s[0]===p[2])?p[2]:(p[2]==='chat'?null:(S.prog[p[1]]&&S.prog[p[1]].sec)||'rule');v.lexp=SECS.some(s=>s[0]===p[2]);if(p[2]==='chat'){if(C&&C.id===p[1])v.chat=p[1];else{history.replaceState(null,'','#/cours/'+p[1])}}}}
+    if(p[1]&&lessonById(p[1])){v.lesson=p[1];v.ltab=SECS.some(s=>s[0]===p[2])?p[2]:(p[2]==='chat'?null:(S.prog[p[1]]&&S.prog[p[1]].sec)||DEF_SEC);v.lexp=SECS.some(s=>s[0]===p[2]);if(p[2]==='chat'){if(C&&C.id===p[1])v.chat=p[1];else{history.replaceState(null,'','#/cours/'+p[1])}}}}
   else if(p[0]==='vocab'){v={tab:'vocab'};if(p[1]==='f'&&FICHES.find(f=>f.id===p[2]))v.fiche=p[2];else if(p[1]==='mots'){v.sub='mots';if(q.get('f')){memo.filter=q.get('f');history.replaceState(null,'','#/vocab/mots')}}}
   else if(p[0]==='reglages')v={tab:'set'};
   view=v;renderNav();$('#app').dataset.w=v.lesson&&!v.chat?'lesson':(v.fiche||v.chat)?'read':'wide';
   if(v.tab==='today')html=rToday();
-  else if(v.tab==='course')html=v.chat?rChat():v.lesson?rLesson(v.lesson,v.ltab||'rule'):v.faux?rCourse():rLevels();
+  else if(v.tab==='course')html=v.chat?rChat():v.lesson?rLesson(v.lesson,v.ltab||DEF_SEC):v.faux?rCourse():rLevels();
   else if(v.tab==='vocab')html=v.fiche?rFiche(v.fiche):rVocab(v.sub);
   else html=rSettings();
   $('#app').innerHTML=html;
@@ -375,7 +420,7 @@ function route(){
   else{window.scrollTo(0,0);const t=$('#app h1');if(t){t.tabIndex=-1;t.focus({preventScroll:true})}}
   if(v.tab==='vocab'&&v.sub==='mots')drawWords();if(v.tab==='vocab'&&!v.sub&&!v.fiche)drawThemes();
   if(v.tab==='set')refreshVoiceStatus();
-  if(v.lesson&&!v.chat)lessonMount(v.lesson,v.ltab||'rule',v.lexp);
+  if(v.lesson&&!v.chat)lessonMount(v.lesson,v.ltab||DEF_SEC,v.lexp);
   pdfRestore()}
 window.addEventListener('hashchange',()=>{if((location.hash||'#/')!==curHash)route()});
 
@@ -420,7 +465,7 @@ function rToday(){
     if(d)second+=reviewCard(false)}
   else if(fresh0&&nl){main+=lessonCard(nl,'Commencer la leçon '+nl.n,true,'Pour commencer');
     second+=`<section class="card2"><h2>Ensuite</h2><p class="muted">Les mots de ta première leçon reviendront ici pour être révisés au bon moment.</p></section>`}
-  else if(lp){const sec=(S.prog[lp.id]&&S.prog[lp.id].sec)||'rule';const sl=SECS.find(s=>s[0]===sec);
+  else if(lp){const sec=(S.prog[lp.id]&&S.prog[lp.id].sec)||DEF_SEC;const sl=SECS.find(s=>s[0]===sec);
     main+=heroCard({eyebrow:'Leçon en cours',title:'Leçon '+lp.n+' · '+lp.title,he:lp.words[0]?lp.words[0][0]:'',text:'Dernière section ouverte : '+(sl?sl[1]:'Règle')+'.',btn:`<a class="btn" href="#/cours/${lp.id}/${sec}">Reprendre la leçon ${lp.n}</a>`});
     if(kn)second+=reviewCard(false)}
   else if(d&&!n){main+=reviewCard(true);if(nl)second+=lessonCard(nl,'Commencer la leçon '+nl.n,false)}
@@ -466,7 +511,7 @@ function rLesson(id,tab){
   <p class="muted lesson-obj">${m?'Module '+m.n+' · '+esc(m.t)+'<br>':''}${esc(obj)}</p>
   <div class="lesson-grid"><div class="ltoc-wrap">${toc}</div><div class="lbody">`;
   secs.forEach(t=>{const k=t[0];
-    if(k==='rule')h+=sec(k,'Grammaire',`<div class="prose card read">${L.rule.replace(/<p><b>À retenir/g,'<p class="retenir"><b>À retenir')}</div>`);
+    if(k==='rule')h+=sec(k,'Grammaire',`<div class="prose card read">${H(L.rule).replace(/<p><b>À retenir/g,'<p class="retenir"><b>À retenir')}</div>`);
     if(k==='dialog'){const all=L.dialogue.map(d=>d[1]).join(' ');
       h+=sec(k,'Le texte',`<div class="card read dlg">${L.dialogue.map(d=>`<div class="d-line"><div class="sp">${d[0]?esc(H(d[0])):''}</div><div class="grow">${heHtml(d[1])}${S.set.tr?`<div class="tr">${esc(d[2])}</div>`:''}<div class="fr" ${S.set.fr?'':'hidden'}>${esc(d[3])}</div></div>${spk(d[1])}</div>`).join('')}</div>`,
         `<div class="sec-act"><button class="btn ghost small" data-act="trad" aria-pressed="${!!S.set.fr}">${S.set.fr?'Masquer la traduction':'Voir la traduction'}</button><button class="btn ghost small" data-say="${esc(all)}" aria-label="Écouter tout le dialogue">🔊 Tout écouter</button></div>`)}
@@ -474,7 +519,7 @@ function rLesson(id,tab){
     if(k==='verbs')h+=sec(k,'Verbes à retenir',L.verbs.map(v=>`<div class="card read verb"><div class="sec-t"><h3>${heHtml(v.inf)}</h3><span class="muted">${esc(v.fr)} ${trHtml('· '+v.itr)}</span></div>
       <div class="vcmp" role="table" aria-label="Présent de ${esc(v.fr)}"><div class="vh" role="row"><span></span><span class="m" role="columnheader">Masculin</span><span class="f" role="columnheader">Féminin</span></div>
       <div role="row"><span class="vl" role="rowheader">Singulier</span><span class="vc m" role="cell">${heHtml(v.f[0][0])}${trHtml(v.f[0][1])}${spk(v.f[0][0])}</span><span class="vc f" role="cell">${heHtml(v.f[1][0])}${trHtml(v.f[1][1])}${spk(v.f[1][0])}</span></div>
-      <div role="row"><span class="vl" role="rowheader">Pluriel</span><span class="vc m" role="cell">${heHtml(v.f[2][0])}${trHtml(v.f[2][1])}${spk(v.f[2][0])}</span><span class="vc f" role="cell">${heHtml(v.f[3][0])}${trHtml(v.f[3][1])}${spk(v.f[3][0])}</span></div></div></div>`).join(''));
+      <div role="row"><span class="vl" role="rowheader">Pluriel</span><span class="vc m" role="cell">${heHtml(v.f[2][0])}${trHtml(v.f[2][1])}${spk(v.f[2][0])}</span><span class="vc f" role="cell">${heHtml(v.f[3][0])}${trHtml(v.f[3][1])}${spk(v.f[3][0])}</span></div></div>${dicoLink(v)}</div>`).join(''));
     if(k==='use')h+=sec(k,'Phrases utiles',`<p class="muted small">Des phrases que tu diras vraiment, construites avec la grammaire de la leçon.</p><div class="card read">`+L.phrases.map(p=>`<div class="d-line"><div class="grow">${heHtml(p[0])}${S.set.tr?`<div class="tr">${esc(p[1])}</div>`:''}<div class="fr">${esc(p[2])}</div></div>${spk(p[0])}</div>`).join('')+`</div>`);
     if(k==='train')h+=sec(k,'Entraînement',`<div class="stack"><button class="btn" data-act="practice" data-id="${id}">S’entraîner · leçon ${L.n}</button><p class="muted small">Un quiz court réutilise les mots, les phrases et les verbes de cette leçon.</p></div>
       <div class="card stack res-card"><h3>Ressources</h3>
@@ -486,7 +531,7 @@ let lessonObs=null;
 function lessonMount(id,tab,explicit){
   if(lessonObs){lessonObs.disconnect();lessonObs=null}
   const pr=S.prog[id];const sec=document.getElementById('sec-'+tab);
-  if(sec&&(explicit||tab!=='rule')){window.scrollTo(0,0);sec.scrollIntoView({block:'start'});const hh=sec.querySelector('h2');if(hh){hh.tabIndex=-1;hh.focus({preventScroll:true})}}
+  if(sec&&(explicit||tab!==DEF_SEC)){window.scrollTo(0,0);sec.scrollIntoView({block:'start'});const hh=sec.querySelector('h2');if(hh){hh.tabIndex=-1;hh.focus({preventScroll:true})}}
   const secs=[...document.querySelectorAll('.lsec')];let tm=null;
   lessonObs=new IntersectionObserver(es=>{let top=null;es.forEach(en=>{if(en.isIntersecting&&(!top||en.boundingClientRect.top<top.boundingClientRect.top))top=en});
     if(!top)return;const k=top.target.dataset.sec;document.querySelectorAll('.ltoc a').forEach(a=>{if(a.dataset.jump===k)a.setAttribute('aria-current','location');else a.removeAttribute('aria-current')});
