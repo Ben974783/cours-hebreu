@@ -55,11 +55,20 @@ function pickVoice(){try{
   if(view&&view.tab==='set')refreshVoiceStatus()}
 try{speechSynthesis.onvoiceschanged=pickVoice;pickVoice();setTimeout(()=>{if(voiceState==='loading')voiceState=heVoice?'ok':'none';pickVoice()},1500)}catch(e){voiceState='unsupported'}
 function stopSay(){try{speechSynthesis.cancel()}catch(e){}speakingKey=null;document.querySelectorAll('.spk.on').forEach(b=>{b.classList.remove('on');b.setAttribute('aria-pressed','false')})}
+function spoken(t){
+  const raw=String(t).replace(/[\s\-־]/g,''),cons=strip(raw);
+  if(cons.length===1&&/[א-ת]/.test(cons)){
+    const m=raw.match(/[\u05B0-\u05BB]/g)||[];const v=m.filter(x=>x!=='\u05BC')[0]||'';
+    const add={'\u05B7':'ה','\u05B8':'ה','\u05B2':'ה','\u05B3':'ה','\u05B6':'ה','\u05B5':'ה','\u05B1':'ה','\u05B0':'ה','\u05B4':'י','\u05B9':'ו','\u05BB':'ו'}[v];
+    const vow={'\u05B0':'\u05B6','\u05B1':'\u05B6','\u05B2':'\u05B7','\u05B3':'\u05B8'}[v]||v;
+    if(add&&cons!=='ה')return cons+vow+add;
+    if(add)return cons+vow}
+  return strip(t).replace(/___/g,'…')}
 function say(t,btn){try{
   const key=t;
   if(speakingKey===key&&btn){stopSay();return}
   stopSay();
-  const u=new SpeechSynthesisUtterance(strip(t).replace(/___/g,'…'));
+  const u=new SpeechSynthesisUtterance(spoken(t));
   u.lang='he-IL';u.rate=S.set.rate;if(heVoice)u.voice=heVoice;
   if(!heVoice){pickVoice();if(!heVoice&&!say.warned){say.warned=1;toast('Pas de voix hébraïque sur cet appareil : lis le texte et la phonétique, ou installe la voix (Réglages › Audio).')}}
   speakingKey=key;if(btn){btn.classList.add('on');btn.setAttribute('aria-pressed','true')}
@@ -148,7 +157,7 @@ function mkQ(item){
   const d=distract(item,pool,'he');return{t:'fr2he',item,opts:shuffle([item,...d]).map(x=>({txt:x.he,ok:x.id===item.id}))}}
 const normT=s=>strip(String(s)).replace(/[.,!?;:"“”'’״\-–—()…]/g,' ').replace(/[ךםןףץ]/g,c=>({'ך':'כ','ם':'מ','ן':'נ','ף':'פ','ץ':'צ'}[c])).replace(/\s+/g,' ').trim();
 const mkType=item=>({t:'type',item,target:item.he,prompt:item.fr,label:'Écris en hébreu'});
-const mkTypeFill=f=>({t:'type',f,target:f.a,prompt:f.fr,sentence:f.s,label:'Écris le mot qui manque'});
+const mkTypeFill=f=>({t:'type',f,target:f.a,prompt:f.fr,sentence:f.s,label:/\s/.test(f.a)?'Écris seulement ce qui manque (pas la phrase entière)':'Écris seulement le mot qui manque'});
 function mixType(qs){let k=0;return qs.map(q=>{
   if(q.t==='fr2he'||q.t==='fill'||q.t==='order'){k++;if(k%2===0){
     if(q.t==='fill')return mkTypeFill(q.f);
@@ -283,7 +292,7 @@ function orderCheck(){
   const q=Q.qs[Q.i];if(Q.locked)return;const got=Q.sel.map(i=>q.toks[i]);const want=q.item.he.split(' ');
   const ok=got.join(' ')===want.join(' ');answer(ok,q,{you:got.join(' ')})}
 function typeCheck(){const q=Q&&Q.qs[Q.i];const i=$('#tin');if(!q||Q.locked||!i||!i.value.trim())return;
-  const ok=normT(i.value)===normT(q.target);answer(ok,q,{you:i.value})}
+  const v=normT(i.value),ok=v===normT(q.target)||(!!q.f&&v===normT(q.f.s.replace('___',q.f.a)));answer(ok,q,{you:i.value})}
 function nextQ(){if(!Q||!Q.fb||Q.fb.i!==Q.i)return;Q.i++;Q.fb=null;Q.locked=false;persist();renderQ()}
 
 function finishQ(){
