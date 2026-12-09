@@ -126,7 +126,7 @@ LESSONS.forEach(L=>{
   L.phrases.forEach((p,i)=>{const id=L.id+'-p'+i;reg(id,p[0],p[2],p[1],'phrase',L.id);L.itemIds.push(id)});
 });
 FICHES.forEach(F=>{F.itemIds=[];F.sections.forEach((s,si)=>s.items.forEach((it,i)=>{
-  const id=F.id+'-'+si+'-'+i;const ph=it.he.split(' ').length>=3;reg(id,it.he,it.fr,it.tr,ph?'phrase':'word',F.id);F.itemIds.push(id)}))});
+  const id=F.id+'-'+si+'-'+i;const ph=it.he.split(' ').length>=3&&!/[–\/]/.test(it.he);reg(id,it.he,it.fr,it.tr,ph?'phrase':'word',F.id);if(it.q===2)ITEMS[id].doubt=1;F.itemIds.push(id)}))});
 /* ========== QUESTIONS ========== */
 function distract(item,pool,field,n=3){
   const seen=new Set([item[field]]);const out=[];
@@ -489,14 +489,14 @@ function drawThemes(){const box=$('#tlist');if(!box)return;
   if(memo.q.trim()){const idx=searchIdx();const ids=idx.filter(x=>matchQ(x.k,memo.q)).map(x=>x.id);
     box.innerHTML=ids.length?`<p class="muted small">${plural(ids.length,'résultat','résultats')}${ids.length>60?' · les 60 premiers':''}</p><div class="card">${ids.slice(0,60).map(itemRow).join('')}</div>`:noResult();return}
   const cats={};FICHES.forEach(f=>(cats[f.cat]=cats[f.cat]||[]).push(f));
-  let h='';Object.keys(cats).forEach(c=>{h+=`<div class="card stack"><h2>${esc(c)}</h2><div class="list">`+cats[c].map(f=>{const n=f.itemIds.length;const k=f.itemIds.filter(known).length;return`<a class="item" href="#/vocab/f/${f.id}"><span class="grow"><b>${esc(f.title)}</b><br><span class="muted small">${n} mots et expressions · ${k} déjà vus</span><div class="bar" style="margin-top:6px"><i style="width:${Math.round(100*k/n)}%"></i></div></span><span class="he" lang="he" dir="rtl" style="font-size:1.1rem">${esc(H(f.he))}</span></a>`}).join('')+`</div></div>`});
-  h+=`<div class="card"><h2>Bientôt</h2><p class="muted small" style="margin-top:6px">${CATS_SOON.join(' · ')}</p></div>`;box.innerHTML=h}
+  let h='';const CAT_ORDER=['Voyage et démarches','Quotidien','Santé et corps','Nature et animaux','Travail et argent','Fêtes et tradition','Loisirs et sport','Langue','Spécialisé'];Object.keys(cats).sort((a,b)=>(CAT_ORDER.indexOf(a)+99)%99-(CAT_ORDER.indexOf(b)+99)%99).forEach(c=>{h+=`<div class="card stack"><h2>${esc(c)}</h2><div class="list">`+cats[c].map(f=>{const n=f.itemIds.length;const k=f.itemIds.filter(known).length;return`<a class="item" href="#/vocab/f/${f.id}"><span class="grow"><b>${esc(f.title)}</b><br><span class="muted small">${n} mots et expressions · ${k} déjà vus</span><div class="bar" style="margin-top:6px"><i style="width:${Math.round(100*k/n)}%"></i></div></span><span class="he" lang="he" dir="rtl" style="font-size:1.1rem">${esc(H(f.he))}</span></a>`}).join('')+`</div></div>`});
+  if(CATS_SOON.length)h+=`<div class="card"><h2>Bientôt</h2><p class="muted small" style="margin-top:6px">${CATS_SOON.join(' · ')}</p></div>`;box.innerHTML=h}
 function rFiche(id){
   const F=FICHES.find(x=>x.id===id);
   let h=`<div class="top"><a class="back" href="#/vocab">‹ Vocabulaire</a><h1>${esc(F.title)}</h1></div>
-  <div class="stack"><div class="card stack"><h2>Réviser cette fiche</h2>
+  <div class="stack">${F.gen?`<p class="note-gen">Fiche tirée du lexique « français / hébreu ». L’hébreu avec voyelles a été reconstitué à partir du français et de la transcription, puis recoupé avec le PDF. Les mots marqués « à vérifier » sont moins sûrs.</p>`:''}<div class="card stack"><h2>Réviser cette fiche</h2>
   <div class="opts two"><button class="btn" data-fmode="qcm" data-id="${id}">QCM</button><button class="btn" data-fmode="cards" data-id="${id}">Cartes</button><button class="btn" data-fmode="listen" data-id="${id}">Écoute</button><button class="btn" data-fmode="pairs" data-id="${id}">Paires</button></div></div>`;
-  F.sections.forEach(s=>{h+=`<div class="card"><div class="sec-t" style="padding-top:0"><h3>${esc(s.t)}</h3>${s.tr&&S.set.tr?`<span class="tr">${esc(s.tr)}</span>`:''}</div>`+s.items.map(i=>`<div class="wrow"><div class="grow"><b>${esc(i.fr)}</b><br>${trHtml(i.tr)}</div>${heHtml(i.he)}${spk(i.he)}</div>`).join('')+`</div>`});
+  F.sections.forEach(s=>{h+=`<div class="card"><div class="sec-t" style="padding-top:0"><h3>${esc(s.t)}</h3>${s.tr&&S.set.tr?`<span class="tr">${esc(s.tr)}</span>`:''}</div>`+s.items.map(i=>`<div class="wrow"><div class="grow"><b>${esc(i.fr)}</b>${i.q===2?' <span class="pill doubt" title="Hébreu moins sûr">à vérifier</span>':''}<br>${trHtml(i.tr)}</div>${heHtml(i.he)}${spk(i.he)}</div>`).join('')+`</div>`});
   return h+`</div>`}
 
 /* ========== RÉGLAGES ========== */

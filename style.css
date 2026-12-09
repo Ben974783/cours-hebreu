@@ -359,3 +359,5 @@ section.card h2{font-size:1.125rem;margin-bottom:var(--sp-2)}
 .page-top{flex-wrap:wrap}.page-top .pill{white-space:normal}
 .nav a{min-width:0}.nav a span{overflow-wrap:anywhere;text-align:center}
 .page-top.solo{max-width:640px;margin-inline:auto}
+.pill.doubt{background:var(--apricot);color:var(--on-apricot);font-size:.6875rem;margin-left:6px}
+.note-gen{background:var(--soft);border-radius:12px;padding:var(--sp-3) var(--sp-4);font-size:.875rem;color:var(--fg)}
