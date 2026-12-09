@@ -19,7 +19,7 @@ const plural=(n,a,b)=>n+' '+(n>1?b:a);
  resume : séance de quiz en cours (ajouté : reprise de l'exercice)
  hist   : 40 dernières séances terminées (ajouté : bilan du jour)                            */
 const KEY='hebreu-quotidien-v1';
-const DEFAULT_SET={nik:true,tr:true,rate:0.8,size:'m'};
+const DEFAULT_SET={nik:true,tr:true,rate:0.8,size:'m',theme:'auto'};
 const fresh=()=>({items:{},done:{},streak:0,last:'',days:{},set:Object.assign({},DEFAULT_SET),prog:{},resume:null,hist:[],placement:null,ver:2});
 let S=fresh(),storageOK=true,storageCorrupt=false;
 function normalise(p){
@@ -235,15 +235,16 @@ function renderQ(){
   if(q.t==='order'){
     h+=`<div class="q-card">${rev}<div class="q-label">Remets la phrase en ordre</div><h2>${esc(q.item.fr)}</h2><p class="muted small">Touche les mots dans l’ordre de lecture : le premier mot de la phrase est à droite.</p></div>
     <div class="ans" id="ans" aria-label="Ta phrase" dir="rtl"></div><div class="bank" id="bank" dir="rtl">${q.toks.map((t,i)=>`<button class="chip" data-tok="${i}" lang="he">${esc(H(t))}</button>`).join('')}</div>
-    <div class="row"><button class="btn ghost small" data-act="clear">Effacer</button><button class="btn grow" id="check" data-act="check" disabled>Vérifier</button></div>`}
+    <div class="row"><button class="btn ghost small" data-act="clear">Effacer</button></div>`}
   if(q.t==='type'){
     h+=`<div class="q-card">${rev}<div class="q-label">${esc(q.label)}</div>${q.sentence?heHtml(q.sentence)+`<div class="muted small">${esc(q.prompt)}</div>`:`<h2>${esc(q.prompt)}</h2>`}</div>
     <input class="hin" id="tin" lang="he" dir="rtl" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="כתוב כאן…" aria-label="Ta réponse en hébreu">
     <div class="row" style="margin-top:8px"><button type="button" class="kbt" data-act="kbtoggle">⌨ Clavier hébreu</button><span class="grow"></span></div>${kbHtml()}
-    <div class="row" style="margin-top:10px"><button class="btn grow" id="check" data-act="tcheck" disabled>Vérifier</button></div>`}
+`}
   if(q.t==='match'){
     h+=`<div class="q-card"><div class="q-label">Associe chaque mot hébreu à sa traduction</div><p class="muted small">Touche un mot, puis sa traduction.</p></div><div class="match"><div class="col">${q.hes.map(x=>`<button class="opt he" data-m="he" data-id="${x.id}" lang="he" dir="rtl">${esc(H(x.he))}</button>`).join('')}</div><div class="col">${q.frs.map(x=>`<button class="opt" data-m="fr" data-id="${x.id}">${esc(x.fr)}</button>`).join('')}</div></div>`;Q.pairs=0;Q.err=0}
-  h+=`<div id="fb"></div><div id="nx"></div></div>`;$('#app').innerHTML=h;window.scrollTo(0,0);
+  const bar=q.t==='order'?`<div class="stick"><button class="btn" id="check" data-act="check" disabled>Vérifier</button></div>`:q.t==='type'?`<div class="stick"><button class="btn" id="check" data-act="tcheck" disabled>Vérifier</button></div>`:q.opts?`<div class="stick"><button class="btn" id="nextbtn" disabled aria-disabled="true">Question suivante</button></div>`:'';
+  h+=`<div id="fb"></div><div id="nx">${bar}</div></div>`;$('#app').innerHTML=h;window.scrollTo(0,0);
   if(Q.fb&&Q.fb.i===Q.i)applyFb(q,false);
   else{persist();
     if(q.t==='listen')setTimeout(()=>{if(Q&&Q.qs[Q.i]===q&&!Q.locked&&voiceState==='ok')say(q.item.he)},250);
@@ -318,7 +319,7 @@ function applyFb(q,live){
   const you=written?`<p class="fb-you"><b>✗ Ta réponse</b><span class="he" lang="he" dir="rtl">${df.user}</span></p>`:'';
   $('#fb').innerHTML=`<div class="feedback ${ok?'ok':'ko'}"><p class="fb-h">${ok?'✓ Bonne réponse':'✗ Pas tout à fait'}</p>${written&&df.fix.length?`<ul class="fb-fix">${df.fix.slice(0,4).map(x=>`<li>${x}</li>`).join('')}</ul>`:''}${you}
     ${he?`<p class="fb-ans"><b>${ok?'Réponse':'✓ Bonne réponse'}</b>${written?`<span class="he" lang="he" dir="rtl">${df.target}</span>`:heHtml(he)}</p>`:''}${fr?`<p class="fb-fr">${esc(fr)}</p>`:''}${tr&&S.set.tr?`<p class="tr">${esc(tr)}</p>`:''}
-    ${ex?`<p class="fb-ex">${esc(ex)}</p>`:''}</div>`;
+    ${ex?`<details class="fb-ex"><summary>Voir l’explication</summary><p>${esc(ex)}</p></details>`:''}</div>`;
   $('#nx').innerHTML=`<div class="stick"><button class="btn" data-act="next" id="nextbtn">${nextLbl}</button></div>`;
   if(live){announce((ok?'Bonne réponse.':'Pas tout à fait. Bonne réponse : '+strip(correctText(q))+'.'));const nb=$('#nextbtn');if(nb)nb.focus({preventScroll:true});$('#fb').scrollIntoView({block:'nearest',behavior:'smooth'})}}
 function answer(ok,q,extra){
@@ -382,7 +383,7 @@ const lessonInProgress=()=>LESSONS.find(l=>lessonStatus(l.id)==='doing');
 const modOf=lid=>MODULES.find(m=>m.lessons&&m.lessons.includes(lid));
 const modDone=m=>m.lessons.every(l=>S.done[l]);
 const ICON={today:'<path d="M3 12 12 4l9 8"/><path d="M5 10v10h14V10"/>',course:'<path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M4 21V5"/>',vocab:'<path d="M4 6h16M4 12h16M4 18h10"/>',dico:'<circle cx="11" cy="11" r="6"/><path d="m20 20-4.2-4.2"/>',set:'<circle cx="12" cy="12" r="3"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M5.6 18.4l2.1-2.1M16.3 7.7l2.1-2.1"/>'};
-function renderNav(){const t=[['today','#/','Aujourd’hui'],['course','#/cours','Cours'],['vocab','#/vocab','Vocabulaire'],['dico','#/dico','Dico'],['set','#/reglages','Réglages']];
+function renderNav(){const t=[['today','#/','Aujourd’hui'],['course','#/cours','Cours'],['vocab','#/vocab','Vocabulaire'],['set','#/reglages','Réglages']];
   $('#nav').innerHTML='<span class="brand" aria-hidden="true"><span class="he" lang="he">א</span>Hébreu au quotidien</span>'+t.map(x=>`<a href="${x[1]}" ${view&&view.tab===x[0]?'aria-current="page"':''}><svg viewBox="0 0 24 24" aria-hidden="true">${ICON[x[0]]}</svg><span>${x[2]}</span></a>`).join('');
   $('#nav').hidden=!!Q||!!(view&&view.pdf)}
 
@@ -402,12 +403,12 @@ function route(){
   if(p[0]==='niveaux'){const sub=p[1]==='test'?'test':p[1]==='debutant'&&p[2]==='apercu'?'apercu':p[1]||'';
     view={tab:'course',lv:sub||'list'};$('#app').dataset.w=sub==='test'||sub==='apercu'?'read':'wide';renderNav();
     $('#app').innerHTML=sub==='test'?rTest():sub==='apercu'?rPreview():sub?rProgram(sub):rLevels();window.scrollTo(0,0);const t=$('#app h1');if(t){t.tabIndex=-1;t.focus({preventScroll:true})}return}
-  if(p[0]==='dico'){const vk=p[1]==='v'&&p[2]?decodeURIComponent(p[2]):null;view={tab:'dico'};$('#app').dataset.w=vk?'read':'wide';renderNav();
+  if(p[0]==='dico'){const vk=p[1]==='v'&&p[2]?decodeURIComponent(p[2]):null;view={tab:'vocab',sub:'dico'};$('#app').dataset.w=vk?'read':'wide';renderNav();
     $('#app').innerHTML=vk?rDicoVerb(vk):rDico();window.scrollTo(0,0);const t=$('#app h1');if(t){t.tabIndex=-1;t.focus({preventScroll:true})}if(!vk)dicoMount();return}
   if(p[0]==='pdf'){const n=+p[1];view={tab:'course',pdf:n};$('#app').dataset.w='pdf';renderNav();$('#app').innerHTML=rPdf(n);window.scrollTo(0,0);pdfMount(n);return}
   if(p[0]==='cours'){v={tab:'course'};if(p[1]==='faux')v.faux=true;
     if(p[1]&&lessonById(p[1])){v.lesson=p[1];v.ltab=SECS.some(s=>s[0]===p[2])?p[2]:(p[2]==='chat'?null:(S.prog[p[1]]&&S.prog[p[1]].sec)||DEF_SEC);v.lexp=SECS.some(s=>s[0]===p[2]);if(p[2]==='chat'){if(C&&C.id===p[1])v.chat=p[1];else{history.replaceState(null,'','#/cours/'+p[1])}}}}
-  else if(p[0]==='vocab'){v={tab:'vocab'};if(p[1]==='f'&&FICHES.find(f=>f.id===p[2]))v.fiche=p[2];else if(p[1]==='mots'){v.sub='mots';if(q.get('f')){memo.filter=q.get('f');history.replaceState(null,'','#/vocab/mots')}}}
+  else if(p[0]==='vocab'){v={tab:'vocab'};if(p[1]==='f'&&FICHES.find(f=>f.id===p[2]))v.fiche=p[2];else if(p[1]==='pdf'){v.sub='pdf'}else if(p[1]==='mots'){v.sub='mots';if(q.get('f')){memo.filter=q.get('f');history.replaceState(null,'','#/vocab/mots')}}}
   else if(p[0]==='reglages')v={tab:'set'};
   view=v;renderNav();$('#app').dataset.w=v.lesson&&!v.chat?'lesson':(v.fiche||v.chat)?'read':'wide';
   if(v.tab==='today')html=rToday();
@@ -547,7 +548,7 @@ const matchQ=(k,q)=>{const t=nrm(q).split(' ').filter(Boolean);return t.every(x=
 function srcLabel(it){const L=LESSONS.find(l=>l.id===it.src);if(L)return'Leçon '+L.n;const F=FICHES.find(f=>f.id===it.src);return F?F.title:''}
 function itemRow(id){const it=ITEMS[id];const st=itemState(id);
   return`<div class="wrow"><div class="grow"><b>${esc(it.fr)}</b><br>${trHtml(it.tr)}<span class="muted small"> ${esc(srcLabel(it))}</span></div>${heHtml(it.he)}<span class="pill st-${st}">${STATE_LBL[st]}</span>${spk(it.he)}</div>`}
-function vocabTabs(sub){return`<div class="tabs" role="tablist" aria-label="Vocabulaire"><a class="tab" role="tab" href="#/vocab" aria-selected="${!sub}">Par thème</a><a class="tab" role="tab" href="#/vocab/mots" aria-selected="${sub==='mots'}">Mes mots</a></div>`}
+function vocabTabs(sub){return`<div class="tabs" role="tablist" aria-label="Vocabulaire"><a class="tab" role="tab" href="#/vocab" aria-selected="${!sub}">Vie quotidienne</a><a class="tab" role="tab" href="#/vocab/mots" aria-selected="${sub==='mots'}">Mes mots</a><a class="tab" role="tab" href="#/dico" aria-selected="${sub==='dico'}">Dictionnaire</a><a class="tab" role="tab" href="#/vocab/pdf" aria-selected="${sub==='pdf'}">Documents PDF</a></div>`}
 const searchBox=ph=>`<div class="search"><label class="sr-only" for="q">Rechercher</label><input id="q" type="search" inputmode="search" autocomplete="off" placeholder="${ph}" value="${esc(memo.q)}"></div>`;
 function rVocab(sub){
   let h=`<div class="top"><h1>Vocabulaire</h1></div>${vocabTabs(sub)}`;
@@ -557,7 +558,8 @@ function rVocab(sub){
     ${searchBox('Chercher en français ou en hébreu (avec ou sans voyelles)')}
     <div class="chips" role="group" aria-label="Filtrer par état">${[['all','Tous'],['due','À revoir'],['learning','En cours'],['acquired','Acquis']].map(f=>`<button class="fchip" data-filter="${f[0]}" aria-pressed="${memo.filter===f[0]}">${f[1]}</button>`).join('')}</div>
     <div id="wlist" class="card" aria-live="polite"></div></div>`;return h}
-  h+=`<div class="stack">${searchBox('Chercher un mot (français, hébreu, phonétique)')}<div id="tlist" class="stack"></div></div>`;return h}
+  if(sub==='pdf')return h+rPdfLib();
+  h+=`<div class="stack">${searchBox('Chercher un mot ou une expression')}<div id="tlist" class="stack"></div></div>`;return h}
 function noResult(){return`<div class="empty"><p><b>Aucun résultat pour « ${esc(memo.q)} ».</b></p><p class="muted small">Essaie avec moins de lettres, sans voyelles hébraïques, ou en français.</p><button class="btn ghost small" data-act="clearq">Effacer la recherche</button></div>`}
 function drawWords(){const box=$('#wlist');if(!box)return;
   let ids=knownIds();if(memo.filter!=='all')ids=ids.filter(i=>itemState(i)===memo.filter);
@@ -569,14 +571,24 @@ function drawWords(){const box=$('#wlist');if(!box)return;
 function drawThemes(){const box=$('#tlist');if(!box)return;
   if(memo.q.trim()){const idx=searchIdx();const ids=idx.filter(x=>matchQ(x.k,memo.q)).map(x=>x.id);
     box.innerHTML=ids.length?`<p class="muted small">${plural(ids.length,'résultat','résultats')}${ids.length>60?' · les 60 premiers':''}</p><div class="card">${ids.slice(0,60).map(itemRow).join('')}</div>`:noResult();return}
-  const cats={};FICHES.forEach(f=>(cats[f.cat]=cats[f.cat]||[]).push(f));
-  let h='';const CAT_ORDER=['Voyage et démarches','Quotidien','Santé et corps','Nature et animaux','Travail et argent','Fêtes et tradition','Loisirs et sport','Langue','Spécialisé'];Object.keys(cats).sort((a,b)=>(CAT_ORDER.indexOf(a)+99)%99-(CAT_ORDER.indexOf(b)+99)%99).forEach(c=>{h+=`<div class="card stack"><h2>${esc(c)}</h2><div class="list">`+cats[c].map(f=>{const n=f.itemIds.length;const k=f.itemIds.filter(known).length;return`<a class="item" href="#/vocab/f/${f.id}"><span class="grow"><b>${esc(f.title)}</b><br><span class="muted small">${n} mots et expressions · ${k} déjà vus</span><div class="bar" style="margin-top:6px"><i style="width:${Math.round(100*k/n)}%"></i></div></span><span class="he" lang="he" dir="rtl" style="font-size:1.1rem">${esc(H(f.he))}</span></a>`}).join('')+`</div></div>`});
-  if(CATS_SOON.length)h+=`<div class="card"><h2>Bientôt</h2><p class="muted small" style="margin-top:6px">${CATS_SOON.join(' · ')}</p></div>`;box.innerHTML=h}
+  let h='';
+  vieGroups().forEach(g=>{if(!g.list.length)return;
+    h+=`<section class="vgroup${g.id==='specifique'?' spec':''}" aria-labelledby="vg-${g.id}"><h2 id="vg-${g.id}">${esc(g.t)}</h2><p class="muted small vg-u">${esc(g.u)}</p><div class="vlist">`+g.list.map(f=>{const n=f.itemIds.length;const k=f.itemIds.filter(known).length;
+      return`<a class="vrow" href="#/vocab/f/${f.id}"><span class="grow"><b>${esc(f.title)}</b><span class="muted small vr-u">${esc(vieUsage(f))}</span>${k?`<span class="muted small">${k}/${n} vus</span>`:''}</span><span class="chev" aria-hidden="true">›</span></a>`}).join('')+`</div></section>`});
+  if(CATS_SOON.length)h+=`<p class="muted small">Bientôt : ${CATS_SOON.join(' · ')}</p>`;box.innerHTML=h}
+
+function rPdfLib(){
+  return`<div class="stack"><div class="card stack"><h2>PDF complémentaires des fiches</h2>
+  <p class="muted">Aucun PDF complémentaire n’a encore été ajouté aux fiches. Dès qu’un fichier sera rattaché à une fiche, il apparaîtra ici avec son titre, son thème et l’action « Lire le PDF ».</p></div>
+  <div class="card stack"><h2>PDF originaux du cours</h2><p class="muted">Les ${Object.keys(PDFS).length} PDF des leçons restent dans Cours, au niveau Faux débutant, liés à la leçon correspondante.</p>
+  <a class="btn ghost" href="#/cours/faux">Ouvrir Cours · Faux débutant</a></div></div>`}
 function rFiche(id){
   const F=FICHES.find(x=>x.id===id);
   let h=`<div class="top"><a class="back" href="#/vocab">‹ Vocabulaire</a><h1>${esc(F.title)}</h1></div>
-  <div class="stack">${F.gen?`<p class="note-gen">Fiche tirée du lexique « français / hébreu ». L’hébreu avec voyelles a été reconstitué à partir du français et de la transcription, puis recoupé avec le PDF. Les mots marqués « à vérifier » sont moins sûrs.</p>`:''}<div class="card stack"><h2>Réviser cette fiche</h2>
+  <div class="stack">${F.gen?`<details class="note-gen"><summary>À propos de cette fiche</summary><p>Fiche tirée du lexique « français / hébreu ». L’hébreu avec voyelles a été reconstitué à partir du français et de la transcription, puis recoupé avec le PDF. Les mots marqués « à vérifier » sont moins sûrs.</p></details>`:''}<div class="card stack"><h2>Réviser cette fiche</h2>
   <div class="opts two"><button class="btn" data-fmode="qcm" data-id="${id}">QCM</button><button class="btn" data-fmode="cards" data-id="${id}">Cartes</button><button class="btn" data-fmode="listen" data-id="${id}">Écoute</button><button class="btn" data-fmode="pairs" data-id="${id}">Paires</button></div></div>`;
+  const ess=[];F.sections.slice(0,3).forEach(sc=>sc.items.forEach(i=>{if(ess.length<6&&i.q!==2&&i.he.trim().split(/\s+/).length<=3&&i.fr.length<=26&&!/[(\/;]/.test(i.fr)&&i.he.length<=24)ess.push(i)}));
+  if(ess.length)h+=`<section class="card ess" aria-labelledby="ess-t"><div class="sec-t" style="padding-top:0"><h2 id="ess-t">L’essentiel</h2><span class="muted small">${ess.length} expressions courtes pour commencer</span></div>`+ess.map(i=>`<div class="wrow"><div class="grow"><b>${esc(i.fr)}</b><br>${trHtml(i.tr)}</div>${heHtml(i.he)}${spk(i.he)}</div>`).join('')+`</section><h2 class="vsub">Tout le vocabulaire</h2>`;
   F.sections.forEach(s=>{h+=`<div class="card"><div class="sec-t" style="padding-top:0"><h3>${esc(s.t)}</h3>${s.tr&&S.set.tr?`<span class="tr">${esc(s.tr)}</span>`:''}</div>`+s.items.map(i=>`<div class="wrow"><div class="grow"><b>${esc(i.fr)}</b>${i.q===2?' <span class="pill doubt" title="Hébreu moins sûr">à vérifier</span>':''}<br>${trHtml(i.tr)}</div>${heHtml(i.he)}${spk(i.he)}</div>`).join('')+`</div>`});
   return h+`</div>`}
 
@@ -593,6 +605,7 @@ function rSettings(){
   const c=counts();
   return`<div class="top"><h1>Réglages</h1></div><div class="stack">
   <section class="card" aria-labelledby="g1"><h2 id="g1">Affichage</h2>
+  <fieldset class="switch theme-set"><legend>Apparence<br><span class="muted small">Le choix est appliqué tout de suite</span></legend><div class="seg" role="radiogroup">${[['auto','Suivre l’appareil'],['light','Clair'],['dark','Sombre']].map(x=>`<label class="segi"><input type="radio" name="s-theme" value="${x[0]}" ${(S.set.theme||'auto')===x[0]?'checked':''}><span>${x[1]}</span></label>`).join('')}</div></fieldset>
   <label class="switch"><span>Voyelles (nikoud)<br><span class="muted small">Les points sous les lettres</span></span><input type="checkbox" id="s-nik" ${S.set.nik?'checked':''}></label>
   <label class="switch"><span>Phonétique<br><span class="muted small">Prononciation en lettres latines</span></span><input type="checkbox" id="s-tr" ${S.set.tr?'checked':''}></label>
   <label class="switch"><span>Taille de l’hébreu<br><span class="muted small">Plus grand = voyelles plus lisibles</span></span><select id="s-size"><option value="s" ${S.set.size==='s'?'selected':''}>Petite</option><option value="m" ${S.set.size==='m'?'selected':''}>Normale</option><option value="l" ${S.set.size==='l'?'selected':''}>Grande</option><option value="xl" ${S.set.size==='xl'?'selected':''}>Très grande</option></select></label>
@@ -637,7 +650,7 @@ async function doReset(){
   const r=await ask({title:'Effacer ta progression ?',body:`<p>Seront supprimés, définitivement :</p><ul><li>${plural(c.mots,'mot vu','mots vus')} et leurs dates de révision</li><li>${plural(c.lecons,'leçon terminée','leçons terminées')} et ${plural(c.tests,'test réussi','tests réussis')}</li><li>ta série de ${plural(S.streak,'jour','jours')} et ton historique</li>${S.resume?'<li>la séance en pause</li>':''}</ul><p>Tes réglages d’affichage et d’audio sont conservés. <b>Pense à exporter une sauvegarde avant.</b></p>`,
     actions:[{v:'ok',l:'Effacer ma progression',danger:1,primary:1},{v:'no',l:'Annuler'}]});
   if(r!=='ok')return;const set=S.set;S=fresh();S.set=set;save();toast('Progression effacée.');go('#/')}
-const applySettings=()=>{document.documentElement.dataset.size=S.set.size||'m'};
+const applySettings=()=>{const r=document.documentElement;r.dataset.size=S.set.size||'m';const t=S.set.theme;if(t==='light'||t==='dark')r.dataset.theme=t;else r.removeAttribute('data-theme')};
 /* ========== CONVERSATION AVEC CLAUDE ========== */
 (async()=>{try{if(window.claude&&claude.use)SAMPLE=await claude.use('sample')}catch(e){}})();
 function lessonBrief(L){
@@ -776,6 +789,7 @@ document.addEventListener('input',e=>{if(e.target.id==='q'){memo.q=e.target.valu
 document.addEventListener('change',e=>{const t=e.target;
   if(t.id==='s-nik'){S.set.nik=t.checked;save()}
   if(t.id==='s-tr'){S.set.tr=t.checked;save()}
+  if(t.name==='s-theme'){S.set.theme=t.value;save();applySettings()}
   if(t.id==='s-size'){S.set.size=t.value;save();applySettings()}
   if(t.id==='s-rate'){S.set.rate=+t.value;save()}
   if(t.id==='s-voice'){S.set.voice=t.value;pickVoice();save();say('שָׁלוֹם, אֲנִי לוֹמֵד עִבְרִית.')}

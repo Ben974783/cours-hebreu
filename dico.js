@@ -92,7 +92,7 @@ function dicoDraw(){const el=document.getElementById('dres');if(el)el.innerHTML=
 function rDico(){
   const D=dicoBuild();
   const tab=(k,l)=>`<button class="tab" role="tab" aria-selected="${DQ.t===k}" data-dtab="${k}">${l}</button>`;
-  return`<div class="top"><h1>Dictionnaire</h1></div>
+  return`<div class="top"><h1>Vocabulaire</h1></div>${vocabTabs('dico')}
   <p class="muted lead">${D.verbs.length} verbes et ${D.nouns.length} noms et mots. Cherche en français ou en hébreu, avec ou sans voyelles. Une forme conjuguée retrouve aussi son verbe.</p>
   <div class="dsearch"><input id="dq" type="search" inputmode="search" enterkeyhint="search" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="Chercher : manger, אוכל, הלכתי…" aria-label="Chercher un mot en français ou en hébreu" value="${esc(DQ.q)}"></div>
   <div class="tabs" role="tablist" aria-label="Type de mot">${tab('all','Tout')}${tab('verbs','Verbes')}${tab('nouns','Noms et mots')}</div>
