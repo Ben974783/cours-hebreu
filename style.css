@@ -361,3 +361,52 @@ section.card h2{font-size:1.125rem;margin-bottom:var(--sp-2)}
 .page-top.solo{max-width:640px;margin-inline:auto}
 .pill.doubt{background:var(--apricot);color:var(--on-apricot);font-size:.6875rem;margin-left:6px}
 .note-gen{background:var(--soft);border-radius:12px;padding:var(--sp-3) var(--sp-4);font-size:.875rem;color:var(--fg)}
+/* ===== Lecteur PDF intégré ===== */
+#app[data-w="pdf"]{max-width:none;margin:0}
+body:has(#pdfv){padding:0;overflow:hidden}
+.pdfv{position:fixed;inset:0;z-index:40;display:flex;flex-direction:column;background:var(--bg);padding-left:env(safe-area-inset-left,0);padding-right:env(safe-area-inset-right,0)}
+.pdfbar{display:flex;align-items:center;gap:10px;padding:calc(8px + env(safe-area-inset-top,0px)) 12px 8px;background:var(--surface);border-bottom:1px solid var(--line)}
+.pdfbar h1{flex:1;min-width:0;font-size:1rem;font-weight:650;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;outline:none}
+.pdfbar .btn{min-height:var(--tap,44px);white-space:nowrap}
+.pdfbar .close{font-weight:700}
+.pdftools{display:flex;align-items:center;gap:6px;padding:6px 12px;background:var(--surface);border-bottom:1px solid var(--line);flex-wrap:wrap}
+.pdftools .btn{min-height:40px;min-width:40px;padding:6px 12px}
+.pdftools .zl{font-size:.875rem;min-width:56px;text-align:center;color:var(--muted)}
+.pdftools .grow{flex:1}
+.pdfscroll{flex:1;overflow:auto;-webkit-overflow-scrolling:touch;padding:12px 12px calc(24px + env(safe-area-inset-bottom,0px));touch-action:pan-x pan-y;background:#E5DED4;display:flex;flex-direction:column;align-items:flex-start}
+.pdfscroll .pg{background:#fff;margin:0 auto 12px;box-shadow:0 1px 4px rgba(32,36,67,.2);flex:none}
+.pdfmsg{margin:24px auto;max-width:420px}
+.pdftools{flex-wrap:nowrap;gap:4px;padding:6px 8px}.pdftools .btn{min-width:40px;padding:6px 9px;font-size:.9375rem}.pdftools .zl{min-width:44px}
+.pdfbar .safari .short{display:none}
+@media (max-width:520px){.pdfbar .safari .long{display:none}.pdfbar .safari .short{display:inline}}
+/* ===== Leçon en page de lecture continue ===== */
+#app[data-w="lesson"]{max-width:720px}
+.lesson-grid{display:block}
+.ltoc{position:sticky;top:0;z-index:5;background:var(--bg);padding:6px 0 8px;margin-bottom:var(--sp-3);border-bottom:1px solid var(--line)}
+.ltoc ol{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:6px}
+.ltoc a{display:inline-flex;align-items:center;min-height:40px;padding:6px 12px;border-radius:var(--r-ctl,14px);border:1px solid var(--line);background:var(--surface);text-decoration:none;color:var(--fg);font-weight:600;font-size:.9375rem}
+.ltoc a[aria-current]{background:var(--accent);color:var(--accent-fg);border-color:var(--accent)}
+.lsec{margin-bottom:var(--sp-6,28px);scroll-margin-top:72px}
+.lsec>.sec-t{display:flex;align-items:center;justify-content:space-between;gap:var(--sp-3,12px);flex-wrap:wrap;margin-bottom:10px}
+.lsec>.sec-t h2{font-size:1.25rem}
+.sec-act{display:flex;gap:8px;flex-wrap:wrap}.sec-act .btn{width:auto}
+.lsec .card.read+.card.read{margin-top:var(--sp-3,12px)}
+.dlg .d-line{align-items:flex-start}.dlg .sp{flex:none;width:4.5em;font-weight:650;font-size:.9375rem;color:var(--muted);padding-top:.35em}
+.dlg .fr{color:var(--muted);font-size:.9375rem;margin-top:2px}
+.vgrid{columns:1}
+.vcmp{display:grid;grid-template-columns:auto 1fr 1fr;gap:1px 10px;align-items:stretch}
+.vcmp>div{display:contents}.vcmp .vh span{font-size:.8125rem;font-weight:700;text-transform:uppercase;letter-spacing:.04em;padding:4px 0}
+.vcmp .vh .m,.vcmp .vh .f{padding-left:4px}
+.vcmp .vl{font-size:.8125rem;color:var(--muted);align-self:center;padding-right:4px}
+.vcmp .vc{display:flex;flex-direction:column;align-items:flex-start;gap:2px;padding:10px 8px;border-top:1px solid var(--line)}
+.vcmp .vc .he{font-size:calc(1.5em*var(--he-scale))}
+.vcmp .vc.m .he{color:var(--masc)}.vcmp .vc.f .he{color:var(--fem)}
+@media (max-width:359px){.vcmp{grid-template-columns:1fr}.vcmp .vh{display:none}.vcmp .vl{border-top:1px solid var(--line);padding-top:6px}}
+@media (min-width:700px){.vgrid{columns:2;column-gap:24px}.vgrid .wrow{break-inside:avoid}}
+@media (min-width:1100px){
+  #app[data-w="lesson"]{max-width:980px}
+  .lesson-grid{display:grid;grid-template-columns:190px minmax(0,1fr);gap:32px;align-items:start}
+  .ltoc-wrap{position:sticky;top:12px}.ltoc{position:static;border:0;padding:0;margin:0;background:transparent}.ltoc ol{flex-direction:column}.ltoc a{width:100%;border:0;background:transparent;border-left:3px solid transparent;border-radius:0}
+  .ltoc a[aria-current]{background:var(--soft);color:var(--fg);border-left-color:var(--accent)}
+  .lsec{scroll-margin-top:16px}}
+.lsec h2:focus{outline:none}

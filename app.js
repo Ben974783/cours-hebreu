@@ -317,12 +317,12 @@ function ask({title,body,actions}){return new Promise(res=>{
   const d=$('#dlg');d.innerHTML=`<form method="dialog" class="dlg-in"><h2 id="dlg-t">${esc(title)}</h2><div class="dlg-b">${body}</div><div class="dlg-a">${actions.map(a=>`<button class="btn ${a.primary?'':'ghost'} ${a.danger?'danger':''}" value="${a.v}">${esc(a.l)}</button>`).join('')}</div></form>`;
   d.setAttribute('aria-labelledby','dlg-t');d.onclose=()=>res(d.returnValue||'no');d.returnValue='';
   try{d.showModal()}catch(e){res('no')}})}
-const SECS=[['rule','Règle'],['dialog','Dialogue'],['words','Mots'],['verbs','Verbes'],['use','Pour te débrouiller']];
+const SECS=[['rule','Grammaire'],['dialog','Texte'],['words','Vocabulaire'],['verbs','Verbes'],['use','Phrases utiles'],['train','Entraînement']];
 const OBJ={l1:'dire qui je suis et où j’habite',l2:'désigner une chose (ceci, cela) et dire ce que je fais'};
 const TEST_PDF={1:3,2:6,4:13,8:25,12:47,13:49};  /* vérifié : au moins la moitié des phrases du test figurent dans ce PDF */
 const lessonById=id=>LESSONS.find(l=>l.id===id);
 const nextLesson=()=>LESSONS.find(l=>!S.done[l.id]);
-const lessonSecs=L=>SECS.filter(t=>t[0]==='rule'||t[0]==='use'||(t[0]==='dialog'&&L.dialogue.length)||(t[0]==='words'&&L.words.length)||(t[0]==='verbs'&&L.verbs.length));
+const lessonSecs=L=>SECS.filter(t=>t[0]==='rule'||t[0]==='use'||(t[0]==='dialog'&&L.dialogue.length)||(t[0]==='words'&&L.words.length)||(t[0]==='verbs'&&L.verbs.length)||t[0]==='train');
 const lessonStatus=id=>S.done[id]?'done':((S.prog[id]&&S.prog[id].seen&&S.prog[id].seen.length)||(S.resume&&S.resume.ctx&&S.resume.ctx.ref===id)?'doing':'todo');
 const STATUS_LBL={done:'Terminée',doing:'En cours',todo:'À faire'};
 const lessonInProgress=()=>LESSONS.find(l=>lessonStatus(l.id)==='doing');
@@ -331,7 +331,7 @@ const modDone=m=>m.lessons.every(l=>S.done[l]);
 const ICON={today:'<path d="M3 12 12 4l9 8"/><path d="M5 10v10h14V10"/>',course:'<path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M4 21V5"/>',vocab:'<path d="M4 6h16M4 12h16M4 18h10"/>',set:'<circle cx="12" cy="12" r="3"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M5.6 18.4l2.1-2.1M16.3 7.7l2.1-2.1"/>'};
 function renderNav(){const t=[['today','#/','Aujourd’hui'],['course','#/cours','Cours'],['vocab','#/vocab','Vocabulaire'],['set','#/reglages','Réglages']];
   $('#nav').innerHTML='<span class="brand" aria-hidden="true"><span class="he" lang="he">א</span>Hébreu au quotidien</span>'+t.map(x=>`<a href="${x[1]}" ${view&&view.tab===x[0]?'aria-current="page"':''}><svg viewBox="0 0 24 24" aria-hidden="true">${ICON[x[0]]}</svg><span>${x[2]}</span></a>`).join('');
-  $('#nav').hidden=!!Q}
+  $('#nav').hidden=!!Q||!!(view&&view.pdf)}
 
 /* ========== ROUTEUR (adresses #/… compatibles GitHub Pages et rechargement direct) ==========
  #/ · #/cours · #/cours/l5 · #/cours/l5/dialog · #/cours/l5/chat · #/vocab · #/vocab/mots · #/vocab/f/aeroport · #/reglages · #/quiz */
@@ -345,11 +345,12 @@ function route(){
   if(p[0]==='quiz'){
     if(!Q){Q=restoreResume();if(!Q){S.resume=null;history.replaceState(null,'','#/');return route()}}
     view={tab:'today'};$('#app').dataset.w='quiz';renderNav();return renderQ()}
+  if(p[0]==='pdf'){const n=+p[1];view={tab:'course',pdf:n};$('#app').dataset.w='pdf';renderNav();$('#app').innerHTML=rPdf(n);window.scrollTo(0,0);pdfMount(n);return}
   if(p[0]==='cours'){v={tab:'course'};
-    if(p[1]&&lessonById(p[1])){v.lesson=p[1];v.ltab=SECS.some(s=>s[0]===p[2])?p[2]:(p[2]==='chat'?null:(S.prog[p[1]]&&S.prog[p[1]].sec)||'rule');if(p[2]==='chat'){if(C&&C.id===p[1])v.chat=p[1];else{history.replaceState(null,'','#/cours/'+p[1])}}}}
+    if(p[1]&&lessonById(p[1])){v.lesson=p[1];v.ltab=SECS.some(s=>s[0]===p[2])?p[2]:(p[2]==='chat'?null:(S.prog[p[1]]&&S.prog[p[1]].sec)||'rule');v.lexp=SECS.some(s=>s[0]===p[2]);if(p[2]==='chat'){if(C&&C.id===p[1])v.chat=p[1];else{history.replaceState(null,'','#/cours/'+p[1])}}}}
   else if(p[0]==='vocab'){v={tab:'vocab'};if(p[1]==='f'&&FICHES.find(f=>f.id===p[2]))v.fiche=p[2];else if(p[1]==='mots'){v.sub='mots';if(q.get('f')){memo.filter=q.get('f');history.replaceState(null,'','#/vocab/mots')}}}
   else if(p[0]==='reglages')v={tab:'set'};
-  view=v;renderNav();$('#app').dataset.w=(v.lesson||v.fiche||v.chat)?'read':'wide';
+  view=v;renderNav();$('#app').dataset.w=v.lesson&&!v.chat?'lesson':(v.fiche||v.chat)?'read':'wide';
   if(v.tab==='today')html=rToday();
   else if(v.tab==='course')html=v.chat?rChat():v.lesson?rLesson(v.lesson,v.ltab||'rule'):rCourse();
   else if(v.tab==='vocab')html=v.fiche?rFiche(v.fiche):rVocab(v.sub);
@@ -359,7 +360,9 @@ function route(){
   if(v.tab==='course'&&!v.lesson&&retId){const e=document.querySelector(`[data-lid="${retId}"]`);if(e){const d=e.closest('details');if(d)d.open=true;e.scrollIntoView({block:'center'});e.focus({preventScroll:true})}retId=null}
   else{window.scrollTo(0,0);const t=$('#app h1');if(t){t.tabIndex=-1;t.focus({preventScroll:true})}}
   if(v.tab==='vocab'&&v.sub==='mots')drawWords();if(v.tab==='vocab'&&!v.sub&&!v.fiche)drawThemes();
-  if(v.tab==='set')refreshVoiceStatus()}
+  if(v.tab==='set')refreshVoiceStatus();
+  if(v.lesson&&!v.chat)lessonMount(v.lesson,v.ltab||'rule',v.lexp);
+  pdfRestore()}
 window.addEventListener('hashchange',()=>{if((location.hash||'#/')!==curHash)route()});
 
 /* ========== AUJOURD'HUI ========== */
@@ -378,7 +381,7 @@ function reviewCard(primary){
     <button class="btn ghost" data-act="free">S’entraîner quand même</button><p class="muted small">Entraînement libre : une bonne réponse ne change pas les dates de révision, une erreur remet le mot à revoir.</p></section>`}
 function lessonCard(L,label,primary,extra){
   const obj=OBJ[L.id]?'Tu apprends à '+OBJ[L.id]+'.':L.sub;
-  if(primary)return heroCard({eyebrow:extra||'Leçon suivante',title:'Leçon '+L.n+' · '+L.title,he:L.words[0]?L.words[0][0]:'',text:obj,btn:`<a class="btn" href="#/cours/${L.id}">${esc(label)}</a>`,extra:`<p class="meta">Règle, dialogue, mots, puis exercices.</p>`});
+  if(primary)return heroCard({eyebrow:extra||'Leçon suivante',title:'Leçon '+L.n+' · '+L.title,he:L.words[0]?L.words[0][0]:'',text:obj,btn:`<a class="btn" href="#/cours/${L.id}">${esc(label)}</a>`,extra:`<p class="meta">Grammaire, texte, vocabulaire, verbes, puis exercices.</p>`});
   return`<section class="card2 stack"><p class="eyebrow">${esc(extra||'Leçon suivante')}</p><h2>Leçon ${L.n} · ${esc(L.title)}</h2><p>${esc(obj)}</p><a class="btn ghost" href="#/cours/${L.id}">${esc(label)}</a></section>`}
 function progressBlock(kn){
   return`<section class="progress" aria-labelledby="prog-t"><h2 id="prog-t">Ma progression</h2><dl class="kpis"><div><dt>Série</dt><dd>${S.streak}<small>${S.streak>1?' jours':' jour'}</small></dd></div><div><dt>Mots vus</dt><dd>${kn}</dd></div><div><dt>Acquis</dt><dd>${mastered()}</dd></div></dl>
@@ -434,28 +437,45 @@ function rCourse(){
   const ks=Object.keys(PDFS).map(Number).sort((a,b)=>a-b);
   h+=`<details class="card mod" data-mod="pdf"><summary><span class="num">PDF</span><span class="grow"><b>Documents PDF originaux</b><br><span class="muted small">Les ${ks.length} leçons « Faux débutants », à lire telles quelles</span></span></summary><div class="list">`+ks.map(n=>{const L=LESSONS.find(x=>x.n===n);const tm=Object.keys(TEST_PDF).find(k=>TEST_PDF[k]===n);
     const tag=L?`<a class="small" href="#/cours/${L.id}">Leçon interactive ›</a>`:tm?`<a class="small" href="#/cours">Test du module ${tm} dans l’app</a>`:'<span class="small muted">PDF seul</span>';
-    return`<div class="item"><span class="num">${n}</span><span class="grow"><b>${esc(PDF_TITLES[n]||('Leçon '+n))}</b><br>${tag}</span><a class="pill" href="${PDFS[n]}" target="_blank" rel="noopener">Ouvrir le PDF</a></div>`}).join('')+`</div></details></div>`;
+    return`<div class="item"><span class="num">${n}</span><span class="grow"><b>${esc(PDF_TITLES[n]||('Leçon '+n))}</b><br>${tag}</span><a class="pill" href="#/pdf/${n}" data-pid="pdf${n}">Lire le PDF</a></div>`}).join('')+`</div></details></div>`;
   return h}
 
 function rLesson(id,tab){
-  const L=lessonById(id);const secs=lessonSecs(L);const idx=Math.max(0,secs.findIndex(t=>t[0]===tab));tab=secs[idx][0];
+  const L=lessonById(id);const secs=lessonSecs(L);if(!secs.some(t=>t[0]===tab))tab=secs[0][0];
   const pr=S.prog[id]=S.prog[id]||{sec:tab,seen:[],t:0};pr.sec=tab;if(!pr.seen.includes(tab))pr.seen.push(tab);pr.t=Date.now();save();
   const m=modOf(id);const obj=OBJ[id]?'Objectif : '+OBJ[id]+'.':'Au programme : '+L.sub;
+  const toc=`<nav class="ltoc" aria-label="Sommaire de la leçon"><ol>${secs.map(t=>`<li><a href="#/cours/${id}/${t[0]}" data-jump="${t[0]}" ${t[0]===tab?'aria-current="location"':''}>${t[1]}</a></li>`).join('')}</ol></nav>`;
+  const sec=(k,title,body,extra)=>`<section class="lsec" id="sec-${k}" data-sec="${k}" aria-labelledby="h-${k}"><div class="sec-t"><h2 id="h-${k}">${title}</h2>${extra||''}</div>${body}</section>`;
   let h=`<div class="top"><a class="back" href="#/cours" data-ret="${id}">‹ Cours</a><h1>Leçon ${L.n} · ${esc(L.title)}</h1></div>
   <p class="muted lesson-obj">${m?'Module '+m.n+' · '+esc(m.t)+'<br>':''}${esc(obj)}</p>
-  <nav class="steps-nav" aria-label="Parcours de la leçon : règle, exemples, mots, puis entraînement"><p class="step-now">Étape ${idx+1} sur ${secs.length} · <b>${secs[idx][1]}</b></p>
-  <div class="tabs" role="tablist" aria-label="Sections de la leçon">${secs.map((t,k)=>`<a class="tab" role="tab" href="#/cours/${id}/${t[0]}" aria-selected="${tab===t[0]}" ${tab===t[0]?'aria-current="step"':''}><span class="tn">${pr.seen.includes(t[0])&&tab!==t[0]?'✓':k+1}</span>${t[1]}</a>`).join('')}</div></nav><div class="card read" id="sec">`;
-  if(tab==='rule')h+=`<div class="prose">${L.rule.replace(/<p><b>À retenir/g,'<p class="retenir"><b>À retenir')}</div>`;
-  if(tab==='dialog')h+=L.dialogue.map(d=>`<div class="d-line">${d[0]?`<div class="sp">${esc(H(d[0]))}</div>`:''}<div class="grow">${heHtml(d[1])}${S.set.tr?`<div class="tr">${esc(d[2])}</div>`:''}<div class="fr">${esc(d[3])}</div></div>${spk(d[1])}</div>`).join('');
-  if(tab==='words')h+=L.words.map(w=>`<div class="wrow">${heHtml(w[0])}<div class="grow"><b>${esc(w[2])}</b><br>${trHtml(w[1])}</div>${spk(w[0])}</div>`).join('');
-  if(tab==='verbs')h+=L.verbs.map(v=>`<div class="sec-t"><h3>${heHtml(v.inf)}</h3><span class="muted">${esc(v.fr)} ${trHtml('· '+v.itr)}</span></div><table class="conj"><tbody>${v.f.map((f,k)=>`<tr><td class="small ${k%2?'f':'m'}">${VL[k]}</td><td>${heHtml(f[0])}</td><td>${trHtml(f[1])}</td><td>${spk(f[0])}</td></tr>`).join('')}</tbody></table>`).join('');
-  if(tab==='use')h+=`<p class="muted small" style="margin-bottom:6px">Des phrases que tu diras vraiment, construites avec la grammaire de la leçon.</p>`+L.phrases.map(p=>`<div class="d-line"><div class="grow">${heHtml(p[0])}${S.set.tr?`<div class="tr">${esc(p[1])}</div>`:''}<div class="fr">${esc(p[2])}</div></div>${spk(p[0])}</div>`).join('');
-  const nxt=secs[idx+1];
-  h+=`</div><div class="stack lesson-next">${nxt?`<a class="btn" href="#/cours/${id}/${nxt[0]}">Étape suivante : ${nxt[1]} ›</a><button class="btn ghost" data-act="practice" data-id="${id}">Passer directement à l’entraînement</button>`:`<button class="btn" data-act="practice" data-id="${id}">S’entraîner · leçon ${L.n}</button>`}</div>
-  <div class="card stack res-card"><h2>Ressources complémentaires</h2>
-  ${pdfUrl(L.n)?`<a class="btn ghost" href="${pdfUrl(L.n)}" target="_blank" rel="noopener">📄 Voir le PDF original (s’ouvre dans un nouvel onglet)</a>`:''}
-  ${SAMPLE?`<button class="btn ghost" data-act="chat" data-id="${id}">💬 Converser avec Claude</button><p class="muted small">Conversation écrite d’environ 6 échanges sur cette leçon.</p>`:`<p class="muted small">💬 La conversation avec Claude fonctionne seulement quand l’application est ouverte dans claude.ai.</p>`}</div>`;
-  return h}
+  <div class="lesson-grid"><div class="ltoc-wrap">${toc}</div><div class="lbody">`;
+  secs.forEach(t=>{const k=t[0];
+    if(k==='rule')h+=sec(k,'Grammaire',`<div class="prose card read">${L.rule.replace(/<p><b>À retenir/g,'<p class="retenir"><b>À retenir')}</div>`);
+    if(k==='dialog'){const all=L.dialogue.map(d=>d[1]).join(' ');
+      h+=sec(k,'Le texte',`<div class="card read dlg">${L.dialogue.map(d=>`<div class="d-line"><div class="sp">${d[0]?esc(H(d[0])):''}</div><div class="grow">${heHtml(d[1])}${S.set.tr?`<div class="tr">${esc(d[2])}</div>`:''}<div class="fr" ${S.set.fr?'':'hidden'}>${esc(d[3])}</div></div>${spk(d[1])}</div>`).join('')}</div>`,
+        `<div class="sec-act"><button class="btn ghost small" data-act="trad" aria-pressed="${!!S.set.fr}">${S.set.fr?'Masquer la traduction':'Voir la traduction'}</button><button class="btn ghost small" data-say="${esc(all)}" aria-label="Écouter tout le dialogue">🔊 Tout écouter</button></div>`)}
+    if(k==='words')h+=sec(k,'Vocabulaire',`<div class="card read vgrid">${L.words.map(w=>`<div class="wrow">${heHtml(w[0])}<div class="grow"><b>${esc(w[2])}</b><br>${trHtml(w[1])}</div>${spk(w[0])}</div>`).join('')}</div>`);
+    if(k==='verbs')h+=sec(k,'Verbes à retenir',L.verbs.map(v=>`<div class="card read verb"><div class="sec-t"><h3>${heHtml(v.inf)}</h3><span class="muted">${esc(v.fr)} ${trHtml('· '+v.itr)}</span></div>
+      <div class="vcmp" role="table" aria-label="Présent de ${esc(v.fr)}"><div class="vh" role="row"><span></span><span class="m" role="columnheader">Masculin</span><span class="f" role="columnheader">Féminin</span></div>
+      <div role="row"><span class="vl" role="rowheader">Singulier</span><span class="vc m" role="cell">${heHtml(v.f[0][0])}${trHtml(v.f[0][1])}${spk(v.f[0][0])}</span><span class="vc f" role="cell">${heHtml(v.f[1][0])}${trHtml(v.f[1][1])}${spk(v.f[1][0])}</span></div>
+      <div role="row"><span class="vl" role="rowheader">Pluriel</span><span class="vc m" role="cell">${heHtml(v.f[2][0])}${trHtml(v.f[2][1])}${spk(v.f[2][0])}</span><span class="vc f" role="cell">${heHtml(v.f[3][0])}${trHtml(v.f[3][1])}${spk(v.f[3][0])}</span></div></div></div>`).join(''));
+    if(k==='use')h+=sec(k,'Phrases utiles',`<p class="muted small">Des phrases que tu diras vraiment, construites avec la grammaire de la leçon.</p><div class="card read">`+L.phrases.map(p=>`<div class="d-line"><div class="grow">${heHtml(p[0])}${S.set.tr?`<div class="tr">${esc(p[1])}</div>`:''}<div class="fr">${esc(p[2])}</div></div>${spk(p[0])}</div>`).join('')+`</div>`);
+    if(k==='train')h+=sec(k,'Entraînement',`<div class="stack"><button class="btn" data-act="practice" data-id="${id}">S’entraîner · leçon ${L.n}</button><p class="muted small">Un quiz court réutilise les mots, les phrases et les verbes de cette leçon.</p></div>
+      <div class="card stack res-card"><h3>Ressources</h3>
+      ${pdfUrl(L.n)?`<a class="btn ghost" href="#/pdf/${L.n}" data-pid="lesson-pdf">📄 Consulter le PDF original</a><p class="muted small">Le PDF s’ouvre dans l’application ; « Fermer » te ramène ici, au même endroit.</p>`:''}
+      ${SAMPLE?`<button class="btn ghost" data-act="chat" data-id="${id}">💬 Converser avec Claude</button><p class="muted small">Conversation écrite d’environ 6 échanges sur cette leçon.</p>`:`<p class="muted small">💬 La conversation avec Claude fonctionne seulement quand l’application est ouverte dans claude.ai.</p>`}</div>`)});
+  return h+`</div></div>`}
+/* après affichage : arrivée à la bonne section, suivi de la lecture */
+let lessonObs=null;
+function lessonMount(id,tab,explicit){
+  if(lessonObs){lessonObs.disconnect();lessonObs=null}
+  const pr=S.prog[id];const sec=document.getElementById('sec-'+tab);
+  if(sec&&(explicit||tab!=='rule')){window.scrollTo(0,0);sec.scrollIntoView({block:'start'});const hh=sec.querySelector('h2');if(hh){hh.tabIndex=-1;hh.focus({preventScroll:true})}}
+  const secs=[...document.querySelectorAll('.lsec')];let tm=null;
+  lessonObs=new IntersectionObserver(es=>{let top=null;es.forEach(en=>{if(en.isIntersecting&&(!top||en.boundingClientRect.top<top.boundingClientRect.top))top=en});
+    if(!top)return;const k=top.target.dataset.sec;document.querySelectorAll('.ltoc a').forEach(a=>{if(a.dataset.jump===k)a.setAttribute('aria-current','location');else a.removeAttribute('aria-current')});
+    clearTimeout(tm);tm=setTimeout(()=>{if(!pr)return;pr.sec=k;if(!pr.seen.includes(k))pr.seen.push(k);pr.t=Date.now();save()},400)},{rootMargin:'-10% 0px -70% 0px'});
+  secs.forEach(s=>lessonObs.observe(s))}
 
 /* ========== VOCABULAIRE ========== */
 const memo={q:'',filter:'all',more:60};
@@ -648,6 +668,7 @@ function mClick(b){
 
 /* ========== ÉVÉNEMENTS ========== */
 document.addEventListener('click',async e=>{
+  const aj=e.target.closest('a[data-jump]');if(aj){e.preventDefault();const t=document.getElementById('sec-'+aj.dataset.jump);if(t){t.scrollIntoView({block:'start',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});const hh=t.querySelector('h2');if(hh){hh.tabIndex=-1;hh.focus({preventScroll:true})}const nh=aj.getAttribute('href');history.replaceState(null,'',nh);curHash=nh}return}
   const a0=e.target.closest('a[data-ret]');if(a0)retId=a0.dataset.ret;
   const b=e.target.closest('button,input[type=checkbox]');if(!b)return;
   if(b.dataset.say){say(b.dataset.say,b);return}
@@ -662,6 +683,8 @@ document.addEventListener('click',async e=>{
   if(b.dataset.m&&Q){mClick(b);return}
   const a=b.dataset.act;if(!a)return;
   switch(a){
+    case'trad':S.set.fr=!S.set.fr;save();document.querySelectorAll('.dlg .fr').forEach(x=>x.hidden=!S.set.fr);b.textContent=S.set.fr?'Masquer la traduction':'Voir la traduction';b.setAttribute('aria-pressed',String(!!S.set.fr));break;
+    case'pdfclose':pdfClose();break;case'pdfz':pdfZoom(+b.dataset.d);break;case'pdfp':pdfPage(+b.dataset.d);break;
     case'clear':if(Q&&!Q.locked){Q.sel=[];$('#ans').innerHTML='';document.querySelectorAll('#bank .chip').forEach(x=>x.hidden=false);$('#check').disabled=true}break;
     case'check':orderCheck();break;
     case'tcheck':typeCheck();break;
