@@ -63,7 +63,15 @@ function spoken(t){
     const vow={'\u05B0':'\u05B6','\u05B1':'\u05B6','\u05B2':'\u05B7','\u05B3':'\u05B8'}[v]||v;
     if(add&&cons!=='ה')return cons+vow+add;
     if(add)return cons+vow}
-  return strip(t).replace(/___/g,'…')}
+  return plene(String(t)).replace(/___/g,'…')}
+/* la voix du téléphone ignore le nikoud : on l'écrit en toutes lettres (ִ→י, ֹ/ֻ→ו) pour qu'elle lise גִּנָּה « guina » et non « Ghana » */
+function plene(t){
+  const withV=t.replace(/([א-ת])([\u05B0-\u05BC\u05C1\u05C2\u05C7]*)(?=([א-ת]?))/g,(m,l,mk,nx)=>{
+    if(l==='י'||l==='ו')return m;
+    if(/\u05B4/.test(mk)&&nx!=='י')return l+mk+'י';
+    if(/[\u05B9\u05BB]/.test(mk)&&nx!=='ו'&&nx!=='א')return l+mk+'ו';
+    return m});
+  return strip(withV)}
 function say(t,btn){try{
   const key=t;
   if(speakingKey===key&&btn){stopSay();return}
