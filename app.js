@@ -155,7 +155,7 @@ function mkQ(item){
   if(k==='order')return{t:'order',item,toks:shuffle(toks)};
   if(k==='he2fr'||k==='listen'){const d=distract(item,pool,'fr');return{t:k,item,opts:shuffle([item,...d]).map(x=>({txt:x.fr,ok:x.id===item.id}))}}
   const d=distract(item,pool,'he');return{t:'fr2he',item,opts:shuffle([item,...d]).map(x=>({txt:x.he,ok:x.id===item.id}))}}
-const normT=s=>strip(String(s)).replace(/[.,!?;:"“”'’״\-–—()…]/g,' ').replace(/[ךםןףץ]/g,c=>({'ך':'כ','ם':'מ','ן':'נ','ף':'פ','ץ':'צ'}[c])).replace(/\s+/g,' ').trim();
+const normT=s=>strip(String(s)).replace(/[\u200b-\u200f\u202a-\u202e\u2066-\u2069\ufeff\u00ad]/g,'').replace(/[\u05be\u05f3\u05f4]/g,m=>m==='\u05be'?' ':'').replace(/[.,!?;:"“”'’״\-–—()…]/g,' ').replace(/[ךםןףץ]/g,c=>({'ך':'כ','ם':'מ','ן':'נ','ף':'פ','ץ':'צ'}[c])).replace(/\s+/g,' ').trim();
 const mkType=item=>({t:'type',item,target:item.he,prompt:item.fr,label:'Écris en hébreu'});
 const mkTypeFill=f=>({t:'type',f,target:f.a,prompt:f.fr,sentence:f.s,label:/\s/.test(f.a)?'Écris seulement ce qui manque (pas la phrase entière)':'Écris seulement le mot qui manque'});
 function mixType(qs){let k=0;return qs.map(q=>{
@@ -276,7 +276,7 @@ function markChars(raw,flags){let k=0,o='';
     const bad=flags[k++]===false;o+=bad?`<mark class="bad">${esc(c)}</mark>`:esc(c)}
   return o}
 function diffAnswer(you,target){
-  const ut=String(you).trim().split(/\s+/).filter(Boolean),tt=String(target).trim().split(/\s+/).filter(Boolean);
+  const inv=/[\u200b-\u200f\u202a-\u202e\u2066-\u2069\ufeff]/g;you=String(you).replace(inv,'');const ut=String(you).trim().split(/\s+/).filter(Boolean),tt=String(target).trim().split(/\s+/).filter(Boolean);
   const nu=ut.map(normT),nt=tt.map(normT);
   const [fu,ft]=lcsFlags(nu,nt);
   nu.forEach((x,i)=>{if(!x)fu[i]=true});nt.forEach((x,i)=>{if(!x)ft[i]=true});
