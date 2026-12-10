@@ -368,7 +368,6 @@ function finishQ(){
   if(c.kind==='lesson'&&pct<70)h+=`<a class="btn" href="#/cours/${c.ref}">Relire la leçon</a><a class="btn ghost" href="#/">Retour à Aujourd’hui</a>`;
   else if(nd>0&&c.kind!=='review')h+=`<button class="btn" data-act="review">Réviser mes mots (${plural(Math.min(15,nd),'mot','mots')})</button><a class="btn ghost" href="#/">Retour à Aujourd’hui</a>`;
   else{const nl=nextLesson();h+=c.kind==='review'&&!nd?`<a class="btn" href="#/">Retour à Aujourd’hui</a>`:(nl&&c.kind==='lesson'?`<a class="btn" href="#/cours/${nl.id}">Leçon suivante : ${nl.n} · ${esc(nl.title)}</a><a class="btn ghost" href="#/">Retour à Aujourd’hui</a>`:`<a class="btn" href="#/">Retour à Aujourd’hui</a>`)}
-  if(c.kind==='lesson'&&pct>=70)h+=`<button class="btn ghost" data-act="chat" data-id="${c.ref}">💬 Vérifier à l’oral avec Claude</button>`;
   h+=`</div></div>`;
   $('#app').innerHTML=h;curHash='#/bilan';if(location.hash!=='#/bilan')history.replaceState(null,'','#/bilan');renderNav();window.scrollTo(0,0);
   const b=$('#bilan-h');if(b)b.focus({preventScroll:true});announce('Séance terminée. '+pct+' pour cent.')}
@@ -534,8 +533,7 @@ function rLesson(id,tab){
     if(k==='use')h+=sec(k,'Phrases utiles',`<p class="muted small">Des phrases que tu diras vraiment, construites avec la grammaire de la leçon.</p><div class="card read">`+L.phrases.map(p=>`<div class="d-line"><div class="grow">${heHtml(p[0])}${S.set.tr?`<div class="tr">${esc(p[1])}</div>`:''}<div class="fr">${esc(p[2])}</div></div>${spk(p[0])}</div>`).join('')+`</div>`);
     if(k==='train')h+=sec(k,'Entraînement',`<div class="stack"><button class="btn" data-act="practice" data-id="${id}">S’entraîner · leçon ${L.n}</button><p class="muted small">Un quiz court réutilise les mots, les phrases et les verbes de cette leçon.</p></div>
       <div class="card stack res-card"><h3>Ressources</h3>
-      ${pdfUrl(L.n)?`<a class="btn ghost" href="#/pdf/${L.n}" data-pid="lesson-pdf">📄 Consulter le PDF original</a><p class="muted small">Le PDF s’ouvre dans l’application ; « Fermer » te ramène ici, au même endroit.</p>`:''}
-      ${SAMPLE?`<button class="btn ghost" data-act="chat" data-id="${id}">💬 Converser avec Claude</button><p class="muted small">Conversation écrite d’environ 6 échanges sur cette leçon.</p>`:`<p class="muted small">💬 La conversation avec Claude fonctionne seulement quand l’application est ouverte dans claude.ai.</p>`}</div>`)});
+      ${pdfUrl(L.n)?`<a class="btn ghost" href="#/pdf/${L.n}" data-pid="lesson-pdf">📄 Consulter le PDF original</a><p class="muted small">Le PDF s’ouvre dans l’application ; « Fermer » te ramène ici, au même endroit.</p>`:''}</div>`)});
   return h+`</div></div>`}
 /* après affichage : arrivée à la bonne section, suivi de la lecture */
 let lessonObs=null;
@@ -662,7 +660,6 @@ async function doReset(){
   if(r!=='ok')return;const set=S.set;S=fresh();S.set=set;save();toast('Progression effacée.');go('#/')}
 const applySettings=()=>{const r=document.documentElement;r.dataset.size=S.set.size||'m';const t=S.set.theme;if(t==='light'||t==='dark')r.dataset.theme=t;else r.removeAttribute('data-theme')};
 /* ========== CONVERSATION AVEC CLAUDE ========== */
-(async()=>{try{if(window.claude&&claude.use)SAMPLE=await claude.use('sample')}catch(e){}})();
 function lessonBrief(L){
   const plain=L.rule.replace(/<[^>]+>/g,' ').replace(/\s+/g,' ').trim();
   const w=L.words.slice(0,30).map(x=>x[0]+' = '+x[2]).join(' ; ');
