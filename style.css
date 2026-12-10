@@ -529,3 +529,4 @@ details.note-gen p{margin:0 0 12px;font-size:.92rem}
 .dlg .sp{color:var(--on-apricot)}
 @media (max-width:699px){.ltoc ol{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;padding-bottom:4px}.ltoc ol::-webkit-scrollbar{display:none}.ltoc li{flex:none}.ltoc a{white-space:nowrap}}
 .fb-alt{margin:4px 0;font-size:.92em;color:var(--muted)}
+.fb-sent{display:flex;flex-direction:column;gap:2px;margin:6px 0}.fb-sent .he{font-size:1.15em}

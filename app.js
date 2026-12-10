@@ -227,7 +227,7 @@ function renderQ(){
   if(q.t==='he2fr'||q.t==='listen'||q.t==='fr2he'){
     const it=q.item;
     if(q.t==='he2fr')h+=`<div class="q-card">${rev}<div class="q-label">Que veut dire ce mot ?</div>${heHtml(it.he)}${trHtml(it.tr)}<div>${spk(it.he)}</div></div>`;
-    else if(q.t==='listen')h+=`<div class="q-card">${rev}<div class="q-label">Écoute, puis choisis le sens</div><div>${spk(it.he)}</div><div class="muted small">Si tu n’entends rien, lis les propositions : la réponse reste possible sans audio.</div></div>`;
+    else if(q.t==='listen')h+=`<div class="q-card">${rev}<div class="q-label">Écoute, puis choisis le sens</div><div>${spk(it.he)}</div><div><button class="btn ghost" data-act="noaudio">Je ne peux pas écouter</button></div></div>`;
     else h+=`<div class="q-card">${rev}<div class="q-label">Comment dit-on en hébreu ?</div><h2>${esc(it.fr)}</h2></div>`;
     h+=`<div class="opts" role="group" aria-label="Propositions">${q.opts.map((o,i)=>`<button class="opt ${q.t==='fr2he'?'he':''}" data-opt="${i}" ${q.t==='fr2he'?'lang="he" dir="rtl"':''}>${esc(q.t==='fr2he'?H(o.txt):o.txt)}</button>`).join('')}</div>`}
   if(q.t==='fill'){
@@ -315,10 +315,12 @@ function applyFb(q,live){
   const fr=q.f?q.f.fr:(it?it.fr:'');const tr=it?it.tr:'';
   const ex=expl(it);const nextLbl=(Q.i+1>=Q.qs.length&&!(Q.i+1===Q.mainN&&Q.redo.length))?'Voir le bilan':'Question suivante';
   const written=!ok&&fb.you&&(q.t==='order'||q.t==='type');
-  const df=written?diffAnswer(fb.you,he):null;
+  const nTok=x=>normT(x).split(' ').filter(Boolean).length;
+  const wordMode=!!q.f&&q.t==='type'&&written&&nTok(fb.you)<=nTok(q.f.a);
+  const df=written?diffAnswer(fb.you,wordMode?q.f.a:he):null;
   const you=written?`<p class="fb-you"><b>✗ Ta réponse</b><span class="he" lang="he" dir="rtl">${df.user}</span></p>`:'';
   $('#fb').innerHTML=`<div class="feedback ${ok?'ok':'ko'}"><p class="fb-h">${fb.alt?'✓ Réponse acceptable':ok?'✓ Bonne réponse':'✗ Pas tout à fait'}</p>${fb.alt?'<p class="fb-alt">Ta phrase est correcte en hébreu, mais ce n’est pas celle de l’exercice (« je suis de… » se dit avec <span class="he" lang="he" dir="rtl">מ</span>). Compare :</p>':''}${written&&df.fix.length?`<ul class="fb-fix">${df.fix.slice(0,4).map(x=>`<li>${x}</li>`).join('')}</ul>`:''}${you}
-    ${he?`<p class="fb-ans"><b>${fb.alt?'Phrase attendue':ok?'Réponse':'✓ Bonne réponse'}</b>${written?`<span class="he" lang="he" dir="rtl">${df.target}</span>`:heHtml(he)}</p>`:''}${fr?`<p class="fb-fr">${esc(fr)}</p>`:''}${tr&&S.set.tr?`<p class="tr">${esc(tr)}</p>`:''}
+    ${he?`<p class="fb-ans"><b>${fb.alt?'Phrase attendue':ok?'Réponse':wordMode?'✓ Mot attendu':'✓ Bonne réponse'}</b>${written?`<span class="he" lang="he" dir="rtl">${df.target}</span>`:heHtml(he)}</p>`:''}${wordMode?`<p class="fb-sent"><span class="muted small">Phrase complète</span><span class="he" lang="he" dir="rtl">${heHtml(he)}</span></p>`:''}${fr?`<p class="fb-fr">${esc(fr)}</p>`:''}${tr&&S.set.tr?`<p class="tr">${esc(tr)}</p>`:''}
     ${ex?`<details class="fb-ex"><summary>Voir l’explication</summary><p>${esc(ex)}</p></details>`:''}</div>`;
   $('#nx').innerHTML=`<div class="stick"><button class="btn" data-act="next" id="nextbtn">${nextLbl}</button></div>`;
   if(live){announce((ok?'Bonne réponse.':'Pas tout à fait. Bonne réponse : '+strip(correctText(q))+'.'));const nb=$('#nextbtn');if(nb)nb.focus({preventScroll:true});$('#fb').scrollIntoView({block:'nearest',behavior:'smooth'})}}
@@ -326,7 +328,7 @@ function answer(ok,q,extra){
   if(!Q||Q.locked)return;Q.locked=true;
   const first=!q.redone&&Q.i<Q.mainN;
   if(ok){Q.ok++;if(first)Q.first++}else{Q.ko++;
-    if(!q.redone&&Q.i<Q.mainN){const c=Object.assign({},q,{redone:true});if(c.t==='order')c.toks=shuffle(c.toks);Q.redo.push(c)}
+    if(!q.redone&&Q.i<Q.mainN){const c=Object.assign({},q,{redone:true});if(Q.noAudio&&c.t==='listen')c.t='he2fr';if(c.t==='order')c.toks=shuffle(c.toks);Q.redo.push(c)}
     if(q.item&&q.item.he&&!Q.errs.some(e=>e.he===q.item.he))Q.errs.push({he:q.item.he,fr:q.item.fr,tr:q.item.tr||'',id:q.item.id||null})}
   if(q.item&&q.item.id)touch(q.item.id,ok);
   Q.fb=Object.assign({i:Q.i,ok},extra||{});persist();applyFb(q,true);
@@ -776,6 +778,7 @@ document.addEventListener('click',async e=>{
     case'chatback':{if(C&&C.ctl)C.ctl.abort();const id=C&&C.id;C=null;go(id?'#/cours/'+id:'#/cours');break}
     case'csend':chatSend();break;
     case'next':nextQ();break;
+    case'noaudio':{if(!Q||Q.locked)break;Q.noAudio=true;Q.qs.forEach((q,i)=>{if(i>=Q.i&&q.t==='listen')q.t='he2fr'});Q.redo.forEach(q=>{if(q.t==='listen')q.t='he2fr'});persist();renderQ();toast('Les exercices d’écoute sont remplacés pour ce test');break}
     case'quit':{
       const r=await ask({title:'Quitter l’exercice ?',body:`<p><b>${esc(ctxLine())}</b> · ${esc(qPos(Q))}.</p><p><b>Mettre en pause :</b> tu reprends exactement ici depuis « Aujourd’hui ».</p><p><b>Abandonner :</b> la séance est supprimée${Q.ctx.kind==='lesson'?' et la leçon n’est pas validée':''}.</p><p class="muted small">Dans les deux cas, les réponses déjà données restent comptées pour la révision.</p>`,
         actions:[{v:'stay',l:'Rester',primary:1},{v:'pause',l:'Mettre en pause'},{v:'drop',l:'Abandonner la séance',danger:1}]});
