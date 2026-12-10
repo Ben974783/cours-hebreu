@@ -317,8 +317,8 @@ function applyFb(q,live){
   const written=!ok&&fb.you&&(q.t==='order'||q.t==='type');
   const df=written?diffAnswer(fb.you,he):null;
   const you=written?`<p class="fb-you"><b>✗ Ta réponse</b><span class="he" lang="he" dir="rtl">${df.user}</span></p>`:'';
-  $('#fb').innerHTML=`<div class="feedback ${ok?'ok':'ko'}"><p class="fb-h">${ok?'✓ Bonne réponse':'✗ Pas tout à fait'}</p>${written&&df.fix.length?`<ul class="fb-fix">${df.fix.slice(0,4).map(x=>`<li>${x}</li>`).join('')}</ul>`:''}${you}
-    ${he?`<p class="fb-ans"><b>${ok?'Réponse':'✓ Bonne réponse'}</b>${written?`<span class="he" lang="he" dir="rtl">${df.target}</span>`:heHtml(he)}</p>`:''}${fr?`<p class="fb-fr">${esc(fr)}</p>`:''}${tr&&S.set.tr?`<p class="tr">${esc(tr)}</p>`:''}
+  $('#fb').innerHTML=`<div class="feedback ${ok?'ok':'ko'}"><p class="fb-h">${fb.alt?'✓ Réponse acceptable':ok?'✓ Bonne réponse':'✗ Pas tout à fait'}</p>${fb.alt?'<p class="fb-alt">Ta phrase est correcte en hébreu, mais ce n’est pas celle de l’exercice (« je suis de… » se dit avec <span class="he" lang="he" dir="rtl">מ</span>). Compare :</p>':''}${written&&df.fix.length?`<ul class="fb-fix">${df.fix.slice(0,4).map(x=>`<li>${x}</li>`).join('')}</ul>`:''}${you}
+    ${he?`<p class="fb-ans"><b>${fb.alt?'Phrase attendue':ok?'Réponse':'✓ Bonne réponse'}</b>${written?`<span class="he" lang="he" dir="rtl">${df.target}</span>`:heHtml(he)}</p>`:''}${fr?`<p class="fb-fr">${esc(fr)}</p>`:''}${tr&&S.set.tr?`<p class="tr">${esc(tr)}</p>`:''}
     ${ex?`<details class="fb-ex"><summary>Voir l’explication</summary><p>${esc(ex)}</p></details>`:''}</div>`;
   $('#nx').innerHTML=`<div class="stick"><button class="btn" data-act="next" id="nextbtn">${nextLbl}</button></div>`;
   if(live){announce((ok?'Bonne réponse.':'Pas tout à fait. Bonne réponse : '+strip(correctText(q))+'.'));const nb=$('#nextbtn');if(nb)nb.focus({preventScroll:true});$('#fb').scrollIntoView({block:'nearest',behavior:'smooth'})}}
@@ -334,8 +334,16 @@ function answer(ok,q,extra){
 function orderCheck(){
   const q=Q.qs[Q.i];if(Q.locked)return;const got=Q.sel.map(i=>q.toks[i]);const want=q.item.he.split(' ');
   const ok=got.join(' ')===want.join(' ');answer(ok,q,{you:got.join(' ')})}
+/* variantes acceptées : « pronom + מ + lieu » (je suis de…) ↔ « pronom + גר ב + lieu » (j'habite à…) */
+function altsOf(target){const t=normT(target),o=[];
+  const G={'אני':['גר','גרה'],'אתה':['גר'],'את':['גרה'],'הוא':['גר'],'היא':['גרה'],'אנחנו':['גרים','גרות'],'אתמ':['גרים'],'אתנ':['גרות'],'המ':['גרים'],'הנ':['גרות']};
+  const P='אני|אתה|את|הוא|היא|אנחנו|אתמ|אתנ|המ|הנ';
+  const m=t.match(new RegExp(`(^| )(${P}) מ(\\S+)( |$)`));
+  if(m)for(const g of G[m[2]]){const place=m[3];o.push(normT(t.replace(m[0],`${m[1]}${m[2]} ${g} ב${place}${m[4]}`)))}
+  return o}
 function typeCheck(){const q=Q&&Q.qs[Q.i];const i=$('#tin');if(!q||Q.locked||!i||!i.value.trim())return;
-  const v=normT(i.value),ok=v===normT(q.target)||(!!q.f&&v===normT(q.f.s.replace('___',q.f.a)));answer(ok,q,{you:i.value})}
+  const v=normT(i.value),ok=v===normT(q.target)||(!!q.f&&v===normT(q.f.s.replace('___',q.f.a)));
+  const alt=!ok&&!q.f&&altsOf(q.target).includes(v);answer(ok||alt,q,{you:i.value,alt})}
 function nextQ(){if(!Q||!Q.fb||Q.fb.i!==Q.i)return;Q.i++;Q.fb=null;Q.locked=false;persist();renderQ()}
 
 function finishQ(){
