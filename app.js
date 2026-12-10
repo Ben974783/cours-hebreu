@@ -39,7 +39,8 @@ try{const r=localStorage.getItem(KEY);
   if(r){try{S=normalise(JSON.parse(r))}catch(e){storageCorrupt=true;try{localStorage.setItem(KEY+'-corrompu',r)}catch(_){}}}}
 catch(e){storageOK=false}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S));storageOK=true}catch(e){storageOK=false}}
-const H=s=>S.set.nik?s:strip(s);
+let DEBMODE=false;
+const H=s=>(S.set.nik||DEBMODE)?s:strip(s);
 const heHtml=(s,cls='')=>`<span class="he ${cls}" lang="he" dir="rtl">${esc(H(s))}</span>`;
 const trHtml=s=>S.set.tr&&s?`<span class="tr">${esc(s)}</span>`:'';
 function toast(m){const t=$('#toast');t.textContent=m;t.hidden=false;clearTimeout(toast.t);toast.t=setTimeout(()=>t.hidden=true,2600)}
@@ -145,6 +146,7 @@ LESSONS.forEach(L=>{
 });
 FICHES.forEach(F=>{F.itemIds=[];F.sections.forEach((s,si)=>s.items.forEach((it,i)=>{
   const id=F.id+'-'+si+'-'+i;const ph=it.he.split(' ').length>=3&&!/[–\/]/.test(it.he);reg(id,it.he,it.fr,it.tr,ph?'phrase':'word',F.id);if(it.q===2)ITEMS[id].doubt=1;F.itemIds.push(id)}))});
+debInit();
 /* ========== QUESTIONS ========== */
 function distract(item,pool,field,n=3){
   const seen=new Set([item[field]]);const out=[];
@@ -232,7 +234,10 @@ function renderQ(){
   const q=Q.qs[Q.i];if(!(Q.fb&&Q.fb.i===Q.i)){Q.fb=null;Q.locked=false}Q.sel=[];
   let h=qHeader()+'<div class="q-wrap">';
   const rev=q.rev?'<span class="pill">Mot à revoir d’une autre leçon</span>':'';
-  if(q.t==='he2fr'||q.t==='listen'||q.t==='fr2he'){
+  if(q.t==='lire'){
+    h+=`<div class="q-card">${rev}<div class="q-label">${esc(q.lab)}</div>${q.big?`<div class="he bigq" lang="he" dir="rtl">${esc(q.big)}</div>`:''}${q.say?`<div>${spk(q.say)}</div>`:''}</div>
+    <div class="opts" role="group" aria-label="Propositions">${q.opts.map((o,i)=>`<button class="opt ${q.optHe?'he':''}" data-opt="${i}" ${q.optHe?'lang="he" dir="rtl"':''}>${esc(o.txt)}</button>`).join('')}</div>`}
+  else if(q.t==='he2fr'||q.t==='listen'||q.t==='fr2he'){
     const it=q.item;
     if(q.t==='he2fr')h+=`<div class="q-card">${rev}<div class="q-label">Que veut dire ce mot ?</div>${heHtml(it.he)}${trHtml(it.tr)}<div>${spk(it.he)}</div></div>`;
     else if(q.t==='listen')h+=`<div class="q-card">${rev}<div class="q-label">Écoute, puis choisis le sens</div><div>${spk(it.he)}</div><div><button class="btn ghost" data-act="noaudio">Je ne peux pas écouter</button></div></div>`;
@@ -357,13 +362,15 @@ function typeCheck(){const q=Q&&Q.qs[Q.i];const i=$('#tin');if(!q||Q.locked||!i|
 function nextQ(){if(!Q||!Q.fb||Q.fb.i!==Q.i)return;Q.i++;Q.fb=null;Q.locked=false;persist();renderQ()}
 
 function finishQ(){
-  const q=Q;Q=null;S.resume=null;
+  const q=Q;Q=null;S.resume=null;DEBMODE=!!(q.ctx&&q.ctx.deb);
   const total=q.ok+q.ko;const pct=total?Math.round(100*q.ok/total):0;const c=q.ctx;
   const dup=S.hist.some(h=>h.sid===q.sid);
   let msg='',next='';
   if(!dup){
     if(c.kind==='lesson'){const L=LESSONS.find(l=>l.id===c.ref);
       if(pct>=70){S.done[c.ref]=1;seedItems(L.itemIds);msg='Leçon validée.'}else msg='Il faut au moins 70 % pour valider la leçon. Relis la règle, puis réessaie.'}
+    if(c.kind==='deb'){const L=debById(c.ref);if(pct>=70){S.done[c.ref]=1;seedItems(L.itemIds);msg='Leçon validée.'}else msg='Il faut au moins 70 % pour valider la leçon. Relis la leçon, puis réessaie.'}
+    if(c.kind==='debtest'){if(pct>=70){S.done['debtest'+c.ref]=1;msg='Test du module réussi.'}else msg='Test non validé (70 % requis). Relis les leçons du module, puis réessaie.'}
     if(c.kind==='test'){if(pct>=70){S.done['test'+c.ref]=1;msg='Test du module réussi.'}else msg='Test non validé (70 % requis). Relis les leçons du module, puis réessaie.'}
     recordSession({sid:q.sid,kind:c.kind,ref:c.ref,label:c.label,pct,ok:q.ok,ko:q.ko});save()}
   const errs=q.errs;const nd=due().length;
@@ -373,7 +380,11 @@ function finishQ(){
   ${c.kind==='lesson'&&pct>=70?`<p class="muted small">« Leçon validée » veut dire que tu as compris le contenu. Les mots, eux, reviennent en révision à J+1, J+3, J+7 puis J+21 : ils ne sont acquis qu’après plusieurs réussites.</p>`:''}
   ${errs.length?`<div class="card stack left"><h2>À retravailler (${errs.length})</h2><ul class="errs">${errs.map(e=>`<li><span class="he" lang="he" dir="rtl">${esc(H(e.he))}</span> <span>${esc(e.fr)}</span>${e.tr&&S.set.tr?` <span class="tr">${esc(e.tr)}</span>`:''}</li>`).join('')}</ul><p class="muted small">Ces mots reviennent dans ta prochaine révision.</p><a class="btn ghost" href="#/vocab/mots?f=due">Voir mes mots à revoir</a></div>`:`<p class="muted">Aucune erreur dans cette séance.</p>`}
   <div class="stack wide">`;
-  if(c.kind==='lesson'&&pct<70)h+=`<a class="btn" href="#/cours/${c.ref}">Relire la leçon</a><a class="btn ghost" href="#/">Retour à Aujourd’hui</a>`;
+  if(c.kind==='deb'||c.kind==='debtest'){const dl=c.kind==='deb'?debById(c.ref):null,dn=dl?DEB[DEB.indexOf(dl)+1]:null;
+    if(dl&&pct<70)h+=`<a class="btn" href="#/debutant/${dl.id}">Relire la leçon</a>`;
+    else if(dn)h+=`<a class="btn" href="#/debutant/${dn.id}">Leçon suivante : ${dn.n} · ${esc(dn.title)}</a>`;
+    h+=`<a class="btn ${dn&&pct>=70||dl&&pct<70?'ghost':''}" href="#/debutant">Retour au parcours Débutant</a>`}
+  else if(c.kind==='lesson'&&pct<70)h+=`<a class="btn" href="#/cours/${c.ref}">Relire la leçon</a><a class="btn ghost" href="#/">Retour à Aujourd’hui</a>`;
   else if(nd>0&&c.kind!=='review')h+=`<button class="btn" data-act="review">Réviser mes mots (${plural(Math.min(15,nd),'mot','mots')})</button><a class="btn ghost" href="#/">Retour à Aujourd’hui</a>`;
   else{const nl=nextLesson();h+=c.kind==='review'&&!nd?`<a class="btn" href="#/">Retour à Aujourd’hui</a>`:(nl&&c.kind==='lesson'?`<a class="btn" href="#/cours/${nl.id}">Leçon suivante : ${nl.n} · ${esc(nl.title)}</a><a class="btn ghost" href="#/">Retour à Aujourd’hui</a>`:`<a class="btn" href="#/">Retour à Aujourd’hui</a>`)}
   h+=`</div></div>`;
@@ -411,6 +422,7 @@ function parse(h){const [path,qs]=h.replace(/^#\/?/,'').split('?');const p=path.
 function go(h){if((location.hash||'#/')===h){route();return}location.hash=h;route()}
 function route(){
   const h=location.hash||'#/';curHash=h;const{p,q}=parse(h);
+  DEBMODE=p[0]==='debutant'||(p[0]==='quiz'&&!!(((Q||restoreResume())||{}).ctx||{}).deb);
   if(Q&&h!=='#/quiz'){pauseQuiz();toast('Exercice mis en pause : reprends-le depuis Aujourd’hui.')}
   let v={tab:'today'},html='';
   if(p[0]==='quiz'){
@@ -420,6 +432,7 @@ function route(){
   if(p[0]==='niveaux'){const sub=p[1]==='test'?'test':p[1]==='debutant'&&p[2]==='apercu'?'apercu':p[1]||'';
     view={tab:'course',lv:sub||'list'};$('#app').dataset.w=sub==='test'||sub==='apercu'?'read':'wide';renderNav();
     $('#app').innerHTML=sub==='test'?rTest():sub==='apercu'?rPreview():sub?rProgram(sub):rLevels();window.scrollTo(0,0);const t=$('#app h1');if(t){t.tabIndex=-1;t.focus({preventScroll:true})}return}
+  if(p[0]==='debutant'){const L=p[1]&&debById(p[1]);view={tab:'course',deb:p[1]||'list'};$('#app').dataset.w=L?'lesson':'wide';renderNav();$('#app').innerHTML=L?rDeb(p[1]):rDebutant();window.scrollTo(0,0);const t=$('#app h1');if(t){t.tabIndex=-1;t.focus({preventScroll:true})}return}
   if(p[0]==='dico'){const vk=p[1]==='v'&&p[2]?decodeURIComponent(p[2]):null;view={tab:'vocab',sub:'dico'};$('#app').dataset.w=vk?'read':'wide';renderNav();
     $('#app').innerHTML=vk?rDicoVerb(vk):rDico();window.scrollTo(0,0);const t=$('#app h1');if(t){t.tabIndex=-1;t.focus({preventScroll:true})}if(!vk)dicoMount();return}
   if(p[0]==='pdf'){const n=+p[1];view={tab:'course',pdf:n};$('#app').dataset.w='pdf';renderNav();$('#app').innerHTML=rPdf(n);window.scrollTo(0,0);pdfMount(n);return}
@@ -561,7 +574,7 @@ const nrm=s=>strip(String(s)).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,
 let SEARCH_IDX=null;
 const searchIdx=()=>SEARCH_IDX||(SEARCH_IDX=Object.keys(ITEMS).map(id=>{const it=ITEMS[id];return{id,k:nrm(it.fr)+' | '+nrm(it.he)+' | '+nrm(it.tr||'')}}));
 const matchQ=(k,q)=>{const t=nrm(q).split(' ').filter(Boolean);return t.every(x=>k.includes(x))};
-function srcLabel(it){const L=LESSONS.find(l=>l.id===it.src);if(L)return'Leçon '+L.n;const F=FICHES.find(f=>f.id===it.src);return F?F.title:''}
+function srcLabel(it){if(typeof DEB!=='undefined'){const D=DEB.find(l=>l.id===it.src);if(D)return'Débutant · leçon '+D.n}const L=LESSONS.find(l=>l.id===it.src);if(L)return'Leçon '+L.n;const F=FICHES.find(f=>f.id===it.src);return F?F.title:''}
 function itemRow(id){const it=ITEMS[id];const st=itemState(id);
   return`<div class="wrow"><div class="grow"><b>${esc(it.fr)}</b><br>${trHtml(it.tr)}<span class="muted small"> ${esc(srcLabel(it))}</span></div>${heHtml(it.he)}<span class="pill st-${st}">${STATE_LBL[st]}</span>${spk(it.he)}</div>`}
 function vocabTabs(sub){return`<div class="tabs" role="tablist" aria-label="Vocabulaire"><a class="tab" role="tab" href="#/vocab" aria-selected="${!sub}">Vie quotidienne</a><a class="tab" role="tab" href="#/vocab/mots" aria-selected="${sub==='mots'}">Mes mots</a><a class="tab" role="tab" href="#/dico" aria-selected="${sub==='dico'}">Dictionnaire</a><a class="tab" role="tab" href="#/vocab/pdf" aria-selected="${sub==='pdf'}">Documents PDF</a></div>`}
@@ -771,7 +784,7 @@ document.addEventListener('click',async e=>{
   if(b.dataset.back!==undefined&&Q&&!Q.locked){const i=+b.dataset.back;Q.sel=Q.sel.filter(x=>x!==i);b.remove();document.querySelector(`[data-tok="${i}"]`).hidden=false;$('#check').disabled=!Q.sel.length;return}
   if(b.dataset.m&&Q){mClick(b);return}
   const a=b.dataset.act;if(!a)return;
-  if(lvAct(a,b))return;
+  if(lvAct(a,b)||debAct(a,b))return;
   switch(a){
     case'trad':S.set.fr=!S.set.fr;save();document.querySelectorAll('.dlg .fr').forEach(x=>x.hidden=!S.set.fr);b.textContent=S.set.fr?'Masquer la traduction':'Voir la traduction';b.setAttribute('aria-pressed',String(!!S.set.fr));break;
     case'pdfclose':pdfClose();break;case'pdfz':pdfZoom(+b.dataset.d);break;case'pdfp':pdfPage(+b.dataset.d);break;

@@ -3,13 +3,12 @@
 
 /* ---------- Données : les cinq parcours ---------- */
 const LEVELS=[
- {id:'debutant',name:'Débutant',sub:'À partir de zéro',color:'#C26A1F',status:'soon',
+ {id:'debutant',name:'Débutant',sub:'À partir de zéro',color:'#C26A1F',status:'open',
   help:'Pour toi si tu ne connais pas encore les lettres : on apprend à lire, puis à dire quelques mots.',
   program:{pre:['Aucun : tu n’as pas besoin de connaître l’alphabet.'],
-   goals:['Reconnaître les lettres et leurs formes finales.','Comprendre le sens de lecture (de droite à gauche) et le rôle des voyelles.','Lire de premiers mots avec les voyelles.','Utiliser quelques expressions simples (saluer, se présenter en une phrase).'],
-   modules:[['Lire de droite à gauche','Le sens de lecture et les premières lettres.'],['Les voyelles','Les signes de voyelles les plus courants.'],['Lire ses premiers mots','Associer lettres et voyelles pour lire de petits mots.'],['Lettres à double son et lettres finales','Les formes qui changent en fin de mot.'],['Expressions simples','Saluer, se présenter, remercier.']],
-   ex:{q:'Quelle lettre se lit « m » ?',opts:['מ','ל','נ','ר'],he:true,a:0,why:'Le « mem » (מ) fait le son « m ». ל = « l », נ = « n », ר = « r ».'}},
-  preview:true},
+   goals:['Reconnaître les 22 lettres et leurs formes finales.','Lire de droite à gauche et lire les voyelles (nikoud).','Lire de premiers mots : politesse, famille, maison.','Comprendre une trentaine de mots de base.'],
+   modules:[['Les premiers sons','Sens de lecture, premières lettres et voyelles (3 leçons).'],['Toutes les lettres','Le reste de l’alphabet, avec des mots à lire (4 leçons).'],['Mes premiers mots','Politesse, famille, maison : lire et comprendre (3 leçons).']],
+   ex:{q:'Quelle lettre se lit « m » ?',opts:['מ','ל','נ','ר'],he:true,a:0,why:'Le « mem » (מ) fait le son « m ». ל = « l », נ = « n », ר = « r ».'}}},
  {id:'faux',name:'Faux débutant',sub:'Reprendre les bases, les appliquer',color:'#303D91',status:'open',
   help:'Pour toi si tu connais déjà les lettres : on reprend les bases et on les applique à des situations concrètes.',
   program:{pre:['Reconnaître les lettres et lire des mots avec les voyelles.'],
@@ -60,6 +59,7 @@ const isSkipped=id=>{const pl=placementOf();const m=modOfLesson(id);return !!(pl
 function lvStats(l){
   if(l.id==='faux'){const ms=fauxModules();const tests=MODULES.filter(m=>m.test).length;const done=LESSONS.filter(x=>S.done[x.id]).length;
     return{line:`${ms.length} modules · ${LESSONS.length} leçons · ${tests} tests`,done,total:LESSONS.length}}
+  if(l.id==='debutant'){return{line:`${DEB_MODULES.length} modules · ${DEB.length} leçons · ${DEB_MODULES.length} tests`,done:debDoneN(),total:DEB.length}}
   const n=l.program&&l.program.modules?l.program.modules.length:0;
   return{line:n?`Programme prévu : ${n} modules`:'Programme en préparation',done:0,total:0}}
 function exBlock(ex,id){const op=ex.opts.map((o,i)=>`<button class="opt" data-act="lvex" data-ex="${id}" data-i="${i}">${ex.he?`<span class="he" lang="he" dir="rtl">${esc(o)}</span>`:esc(o)}</button>`).join('');
@@ -70,11 +70,11 @@ function rLevels(){
   h+=`<section class="card2 find stack" aria-labelledby="find-t"><h2 id="find-t">Trouver mon niveau</h2><p>Un test facultatif de quelques minutes te propose un point de départ. Tu peux aussi choisir ton parcours directement.</p><a class="btn" href="#/niveaux/test">${pl?'Refaire le test':'Faire le test'}</a>
    ${pl?`<p class="muted small">Point de départ actuel : <b>Faux débutant · module ${pl.mod}</b>. Tes leçons, mots et révisions ne changent pas si tu refais le test.</p><button class="linkbtn" data-act="plclear">Retirer mon point de départ</button>`:''}</section>`;
   h+=`<div class="levels">`+LEVELS.map(l=>{const st=lvStats(l);const open=l.status==='open';
-    const act=open?(started?'Reprendre':'Commencer'):'À venir';
+    const act=open?((l.id==='debutant'?debDoneN():started)?'Reprendre':'Commencer'):'À venir';const go1=l.id==='debutant'?'#/debutant':'#/cours/faux';
     return`<article class="card lvl" style="--lv:${l.color}" aria-labelledby="lv-${l.id}"><div class="lvl-bar" aria-hidden="true"></div>
      <div class="lvl-body stack"><h2 id="lv-${l.id}">${esc(l.name)}</h2><p class="lvl-sub">${esc(l.sub)}</p><p>${esc(l.help)}</p>
      <p class="muted small">${esc(st.line)}</p>${open&&st.total?`<div class="bar sm" role="img" aria-label="${st.done} leçons terminées sur ${st.total}"><i style="width:${Math.round(100*st.done/st.total)}%"></i></div><p class="muted small">${st.done} leçon${st.done>1?'s':''} sur ${st.total}</p>`:''}
-     <div class="lvl-act">${open?`<a class="btn" href="#/cours/faux">${act}</a><a class="btn ghost" href="#/niveaux/faux">Voir le programme</a>`:`<span class="pill soon">À venir</span><a class="btn ghost" href="#/niveaux/${l.id}">Voir le programme</a>`}</div></div></article>`}).join('')+`</div>`;
+     <div class="lvl-act">${open?`<a class="btn" href="${go1}">${act}</a><a class="btn ghost" href="#/niveaux/${l.id}">Voir le programme</a>`:`<span class="pill soon">À venir</span><a class="btn ghost" href="#/niveaux/${l.id}">Voir le programme</a>`}</div></div></article>`}).join('')+`</div>`;
   h+=`<section class="stack" aria-labelledby="at-t"><h2 id="at-t">Ateliers</h2><p class="muted small">Des séances à thème, à côté des parcours. Contenus en préparation.</p><div class="levels">`+ATELIERS.map(a=>`<div class="card2 stack"><h3>${esc(a.t)}</h3><p class="muted small">Niveau conseillé : ${esc(a.lv)}</p><p>${esc(a.d)}</p><span class="pill soon">À venir</span></div>`).join('')+`</div></section></div>`;
   return h}
 function rProgram(id){
@@ -84,9 +84,9 @@ function rProgram(id){
    ${l.status==='soon'?`<p class="note-gen"><b>Programme en préparation.</b> Les contenus de ce niveau ne sont pas encore publiés ; ce programme est en attente de validation.</p>`:''}
    <section class="card stack"><h2>Prérequis</h2><ul class="plain">${p.pre.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></section>
    <section class="card stack"><h2>À la fin du parcours</h2><ul class="plain">${p.goals.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></section>
-   <section class="card stack"><h2>${p.modules?'Modules proposés':'Modules'}</h2><ol class="plain num">${mods.map(m=>`<li><b>${esc(m[0])}</b><br><span class="muted small">${esc(m[1])}</span></li>`).join('')}</ol></section>
+   <section class="card stack"><h2>${p.modules?'Modules proposés':'Modules'}</h2><ol class="plain steps">${mods.map(m=>`<li><b>${esc(m[0])}</b><br><span class="muted small">${esc(m[1])}</span></li>`).join('')}</ol></section>
    ${p.ex?exBlock(p.ex,l.id):''}
-   <div class="stack">${l.preview?`<a class="btn" href="#/niveaux/debutant/apercu">Aperçu de la première leçon</a>`:''}${l.status==='open'?`<a class="btn" href="#/cours/faux">Ouvrir les modules</a>`:''}<a class="btn ghost" href="#/niveaux/test">Trouver mon niveau</a></div></div>`;
+   <div class="stack">${l.status==='open'?`<a class="btn" href="${l.id==='debutant'?'#/debutant':'#/cours/faux'}">Ouvrir les modules</a>`:''}<a class="btn ghost" href="#/niveaux/test">Trouver mon niveau</a></div></div>`;
   return h}
 function rPreview(){
   const P=PREVIEW;
@@ -95,7 +95,7 @@ function rPreview(){
   <p class="note-gen"><b>Aperçu.</b> Cette leçon est en attente de validation (hébreu, phonétique et consignes). Elle n’est pas comptée dans ta progression.</p>
   <section class="card stack"><h2>Objectif</h2><p>${esc(P.goal).replace(/([֐-׿])/,'$1')}</p></section>
   <section class="card stack"><h2>À lire</h2><p class="muted small">En hébreu, on lit de droite à gauche. Commence par la lettre de droite.</p>${P.read.map(r=>`<div class="wrow">${hs(r[0])}<div class="grow"><b>${esc(r[2])}</b><br>${trHtml(r[1])}</div>${spk(r[0])}</div>`).join('')}</section>
-  <section class="card stack"><h2>Exemple expliqué : ${hs(P.ex1.he)}</h2><ol class="plain num">${P.ex1.steps.map(s=>`<li>${hs(s[0])} se lit « ${esc(s[1])} ». ${esc(s[2])}</li>`).join('')}</ol><p><b>On lit : « ${esc(P.ex1.read)} »</b> (une bougie).</p></section>
+  <section class="card stack"><h2>Exemple expliqué : ${hs(P.ex1.he)}</h2><ol class="plain steps">${P.ex1.steps.map(s=>`<li>${hs(s[0])} se lit « ${esc(s[1])} ». ${esc(s[2])}</li>`).join('')}</ol><p><b>On lit : « ${esc(P.ex1.read)} »</b> (une bougie).</p></section>
   <section class="card stack ex" id="ex-prev"><h2>Exercice corrigé</h2><p><b>${esc(P.quiz.q)}</b></p><div class="opts">${P.quiz.opts.map((o,i)=>`<button class="opt" data-act="prevex" data-i="${i}">${hs(o)}</button>`).join('')}</div><p class="exfb" role="status" aria-live="polite"></p></section>
   <a class="btn ghost" href="#/niveaux/debutant">Retour au programme</a></div>`}
 
@@ -177,7 +177,7 @@ function ptHtml(){
   const r=ptResult();PT.res=r;
   const lvl=r.level==='debutant'?levelById('debutant'):levelById('faux');
   let title,expl='',avail=true,mod=r.mod;
-  if(r.level==='debutant'){title='Débutant · À partir de zéro';expl='Les premières lettres et le sens de lecture demandent encore de la pratique. Le niveau Débutant est « À venir » : en attendant, le parcours disponible le plus proche est Faux débutant, module 1.';avail=false}
+  if(r.level==='debutant'){title='Débutant · À partir de zéro';expl='Les premières lettres et le sens de lecture demandent encore de la pratique : le niveau Débutant est fait pour toi. Il commence par les lettres et les sons, puis les premiers mots.';avail=false}
   else if(r.insufficient){title='Résultat incertain';expl='Trop peu de réponses exploitables pour recommander un niveau. Tu peux commencer au module 1 de Faux débutant, choisir un autre niveau ou refaire le test plus tard.'}
   else if(r.beyond){title='Faux débutant : compétences évaluées maîtrisées';expl='Tu réussis les questions de tous les modules évalués. Le niveau Intermédiaire est « À venir ». La banque de questions ne couvre pas encore assez ce niveau pour recommander un module : ce résultat se limite aux compétences évaluées. Le contenu disponible le plus proche est le module 13.'}
   else{title='Faux débutant · Module '+r.mod+' conseillé';
@@ -186,8 +186,8 @@ function ptHtml(){
   return`<div class="card read stack ptres"><p class="eyebrow">Résultat · niveau recommandé</p><h2 id="ptr-h" tabindex="-1">${esc(title)}</h2><p>${esc(expl)}</p>
    ${r.audioNote?`<p class="muted small">${esc(r.audioNote)}</p>`:''}
    <p class="muted small">Ce résultat est une suggestion, pas un jugement. ${r.skips?'Tu as passé '+r.skips+' question'+(r.skips>1?'s':'')+' : elles ne comptent pas.':''}</p>
-   <div class="stack"><button class="btn" data-act="ptaccept" data-m="${startMod}">${avail?'Commencer au module recommandé':'Commencer Faux débutant · module 1'}</button>
-   ${startMod>1?`<button class="btn ghost" data-act="ptreview" data-m="${startMod}">Revoir les modules précédents</button>`:''}
+   <div class="stack">${avail?`<button class="btn" data-act="ptaccept" data-m="${startMod}">Commencer au module recommandé</button>`:`<a class="btn" href="#/debutant">Commencer le niveau Débutant</a>`}
+   ${avail&&startMod>1?`<button class="btn ghost" data-act="ptreview" data-m="${startMod}">Revoir les modules précédents</button>`:''}
    ${!avail?`<a class="btn ghost" href="#/niveaux/debutant">Voir le programme Débutant</a>`:''}
    ${r.beyond?`<a class="btn ghost" href="#/niveaux/inter">Voir le programme Intermédiaire</a>`:''}
    <a class="btn ghost" href="#/niveaux">Choisir un autre niveau</a>${placementOf()?`<button class="linkbtn" data-act="ptkeep">Garder mon point de départ actuel</button>`:''}</div></div>`}

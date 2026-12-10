@@ -530,3 +530,13 @@ details.note-gen p{margin:0 0 12px;font-size:.92rem}
 @media (max-width:699px){.ltoc ol{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;padding-bottom:4px}.ltoc ol::-webkit-scrollbar{display:none}.ltoc li{flex:none}.ltoc a{white-space:nowrap}}
 .fb-alt{margin:4px 0;font-size:.92em;color:var(--muted)}
 .fb-sent{display:flex;flex-direction:column;gap:2px;margin:6px 0}.fb-sent .he{font-size:1.15em}
+/* Débutant : lettres, voyelles, mots à lire */
+.dletters{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.dlc{display:flex;flex-direction:column;align-items:center;gap:2px;text-align:center;border:1px solid var(--line);background:var(--surface);border-radius:16px;padding:12px 8px}
+.dlc .g{font-size:3rem;line-height:1.2}.dl-s{color:var(--accent-ink,var(--fg));font-weight:600}
+.dvow{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:10px}
+.dvc{display:flex;flex-direction:column;align-items:center;gap:4px;text-align:center;border:1px solid var(--line);background:var(--surface);border-radius:16px;padding:10px 8px}
+.he.big{font-size:2rem;line-height:1.3}.he.bigq{font-size:3.4rem;line-height:1.3;margin:6px 0}
+#debpage.hide-tr .tr{visibility:hidden}
+.dwords .wrow .he.big{min-width:5.5rem}
+.plain.steps{list-style:decimal;padding-left:1.5em}.plain.steps li{margin:6px 0}
