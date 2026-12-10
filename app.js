@@ -438,18 +438,18 @@ function route(){
   if(p[0]==='pdf'){const n=+p[1];view={tab:'course',pdf:n};$('#app').dataset.w='pdf';renderNav();$('#app').innerHTML=rPdf(n);window.scrollTo(0,0);pdfMount(n);return}
   if(p[0]==='cours'){v={tab:'course'};if(p[1]==='faux')v.faux=true;
     if(p[1]&&lessonById(p[1])){v.lesson=p[1];v.ltab=SECS.some(s=>s[0]===p[2])?p[2]:(p[2]==='chat'?null:(S.prog[p[1]]&&S.prog[p[1]].sec)||DEF_SEC);v.lexp=SECS.some(s=>s[0]===p[2]);if(p[2]==='chat'){if(C&&C.id===p[1])v.chat=p[1];else{history.replaceState(null,'','#/cours/'+p[1])}}}}
-  else if(p[0]==='vocab'){v={tab:'vocab'};if(p[1]==='f'&&FICHES.find(f=>f.id===p[2]))v.fiche=p[2];else if(p[1]==='pdf'){v.sub='pdf'}else if(p[1]==='mots'){v.sub='mots';if(q.get('f')){memo.filter=q.get('f');history.replaceState(null,'','#/vocab/mots')}}}
+  else if(p[0]==='vocab'){v={tab:'vocab'};if(p[1]==='t'&&themeById(p[2]))v.theme=p[2];else if(p[1]==='f'&&FICHES.find(f=>f.id===p[2]))v.fiche=p[2];else if(p[1]==='pdf'){v.sub='pdf'}else if(p[1]==='mots'){v.sub='mots';if(q.get('f')){memo.filter=q.get('f');history.replaceState(null,'','#/vocab/mots')}}}
   else if(p[0]==='reglages')v={tab:'set'};
-  view=v;renderNav();$('#app').dataset.w=v.lesson&&!v.chat?'lesson':(v.fiche||v.chat)?'read':'wide';
+  view=v;renderNav();$('#app').dataset.w=v.lesson&&!v.chat?'lesson':(v.fiche||v.theme||v.chat)?'read':'wide';
   if(v.tab==='today')html=rToday();
   else if(v.tab==='course')html=v.chat?rChat():v.lesson?rLesson(v.lesson,v.ltab||DEF_SEC):v.faux?rCourse():rLevels();
-  else if(v.tab==='vocab')html=v.fiche?rFiche(v.fiche):rVocab(v.sub);
+  else if(v.tab==='vocab')html=v.theme?rTheme(v.theme):v.fiche?rFiche(v.fiche):rVocab(v.sub);
   else html=rSettings();
   $('#app').innerHTML=html;
   if(v.chat){chatDraw()}
   if(v.tab==='course'&&!v.lesson&&retId){const e=document.querySelector(`[data-lid="${retId}"]`);if(e){const d=e.closest('details');if(d)d.open=true;e.scrollIntoView({block:'center'});e.focus({preventScroll:true})}retId=null}
   else{window.scrollTo(0,0);const t=$('#app h1');if(t){t.tabIndex=-1;t.focus({preventScroll:true})}}
-  if(v.tab==='vocab'&&v.sub==='mots')drawWords();if(v.tab==='vocab'&&!v.sub&&!v.fiche)drawThemes();
+  if(v.tab==='vocab'&&v.sub==='mots')drawWords();if(v.tab==='vocab'&&!v.sub&&!v.fiche&&!v.theme)drawThemes();
   if(v.tab==='set')refreshVoiceStatus();
   if(v.lesson&&!v.chat)lessonMount(v.lesson,v.ltab||DEF_SEC,v.lexp);
   pdfRestore()}
@@ -598,13 +598,9 @@ function drawWords(){const box=$('#wlist');if(!box)return;
   const shown=ids.slice(0,memo.more);
   box.innerHTML=shown.map(itemRow).join('')+(ids.length>shown.length?`<button class="btn ghost" data-act="more">Afficher plus (${ids.length-shown.length} restants)</button>`:'')+(memo.filter==='due'&&ids.length?`<button class="btn" style="margin-top:10px" data-act="review">Réviser mes mots</button>`:'')}
 function drawThemes(){const box=$('#tlist');if(!box)return;
-  if(memo.q.trim()){const idx=searchIdx();const ids=idx.filter(x=>matchQ(x.k,memo.q)).map(x=>x.id);
+  if(memo.q.trim()){const D=themesBuild().dups;const idx=searchIdx();const ids=idx.filter(x=>!D.has(x.id)&&matchQ(x.k,memo.q)).map(x=>x.id);
     box.innerHTML=ids.length?`<p class="muted small">${plural(ids.length,'résultat','résultats')}${ids.length>60?' · les 60 premiers':''}</p><div class="card">${ids.slice(0,60).map(itemRow).join('')}</div>`:noResult();return}
-  let h='';
-  vieGroups().forEach(g=>{if(!g.list.length)return;
-    h+=`<section class="vgroup${g.id==='specifique'?' spec':''}" aria-labelledby="vg-${g.id}"><h2 id="vg-${g.id}">${esc(g.t)}</h2><p class="muted small vg-u">${esc(g.u)}</p><div class="vlist">`+g.list.map(f=>{const n=f.itemIds.length;const k=f.itemIds.filter(known).length;
-      return`<a class="vrow" href="#/vocab/f/${f.id}"><span class="grow"><b>${esc(f.title)}</b><span class="muted small vr-u">${esc(vieUsage(f))}</span>${k?`<span class="muted small">${k}/${n} vus</span>`:''}</span><span class="chev" aria-hidden="true">›</span></a>`}).join('')+`</div></section>`});
-  if(CATS_SOON.length)h+=`<p class="muted small">Bientôt : ${CATS_SOON.join(' · ')}</p>`;box.innerHTML=h}
+  box.innerHTML=themesHome()}
 
 function rPdfLib(){
   return`<div class="stack"><div class="card stack"><h2>PDF complémentaires des fiches</h2>
@@ -616,8 +612,6 @@ function rFiche(id){
   let h=`<div class="top"><a class="back" href="#/vocab">‹ Vocabulaire</a><h1>${esc(F.title)}</h1></div>
   <div class="stack">${F.gen?`<details class="note-gen"><summary>À propos de cette fiche</summary><p>Fiche tirée du lexique « français / hébreu ». L’hébreu avec voyelles a été reconstitué à partir du français et de la transcription, puis recoupé avec le PDF. Les mots marqués « à vérifier » sont moins sûrs.</p></details>`:''}<div class="card stack"><h2>Réviser cette fiche</h2>
   <div class="opts two"><button class="btn" data-fmode="qcm" data-id="${id}">QCM</button><button class="btn" data-fmode="cards" data-id="${id}">Cartes</button><button class="btn" data-fmode="listen" data-id="${id}">Écoute</button><button class="btn" data-fmode="pairs" data-id="${id}">Paires</button></div></div>`;
-  const ess=[];F.sections.slice(0,3).forEach(sc=>sc.items.forEach(i=>{if(ess.length<6&&i.q!==2&&i.he.trim().split(/\s+/).length<=3&&i.fr.length<=26&&!/[(\/;]/.test(i.fr)&&i.he.length<=24)ess.push(i)}));
-  if(ess.length)h+=`<section class="card ess" aria-labelledby="ess-t"><div class="sec-t" style="padding-top:0"><h2 id="ess-t">L’essentiel</h2><span class="muted small">${ess.length} expressions courtes pour commencer</span></div>`+ess.map(i=>`<div class="wrow"><div class="grow"><b>${esc(i.fr)}</b><br>${trHtml(i.tr)}</div>${heHtml(i.he)}${spk(i.he)}</div>`).join('')+`</section><h2 class="vsub">Tout le vocabulaire</h2>`;
   F.sections.forEach(s=>{h+=`<div class="card"><div class="sec-t" style="padding-top:0"><h3>${esc(s.t)}</h3>${s.tr&&S.set.tr?`<span class="tr">${esc(s.tr)}</span>`:''}</div>`+s.items.map(i=>`<div class="wrow"><div class="grow"><b>${esc(i.fr)}</b>${i.q===2?' <span class="pill doubt" title="Hébreu moins sûr">à vérifier</span>':''}<br>${trHtml(i.tr)}</div>${heHtml(i.he)}${spk(i.he)}</div>`).join('')+`</div>`});
   return h+`</div>`}
 
@@ -751,10 +745,10 @@ function fMode(m,id){
   if(m==='pairs'){const w=shuffle(ids.filter(i=>ITEMS[i].kind==='word'&&ITEMS[i].he.split(' ').length<3)).map(i=>ITEMS[i]);const g=[];for(let k=0;k+4<=w.length&&g.length<4;k+=5)g.push(mkMatch(w.slice(k,k+5)));startQuiz(g.length?g:[mkMatch(shuffle(ids).slice(0,5).map(i=>ITEMS[i]))],ctx);return}
   if(m==='cards')cards(shuffle(ids),0,0,F)}
 function cards(list,i,ok,F){
-  const back=`<a class="back" href="#/vocab/f/${F.id}">‹ Quitter</a>`;
+  const back=`<a class="back" href="${F.back||'#/vocab/f/'+F.id}">‹ Quitter</a>`;
   if(i>=list.length){
-    recordSession({sid:'c'+Date.now(),kind:'fiche',ref:F.id,label:'Fiche « '+F.title+' » · Cartes',pct:Math.round(100*ok/list.length)});save();
-    $('#app').innerHTML=`<div class="res"><div class="q-label">Cartes terminées</div><h1 class="big" tabindex="-1" id="bilan-h">${ok}/${list.length}</h1><p>mots sus du premier coup</p><a class="btn" href="#/vocab/f/${F.id}">Retour à la fiche</a></div>`;$('#bilan-h').focus({preventScroll:true});return}
+    recordSession({sid:'c'+Date.now(),kind:F.back?'theme':'fiche',ref:F.id,label:(F.back?'':'Fiche « ')+F.title+(F.back?'':' »')+' · Cartes',pct:Math.round(100*ok/list.length)});save();
+    $('#app').innerHTML=`<div class="res"><div class="q-label">Cartes terminées</div><h1 class="big" tabindex="-1" id="bilan-h">${ok}/${list.length}</h1><p>mots sus du premier coup</p><a class="btn" href="${F.back||'#/vocab/f/'+F.id}">Retour</a></div>`;$('#bilan-h').focus({preventScroll:true});return}
   const it=ITEMS[list[i]];let side=0;
   const draw=()=>{$('#app').innerHTML=`<div class="top">${back}<div class="grow"><div class="q-ctx">Fiche « ${esc(F.title)} » · Cartes</div><div class="q-count" id="qcount" tabindex="-1">Carte ${i+1} sur ${list.length}</div></div></div><div class="bar"><i style="width:${Math.round(100*i/list.length)}%"></i></div><div class="q-wrap"><button class="q-card flip" id="flip" style="width:100%;color:inherit">${side?`<h2>${esc(it.fr)}</h2>${heHtml(it.he)}${trHtml(it.tr)}`:`${heHtml(it.he)}${trHtml(it.tr)}<span class="muted small">Touche pour voir la traduction</span>`}</button>${side?`<div class="row"><button class="btn ghost" id="no">À revoir</button><button class="btn" id="yes">Je savais</button></div>`:`<div>${spk(it.he)}</div>`}</div>`;
     $('#flip').onclick=()=>{side=1;draw();$(side?'#yes':'#flip').focus({preventScroll:true})};if(side){$('#yes').onclick=()=>{touch(it.id,true);cards(list,i+1,ok+1,F)};$('#no').onclick=()=>{touch(it.id,false);cards(list,i+1,ok,F)}}};
@@ -778,6 +772,7 @@ document.addEventListener('click',async e=>{
   if(b.dataset.kdel){kbDel();return}
   if(b.dataset.filter){memo.filter=b.dataset.filter;memo.more=60;document.querySelectorAll('[data-filter]').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));drawWords();return}
   if(b.dataset.fmode){fMode(b.dataset.fmode,b.dataset.id);return}
+  if(b.dataset.tmode){tMode(b.dataset.tmode,b.dataset.id);return}
   if(b.dataset.opt!==undefined&&Q){const q=Q.qs[Q.i];if(Q.locked)return;const idx=+b.dataset.opt;answer(q.opts[idx].ok,q,{chosen:idx});return}
   if(b.dataset.tok!==undefined&&Q){const q=Q.qs[Q.i];if(Q.locked)return;const i=+b.dataset.tok;Q.sel.push(i);b.hidden=true;
     const c=document.createElement('button');c.className='chip';c.lang='he';c.textContent=H(q.toks[i]);c.dataset.back=i;c.setAttribute('aria-label','Retirer '+H(q.toks[i]));$('#ans').appendChild(c);$('#check').disabled=false;return}
@@ -789,6 +784,7 @@ document.addEventListener('click',async e=>{
     case'trad':S.set.fr=!S.set.fr;save();document.querySelectorAll('.dlg .fr').forEach(x=>x.hidden=!S.set.fr);b.textContent=S.set.fr?'Masquer la traduction':'Voir la traduction';b.setAttribute('aria-pressed',String(!!S.set.fr));break;
     case'pdfclose':pdfClose();break;case'pdfz':pdfZoom(+b.dataset.d);break;case'pdfp':pdfPage(+b.dataset.d);break;
     case'clear':if(Q&&!Q.locked){Q.sel=[];$('#ans').innerHTML='';document.querySelectorAll('#bank .chip').forEach(x=>x.hidden=false);$('#check').disabled=true}break;
+    case'tsurprise':tMode(['qcm','pairs','qcm'][Math.floor(Math.random()*3)],'all');break;
     case'check':orderCheck();break;
     case'tcheck':typeCheck();break;
     case'kbtoggle':kbToggle();break;
@@ -800,8 +796,8 @@ document.addEventListener('click',async e=>{
     case'quit':{
       const r=await ask({title:'Quitter l’exercice ?',body:`<p><b>${esc(ctxLine())}</b> · ${esc(qPos(Q))}.</p><p><b>Mettre en pause :</b> tu reprends exactement ici depuis « Aujourd’hui ».</p><p><b>Abandonner :</b> la séance est supprimée${Q.ctx.kind==='lesson'?' et la leçon n’est pas validée':''}.</p><p class="muted small">Dans les deux cas, les réponses déjà données restent comptées pour la révision.</p>`,
         actions:[{v:'stay',l:'Rester',primary:1},{v:'pause',l:'Mettre en pause'},{v:'drop',l:'Abandonner la séance',danger:1}]});
-      if(r==='pause'){const c=Q.ctx;pauseQuiz();go(c.kind==='lesson'?'#/cours/'+c.ref:c.kind==='fiche'?'#/vocab/f/'+c.ref:'#/')}
-      else if(r==='drop'){const c=Q.ctx;Q=null;S.resume=null;save();go(c.kind==='lesson'?'#/cours/'+c.ref:c.kind==='fiche'?'#/vocab/f/'+c.ref:'#/')}
+      if(r==='pause'){const c=Q.ctx;pauseQuiz();go(c.kind==='lesson'?'#/cours/'+c.ref:c.kind==='fiche'?'#/vocab/f/'+c.ref:c.kind==='theme'&&c.ref!=='all'?'#/vocab/t/'+c.ref:'#/')}
+      else if(r==='drop'){const c=Q.ctx;Q=null;S.resume=null;save();go(c.kind==='lesson'?'#/cours/'+c.ref:c.kind==='fiche'?'#/vocab/f/'+c.ref:c.kind==='theme'&&c.ref!=='all'?'#/vocab/t/'+c.ref:'#/')}
       break}
     case'resumeq':resumeQuiz();break;
     case'drop':{const r=await ask({title:'Abandonner la séance en pause ?',body:`<p>La séance est supprimée. Les réponses déjà données restent comptées pour la révision.</p>`,actions:[{v:'no',l:'Garder',primary:1},{v:'ok',l:'Abandonner',danger:1}]});if(r==='ok'){S.resume=null;save();route()}break}
