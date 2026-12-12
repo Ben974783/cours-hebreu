@@ -19,7 +19,7 @@ const plural=(n,a,b)=>n+' '+(n>1?b:a);
  resume : séance de quiz en cours (ajouté : reprise de l'exercice)
  hist   : 40 dernières séances terminées (ajouté : bilan du jour)                            */
 const KEY='hebreu-quotidien-v1';
-const DEFAULT_SET={nik:true,tr:true,rate:0.8,size:'m',theme:'auto'};
+const DEFAULT_SET={nik:true,tr:true,rate:0.8,size:'m',theme:'auto',autoq:false};
 const fresh=()=>({items:{},done:{},streak:0,last:'',days:{},set:Object.assign({},DEFAULT_SET),prog:{},resume:null,hist:[],placement:null,ver:2});
 let S=fresh(),storageOK=true,storageCorrupt=false;
 function normalise(p){
@@ -352,7 +352,7 @@ function answer(ok,q,extra){
     if(q.item&&q.item.he&&!Q.errs.some(e=>e.he===q.item.he))Q.errs.push({he:q.item.he,fr:q.item.fr,tr:q.item.tr||'',id:q.item.id||null})}
   if(q.item&&q.item.id)touch(q.item.id,ok);
   Q.fb=Object.assign({i:Q.i,ok},extra||{});persist();applyFb(q,true);
-  const it=q.item;if(ok&&it&&it.he&&!q.f&&q.t!=='listen'&&voiceState==='ok')say(it.he)}
+  const it=q.item;if(S.set.autoq&&ok&&it&&it.he&&!q.f&&q.t!=='listen'&&voiceState==='ok')say(it.he)}
 function orderCheck(){
   const q=Q.qs[Q.i];if(Q.locked)return;const got=Q.sel.map(i=>q.toks[i]);const want=q.item.he.split(' ');
   const ok=got.join(' ')===want.join(' ');answer(ok,q,{you:got.join(' ')})}
@@ -682,6 +682,7 @@ function rSettings(){
   <div class="switch"><span>Aperçu</span><span>${heHtml('שָׁלוֹם, מָה שְׁלוֹמְךָ?')}</span></div></section>
   <section class="card" aria-labelledby="g2"><h2 id="g2">Audio</h2>
   <p class="small voice-st" id="voice-status" role="status">${esc(voiceStatusText())}</p>
+  <label class="switch"><span>Lire après une bonne réponse<br><span class="muted small">Dans les quiz, prononce le mot en hébreu. Désactivé par défaut ; « Écouter » reste disponible partout.</span></span><input type="checkbox" id="s-autoq" ${S.set.autoq?'checked':''}></label>
   <label class="switch"><span>Vitesse de la voix<br><span class="muted small">Plus lent = plus clair</span></span><select id="s-rate"><option value="0.6" ${S.set.rate==0.6?'selected':''}>Lent</option><option value="0.8" ${S.set.rate==0.8?'selected':''}>Normal</option><option value="1" ${S.set.rate==1?'selected':''}>Rapide</option></select></label>
   <label class="switch"><span>Voix</span><select id="s-voice">${heVoices.map(v=>`<option value="${esc(v.name)}" ${heVoice&&heVoice.name===v.name?'selected':''}>${esc(v.name)}</option>`).join('')||'<option>Voix par défaut</option>'}</select></label>
   <div class="switch"><span>Tester la voix</span><button class="spk wide" data-say="שָׁלוֹם, מָה שְׁלוֹמְךָ? אֲנִי לוֹמֵד עִבְרִית בְּתֵל אָבִיב." aria-pressed="false">${SPK}<span class="spk-t">Écouter</span></button></div>
@@ -862,6 +863,7 @@ document.addEventListener('input',e=>{if(e.target.id==='q'){memo.q=e.target.valu
 document.addEventListener('change',e=>{const t=e.target;
   if(t.id==='s-nik'){S.set.nik=t.checked;save()}
   if(t.id==='s-tr'){S.set.tr=t.checked;save()}
+  if(t.id==='s-autoq'){S.set.autoq=t.checked;save()}
   if(t.name==='s-theme'){S.set.theme=t.value;save();applySettings()}
   if(t.id==='s-size'){S.set.size=t.value;save();applySettings()}
   if(t.id==='s-rate'){S.set.rate=+t.value;save()}
