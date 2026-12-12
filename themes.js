@@ -94,7 +94,7 @@ ${ESSENTIAL[id]?`<section class="card stack ess" aria-labelledby="ess-t"><h2 id=
   T.blocks.forEach((b,bi)=>{h+=`<details class="card tblock" data-tb="${id}:${bi}" ${T.blocks.length===1?'open':''}><summary><b>${esc(b.title)}</b><span class="muted small"> · ${b.n} mots</span></summary><div class="tbody"></div></details>`});
   return h+`</section></div>`}
 function tRow(id){const it=ITEMS[id];const st=itemState(id);
-  return`<div class="wrow"><div class="grow"><b>${esc(it.fr)}</b><br>${trHtml(it.tr)}</div>${heHtml(it.he)}<span class="pill st-${st}">${STATE_LBL[st]}</span>${spk(it.he)}</div>`}
+  return`<div class="wrow"><div class="grow"><b>${esc(it.fr)}</b><br>${trHtml(it.tr)}</div>${heHtml(it.he)}${itemPills(id)}${spk(it.he)}</div>`}
 function themeFill(d){if(d.dataset.done)return;const [tid,bi]=d.dataset.tb.split(':');const T=themeById(tid);if(!T)return;const b=T.blocks[+bi];
   d.querySelector('.tbody').innerHTML=b.secs.map(s=>(b.secs.length>1&&s.t?`<h3 class="tsec">${esc(s.t)}</h3>`:'')+s.ids.map(tRow).join('')).join('');d.dataset.done='1'}
 document.addEventListener('toggle',e=>{const d=e.target;if(d&&d.matches&&d.matches('details[data-tb]')&&d.open)themeFill(d)},true);

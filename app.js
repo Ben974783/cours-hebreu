@@ -124,7 +124,11 @@ function dayLabel(ms){
   if(diff<=0)return'aujourd’hui';if(diff===1)return'demain';if(diff<7)return'dans '+diff+' jours';
   return'le '+new Date(ms).toLocaleDateString('fr-FR',{day:'numeric',month:'long'})}
 function itemState(id){const it=S.items[id];if(!it)return'new';if(it.d<=Date.now())return'due';return it.b>=3?'acquired':'learning'}
-const STATE_LBL={due:'À revoir',learning:'En cours',acquired:'Acquis',new:'Pas encore vu'};
+const STATE_LBL={due:'À revoir',learning:'En cours',acquired:'Consolidé',new:'Pas encore vu'};
+/* deux notions distinctes : le PALIER (en cours / consolidé) et l'ÉCHÉANCE (à revoir aujourd'hui) */
+const palier=id=>{const it=S.items[id];return it&&it.b>=3?'acquired':'learning'};
+const isDueItem=id=>{const it=S.items[id];return !!it&&it.d<=Date.now()};
+const itemPills=id=>`<span class="pill st-${palier(id)}">${STATE_LBL[palier(id)]}</span>${isDueItem(id)?'<span class="pill st-due">À revoir aujourd’hui</span>':''}`;
 
 /* objectif du jour : au moins une séance terminée aujourd'hui (leçon, test, révision, entraînement ou fiche) */
 const sessionsToday=()=>S.days[dayKey()]||0;
@@ -632,24 +636,25 @@ const searchIdx=()=>SEARCH_IDX||(SEARCH_IDX=Object.keys(ITEMS).map(id=>{const it
 const matchQ=(k,q)=>{const t=nrm(q).split(' ').filter(Boolean);return t.every(x=>k.includes(x))};
 function srcLabel(it){if(typeof INTER!=='undefined'){const I=interAll().find(l=>l.id===it.src);if(I)return interLvName(I)+' · leçon '+I.n}if(typeof DEB!=='undefined'){const D=DEB.find(l=>l.id===it.src);if(D)return'Débutant · leçon '+D.n}const L=LESSONS.find(l=>l.id===it.src);if(L)return'Leçon '+L.n;const F=FICHES.find(f=>f.id===it.src);return F?F.title:''}
 function itemRow(id){const it=ITEMS[id];const st=itemState(id);
-  return`<div class="wrow"><div class="grow"><b>${esc(it.fr)}</b><br>${trHtml(it.tr)}<span class="muted small"> ${esc(srcLabel(it))}</span></div>${heHtml(it.he)}<span class="pill st-${st}">${STATE_LBL[st]}</span>${spk(it.he)}</div>`}
+  return`<div class="wrow"><div class="grow"><b>${esc(it.fr)}</b><br>${trHtml(it.tr)}<span class="muted small"> ${esc(srcLabel(it))}</span></div>${heHtml(it.he)}${itemPills(id)}${spk(it.he)}</div>`}
 function vocabTabs(sub){return`<div class="tabs" role="tablist" aria-label="Vocabulaire"><a class="tab" role="tab" href="#/vocab" aria-selected="${!sub}">Vie quotidienne</a><a class="tab" role="tab" href="#/vocab/mots" aria-selected="${sub==='mots'}">Mes mots</a><a class="tab" role="tab" href="#/dico" aria-selected="${sub==='dico'}">Dictionnaire</a><a class="tab" role="tab" href="#/vocab/pdf" aria-selected="${sub==='pdf'}">Documents PDF</a></div>`}
 const searchBox=ph=>`<div class="search"><label class="sr-only" for="q">Rechercher</label><input id="q" type="search" inputmode="search" autocomplete="off" placeholder="${ph}" value="${esc(memo.q)}"></div>`;
 function rVocab(sub){
   let h=`<div class="top"><h1>Vocabulaire</h1></div>${vocabTabs(sub)}`;
   if(sub==='mots'){
-    const ids=knownIds();const c={due:0,learning:0,acquired:0};ids.forEach(i=>c[itemState(i)]++);
-    h+=`<div class="stack"><p class="muted">${ids.length?`${plural(ids.length,'mot vu','mots vus')} · ${c.due} à revoir · ${c.learning} en cours · ${c.acquired} acquis`:'Tu n’as pas encore vu de mots. Ils apparaîtront ici dès ta première leçon.'}</p>
+    const ids=knownIds();const c={due:ids.filter(isDueItem).length,learning:ids.filter(i=>palier(i)==='learning').length,acquired:ids.filter(i=>palier(i)==='acquired').length};
+    h+=`<div class="stack"><p class="muted">${ids.length?`${plural(ids.length,'mot vu','mots vus')} · ${c.due} à revoir aujourd’hui · ${c.learning} en cours · ${c.acquired} consolidés`:'Tu n’as pas encore vu de mots. Ils apparaîtront ici dès ta première leçon.'}</p>
+    <details class="help"><summary>Comprendre les statuts</summary><dl><dt>En cours / Consolidé</dt><dd>Le palier du mot : « Consolidé » après plusieurs réussites de suite à intervalles croissants.</dd><dt>À revoir aujourd’hui</dt><dd>L’échéance : le mot est prêt pour sa révision. Un mot consolidé peut donc être aussi « À revoir » ; il garde alors son palier.</dd></dl></details>
     ${searchBox('Chercher en français ou en hébreu (avec ou sans voyelles)')}
-    <div class="chips" role="group" aria-label="Filtrer par état">${[['all','Tous'],['due','À revoir'],['learning','En cours'],['acquired','Acquis']].map(f=>`<button class="fchip" data-filter="${f[0]}" aria-pressed="${memo.filter===f[0]}">${f[1]}</button>`).join('')}</div>
+    <div class="chips" role="group" aria-label="Filtrer par état">${[['all','Tous'],['due','À revoir'],['learning','En cours'],['acquired','Consolidés']].map(f=>`<button class="fchip" data-filter="${f[0]}" aria-pressed="${memo.filter===f[0]}">${f[1]}</button>`).join('')}</div>
     <div id="wlist" class="card" aria-live="polite"></div></div>`;return h}
   if(sub==='pdf')return h+rPdfLib();
   h+=`<div class="stack">${searchBox('Chercher un mot ou une expression')}<div id="tlist" class="stack"></div></div>`;return h}
 function noResult(){return`<div class="empty"><p><b>Aucun résultat pour « ${esc(memo.q)} ».</b></p><p class="muted small">Essaie avec moins de lettres, sans voyelles hébraïques, ou en français.</p><button class="btn ghost small" data-act="clearq">Effacer la recherche</button></div>`}
 function drawWords(){const box=$('#wlist');if(!box)return;
-  let ids=knownIds();if(memo.filter!=='all')ids=ids.filter(i=>itemState(i)===memo.filter);
+  let ids=knownIds();if(memo.filter!=='all')ids=ids.filter(i=>memo.filter==='due'?isDueItem(i):palier(i)===memo.filter);
   if(memo.q.trim()){const idx=searchIdx();const set=new Set(idx.filter(x=>matchQ(x.k,memo.q)).map(x=>x.id));ids=ids.filter(i=>set.has(i))}
-  const order={due:0,learning:1,acquired:2};ids.sort((a,b)=>order[itemState(a)]-order[itemState(b)]||(S.items[a].d-S.items[b].d));
+  ids.sort((a,b)=>(isDueItem(b)-isDueItem(a))||(S.items[a].d-S.items[b].d));
   if(!ids.length){box.innerHTML=memo.q.trim()?noResult():`<p class="muted">${memo.filter==='due'?'Aucun mot à revoir pour le moment. ✓':'Aucun mot dans cette catégorie.'}</p>`;return}
   const shown=ids.slice(0,memo.more);
   box.innerHTML=shown.map(itemRow).join('')+(ids.length>shown.length?`<button class="btn ghost" data-act="more">Afficher plus (${ids.length-shown.length} restants)</button>`:'')+(memo.filter==='due'&&ids.length?`<button class="btn" style="margin-top:10px" data-act="review">Réviser mes mots</button>`:'')}
