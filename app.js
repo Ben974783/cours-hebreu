@@ -383,10 +383,10 @@ function finishQ(){
   ${c.kind==='lesson'&&pct>=70?`<p class="muted small">« Leçon validée » veut dire que tu as compris le contenu. Les mots, eux, reviennent en révision à J+1, J+3, J+7 puis J+21 : ils ne sont acquis qu’après plusieurs réussites.</p>`:''}
   ${errs.length?`<div class="card stack left"><h2>À retravailler (${errs.length})</h2><ul class="errs">${errs.map(e=>`<li><span class="he" lang="he" dir="rtl">${esc(H(e.he))}</span> <span>${esc(e.fr)}</span>${e.tr&&S.set.tr?` <span class="tr">${esc(e.tr)}</span>`:''}</li>`).join('')}</ul><p class="muted small">Ces mots reviennent dans ta prochaine révision.</p><a class="btn ghost" href="#/vocab/mots?f=due">Voir mes mots à revoir</a></div>`:`<p class="muted">Aucune erreur dans cette séance.</p>`}
   <div class="stack wide">`;
-  if(c.kind==='int'){const il=interById(c.ref),inx=INTER[INTER.indexOf(il)+1];
-    if(pct<70)h+=`<a class="btn" href="#/inter/${il.id}">Relire la leçon</a>`;
-    else if(inx&&!inx.soon)h+=`<a class="btn" href="#/inter/${inx.id}">Leçon suivante : ${inx.n} · ${esc(inx.title)}</a>`;
-    h+=`<a class="btn ${pct>=70&&inx&&!inx.soon?'ghost':''}" href="#/inter">Retour au niveau Intermédiaire</a>`}
+  if(c.kind==='int'){const il=interById(c.ref),ia=interArr(il),inx=ia[ia.indexOf(il)+1],ir=interRoute(il);
+    if(pct<70)h+=`<a class="btn" href="#/${ir}/${il.id}">Relire la leçon</a>`;
+    else if(inx&&!inx.soon)h+=`<a class="btn" href="#/${ir}/${inx.id}">Leçon suivante : ${inx.n} · ${esc(inx.title)}</a>`;
+    h+=`<a class="btn ${pct>=70&&inx&&!inx.soon?'ghost':''}" href="#/${ir}">Retour au niveau ${interLvName(il)}</a>`}
   if(c.kind==='deb'||c.kind==='debtest'){const dl=c.kind==='deb'?debById(c.ref):null,dn=dl?DEB[DEB.indexOf(dl)+1]:null;
     if(dl&&pct<70)h+=`<a class="btn" href="#/debutant/${dl.id}">Relire la leçon</a>`;
     else if(dn)h+=`<a class="btn" href="#/debutant/${dn.id}">Leçon suivante : ${dn.n} · ${esc(dn.title)}</a>`;
@@ -439,7 +439,7 @@ function route(){
   if(p[0]==='niveaux'){const sub=p[1]==='test'?'test':p[1]==='debutant'&&p[2]==='apercu'?'apercu':p[1]||'';
     view={tab:'course',lv:sub||'list'};$('#app').dataset.w=sub==='test'||sub==='apercu'?'read':'wide';renderNav();
     $('#app').innerHTML=sub==='test'?rTest():sub==='apercu'?rPreview():sub?rProgram(sub):rLevels();window.scrollTo(0,0);const t=$('#app h1');if(t){t.tabIndex=-1;t.focus({preventScroll:true})}return}
-  if(p[0]==='inter'){const L=p[1]&&interById(p[1]);view={tab:'course',inter:p[1]||'list'};$('#app').dataset.w=L?'lesson':'wide';renderNav();$('#app').innerHTML=L?rIntLesson(p[1]):rInter();window.scrollTo(0,0);const t=$('#app h1');if(t){t.tabIndex=-1;t.focus({preventScroll:true})}return}
+  if(p[0]==='inter'||p[0]==='plus'){const pl=p[0]==='plus',L=p[1]&&interById(p[1]);view={tab:'course',inter:p[1]||'list'};$('#app').dataset.w=L?'lesson':'wide';renderNav();$('#app').innerHTML=L?rIntLesson(p[1]):rInter(pl);window.scrollTo(0,0);const t=$('#app h1');if(t){t.tabIndex=-1;t.focus({preventScroll:true})}return}
   if(p[0]==='debutant'){const L=p[1]&&debById(p[1]);view={tab:'course',deb:p[1]||'list'};$('#app').dataset.w=L?'lesson':'wide';renderNav();$('#app').innerHTML=L?rDeb(p[1]):rDebutant();window.scrollTo(0,0);const t=$('#app h1');if(t){t.tabIndex=-1;t.focus({preventScroll:true})}return}
   if(p[0]==='dico'){const vk=p[1]==='v'&&p[2]?decodeURIComponent(p[2]):null;view={tab:'vocab',sub:'dico'};$('#app').dataset.w=vk?'read':'wide';renderNav();
     $('#app').innerHTML=vk?rDicoVerb(vk):rDico();window.scrollTo(0,0);const t=$('#app h1');if(t){t.tabIndex=-1;t.focus({preventScroll:true})}if(!vk)dicoMount();return}
@@ -582,7 +582,7 @@ const nrm=s=>strip(String(s)).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,
 let SEARCH_IDX=null;
 const searchIdx=()=>SEARCH_IDX||(SEARCH_IDX=Object.keys(ITEMS).map(id=>{const it=ITEMS[id];return{id,k:nrm(it.fr)+' | '+nrm(it.he)+' | '+nrm(it.tr||'')}}));
 const matchQ=(k,q)=>{const t=nrm(q).split(' ').filter(Boolean);return t.every(x=>k.includes(x))};
-function srcLabel(it){if(typeof INTER!=='undefined'){const I=INTER.find(l=>l.id===it.src);if(I)return'Intermédiaire · leçon '+I.n}if(typeof DEB!=='undefined'){const D=DEB.find(l=>l.id===it.src);if(D)return'Débutant · leçon '+D.n}const L=LESSONS.find(l=>l.id===it.src);if(L)return'Leçon '+L.n;const F=FICHES.find(f=>f.id===it.src);return F?F.title:''}
+function srcLabel(it){if(typeof INTER!=='undefined'){const I=interAll().find(l=>l.id===it.src);if(I)return interLvName(I)+' · leçon '+I.n}if(typeof DEB!=='undefined'){const D=DEB.find(l=>l.id===it.src);if(D)return'Débutant · leçon '+D.n}const L=LESSONS.find(l=>l.id===it.src);if(L)return'Leçon '+L.n;const F=FICHES.find(f=>f.id===it.src);return F?F.title:''}
 function itemRow(id){const it=ITEMS[id];const st=itemState(id);
   return`<div class="wrow"><div class="grow"><b>${esc(it.fr)}</b><br>${trHtml(it.tr)}<span class="muted small"> ${esc(srcLabel(it))}</span></div>${heHtml(it.he)}<span class="pill st-${st}">${STATE_LBL[st]}</span>${spk(it.he)}</div>`}
 function vocabTabs(sub){return`<div class="tabs" role="tablist" aria-label="Vocabulaire"><a class="tab" role="tab" href="#/vocab" aria-selected="${!sub}">Vie quotidienne</a><a class="tab" role="tab" href="#/vocab/mots" aria-selected="${sub==='mots'}">Mes mots</a><a class="tab" role="tab" href="#/dico" aria-selected="${sub==='dico'}">Dictionnaire</a><a class="tab" role="tab" href="#/vocab/pdf" aria-selected="${sub==='pdf'}">Documents PDF</a></div>`}

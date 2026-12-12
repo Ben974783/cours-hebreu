@@ -20,7 +20,7 @@ const LEVELS=[
    goals:['Lire des textes et des dialogues de quelques lignes, avec voyelles.','Conjuguer des verbes courants au présent et au passé.','Utiliser les prépositions déclinées (אֵלַיי, אֵלֶיךָ…) et le participe passé.','Reconnaître les racines pour comprendre un mot nouveau.'],
    modules:[['Leçons 1 à 5','À l’hôtel, il s’en moque, vers toi / vers moi, rendez-vous, les racines. Disponibles.'],['Leçons 6 à 10','Le passé : être, avoir, se souvenir, meubler, révision. Disponibles.'],['Leçons 11 à 15','Meubler, chez moi, New York, sur toi, baisser le prix. Disponibles.'],['Leçons 16 à 20','En préparation.'],['Leçons 21 à 25','En préparation.'],['Leçons 26 à 30','En préparation.'],['Leçons 31 à 35','En préparation.'],['Leçons 36 à 40','En préparation.'],['Leçons 41 à 45','En préparation.'],['Leçons 46 à 50','En préparation.']],
    ex:{q:'Complète : אֲנִי מִיָּד חוֹזֶרֶת ___.',opts:['אֵלַיִךְ','אֵלָיו','אֵלֵינוּ','אֵלֶיהָ'],he:true,a:0,why:'Je reviens vers toi (féminin) : « אֵלַיִךְ ». אֵלָיו = vers lui, אֵלֵינוּ = vers nous, אֵלֶיהָ = vers elle.'}}},
- {id:'interplus',name:'Intermédiaire plus',sub:'Projets, futur, choix',color:'#6B4A9A',status:'soon',
+ {id:'interplus',name:'Intermédiaire plus',sub:'Textes plus longs, futur, vie quotidienne',color:'#6B4A9A',status:'open',
   help:'Pour parler de tes projets, travailler le futur, expliquer tes choix et suivre des conversations plus développées.',
   program:{pre:['Avoir terminé le niveau Intermédiaire.','Être à l’aise avec le présent et le passé.'],
    goals:['Parler de ses projets au futur.','Expliquer ses choix (parce que, mais, pour que).','Comprendre des conversations plus développées.'],
@@ -60,6 +60,7 @@ function lvStats(l){
   if(l.id==='faux'){const ms=fauxModules();const tests=MODULES.filter(m=>m.test).length;const done=LESSONS.filter(x=>S.done[x.id]).length;
     return{line:`${ms.length} modules · ${LESSONS.length} leçons · ${tests} tests`,done,total:LESSONS.length}}
   if(l.id==='inter'){const r=interReady();return{line:`10 modules · ${r.length} leçons disponibles sur 50`,done:interDoneN(),total:r.length}}
+  if(l.id==='interplus'){const r=interReady(INTERP);return{line:`10 modules · ${r.length} leçons disponibles sur 50`,done:interDoneN(INTERP),total:r.length}}
   if(l.id==='debutant'){return{line:`${DEB_MODULES.length} modules · ${DEB.length} leçons · ${DEB_MODULES.length} tests`,done:debDoneN(),total:DEB.length}}
   const n=l.program&&l.program.modules?l.program.modules.length:0;
   return{line:n?`Programme prévu : ${n} modules`:'Programme en préparation',done:0,total:0}}
@@ -71,7 +72,7 @@ function rLevels(){
   h+=`<section class="card2 find stack" aria-labelledby="find-t"><h2 id="find-t">Trouver mon niveau</h2><p>Un test facultatif de quelques minutes te propose un point de départ. Tu peux aussi choisir ton parcours directement.</p><a class="btn" href="#/niveaux/test">${pl?'Refaire le test':'Faire le test'}</a>
    ${pl?`<p class="muted small">Point de départ actuel : <b>Faux débutant · module ${pl.mod}</b>. Tes leçons, mots et révisions ne changent pas si tu refais le test.</p><button class="linkbtn" data-act="plclear">Retirer mon point de départ</button>`:''}</section>`;
   h+=`<div class="levels">`+LEVELS.map(l=>{const st=lvStats(l);const open=l.status==='open';
-    const act=open?((l.id==='debutant'?debDoneN():l.id==='inter'?interDoneN():started)?'Reprendre':'Commencer'):'À venir';const go1=l.id==='debutant'?'#/debutant':l.id==='inter'?'#/inter':'#/cours/faux';
+    const act=open?((l.id==='debutant'?debDoneN():l.id==='inter'?interDoneN():l.id==='interplus'?interDoneN(INTERP):started)?'Reprendre':'Commencer'):'À venir';const go1=l.id==='debutant'?'#/debutant':l.id==='inter'?'#/inter':l.id==='interplus'?'#/plus':'#/cours/faux';
     return`<article class="card lvl" style="--lv:${l.color}" aria-labelledby="lv-${l.id}"><div class="lvl-bar" aria-hidden="true"></div>
      <div class="lvl-body stack"><h2 id="lv-${l.id}">${esc(l.name)}</h2><p class="lvl-sub">${esc(l.sub)}</p><p>${esc(l.help)}</p>
      <p class="muted small">${esc(st.line)}</p>${open&&st.total?`<div class="bar sm" role="img" aria-label="${st.done} leçons terminées sur ${st.total}"><i style="width:${Math.round(100*st.done/st.total)}%"></i></div><p class="muted small">${st.done} leçon${st.done>1?'s':''} sur ${st.total}</p>`:''}
@@ -87,7 +88,7 @@ function rProgram(id){
    <section class="card stack"><h2>À la fin du parcours</h2><ul class="plain">${p.goals.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></section>
    <section class="card stack"><h2>${p.modules?'Modules proposés':'Modules'}</h2><ol class="plain steps">${mods.map(m=>`<li><b>${esc(m[0])}</b><br><span class="muted small">${esc(m[1])}</span></li>`).join('')}</ol></section>
    ${p.ex?exBlock(p.ex,l.id):''}
-   <div class="stack">${l.status==='open'?`<a class="btn" href="${l.id==='debutant'?'#/debutant':l.id==='inter'?'#/inter':'#/cours/faux'}">Ouvrir les modules</a>`:''}<a class="btn ghost" href="#/niveaux/test">Trouver mon niveau</a></div></div>`;
+   <div class="stack">${l.status==='open'?`<a class="btn" href="${l.id==='debutant'?'#/debutant':l.id==='inter'?'#/inter':l.id==='interplus'?'#/plus':'#/cours/faux'}">Ouvrir les modules</a>`:''}<a class="btn ghost" href="#/niveaux/test">Trouver mon niveau</a></div></div>`;
   return h}
 function rPreview(){
   const P=PREVIEW;

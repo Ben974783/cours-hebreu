@@ -584,3 +584,8 @@ details.note-gen p{margin:0 0 12px;font-size:.92rem}
 #intpage.nocol .itx span[class^=cv-]{background:none;border-bottom:0;color:inherit;padding:0}
 .ileg{display:flex;flex-wrap:wrap;gap:6px}.ileg span{padding:2px 6px;color:#111}
 #itext .itx{margin:0 0 .6em;line-height:2}
+/* lignes de vocabulaire : le français ne doit jamais être écrasé lettre par lettre */
+.wrow:has(>.pill){flex-wrap:wrap;row-gap:6px}
+.wrow>.grow{flex:1 1 9rem;overflow-wrap:break-word;word-break:normal}
+.wrow:has(>.pill)>.he{max-width:none;flex:1 1 auto;min-width:6rem}
+@media (max-width:520px){.wrow:has(>.pill)>.grow{flex-basis:100%}.wrow:has(>.pill)>.he{text-align:right;margin-inline-start:0}}
