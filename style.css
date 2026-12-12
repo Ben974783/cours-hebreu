@@ -613,3 +613,23 @@ body:has(#app[data-w="quiz"]){padding:0}
  #app[data-w="quiz"] .feedback{padding:8px 12px}
  #app[data-w="quiz"] .fb-ex summary{min-height:40px}
 }
+
+/* ===== Leçon : « Dans cette leçon » (iPhone) ===== */
+.ltoc-m{display:none}
+.goal p{margin:0 0 8px}.goal p:last-child{margin:0}
+@media (max-width:699px){
+ .ltoc{display:none}
+ .ltoc-m{display:block;position:sticky;top:0;z-index:5;background:var(--bg);margin:0 0 var(--sp-3,12px);border-bottom:1px solid var(--line)}
+ .ltoc-m summary{display:flex;align-items:center;gap:10px;justify-content:space-between;min-height:48px;padding:6px 2px;cursor:pointer;list-style:none;font-weight:600}
+ .ltoc-m summary::-webkit-details-marker{display:none}
+ .ltoc-m summary::after{content:'▾';margin-inline-start:6px;color:var(--muted)}
+ .ltoc-m[open] summary::after{content:'▴'}
+ .ltm-c{margin-inline-start:auto;color:var(--accent);font-size:.9375rem}
+ .ltoc-m ol{list-style:none;margin:0;padding:0 0 8px;display:grid;gap:4px;max-height:60vh;overflow:auto}
+ .ltoc-m a{display:flex;align-items:center;min-height:44px;padding:6px 12px;border-radius:var(--r-ctl,14px);text-decoration:none;color:var(--fg);font-weight:600;background:var(--surface);border:1px solid var(--line)}
+ .ltoc-m a[aria-current]{background:var(--accent);color:var(--accent-fg);border-color:var(--accent)}
+ .lsec{scroll-margin-top:60px}
+}
+@media (min-width:700px){.ltoc-m{display:none}}
+@media (min-width:700px) and (max-width:1099px){.ltoc{display:block}}
+@media (max-width:1099px){.ltoc-wrap{display:contents}}

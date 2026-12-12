@@ -410,13 +410,13 @@ function ask({title,body,actions}){return new Promise(res=>{
   const d=$('#dlg');d.innerHTML=`<form method="dialog" class="dlg-in"><h2 id="dlg-t">${esc(title)}</h2><div class="dlg-b">${body}</div><div class="dlg-a">${actions.map(a=>`<button class="btn ${a.primary?'':'ghost'} ${a.danger?'danger':''}" value="${a.v}">${esc(a.l)}</button>`).join('')}</div></form>`;
   d.setAttribute('aria-labelledby','dlg-t');d.onclose=()=>res(d.returnValue||'no');d.returnValue='';
   try{d.showModal()}catch(e){res('no')}})}
-const SECS=[['words','Vocabulaire'],['verbs','Verbes'],['dialog','Texte'],['rule','Grammaire'],['use','Phrases utiles'],['train','Entraînement']];
-const DEF_SEC='words';
+const SECS=[['goal','Objectif'],['rule','Grammaire'],['dialog','Le texte'],['words','Vocabulaire'],['verbs','Verbes à retenir'],['use','Phrases utiles'],['train','S’entraîner'],['res','Ressources']];
+const DEF_SEC='goal';
 const OBJ={l1:'dire qui je suis et où j’habite',l2:'désigner une chose (ceci, cela) et dire ce que je fais'};
 const TEST_PDF={1:3,2:6,4:13,8:25,12:47,13:49};  /* vérifié : au moins la moitié des phrases du test figurent dans ce PDF */
 const lessonById=id=>LESSONS.find(l=>l.id===id);
 const nextLesson=()=>placementNext()||LESSONS.find(l=>!S.done[l.id]);
-const lessonSecs=L=>SECS.filter(t=>t[0]==='rule'||t[0]==='use'||(t[0]==='dialog'&&L.dialogue.length)||(t[0]==='words'&&L.words.length)||(t[0]==='verbs'&&L.verbs.length)||t[0]==='train');
+const lessonSecs=L=>SECS.filter(t=>t[0]==='goal'||t[0]==='res'||t[0]==='rule'||t[0]==='use'||(t[0]==='dialog'&&L.dialogue.length)||(t[0]==='words'&&L.words.length)||(t[0]==='verbs'&&L.verbs.length)||t[0]==='train');
 const lessonStatus=id=>S.done[id]?'done':((S.prog[id]&&S.prog[id].seen&&S.prog[id].seen.length)||(S.resume&&S.resume.ctx&&S.resume.ctx.ref===id)?'doing':isSkipped(id)?'skip':'todo');
 const STATUS_LBL={done:'Terminée',doing:'En cours',todo:'À faire',skip:'Passée après le test'};
 const lessonInProgress=()=>LESSONS.find(l=>lessonStatus(l.id)==='doing');
@@ -549,12 +549,16 @@ function rLesson(id,tab){
   const L=lessonById(id);const secs=lessonSecs(L);if(!secs.some(t=>t[0]===tab))tab=secs[0][0];
   const pr=S.prog[id]=S.prog[id]||{sec:tab,seen:[],t:0};pr.sec=tab;if(!pr.seen.includes(tab))pr.seen.push(tab);pr.t=Date.now();save();
   const m=modOf(id);const obj=OBJ[id]?'Objectif : '+OBJ[id]+'.':'Au programme : '+L.sub;
-  const toc=`<nav class="ltoc" aria-label="Sommaire de la leçon"><ol>${secs.map(t=>`<li><a href="#/cours/${id}/${t[0]}" data-jump="${t[0]}" ${t[0]===tab?'aria-current="location"':''}>${t[1]}</a></li>`).join('')}</ol></nav>`;
+  const lis=secs.map(t=>`<li><a href="#/cours/${id}/${t[0]}" data-jump="${t[0]}" ${t[0]===tab?'aria-current="location"':''}>${t[1]}</a></li>`).join('');
+  const curLbl=(secs.find(t=>t[0]===tab)||secs[0])[1];
+  const toc=`<nav class="ltoc" aria-label="Sommaire de la leçon"><ol>${lis}</ol></nav>
+  <details class="ltoc-m" id="ltocm"><summary><span class="ltm-l">Dans cette leçon</span><span class="ltm-c" id="ltmc">${curLbl}</span></summary><ol>${lis}</ol></details>`;
   const sec=(k,title,body,extra)=>`<section class="lsec" id="sec-${k}" data-sec="${k}" aria-labelledby="h-${k}"><div class="sec-t"><h2 id="h-${k}">${title}</h2>${extra||''}</div>${body}</section>`;
   let h=`<div class="top"><a class="back" href="#/cours/faux" data-ret="${id}">‹ Cours</a><h1>Leçon ${L.n} · ${esc(L.title)}</h1></div>
-  <p class="muted lesson-obj">${m?'Module '+m.n+' · '+esc(m.t)+'<br>':''}${esc(obj)}</p>
   <div class="lesson-grid"><div class="ltoc-wrap">${toc}</div><div class="lbody">`;
   secs.forEach(t=>{const k=t[0];
+    if(k==='goal'){const p1=(String(L.rule).match(/<p>([\s\S]*?)<\/p>/)||[])[1]||'';const short=p1.replace(/<[^>]+>/g,'').replace(/\s+/g,' ').trim();
+      h+=sec(k,'Objectif',`<div class="card read goal"><p class="lesson-obj">${m?'<span class="muted small">Module '+m.n+' · '+esc(m.t)+'</span><br>':''}<b>${esc(obj)}</b></p>${short?`<p>${esc(short)}</p>`:''}<p class="muted small">Au programme : ${esc(L.sub)}</p></div>`)}
     if(k==='rule')h+=sec(k,'Grammaire',`<div class="prose card read">${H(L.rule).replace(/<p><b>À retenir/g,'<p class="retenir"><b>À retenir')}</div>`);
     if(k==='dialog'){const all=L.dialogue.map(d=>d[1]).join(' ');
       h+=sec(k,'Le texte',`<div class="card read dlg">${L.dialogue.map(d=>`<div class="d-line"><div class="sp">${d[0]?esc(H(d[0])):''}</div><div class="grow">${heHtml(d[1])}${S.set.tr?`<div class="tr">${esc(d[2])}</div>`:''}<div class="fr" ${S.set.fr?'':'hidden'}>${esc(d[3])}</div></div>${spk(d[1])}</div>`).join('')}</div>`,
@@ -565,9 +569,9 @@ function rLesson(id,tab){
       <div role="row"><span class="vl" role="rowheader">Singulier</span><span class="vc m" role="cell">${heHtml(v.f[0][0])}${trHtml(v.f[0][1])}${spk(v.f[0][0])}</span><span class="vc f" role="cell">${heHtml(v.f[1][0])}${trHtml(v.f[1][1])}${spk(v.f[1][0])}</span></div>
       <div role="row"><span class="vl" role="rowheader">Pluriel</span><span class="vc m" role="cell">${heHtml(v.f[2][0])}${trHtml(v.f[2][1])}${spk(v.f[2][0])}</span><span class="vc f" role="cell">${heHtml(v.f[3][0])}${trHtml(v.f[3][1])}${spk(v.f[3][0])}</span></div></div>${dicoLink(v)}</div>`).join(''));
     if(k==='use')h+=sec(k,'Phrases utiles',`<p class="muted small">Des phrases que tu diras vraiment, construites avec la grammaire de la leçon.</p><div class="card read">`+L.phrases.map(p=>`<div class="d-line"><div class="grow">${heHtml(p[0])}${S.set.tr?`<div class="tr">${esc(p[1])}</div>`:''}<div class="fr">${esc(p[2])}</div></div>${spk(p[0])}</div>`).join('')+`</div>`);
-    if(k==='train')h+=sec(k,'Entraînement',`<div class="stack"><button class="btn" data-act="practice" data-id="${id}">S’entraîner · leçon ${L.n}</button><p class="muted small">Un quiz court réutilise les mots, les phrases et les verbes de cette leçon.</p></div>
-      <div class="card stack res-card"><h3>Ressources</h3>
-      ${pdfUrl(L.n)?`<a class="btn ghost" href="#/pdf/${L.n}" data-pid="lesson-pdf">📄 Consulter le PDF original</a><p class="muted small">Le PDF s’ouvre dans l’application ; « Fermer » te ramène ici, au même endroit.</p>`:''}</div>`)});
+    if(k==='train')h+=sec(k,'S’entraîner',`<div class="stack"><button class="btn" data-act="practice" data-id="${id}">S’entraîner · leçon ${L.n}</button><p class="muted small">Un quiz court réutilise les mots, les phrases et les verbes de cette leçon.</p></div>`);
+    if(k==='res')h+=sec(k,'Ressources',`<div class="card stack res-card">
+      ${pdfUrl(L.n)?`<a class="btn ghost" href="#/pdf/${L.n}" data-pid="lesson-pdf">📄 Lire le PDF original de la leçon</a><p class="muted small">Le PDF s’ouvre dans l’application ; « Fermer » te ramène ici, au même endroit.</p>`:'<p class="muted small">Pas de PDF pour cette leçon.</p>'}</div>`)});
   return h+`</div></div>`}
 /* après affichage : arrivée à la bonne section, suivi de la lecture */
 let lessonObs=null;
@@ -577,7 +581,7 @@ function lessonMount(id,tab,explicit){
   if(sec&&(explicit||tab!==DEF_SEC)){window.scrollTo(0,0);sec.scrollIntoView({block:'start'});const hh=sec.querySelector('h2');if(hh){hh.tabIndex=-1;hh.focus({preventScroll:true})}}
   const secs=[...document.querySelectorAll('.lsec')];let tm=null;
   lessonObs=new IntersectionObserver(es=>{let top=null;es.forEach(en=>{if(en.isIntersecting&&(!top||en.boundingClientRect.top<top.boundingClientRect.top))top=en});
-    if(!top)return;const k=top.target.dataset.sec;document.querySelectorAll('.ltoc a').forEach(a=>{if(a.dataset.jump===k)a.setAttribute('aria-current','location');else a.removeAttribute('aria-current')});
+    if(!top)return;const k=top.target.dataset.sec;document.querySelectorAll('.ltoc a,.ltoc-m a').forEach(a=>{if(a.dataset.jump===k){a.setAttribute('aria-current','location');const c=document.getElementById('ltmc');if(c&&a.closest('.ltoc-m'))c.textContent=a.textContent}else a.removeAttribute('aria-current')});
     clearTimeout(tm);tm=setTimeout(()=>{if(!pr)return;pr.sec=k;if(!pr.seen.includes(k))pr.seen.push(k);pr.t=Date.now();save()},400)},{rootMargin:'-10% 0px -70% 0px'});
   secs.forEach(s=>lessonObs.observe(s))}
 
@@ -778,7 +782,7 @@ function mClick(b){
 
 /* ========== ÉVÉNEMENTS ========== */
 document.addEventListener('click',async e=>{
-  const aj=e.target.closest('a[data-jump]');if(aj){e.preventDefault();const t=document.getElementById('sec-'+aj.dataset.jump);if(t){t.scrollIntoView({block:'start',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});const hh=t.querySelector('h2');if(hh){hh.tabIndex=-1;hh.focus({preventScroll:true})}const nh=aj.getAttribute('href');history.replaceState(null,'',nh);curHash=nh}return}
+  const aj=e.target.closest('a[data-jump]');if(aj){e.preventDefault();const dm0=aj.closest('details');if(dm0)dm0.open=false;const t=document.getElementById('sec-'+aj.dataset.jump);if(t){t.scrollIntoView({block:'start',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});const hh=t.querySelector('h2');if(hh){hh.tabIndex=-1;hh.focus({preventScroll:true})}const nh=aj.getAttribute('href');history.replaceState(null,'',nh);curHash=nh}return}
   const a0=e.target.closest('a[data-ret]');if(a0)retId=a0.dataset.ret;
   const b=e.target.closest('button,input[type=checkbox]');if(!b)return;
   if(b.dataset.say){say(b.dataset.say,b);return}
