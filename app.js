@@ -560,7 +560,7 @@ function rToday(){
     else main+=`<section class="tcard"><h2>Toutes les leçons disponibles sont faites</h2><p class="tc-text">Les modules suivants arrivent.</p></section>`;
     sec+=revLine()+freeLine}
   const prog=fresh0?'':`<details class="prog-d" id="progd"><summary>Voir ma progression</summary>${progressBlock(kn)}</details>`;
-  return`<div class="page-top"><h1>Aujourd’hui</h1>${n?`<span class="pill good">✓ Objectif atteint</span>`:''}</div>
+  return`<div class="page-top solo"><h1>Aujourd’hui</h1>${n?`<span class="pill good">✓ Objectif atteint</span>`:''}</div>
   <div class="today-grid solo"><div class="today-main stack tstack">${main}<div class="tsec">${sec}</div>${prog}</div></div>`}
 
 /* ========== COURS ========== */
@@ -701,7 +701,7 @@ function rSettings(){
   <div class="switch"><span>Aperçu</span><span>${heHtml('שָׁלוֹם, מָה שְׁלוֹמְךָ?')}</span></div></section>
   <section class="card" aria-labelledby="g2"><h2 id="g2">Audio</h2>
   <p class="small voice-st" id="voice-status" role="status">${esc(voiceStatusText())}</p>
-  <label class="switch"><span>Lire après une bonne réponse<br><span class="muted small">Dans les quiz, prononce le mot en hébreu. Désactivé par défaut ; « Écouter » reste disponible partout.</span></span><input type="checkbox" id="s-autoq" ${S.set.autoq?'checked':''}></label>
+  <label class="switch"><span>Lire après une bonne réponse<br><span class="muted small">Prononce le mot dans les quiz. « Écouter » reste disponible partout.</span></span><input type="checkbox" id="s-autoq" ${S.set.autoq?'checked':''}></label>
   <label class="switch"><span>Vitesse de la voix<br><span class="muted small">Plus lent = plus clair</span></span><select id="s-rate"><option value="0.6" ${S.set.rate==0.6?'selected':''}>Lent</option><option value="0.8" ${S.set.rate==0.8?'selected':''}>Normal</option><option value="1" ${S.set.rate==1?'selected':''}>Rapide</option></select></label>
   <label class="switch"><span>Voix</span><select id="s-voice">${heVoices.map(v=>`<option value="${esc(v.name)}" ${heVoice&&heVoice.name===v.name?'selected':''}>${esc(v.name)}</option>`).join('')||'<option>Voix par défaut</option>'}</select></label>
   <div class="switch"><span>Tester la voix</span><button class="spk wide" data-say="שָׁלוֹם, מָה שְׁלוֹמְךָ? אֲנִי לוֹמֵד עִבְרִית בְּתֵל אָבִיב." aria-pressed="false">${SPK}<span class="spk-t">Écouter</span></button></div>
