@@ -513,37 +513,51 @@ function lessonCard(L,label,primary,extra){
   if(primary)return heroCard({eyebrow:extra||'Leçon suivante',title:'Leçon '+L.n+' · '+L.title,he:L.words[0]?L.words[0][0]:'',text:obj,btn:`<a class="btn" href="#/cours/${L.id}">${esc(label)}</a>`,extra:`<p class="meta">Grammaire, texte, vocabulaire, verbes, puis exercices.</p>`});
   return`<section class="card2 stack"><p class="eyebrow">${esc(extra||'Leçon suivante')}</p><h2>Leçon ${L.n} · ${esc(L.title)}</h2><p>${esc(obj)}</p><a class="btn ghost" href="#/cours/${L.id}">${esc(label)}</a></section>`}
 function progressBlock(kn){
-  return`<section class="progress" aria-labelledby="prog-t"><h2 id="prog-t">Ma progression</h2><dl class="kpis"><div><dt>Série</dt><dd>${S.streak}<small>${S.streak>1?' jours':' jour'}</small></dd></div><div><dt>Mots vus</dt><dd>${kn}</dd></div><div><dt>Acquis</dt><dd>${mastered()}</dd></div></dl>
+  const ss=todaySessions();
+  return`<section class="progress" aria-labelledby="prog-t"><h2 id="prog-t" class="sr-only">Ma progression</h2><dl class="kpis kpis2"><div><dt>Série</dt><dd>${S.streak}<small>${S.streak>1?' jours':' jour'}</small></dd></div><div><dt>Mots vus</dt><dd>${kn}</dd></div></dl>
+  <h3 class="sub-h2">Aujourd’hui</h3>${ss.length?`<ul class="errs">${ss.map(s=>`<li>${esc(s.label)} · ${s.pct} %</li>`).join('')}</ul>`:'<p class="muted small">Pas encore de séance terminée aujourd’hui.</p>'}
   <details class="help"><summary>Comprendre ces chiffres</summary><dl>
   <dt>Série</dt><dd>Jours de suite avec au moins une séance terminée. Elle augmente de 1 à ta première séance du jour et retombe à 1 si tu manques un jour.</dd>
   <dt>Mots vus</dt><dd>Mots rencontrés dans un exercice ou dans une leçon validée. Ce nombre ne baisse jamais.</dd>
-  <dt>Acquis</dt><dd>Mots réussis plusieurs fois de suite à intervalles croissants (prochaine révision dans 7 jours ou plus). Une erreur fait redescendre le mot.</dd>
   <dt>Objectif du jour</dt><dd>Terminer une séance jusqu’au bilan : leçon, test, révision ou fiche.</dd>
-  <dt>Révision</dt><dd>Un mot réussi revient 1 jour, puis 3, 7 et 21 jours plus tard. Une erreur le remet à revoir tout de suite. Un jour manqué ne fait rien perdre.</dd></dl></details></section>`}
+  <dt>Révision</dt><dd>Un mot réussi revient 1 jour, puis 3, 7 et 21 jours plus tard. Une erreur le remet à revoir tout de suite. Un jour manqué ne fait rien perdre.</dd>
+  <dt>Palier d’un mot</dt><dd>« En cours » ou « Consolidé » (réussi plusieurs fois de suite). Il se voit dans Vocabulaire › Mes mots, séparément de l’échéance « À revoir ».</dd></dl></details></section>`}
+/* carte principale compacte : repère hébreu intégré, titre, une ligne de contexte, un bouton */
+function tCard(o){
+  return`<section class="tcard ${o.cls||''}" aria-labelledby="tc-t"><span class="tc-he he" lang="he" dir="rtl" aria-hidden="true">${esc(H(o.he||''))}</span>
+  <p class="eyebrow">${esc(o.eyebrow)}</p><h2 id="tc-t">${esc(o.title)}</h2>${o.text?`<p class="tc-text">${esc(o.text)}</p>`:''}${o.extra||''}<div class="tc-act">${o.btn}</div></section>`}
 function rToday(){
   const kn=knownIds().length,n=sessionsToday(),d=due().length,nl=nextLesson(),ri=resumeInfo(),lp=lessonInProgress();
   const fresh0=!kn&&!Object.keys(S.done).length&&!S.resume&&!Object.keys(S.prog).length;
-  let main='',second='';
+  let main='',sec='';
   if(!storageOK)main+=`<div class="card2 warn-box" role="alert"><b>Sauvegarde impossible.</b> Ce navigateur refuse d’enregistrer ta progression (navigation privée ?). Elle sera perdue à la fermeture.</div>`;
   if(storageCorrupt)main+=`<div class="card2 warn-box" role="alert"><b>Données illisibles.</b> Ta sauvegarde précédente était corrompue ; elle a été mise de côté et l’application repart de zéro.</div>`;
-  if(n){const ss=todaySessions();
-    main+=`<section class="card2 goal-ok stack"><h2>✓ Objectif du jour atteint</h2><ul class="errs">${ss.map(s=>`<li>${esc(s.label)} · ${s.pct} %</li>`).join('')}</ul><p class="muted small">Tu peux t’arrêter là. La suite est facultative.</p></section>`}
+  const nd=nextDue();
+  const revLine=()=>!kn?'':d?`<button type="button" class="sline" data-act="review"><span>Réviser mes mots</span><b>${plural(d,'mot','mots')}${d>15?' · 15 max par séance':''}</b><span class="chev" aria-hidden="true">›</span></button>`
+    :`<p class="sline calm"><span>✓ Rien à réviser.</span>${nd?`<span class="muted"> Prochaine révision ${dayLabel(nd.day)} (${plural(nd.n,'mot','mots')}).</span>`:''}</p>`;
+  const lessonLine=l=>l?`<a class="sline" href="#/cours/${l.id}"><span>Prochaine leçon</span><b>${l.n} · ${esc(l.title)}</b><span class="chev" aria-hidden="true">›</span></a>`:'';
+  const freeLine=kn?`<button class="linkbtn" data-act="free">Entraînement libre</button>`:'';
   if(ri){const c=ri.ctx;const r=S.resume;const wd=r&&r.qs&&r.qs.map(q=>typeof q.item==='string'?q.item:null).find(Boolean);
-    main+=heroCard({eyebrow:'Séance en pause',title:c.label,he:sigWord(wd)||'',text:ri.text+(c.words?' · '+plural(c.words,'mot','mots'):'')+'.',
-      extra:`<div class="bar" aria-hidden="true"><i style="width:${Math.round(100*r.i/Math.max(1,r.qs.length))}%"></i></div>`,btn:`<button class="btn" data-act="resumeq">Reprendre l’exercice</button>`,quiet:`<button class="linkbtn" data-act="drop">Abandonner cette séance</button>`});
-    if(d)second+=reviewCard(false)}
-  else if(fresh0&&nl){main+=lessonCard(nl,'Commencer la leçon '+nl.n,true,'Pour commencer');
-    second+=`<section class="card2"><h2>Ensuite</h2><p class="muted">Les mots de ta première leçon reviendront ici pour être révisés au bon moment.</p></section>`}
-  else if(lp){const sec=(S.prog[lp.id]&&S.prog[lp.id].sec)||DEF_SEC;const sl=SECS.find(s=>s[0]===sec);
-    main+=heroCard({eyebrow:'Leçon en cours',title:'Leçon '+lp.n+' · '+lp.title,he:lp.words[0]?lp.words[0][0]:'',text:'Dernière section ouverte : '+(sl?sl[1]:'Règle')+'.',btn:`<a class="btn" href="#/cours/${lp.id}/${sec}">Reprendre la leçon ${lp.n}</a>`});
-    if(kn)second+=reviewCard(false)}
-  else if(d&&!n){main+=reviewCard(true);if(nl)second+=lessonCard(nl,'Commencer la leçon '+nl.n,false)}
+    main+=tCard({eyebrow:'Séance en pause',title:c.label,he:sigWord(wd)||'',text:ri.text+(c.words?' · '+plural(c.words,'mot','mots'):'')+'.',btn:`<button class="btn" data-act="resumeq">Reprendre l’exercice</button>`});
+    sec+=revLine()+`<button class="linkbtn" data-act="drop">Abandonner cette séance</button>`}
+  else if(fresh0&&nl){const obj=OBJ[nl.id]?'Tu apprends à '+OBJ[nl.id]+'.':nl.sub;
+    main+=tCard({eyebrow:'Pour commencer',title:'Leçon '+nl.n+' · '+nl.title,he:nl.words[0]?nl.words[0][0]:'',text:obj,btn:`<a class="btn" href="#/cours/${nl.id}">Commencer</a>`});
+    sec+=`<p class="muted small">Les mots de cette leçon reviendront ici pour être révisés.</p>`}
+  else if(lp){const s0=(S.prog[lp.id]&&S.prog[lp.id].sec)||DEF_SEC;const sl=SECS.find(s=>s[0]===s0);
+    main+=tCard({eyebrow:'Leçon en cours',title:'Leçon '+lp.n+' · '+lp.title,he:lp.words[0]?lp.words[0][0]:'',text:sl&&s0!==DEF_SEC?'Reprise : '+sl[1]+'.':'',btn:`<a class="btn" href="#/cours/${lp.id}/${s0}">Reprendre la leçon</a>`});
+    sec+=revLine()}
+  else if(d&&!n){const first=due().sort((a,b)=>S.items[a].d-S.items[b].d)[0];
+    main+=tCard({eyebrow:'Révision du jour',title:'Réviser mes mots',he:sigWord(first),text:plural(d,'mot','mots')+' à revoir'+(d>15?' · séance de 15 mots maximum':'')+'.',btn:`<button class="btn" data-act="review">Réviser mes mots</button>`});
+    sec+=lessonLine(nl)}
+  else if(n){main+=`<section class="tcard done" aria-labelledby="tc-t"><h2 id="tc-t">✓ Objectif du jour atteint</h2><p class="tc-text">Tu peux t’arrêter là. La suite est facultative.</p></section>`;
+    sec+=revLine()+lessonLine(nl)+freeLine}
   else{
-    if(!n){if(nl)main+=lessonCard(nl,'Commencer la leçon '+nl.n,true);else main+=`<section class="card2"><h2>Toutes les leçons disponibles sont faites</h2><p class="muted">Les modules suivants arrivent.</p></section>`;second+=reviewCard(false)}
-    else{second+=`<h2 class="sub-h">Pour aller plus loin (facultatif)</h2>`+reviewCard(false)+(nl?lessonCard(nl,'Commencer la leçon '+nl.n,false):'')}}
-  const side=fresh0?'':progressBlock(kn);
-  return`<div class="page-top ${side?'':'solo'}"><h1>Aujourd’hui</h1><span class="pill ${n?'good':'warn'}">${n?'✓ Objectif atteint':'Objectif à faire'}</span></div>
-  <div class="today-grid ${side?'':'solo'}"><div class="today-main stack">${main}${second}</div>${side?`<aside class="today-side">${side}</aside>`:''}</div>`}
+    if(nl){const obj=OBJ[nl.id]?'Tu apprends à '+OBJ[nl.id]+'.':nl.sub;main+=tCard({eyebrow:'Leçon suivante',title:'Leçon '+nl.n+' · '+nl.title,he:nl.words[0]?nl.words[0][0]:'',text:obj,btn:`<a class="btn" href="#/cours/${nl.id}">Commencer la leçon ${nl.n}</a>`})}
+    else main+=`<section class="tcard"><h2>Toutes les leçons disponibles sont faites</h2><p class="tc-text">Les modules suivants arrivent.</p></section>`;
+    sec+=revLine()+freeLine}
+  const prog=fresh0?'':`<details class="prog-d" id="progd"><summary>Voir ma progression</summary>${progressBlock(kn)}</details>`;
+  return`<div class="page-top"><h1>Aujourd’hui</h1>${n?`<span class="pill good">✓ Objectif atteint</span>`:''}</div>
+  <div class="today-grid solo"><div class="today-main stack tstack">${main}<div class="tsec">${sec}</div>${prog}</div></div>`}
 
 /* ========== COURS ========== */
 const openMods=new Set();
