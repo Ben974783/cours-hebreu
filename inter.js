@@ -54,6 +54,26 @@ function iVerbs(V){let h='';
   if(V.past&&V.past.length){h+=`<h3>Passé</h3><div class="tscroll" tabindex="0" role="region" aria-label="Tableau défilant"><table class="itbl"><thead><tr><th scope="col"> </th>${V.past.map(v=>`<th scope="col">${heWrap(H(v[0]))}<br><span class="muted small">${esc(v[1])}</span></th>`).join('')}</tr></thead><tbody>${INTER_PAST_LAB.map((lab,i)=>`<tr><th scope="row">${esc(lab)}</th>${V.past.map(v=>`<td>${heWrap(H(v[2][i]))}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`}
   if(V.note)h+=`<p class="muted small">${esc(V.note)}</p>`;
   return h}
+
+/* Texte coloré : verbes (genre/nombre) et vocabulaire de la leçon */
+const IPFX='בלהוכמש';
+const iKey=t=>strip(t).replace(/[^א-ת]/g,'');
+function iLex(L){if(L._lex)return L._lex;const vb=new Map(),vo=new Map();
+  const addV=(f,c)=>{String(f||'').split(/[\/,]/).forEach(x=>{const k=iKey(x);if(k.length>=2&&!vb.has(k))vb.set(k,c)})};
+  const V=L.verbs||{};
+  (V.pres||[]).forEach(v=>{addV(v[2],'ms');addV(v[3],'fs');addV(v[4],'mp');addV(v[5],'fp')});
+  const pm=['p1','ms','fs','ms','fs','mp','mp','fp','mp'];
+  (V.past||[]).forEach(v=>v[2].forEach((f,i)=>addV(f,pm[i])));
+  (L.words||[]).forEach(w=>{[w[0],...String(w[2]||'').split(/[\/,]/)].forEach(x=>{const k=iKey(x);if(k.length>=2&&!vo.has(k))vo.set(k,1)})});
+  return L._lex={vb,vo}}
+function iFind(m,k){if(m.has(k))return m.get(k);
+  for(let n=1;n<=2;n++){if(k.length-n<3)break;if(IPFX.includes(k[n-1])&&(n===1||IPFX.includes(k[0]))){const r=k.slice(n);if(m.has(r))return m.get(r)}}
+  return null}
+function iColor(t,L){const lx=iLex(L);
+  return String(H(t)).split(/(\s+)/).map(tok=>{if(!tok.trim())return tok;const k=iKey(tok);let c=null;
+    if(k){const v=iFind(lx.vb,k);if(v)c='cv-'+v;else if(iFind(lx.vo,k))c='cv-vo'}
+    return c?`<span class="${c}">${esc(tok)}</span>`:esc(tok)}).join('')}
+const iColLegend=`<p class="ileg small" id="ileg"><span class="cv-ms">verbe m. sing.</span> <span class="cv-fs">f. sing.</span> <span class="cv-mp">m. plur.</span> <span class="cv-fp">f. plur.</span> <span class="cv-p1">1re pers.</span> <span class="cv-vo">vocabulaire de la leçon</span></p>`;
 function iPara(t){return`<div class="ipara"><p class="itx he" lang="he" dir="rtl">${esc(H(t[0]))}</p>${spk(t[0])}<p class="ifr muted">${esc(t[1])}</p></div>`}
 function rIntLesson(id){
   const L=interById(id);if(!L)return`<div class="top"><a class="back" href="#/inter">‹ Intermédiaire</a><h1>Leçon introuvable</h1></div>`;
@@ -62,9 +82,12 @@ function rIntLesson(id){
   if(L.soon)return h+`<section class="card stack"><p>${L.n===8?'Cette leçon sera ajoutée quand le PDF correspondant sera disponible.':'Cette leçon est en préparation.'}</p></section><a class="btn ghost" href="#/inter">Retour au niveau</a></div>`;
   h+=`<p class="note-gen"><b>En attente de validation.</b> Traductions et exercices rédigés pour l’app : à relire.</p>
    <button class="btn ghost small" data-act="inttr" aria-pressed="false">Afficher les traductions</button>`;
-  if(L.text.length)h+=`<section class="card stack"><h2>Le texte</h2>${L.text.map(iPara).join('')}</section>`;
-  if(L.dialogue)h+=`<section class="card stack"><h2>${L.text.length?'Le dialogue':'Le texte (dialogue)'}</h2>${L.dialogue.map(d=>`<div class="ipara"><p class="itx he" lang="he" dir="rtl"><b>${esc(H(d[0]))} :</b> ${esc(H(d[1]))}</p>${spk(d[1])}<p class="ifr muted">${esc(d[2])}</p></div>`).join('')}</section>`;
-  if(L.after)h+=`<section class="card stack">${L.after.map(iPara).join('')}</section>`;
+  const parts=[...L.text.map(t=>({he:t[0],fr:t[1]})),...(L.dialogue||[]).map(d=>({sp:d[0],he:d[1],fr:d[2]})),...(L.after||[]).map(t=>({he:t[0],fr:t[1]}))];
+  if(parts.length){const all=parts.map(p=>(p.sp?p.sp+' : ':'')+p.he).join(' ');
+   h+=`<section class="card stack"><h2>Le texte</h2>
+   <div class="row"><button class="btn ghost small" data-act="intcol" aria-pressed="true">Masquer les couleurs</button></div>${iColLegend}
+   <div class="ipara" id="itext">${parts.map(p=>`<p class="itx he" lang="he" dir="rtl">${p.sp?`<b>${esc(H(p.sp))} :</b> `:''}${iColor(p.he,L)}</p>`).join('')}${spk(parts.map(p=>p.he).join(' '))}</div>
+   <div class="ifr muted">${parts.map(p=>`<p>${p.sp?`<b>${esc(p.sp)} :</b> `:''}${esc(p.fr)}</p>`).join('')}</div></section>`}
   if(L.words.length)h+=`<section class="card stack"><h2>Vocabulaire</h2>${L.words.map(w=>iRow(w[0],w[1],w[2])).join('')}</section>`;
   if(L.phrases.length)h+=`<section class="card stack"><h2>Expressions et exemples</h2>${L.phrases.map(w=>iRow(w[0],w[1])).join('')}</section>`;
   if(L.grammar){const g=L.grammar;h+=`<section class="card stack"><h2>Grammaire</h2><h3>${heWrap(g.t)}</h3>${g.html}${g.table?iTable(g.table.head,g.table.rows):''}</section>`}
@@ -79,5 +102,6 @@ function rIntLesson(id){
 function intAct(a,b){
   switch(a){
    case'intpractice':{const L=interById(b.dataset.id);startQuiz(interQs(L),{kind:'int',ref:L.id,label:'Intermédiaire · Leçon '+L.n});return true}
+   case'intcol':{const p=document.getElementById('intpage');if(!p)return true;const off=p.classList.toggle('nocol');b.setAttribute('aria-pressed',off?'false':'true');b.textContent=off?'Afficher les couleurs':'Masquer les couleurs';const lg=document.getElementById('ileg');if(lg)lg.hidden=off;return true}
    case'inttr':{const p=document.getElementById('intpage');if(!p)return true;const on=p.classList.toggle('show-fr');b.setAttribute('aria-pressed',on?'true':'false');b.textContent=on?'Masquer les traductions':'Afficher les traductions';return true}}
   return false}

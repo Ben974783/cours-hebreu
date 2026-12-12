@@ -161,7 +161,7 @@ function rDebutant(){
 function rDeb(id){
   const L=debById(id);if(!L)return`<div class="top"><a class="back" href="#/debutant">‹ Débutant</a><h1>Leçon introuvable</h1></div>`;
   const m=debModOf(id),next=DEB[DEB.indexOf(L)+1];
-  let h=`<div class="top"><a class="back" href="#/debutant">‹ Débutant</a><h1>Leçon ${L.n} · ${esc(L.title)}</h1></div><div class="stack" id="debpage">
+  let h=`<div class="top"><a class="back" href="#/debutant">‹ Débutant</a><h1>Leçon ${L.n} · ${esc(L.title)}</h1></div><div class="stack hide-tr" id="debpage">
    <p class="note-gen"><b>En attente de validation.</b> Hébreu et transcription à relire.</p>
    <section class="card stack"><h2>Objectif</h2><p>${heWrap(L.goal)}</p></section>`;
   if(L.how&&L.how.length)h+=`<section class="card stack"><h2>À retenir</h2><ul class="plain">${L.how.map(x=>`<li>${x.replace(/([\u0590-\u05FF]+)/g,'<span class="he" lang="he" dir="rtl">$1</span>')}</li>`).join('')}</ul></section>`;
@@ -169,8 +169,8 @@ function rDeb(id){
    ${L.finals.length?`<p class="muted small">Formes finales : ${L.finals.map(f=>`${hv(f[0])} (${esc(f[2])})`).join(', ')}.</p>`:''}</section>`;
   if(L.vowels.length)h+=`<section class="card stack"><h2>Les voyelles</h2><p class="muted small">Le signe est montré avec la lettre מ : lis la syllabe de droite à gauche.</p><div class="dvow">${L.vowels.map(v=>`<div class="dvc"><span class="he big" lang="he" dir="rtl">${v[3]}</span><span><b>${esc(v[1])}</b> · ${esc(v[2])}</span><span class="tr">${esc(v[4])}</span>${spk(v[3])}</div>`).join('')}</div></section>`;
   if(L.ex)h+=`<section class="card stack"><h2>Exemple expliqué : ${hv(L.ex.he)}</h2><ol class="plain steps">${L.ex.steps.map(s=>`<li>${hv(s[0])} se lit « ${esc(s[1])} ». ${esc(s[2])}</li>`).join('')}</ol><p><b>On lit : « ${esc(L.ex.tr)} »</b> (${esc(L.ex.fr)}).</p></section>`;
-  h+=`<section class="card stack"><h2>À lire</h2><p class="muted small">Lis le mot de droite à gauche, puis touche « Écouter ».</p>
-   <button class="btn ghost small" data-act="debhide" aria-pressed="false">Je lis d’abord (masquer la transcription)</button>
+  h+=`<section class="card stack"><h2>À lire</h2><p class="muted small">Essaie de lire chaque mot seul, de droite à gauche. Touche « Écouter » pour vérifier, puis « Afficher la transcription » si tu as besoin d’aide.</p>
+   <button class="btn ghost small" data-act="debhide" aria-pressed="true">Afficher la transcription</button>
    <div class="dwords">${L.words.map((w,i)=>`<div class="wrow"><span class="he big" lang="he" dir="rtl">${esc(w[0])}</span><div class="grow"><b>${esc(w[2])}</b><br><span class="tr">${esc(w[1])}</span></div>${spk(w[0])}</div>`).join('')}</div></section>
    <section class="card stack"><h2>S’entraîner</h2><p class="muted small">${S.done[id]?'Leçon validée. Tu peux t’entraîner encore.':'Il faut au moins 70 % pour valider la leçon.'}</p><button class="btn" data-act="debpractice" data-id="${id}">S’entraîner · leçon ${L.n}</button></section>
    ${next&&S.done[id]?`<a class="btn" href="#/debutant/${next.id}">Leçon suivante : ${next.n} · ${esc(next.title)}</a>`:''}</div>`;
@@ -179,5 +179,5 @@ function debAct(a,b){
   switch(a){
    case'debpractice':{const L=debById(b.dataset.id);startQuiz(debQs(L),{kind:'deb',ref:L.id,deb:true,label:'Débutant · Leçon '+L.n});return true}
    case'debtest':{const m=DEB_MODULES.find(x=>x.n===+b.dataset.n);startQuiz(debTestQs(m),{kind:'debtest',ref:m.n,deb:true,label:'Débutant · Test du module '+m.n});return true}
-   case'debhide':{const p=document.getElementById('debpage');if(!p)return true;const on=p.classList.toggle('hide-tr');b.setAttribute('aria-pressed',on?'true':'false');b.textContent=on?'Afficher la transcription':'Je lis d’abord (masquer la transcription)';return true}}
+   case'debhide':{const p=document.getElementById('debpage');if(!p)return true;const on=p.classList.toggle('hide-tr');b.setAttribute('aria-pressed',on?'true':'false');b.textContent=on?'Afficher la transcription':'Masquer la transcription';return true}}
   return false}
