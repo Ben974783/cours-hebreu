@@ -8,6 +8,6 @@ const PLUS_MODULES=[
  {n:5,t:'Leçons 21 à 25',sub:'Ne perds pas de temps, ça me plaît, contrôle, Nif’al, chez le médecin',lessons:['ip21','ip22','ip23','ip24','ip25']},
  {n:6,t:'Leçons 26 à 30',sub:'Pronom relatif, fermer les yeux, Hitpa’el, entretien d’embauche, Hif’il',lessons:['ip26','ip27','ip28','ip29','ip30']},
  {n:7,t:'Leçons 31 à 35',sub:'Entre collègues, à soi-même, faible pour le chocolat, Pou’al',lessons:['ip31','ip32','ip33','ip34','ip35']},
- {n:8,t:'Leçons 36 à 40',sub:'À venir',lessons:['ip36','ip37','ip38','ip39','ip40']},
+ {n:8,t:'Leçons 36 à 40',sub:'Réunion annulée, noms d’action, amélioration, Houf’al, embauche',lessons:['ip36','ip37','ip38','ip39','ip40']},
  {n:9,t:'Leçons 41 à 45',sub:'À venir',lessons:['ip41','ip42','ip43','ip44','ip45']},
  {n:10,t:'Leçons 46 à 50',sub:'À venir',lessons:['ip46','ip47','ip48','ip49','ip50']}];
