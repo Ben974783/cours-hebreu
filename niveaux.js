@@ -18,7 +18,7 @@ const LEVELS=[
   help:'Pour toi si tu lis déjà avec les voyelles : textes et dialogues plus longs, vocabulaire, verbes au présent et au passé, racines.',
   program:{pre:['Avoir terminé Faux débutant, ou obtenir ce résultat au test de niveau.','Savoir utiliser les pronoms, le présent et un premier passé.'],
    goals:['Lire des textes et des dialogues de quelques lignes, avec voyelles.','Conjuguer des verbes courants au présent et au passé.','Utiliser les prépositions déclinées (אֵלַיי, אֵלֶיךָ…) et le participe passé.','Reconnaître les racines pour comprendre un mot nouveau.'],
-   modules:[['Leçons 1 à 5','À l’hôtel, il s’en moque, vers toi / vers moi, rendez-vous, retour aux racines. Disponibles.'],['Leçons 6 à 10','En préparation.'],['Leçons 11 à 15','En préparation.'],['Leçons 16 à 20','En préparation.']],
+   modules:[['Leçons 1 à 5','À l’hôtel, il s’en moque, vers toi / vers moi, rendez-vous, les racines. Disponibles.'],['Leçons 6 à 10','Le passé : être, avoir, se souvenir, meubler, révision. Disponibles.'],['Leçons 11 à 15','En préparation.'],['Leçons 16 à 20','En préparation.'],['Leçons 21 à 25','En préparation.'],['Leçons 26 à 30','En préparation.']],
    ex:{q:'Complète : אֲנִי מִיָּד חוֹזֶרֶת ___.',opts:['אֵלַיִךְ','אֵלָיו','אֵלֵינוּ','אֵלֶיהָ'],he:true,a:0,why:'Je reviens vers toi (féminin) : « אֵלַיִךְ ». אֵלָיו = vers lui, אֵלֵינוּ = vers nous, אֵלֶיהָ = vers elle.'}}},
  {id:'interplus',name:'Intermédiaire plus',sub:'Projets, futur, choix',color:'#6B4A9A',status:'soon',
   help:'Pour parler de tes projets, travailler le futur, expliquer tes choix et suivre des conversations plus développées.',
@@ -59,7 +59,7 @@ const isSkipped=id=>{const pl=placementOf();const m=modOfLesson(id);return !!(pl
 function lvStats(l){
   if(l.id==='faux'){const ms=fauxModules();const tests=MODULES.filter(m=>m.test).length;const done=LESSONS.filter(x=>S.done[x.id]).length;
     return{line:`${ms.length} modules · ${LESSONS.length} leçons · ${tests} tests`,done,total:LESSONS.length}}
-  if(l.id==='inter'){const r=interReady();return{line:`4 modules · ${r.length} leçons disponibles sur 20`,done:interDoneN(),total:r.length}}
+  if(l.id==='inter'){const r=interReady();return{line:`6 modules · ${r.length} leçons disponibles sur 30`,done:interDoneN(),total:r.length}}
   if(l.id==='debutant'){return{line:`${DEB_MODULES.length} modules · ${DEB.length} leçons · ${DEB_MODULES.length} tests`,done:debDoneN(),total:DEB.length}}
   const n=l.program&&l.program.modules?l.program.modules.length:0;
   return{line:n?`Programme prévu : ${n} modules`:'Programme en préparation',done:0,total:0}}

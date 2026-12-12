@@ -10,6 +10,7 @@ const interDoneN=()=>interReady().filter(l=>S.done[l.id]).length;
 function interInit(){INTER.forEach(L=>{L.itemIds=[];
   (L.words||[]).forEach((w,i)=>{const id=L.id+'-w'+i;reg(id,w[0],w[1],'','word',L.id);L.itemIds.push(id)});
   (L.phrases||[]).forEach((w,i)=>{const id=L.id+'-p'+i;reg(id,w[0],w[1],'','phrase',L.id);L.itemIds.push(id)});
+  (L.trad||[]).forEach((w,i)=>{const id=L.id+'-t'+i;reg(id,w[1],w[0],'','phrase',L.id);L.itemIds.push(id)});
   (L.roots||[]).forEach((r,k)=>r.w.forEach((w,i)=>{const id=L.id+'-r'+k+'-'+i;reg(id,w[0],w[1]+' · racine '+r.r,'','word',L.id);L.itemIds.push(id)}))})}
 
 const ish=a=>{const b=a.slice();for(let i=b.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[b[i],b[j]]=[b[j],b[i]]}return b};
@@ -24,7 +25,7 @@ function interRootQs(L){const qs=[];
   return qs}
 function interQs(L){
   const words=L.itemIds.filter(id=>/-w\d+$|-r\d+-\d+$/.test(id)).map(id=>ITEMS[id]);
-  const phr=L.itemIds.filter(id=>/-p\d+$/.test(id)).map(id=>ITEMS[id]);
+  const phr=L.itemIds.filter(id=>/-[pt]\d+$/.test(id)).map(id=>ITEMS[id]);
   const qs=[];
   ish(words).slice(0,7).forEach(it=>qs.push(mkQ(it)));
   ish(phr).slice(0,4).forEach(it=>qs.push(mkQ(it)));
@@ -37,7 +38,7 @@ const iH=s=>heWrap(H(s));
 function rInter(){
   const nl=interNext(),n=interDoneN(),tot=interReady().length;
   let h=`<div class="top"><a class="back" href="#/niveaux">‹ Niveaux</a><h1>Intermédiaire</h1></div><div class="stack" style="--lv:#176346">
-   <p class="note-gen"><b>Contenu en attente de validation.</b> L’hébreu vient des PDF « À cours d’hébreu · Intermédiaires ». Les traductions françaises des textes, les consignes et les exercices ont été rédigés pour l’app : signale-moi toute erreur. ${tot} leçon${tot>1?'s':''} sur 20 sont disponibles pour l’instant.</p>
+   <p class="note-gen"><b>Contenu en attente de validation.</b> L’hébreu vient des PDF « À cours d’hébreu · Intermédiaires ». Les traductions françaises des textes, les consignes et les exercices ont été rédigés pour l’app : signale-moi toute erreur. ${tot} leçon${tot>1?'s':''} sur 30 sont disponibles pour l’instant.</p>
    <p>Ici, on lit des textes et des dialogues, on enrichit son vocabulaire et on travaille la grammaire (participe passé, prépositions déclinées, racines, passé).</p>`;
   if(nl)h+=`<a class="card cur" href="#/inter/${nl.id}"><span class="q-label">${n?'À faire ensuite':'Pour commencer'}</span><br><b>Leçon ${nl.n} · ${esc(nl.title)}</b></a>`;
   INTER_MODULES.forEach(m=>{const ls=m.lessons.map(interById),rd=ls.filter(l=>!l.soon),nd=rd.filter(l=>S.done[l.id]).length;const cur=nl&&m.lessons.includes(nl.id);
@@ -69,6 +70,7 @@ function rIntLesson(id){
   if(L.grammar){const g=L.grammar;h+=`<section class="card stack"><h2>Grammaire</h2><h3>${heWrap(g.t)}</h3>${g.html}${g.table?iTable(g.table.head,g.table.rows):''}</section>`}
   if(L.verbs)h+=`<section class="card stack"><h2>Quelques verbes</h2>${iVerbs(L.verbs)}</section>`;
   if(L.roots)h+=`<section class="card stack"><h2>Familles de mots</h2><p class="muted small">Chaque racine porte une idée ; le moule donne le mot.</p>${L.roots.map(r=>`<h3><span class="he" lang="he" dir="rtl">${esc(r.r)}</span> · ${esc(r.idea)}</h3>${r.w.map(w=>iRow(w[0],w[1])).join('')}`).join('')}</section>`;
+  if(L.trad&&L.trad.length)h+=`<section class="card stack"><h2>À traduire</h2><p class="muted small">Traduis en hébreu, puis ouvre la proposition pour comparer.</p><ol class="plain steps">${L.trad.map(t=>`<li>${esc(t[0])}<details><summary>Proposition</summary><p><span class="he" lang="he" dir="rtl">${esc(H(t[1]))}</span> ${spk(t[1])}</p></details></li>`).join('')}</ol></section>`;
   h+=`<section class="card stack"><h2>S’entraîner</h2><p class="muted small">${S.done[id]?'Leçon validée. Tu peux t’entraîner encore.':'Il faut au moins 70 % pour valider la leçon.'}</p><button class="btn" data-act="intpractice" data-id="${id}">S’entraîner · leçon ${L.n}</button></section>`;
   if(L.qs&&L.qs.length)h+=`<section class="card stack"><h2>Questions sur le texte</h2><p class="muted small">Réponds à voix haute ou par écrit, en hébreu.</p><ol class="plain steps">${L.qs.map(q=>`<li><span class="he" lang="he" dir="rtl">${esc(H(q[0]))}</span> ${spk(q[0])}<br><span class="ifr muted small">${esc(q[1])}</span></li>`).join('')}</ol></section>`;
   h+=`<a class="btn ghost" href="#/pdf/${INTER_PDF_N(L.n)}" data-pid="pdfi${L.n}">Lire le PDF original</a>`;

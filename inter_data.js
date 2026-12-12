@@ -4,10 +4,12 @@
    {id,n,title,he,text:[[he,fr]],dialogue:[[qui,he,fr]],words:[[he,fr,formes?]],phrases:[[he,fr]],grammar:{t,html,table?},
     verbs:{pres:[[inf,fr,ms,fs,mp,fp]],past:[[inf,fr,[9 formes]]],note?},fills:[{s,a,o:[3],fr}],qs:[[he,fr]],roots:[…]} */
 const INTER_MODULES=[
- {n:1,t:'Premières leçons',sub:'À l’hôtel, il s’en moque, vers toi, rendez-vous, les racines',lessons:['i1','i2','i3','i4','i5']},
- {n:2,t:'Leçons 6 à 10',sub:'En préparation',lessons:['i6','i7','i8','i9','i10']},
+ {n:1,t:'Leçons 1 à 5',sub:'À l’hôtel, il s’en moque, vers toi, rendez-vous, les racines',lessons:['i1','i2','i3','i4','i5']},
+ {n:2,t:'Leçons 6 à 10',sub:'Le passé : être, avoir, se souvenir, meubler, révision',lessons:['i6','i7','i8','i9','i10']},
  {n:3,t:'Leçons 11 à 15',sub:'En préparation',lessons:['i11','i12','i13','i14','i15']},
- {n:4,t:'Leçons 16 à 20',sub:'En préparation',lessons:['i16','i17','i18','i19','i20']}];
+ {n:4,t:'Leçons 16 à 20',sub:'En préparation',lessons:['i16','i17','i18','i19','i20']},
+ {n:5,t:'Leçons 21 à 25',sub:'En préparation',lessons:['i21','i22','i23','i24','i25']},
+ {n:6,t:'Leçons 26 à 30',sub:'En préparation',lessons:['i26','i27','i28','i29','i30']}];
 const INTER_PAST_LAB=['je','tu (m.)','tu (f.)','il','elle','nous','vous (m.)','vous (f.)','ils / elles'];
 const INTER_PRES_LAB=['m. sing.','f. sing.','m. plur.','f. plur.'];
 
@@ -174,9 +176,3 @@ const INTER=[
  rootPairs:[['הִיא רוֹחֶצֶת','הוּא מִתְרַחֵץ','ר.ח.צ'],['מִסְפָּרִים','הִיא סוֹפֶרֶת','ס.פ.ר'],['יְרוּקָּה','יְרָקוֹת','י.ר.ק'],['זְמַן','הֵם מַזְמִינִים','ז.מ.נ'],['פְּגִישָׁה','פְּגַשְׁתֶּם','פ.ג.ש'],['אֲנִי מְאַחֵר','אַחֲרוֹנָה','א.ח.ר']],
  fills:[],qs:[]}
 ];
-/* leçons 6 à 20 : en préparation */
-for(let n=6;n<=20;n++)INTER.push({id:'i'+n,n,title:n===8?'Leçon 8 · PDF à venir':'Leçon '+n+' · en préparation',he:'',soon:true,text:[],words:[],fills:[],qs:[]});
-/* PDF originaux (leçons déjà publiées) : clés 101+ pour ne pas se mélanger aux 50 PDF Faux débutant */
-for(let n=1;n<=5;n++)PDFS[100+n]='pdf/inter-0'+n+'.pdf';
-const INTER_PDF_N=n=>100+n;
-INTER.forEach(L=>{L.text=L.text||[];L.words=L.words||[];L.phrases=L.phrases||[];L.fills=L.fills||[];L.qs=L.qs||[]});
