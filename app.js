@@ -56,17 +56,34 @@ function pickVoice(){try{
   if(view&&view.tab==='set')refreshVoiceStatus()}
 try{speechSynthesis.onvoiceschanged=pickVoice;pickVoice();setTimeout(()=>{if(voiceState==='loading')voiceState=heVoice?'ok':'none';pickVoice()},1500)}catch(e){voiceState='unsupported'}
 function stopSay(){try{speechSynthesis.cancel()}catch(e){}speakingKey=null;document.querySelectorAll('.spk.on').forEach(b=>{b.classList.remove('on');b.setAttribute('aria-pressed','false')})}
+/* Consonnes ambiguës à l'oral : la voix ignore le dagesh (ב/בּ, כ/כּ, פ/פּ) et les points du ש. Pour une lettre isolée ou une syllabe,
+   on écrit une lettre qui ne laisse aucun doute : ב rafé [v] → ו ; כ rafé / ך [x] → ח ; כּ [k] → ק ; שׂ [s] → ס.
+   Reste ambigu (sans équivalent) : פ rafé [f]. */
+function soundLetter(c,m){
+  const dag=/ּ/.test(m);
+  if(c==='ב')return dag?'ב':'ו';
+  if(c==='כ')return dag?'ק':'ח';
+  if(c==='ך')return 'ח';
+  if(c==='ש')return /ׂ/.test(m)?'ס':'ש';
+  return c}
 function spoken(t){
   const raw=String(t).replace(/[\s\-־]/g,''),cons=strip(raw);
   if(cons.length===1&&/[א-ת]/.test(cons)){
-    const m=raw.match(/[\u05B0-\u05BB]/g)||[];const v=m.filter(x=>x!=='\u05BC')[0]||'';
-    const add={'\u05B7':'ה','\u05B8':'ה','\u05B2':'ה','\u05B3':'ה','\u05B6':'ה','\u05B5':'ה','\u05B1':'ה','\u05B0':'ה','\u05B4':'י','\u05B9':'ו','\u05BB':'ו'}[v];
-    const vow={'\u05B0':'\u05B6','\u05B1':'\u05B6','\u05B2':'\u05B7','\u05B3':'\u05B8'}[v]||v;
-    if(add&&cons!=='ה')return cons+vow+add;
-    if(add)return cons+vow}
+    const m=raw.match(/[ְ-ֻ]/g)||[];const v=m.filter(x=>x!=='ּ')[0]||'';
+    if(!/[\u0591-\u05C7]/.test(raw))return cons;
+    const c=soundLetter(cons,raw);
+    const add={'ַ':'ה','ָ':'ה','ֲ':'ה','ֳ':'ה','ֶ':'ה','ֵ':'ה','ֱ':'ה','ְ':'ה','ִ':'י','ֹ':'ו','ֻ':'ו'}[v];
+    const vow={'ְ':'ֶ','ֱ':'ֶ','ֲ':'ַ','ֳ':'ָ'}[v]||v;
+    if(add&&cons!=='ה')return c+vow+add;
+    if(add)return c+vow;
+    if(!v&&'בכךפש'.includes(cons)&&c!==cons)return c+'ֶה';
+    if(!v&&'בכךש'.includes(cons))return c+'ֶה';
+    return c}
   return plene(String(t)).replace(/___/g,'…')}
 /* la voix du téléphone ignore le nikoud : on l'écrit en toutes lettres (ִ→י, ֹ/ֻ→ו) pour qu'elle lise גִּנָּה « guina » et non « Ghana » */
 function plene(t){
+  /* respellings sûrs (même son, lettre non ambiguë) : שׂ→ס, כּ→ק, כ/ך sans dagesh→ח */
+  t=t.replace(/ש([\u05B0-\u05BC]*)\u05C2([\u05B0-\u05BC]*)/g,'ס$1$2').replace(/[כך]([\u05B0-\u05BB\u05C1\u05C2\u05C7]*)\u05BC([\u05B0-\u05BB]*)/g,(m,a,b)=>'ק'+a+b).replace(/[כך](?![\u05B0-\u05BB]*\u05BC)/g,'ח');
   const withV=t.replace(/([א-ת])([\u05B0-\u05BC\u05C1\u05C2\u05C7]*)(?=([א-ת]?))/g,(m,l,mk,nx)=>{
     if(l==='י'||l==='ו')return m;
     if(/\u05B4/.test(mk)&&nx!=='י')return l+mk+'י';
@@ -452,6 +469,7 @@ function route(){
   if(p[0]==='debutant'){const L=p[1]&&debById(p[1]);view={tab:'course',deb:p[1]||'list'};$('#app').dataset.w=L?'lesson':'wide';renderNav();$('#app').innerHTML=L?rDeb(p[1]):rDebutant();if(!L)mdLayout();window.scrollTo(0,0);const t=$('#app h1');if(t){t.tabIndex=-1;t.focus({preventScroll:true})}return}
   if(p[0]==='dico'){const vk=p[1]==='v'&&p[2]?decodeURIComponent(p[2]):null;view={tab:'vocab',sub:'dico'};$('#app').dataset.w=vk?'read':'wide';renderNav();
     $('#app').innerHTML=vk?rDicoVerb(vk):rDico();window.scrollTo(0,0);const t=$('#app h1');if(t){t.tabIndex=-1;t.focus({preventScroll:true})}if(!vk)dicoMount();return}
+  if(p[0]==='sons'){view={tab:'set'};$('#app').dataset.w='read';renderNav();$('#app').innerHTML=rSons();window.scrollTo(0,0);const t=$('#app h1');if(t){t.tabIndex=-1;t.focus({preventScroll:true})}return}
   if(p[0]==='pdf'){const n=+p[1];view={tab:'course',pdf:n};$('#app').dataset.w='pdf';renderNav();$('#app').innerHTML=rPdf(n);window.scrollTo(0,0);pdfMount(n);return}
   if(p[0]==='cours'){v={tab:'course'};if(p[1]==='faux')v.faux=true;
     if(p[1]&&lessonById(p[1])){v.lesson=p[1];v.ltab=SECS.some(s=>s[0]===p[2])?p[2]:(p[2]==='chat'?null:(S.prog[p[1]]&&S.prog[p[1]].sec)||DEF_SEC);v.lexp=SECS.some(s=>s[0]===p[2]);if(p[2]==='chat'){if(C&&C.id===p[1])v.chat=p[1];else{history.replaceState(null,'','#/cours/'+p[1])}}}}
@@ -690,6 +708,15 @@ function voiceStatusText(){
 function refreshVoiceStatus(){const e=$('#voice-status');if(e)e.textContent=voiceStatusText();
   const s=$('#s-voice');if(s&&heVoices.length)s.innerHTML=heVoices.map(v=>`<option value="${esc(v.name)}" ${heVoice&&heVoice.name===v.name?'selected':''}>${esc(v.name)}</option>`).join('')}
 function counts(){return{mots:knownIds().length,lecons:LESSONS.filter(l=>S.done[l.id]).length,tests:Object.keys(S.done).filter(k=>/^test/.test(k)).length}}
+/* Test des sons : écouter chaque cas ambigu et voir exactement le texte envoyé à la voix */
+const SONS_L=[['בַּ','b','« ba »'],['בַ','v','« va »'],['כָּ','k','« ka »'],['כָ','kh','« kha » (comme ח)'],['ךְ','kh','final : « kh »'],['פָּ','p','« pa »'],['פָ','f','« fa »  (voix : à vérifier)'],['שָׁ','ch','« cha »'],['שָׂ','s','« sa »'],['סָ','s','« sa »'],['וָ','v','« va »'],['בְּ','b','préfixe « be- » (dans)'],['בְ','v','« ve- »'],['כְּ','k','préfixe « ke- » (comme)'],['לְ','l','« le- » (à)'],['וְ','v','« ve- » (et)']];
+const SONS_W=[['שִׁיר','chir','chanson'],['שִׂים','sim','mettre'],['שָׂם','sam','il a mis'],['שָׁם','cham','là-bas'],['סֵפֶר','séfer','livre'],['סִפֵּר','siper','il a raconté'],['פָּרִיז','paris','Paris'],['פְּרִי','pri','fruit'],['הַפְסָקָה','hafsaka','pause'],['כְּבָר','kvar','déjà'],['כַּלָּה','kala','mariée'],['כָּלָה','kala','elle a fini'],['בַּיִת','bayit','maison'],['אָבִיב','aviv','printemps'],['לָבוֹא','lavo','venir'],['לִכְתּוֹב','likhtov','écrire'],['חֲבֵרִים','haverim','amis'],['תַּפּוּחַ','tapouah','pomme']];
+function rSons(){
+  const row=x=>`<div class="wrow"><span class="he big" lang="he" dir="rtl">${esc(x[0])}</span><div class="grow"><b>${esc(x[1])}</b> · ${esc(x[2])}<br><span class="muted small">Envoyé à la voix : <span class="he" lang="he" dir="rtl">${esc(spoken(x[0]))}</span></span></div>${spk(x[0])}</div>`;
+  return`<div class="top"><a class="back" href="#/reglages">‹ Réglages</a><h1>Test des sons</h1></div><div class="stack">
+  <p class="note-gen"><b>Pourquoi ce test ?</b> La voix de l’appareil ignore les points de l’hébreu (nikoud), y compris le dagesh du ב, כ, פ et les points du ש. L’app remplace donc, pour les lettres isolées et les syllabes, la lettre ambiguë par une lettre sans ambiguïté (ב sans point → ו, כ sans point → ח, כּ → ק, שׂ → ס). Écoute chaque ligne et signale celles qui sonnent faux.</p>
+  <section class="card stack"><h2>Lettres et syllabes</h2>${SONS_L.map(row).join('')}</section>
+  <section class="card stack"><h2>Mots</h2><p class="muted small">Pour les mots entiers, la voix choisit seule la prononciation : c’est ici qu’un écart peut rester.</p>${SONS_W.map(row).join('')}</section></div>`}
 function rSettings(){
   const c=counts();setTimeout(async()=>{const e=document.getElementById('off-slot');if(e)e.outerHTML=await rOffline()},0);
   return`<div class="top"><h1>Réglages</h1></div><div class="stack">
@@ -704,6 +731,7 @@ function rSettings(){
   <label class="switch"><span>Lire après une bonne réponse<br><span class="muted small">Prononce le mot dans les quiz. « Écouter » reste disponible partout.</span></span><input type="checkbox" id="s-autoq" ${S.set.autoq?'checked':''}></label>
   <label class="switch"><span>Vitesse de la voix<br><span class="muted small">Plus lent = plus clair</span></span><select id="s-rate"><option value="0.6" ${S.set.rate==0.6?'selected':''}>Lent</option><option value="0.8" ${S.set.rate==0.8?'selected':''}>Normal</option><option value="1" ${S.set.rate==1?'selected':''}>Rapide</option></select></label>
   <label class="switch"><span>Voix</span><select id="s-voice">${heVoices.map(v=>`<option value="${esc(v.name)}" ${heVoice&&heVoice.name===v.name?'selected':''}>${esc(v.name)}</option>`).join('')||'<option>Voix par défaut</option>'}</select></label>
+  <div class="switch"><span>Test des sons<br><span class="muted small">Lettres, dagesh, ש / שׂ, mots</span></span><a class="btn ghost small" href="#/sons">Ouvrir</a></div>
   <div class="switch"><span>Tester la voix</span><button class="spk wide" data-say="שָׁלוֹם, מָה שְׁלוֹמְךָ? אֲנִי לוֹמֵד עִבְרִית בְּתֵל אָבִיב." aria-pressed="false">${SPK}<span class="spk-t">Écouter</span></button></div>
   <details class="help"><summary>Obtenir une voix plus naturelle</summary>${IS_IOS?`<ol class="steps"><li>Réglages › Accessibilité › Contenu énoncé › Voix › Hébreu.</li><li>Télécharge la version « Améliorée » ou « Premium » si elle est proposée.</li><li>Reviens ici, ferme et rouvre la page, puis choisis-la dans « Voix ».</li></ol>`:`<p class="muted small" style="margin-top:8px">Les voix viennent de ton appareil. Dans les réglages de synthèse vocale de ton système, installe une voix hébraïque, puis recharge cette page. Les noms de menus varient selon l’appareil.</p>`}</details></section>
   <div id="off-slot"></div>

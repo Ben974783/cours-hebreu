@@ -209,7 +209,7 @@ FICHES.push(
   ['logistique','לוֹגִיסְטִיקָה','logistika'],
   ['importateur officiel (IOR)','יְבוּאָן רִשְׁמִי','yéboua’ane richmi',1],
   ['déploiement multi-sites','פְּרִישָׂה בְּכַמָּה אֲתָרִים','prissa békhama atarim',1],
-  ['interlocuteur unique','אִיש קֶשֶׁר יָחִיד','ich kécher yah’id',1],
+  ['interlocuteur unique','אִישׁ קֶשֶׁר יָחִיד','ich kécher yah’id',1],
   ['service géré (MSSP)','שֵׁירוּת מְנֻהָל','chérout ménouhal',1]])},
  {t:'Cloud et sécurité',items:mk([
   ['provisioning (mise à disposition)','הַקְצָאָה','aktsa’a',1],
