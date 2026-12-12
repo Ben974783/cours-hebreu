@@ -38,7 +38,7 @@ const iH=s=>heWrap(H(s));
 function rInter(){
   const nl=interNext(),n=interDoneN(),tot=interReady().length;
   let h=`<div class="top"><a class="back" href="#/niveaux">‹ Niveaux</a><h1>Intermédiaire</h1></div><div class="stack" style="--lv:#176346">
-   <p class="note-gen"><b>Contenu en attente de validation.</b> L’hébreu vient des PDF « À cours d’hébreu · Intermédiaires ». Les traductions françaises des textes, les consignes et les exercices ont été rédigés pour l’app : signale-moi toute erreur. ${tot} leçon${tot>1?'s':''} sur 30 sont disponibles pour l’instant.</p>
+   <p class="note-gen"><b>Contenu en attente de validation.</b> L’hébreu vient des PDF « À cours d’hébreu · Intermédiaires ». Les traductions françaises des textes, les consignes et les exercices ont été rédigés pour l’app : signale-moi toute erreur. ${tot} leçon${tot>1?'s':''} sur 50 sont disponibles pour l’instant.</p>
    <p>Ici, on lit des textes et des dialogues, on enrichit son vocabulaire et on travaille la grammaire (participe passé, prépositions déclinées, racines, passé).</p>`;
   if(nl)h+=`<a class="card cur" href="#/inter/${nl.id}"><span class="q-label">${n?'À faire ensuite':'Pour commencer'}</span><br><b>Leçon ${nl.n} · ${esc(nl.title)}</b></a>`;
   INTER_MODULES.forEach(m=>{const ls=m.lessons.map(interById),rd=ls.filter(l=>!l.soon),nd=rd.filter(l=>S.done[l.id]).length;const cur=nl&&m.lessons.includes(nl.id);

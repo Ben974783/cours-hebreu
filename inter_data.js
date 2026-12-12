@@ -6,10 +6,14 @@
 const INTER_MODULES=[
  {n:1,t:'Leçons 1 à 5',sub:'À l’hôtel, il s’en moque, vers toi, rendez-vous, les racines',lessons:['i1','i2','i3','i4','i5']},
  {n:2,t:'Leçons 6 à 10',sub:'Le passé : être, avoir, se souvenir, meubler, révision',lessons:['i6','i7','i8','i9','i10']},
- {n:3,t:'Leçons 11 à 15',sub:'En préparation',lessons:['i11','i12','i13','i14','i15']},
+ {n:3,t:'Leçons 11 à 15',sub:'Meubler, chez moi, New York, sur toi, baisser le prix',lessons:['i11','i12','i13','i14','i15']},
  {n:4,t:'Leçons 16 à 20',sub:'En préparation',lessons:['i16','i17','i18','i19','i20']},
  {n:5,t:'Leçons 21 à 25',sub:'En préparation',lessons:['i21','i22','i23','i24','i25']},
- {n:6,t:'Leçons 26 à 30',sub:'En préparation',lessons:['i26','i27','i28','i29','i30']}];
+ {n:6,t:'Leçons 26 à 30',sub:'En préparation',lessons:['i26','i27','i28','i29','i30']},
+ {n:7,t:'Leçons 31 à 35',sub:'En préparation',lessons:['i31','i32','i33','i34','i35']},
+ {n:8,t:'Leçons 36 à 40',sub:'En préparation',lessons:['i36','i37','i38','i39','i40']},
+ {n:9,t:'Leçons 41 à 45',sub:'En préparation',lessons:['i41','i42','i43','i44','i45']},
+ {n:10,t:'Leçons 46 à 50',sub:'En préparation',lessons:['i46','i47','i48','i49','i50']}];
 const INTER_PAST_LAB=['je','tu (m.)','tu (f.)','il','elle','nous','vous (m.)','vous (f.)','ils / elles'];
 const INTER_PRES_LAB=['m. sing.','f. sing.','m. plur.','f. plur.'];
 
