@@ -86,7 +86,7 @@ function rTheme(id){
   const T=themeById(id);if(!T)return`<div class="top"><a class="back" href="#/vocab">‹ Vocabulaire</a><h1>Thème introuvable</h1></div>`;
   const k=themeKnown(T),n=T.ids.length;
   let h=`<div class="top"><a class="back" href="#/vocab">‹ Vocabulaire</a><h1><span aria-hidden="true">${T.e}</span> ${esc(T.t)}</h1></div><div class="stack">
-${ESSENTIAL[id]?`<section class="card stack ess" aria-labelledby="ess-t"><h2 id="ess-t">L’essentiel</h2><p class="muted small">${ESSENTIAL[id].length} expressions à connaître d’abord.</p><div>${ESSENTIAL[id].filter(i=>ITEMS[i]).map(tRow).join('')}</div><button class="btn" data-tmode="ess" data-id="${id}">Pratiquer l’essentiel</button></section>`:''}
+${ESSENTIAL[id]?`<section class="card stack ess" aria-labelledby="ess-t"><h2 id="ess-t">L’essentiel</h2><p class="muted small">${ESSENTIAL[id].length} expressions à connaître d’abord.</p><button class="btn" data-tmode="ess" data-id="${id}">Pratiquer l’essentiel</button><div>${ESSENTIAL[id].filter(i=>ITEMS[i]).map(tRow).join('')}</div></section>`:''}
   <section class="card stack thero"><div class="trow"><span class="te big" aria-hidden="true">${T.e}</span><div class="grow"><b>${n} mots</b> · ${k} déjà vus<div class="tbar" style="--p:${Math.round(100*k/n)}%"><i></i></div></div>${starsHtml(themeStars(T))}</div>
   <p class="muted small">Joue pour apprendre : chaque réponse t’aide à retenir le mot.</p>
   <div class="opts two"><button class="btn" data-tmode="qcm" data-id="${id}">⚡ Défi rapide</button><button class="btn" data-tmode="cards" data-id="${id}">🃏 Cartes</button><button class="btn" data-tmode="pairs" data-id="${id}">🔗 Paires</button><button class="btn" data-tmode="listen" data-id="${id}">🎧 Écoute</button></div></section>

@@ -34,10 +34,14 @@ const LEVELS=[
    ex:{q:'Laquelle de ces phrases exprime une opinion nuancée ?',opts:['C’est faux.','Je n’en suis pas certain, mais il me semble que…','Tout le monde le sait.'],he:false,a:1,why:'Une opinion nuancée marque le doute ou la prudence. (Dans le niveau publié, cet exercice sera en hébreu.)'}}}
 ];
 const ATELIERS=[
- {t:'Les verbes en pratique',lv:'Faux débutant à Intermédiaire',d:'S’entraîner à conjuguer à partir de situations.'},
- {t:'Compréhension orale',lv:'Dès Faux débutant',d:'Écouter de courtes scènes et répondre à des questions.'},
- {t:'Les médias',lv:'Intermédiaire plus et Avancé',d:'Titres et brèves d’actualité, vocabulaire des médias.'},
- {t:'Culture et traditions',lv:'Tous niveaux',d:'Fêtes, usages et repères culturels.'}];
+ {id:'verbes',t:'Les verbes en pratique',lv:'Faux débutant à Intermédiaire',d:'Choisir la bonne forme d’un verbe (présent, passé, futur) selon le sujet.',status:'open',
+  verbs:[['habiter','Habiter','לָגוּר'],['apprendre','Apprendre','לִלְמֹד']],
+  note:'Deux verbes pour commencer : habiter et apprendre. Les formes viennent du dictionnaire de l’application.'},
+ {id:'oral',t:'Compréhension orale',lv:'Dès Faux débutant',d:'Écouter de courtes scènes et répondre à des questions.',status:'soon',
+  prog:['Courtes scènes de la vie quotidienne, écoutées une à une.','Questions de compréhension après chaque écoute.'],
+  note:'Les activités d’écoute seront publiées après validation des enregistrements et des questions.'},
+ {id:'medias',t:'Les médias',lv:'Intermédiaire plus et Avancé',d:'Titres et brèves d’actualité, vocabulaire des médias.',status:'soon',prog:['Titres et brèves d’actualité.','Vocabulaire des médias.']},
+ {id:'culture',t:'Culture et traditions',lv:'Tous niveaux',d:'Fêtes, usages et repères culturels.',status:'soon',prog:['Fêtes, usages et repères culturels.']}];
 const levelById=id=>LEVELS.find(l=>l.id===id);
 
 /* Leçon 1 Débutant : aperçu (contenu original, en attente de validation) */
@@ -66,19 +70,64 @@ function lvStats(l){
   return{line:n?`Programme prévu : ${n} modules`:'Programme en préparation',done:0,total:0}}
 function exBlock(ex,id){const op=ex.opts.map((o,i)=>`<button class="opt" data-act="lvex" data-ex="${id}" data-i="${i}">${ex.he?`<span class="he" lang="he" dir="rtl">${esc(o)}</span>`:esc(o)}</button>`).join('');
   return`<div class="card stack ex" id="ex-${id}"><p class="eyebrow">Exemple d’exercice</p><p><b>${ex.he&&/[א-ת]/.test(ex.q)?esc(ex.q).replace(/([֐-׿]+(?:[ ֐-׿]*[֐-׿])?)/g,'<span class="he" lang="he" dir="rtl">$1</span>'):esc(ex.q)}</b></p><div class="opts">${op}</div><p class="exfb muted small" role="status" aria-live="polite"></p></div>`}
+const crsTabs=a=>`<div class="tabs seg2" role="tablist" aria-label="Cours"><a class="tab" role="tab" href="#/niveaux" aria-selected="${a==='p'}">Parcours</a><a class="tab" role="tab" href="#/ateliers" aria-selected="${a==='a'}">Ateliers</a></div>`;
+const lvGo=id=>id==='debutant'?'#/debutant':id==='inter'?'#/inter':id==='interplus'?'#/plus':'#/cours/faux';
+/* niveau en cours = celui de la dernière séance de leçon, sinon celui qui a de la progression */
+function levelNow(){
+  for(const e of (S.hist||[]).slice().reverse()){
+    if(e.kind==='lesson'||e.kind==='test')return'faux';
+    if(e.kind==='deb'||e.kind==='debtest')return'debutant';
+    if(e.kind==='int'){const L=interById(e.ref);if(L)return L.lv==='plus'?'interplus':'inter'}}
+  if(lessonInProgress())return'faux';
+  if(interDoneN(INTERP))return'interplus';if(interDoneN())return'inter';if(debDoneN())return'debutant';
+  if(Object.keys(S.done).length)return'faux';
+  return null}
+function levelResume(id){
+  if(id==='faux'){const L=lessonInProgress()||nextLesson();if(!L)return null;const m=modOf(L.id);
+    return{href:'#/cours/'+L.id,lbl:(lessonStatus(L.id)==='doing'?'Reprendre':'Continuer'),line:(m?'Module '+m.n+' · ':'')+'Leçon '+L.n+' · '+L.title}}
+  if(id==='debutant'){const L=debNext();return L?{href:'#/debutant/'+L.id,lbl:'Continuer',line:'Leçon '+L.n+' · '+L.title}:null}
+  const pl=id==='interplus',L=interNext(pl?INTERP:INTER);
+  return L?{href:'#/'+(pl?'plus':'inter')+'/'+L.id,lbl:'Continuer',line:'Leçon '+L.n+' · '+L.title}:null}
 function rLevels(){
   const pl=placementOf();const started=Object.keys(S.done).length||Object.keys(S.prog).length||knownIds().length;
-  let h=`<div class="top"><h1>Les niveaux</h1></div><div class="stack">`;
-  h+=`<section class="card2 find stack" aria-labelledby="find-t"><h2 id="find-t">Trouver mon niveau</h2><p>Un test facultatif de quelques minutes te propose un point de départ. Tu peux aussi choisir ton parcours directement.</p><a class="btn" href="#/niveaux/test">${pl?'Refaire le test':'Faire le test'}</a>
-   ${pl?`<p class="muted small">Point de départ actuel : <b>Faux débutant · module ${pl.mod}</b>. Tes leçons, mots et révisions ne changent pas si tu refais le test.</p><button class="linkbtn" data-act="plclear">Retirer mon point de départ</button>`:''}</section>`;
-  h+=`<div class="levels">`+LEVELS.map(l=>{const st=lvStats(l);const open=l.status==='open';
-    const act=open?((l.id==='debutant'?debDoneN():l.id==='inter'?interDoneN():l.id==='interplus'?interDoneN(INTERP):started)?'Reprendre':'Commencer'):'À venir';const go1=l.id==='debutant'?'#/debutant':l.id==='inter'?'#/inter':l.id==='interplus'?'#/plus':'#/cours/faux';
+  const now=levelNow(),nowL=now&&levelById(now),rs=now&&levelResume(now);
+  const act=l=>{const open=l.status==='open';return open?((l.id==='debutant'?debDoneN():l.id==='inter'?interDoneN():l.id==='interplus'?interDoneN(INTERP):started)?'Reprendre':'Commencer'):'À venir'};
+  const full=l=>{const st=lvStats(l),open=l.status==='open',go1=lvGo(l.id);
     return`<article class="card lvl" style="--lv:${l.color}" aria-labelledby="lv-${l.id}"><div class="lvl-bar" aria-hidden="true"></div>
      <div class="lvl-body stack"><h2 id="lv-${l.id}">${esc(l.name)}</h2><p class="lvl-sub">${esc(l.sub)}</p><p>${esc(l.help)}</p>
      <p class="muted small">${esc(st.line)}</p>${open&&st.total?`<div class="bar sm" role="img" aria-label="${st.done} leçons terminées sur ${st.total}"><i style="width:${Math.round(100*st.done/st.total)}%"></i></div><p class="muted small">${st.done} leçon${st.done>1?'s':''} sur ${st.total}</p>`:''}
-     <div class="lvl-act">${open?`<a class="btn" href="${go1}">${act}</a><a class="btn ghost" href="#/niveaux/${l.id}">Voir le programme</a>`:`<span class="pill soon">À venir</span><a class="btn ghost" href="#/niveaux/${l.id}">Voir le programme</a>`}</div></div></article>`}).join('')+`</div>`;
-  h+=`<section class="stack" aria-labelledby="at-t"><h2 id="at-t">Ateliers</h2><p class="muted small">Des séances à thème, à côté des parcours. Contenus en préparation.</p><div class="levels">`+ATELIERS.map(a=>`<div class="card2 stack"><h3>${esc(a.t)}</h3><p class="muted small">Niveau conseillé : ${esc(a.lv)}</p><p>${esc(a.d)}</p><span class="pill soon">À venir</span></div>`).join('')+`</div></section></div>`;
+     <div class="lvl-act">${open?`<a class="btn" href="${go1}">${act(l)}</a><a class="btn ghost" href="#/niveaux/${l.id}">Voir le programme</a>`:`<span class="pill soon">À venir</span><a class="btn ghost" href="#/niveaux/${l.id}">Voir le programme</a>`}</div></div></article>`};
+  const row=l=>{const st=lvStats(l),open=l.status==='open';
+    return`<a class="item lvrow" href="${open?lvGo(l.id):'#/niveaux/'+l.id}" style="--lv:${l.color}"><span class="grow"><b>${esc(l.name)}</b><br><span class="muted small">${esc(open&&st.total?st.done+' / '+st.total+' leçons':st.line)}</span></span>${open?'':'<span class="pill soon">À venir</span>'}<span class="chev" aria-hidden="true">›</span></a>`};
+  let h=`<div class="top"><h1>Cours</h1></div>${crsTabs('p')}<div class="stack">`;
+  if(rs)h+=`<a class="card cur resume" href="${rs.href}"><span class="q-label">${esc(rs.lbl)} · ${esc(nowL.name)}</span><br><b>${esc(rs.line)}</b></a>`;
+  const findCard=`<section class="card2 find stack" aria-labelledby="find-t"><h2 id="find-t">Trouver mon niveau</h2><p>Un test facultatif de quelques minutes te propose un point de départ. Tu peux aussi choisir ton parcours directement.</p><a class="btn" href="#/niveaux/test">${pl?'Refaire le test':'Faire le test'}</a>
+   ${pl?`<p class="muted small">Point de départ actuel : <b>Faux débutant · module ${pl.mod}</b>. Tes leçons, mots et révisions ne changent pas si tu refais le test.</p><button class="linkbtn" data-act="plclear">Retirer mon point de départ</button>`:''}</section>`;
+  if(nowL){
+    h+=full(nowL);
+    h+=`<details class="card lv-others"><summary><b>Autres niveaux</b><span class="muted small"> · ${LEVELS.length-1}</span></summary><div class="list">${LEVELS.filter(l=>l.id!==now).map(row).join('')}</div></details>`;
+    h+=`<a class="item lvrow" href="#/niveaux/test"><span class="grow"><b>Trouver mon niveau</b><br><span class="muted small">${pl?'Point de départ : module '+pl.mod+' · refaire le test':'Test facultatif de quelques minutes'}</span></span><span class="chev" aria-hidden="true">›</span></a>`}
+  else{h+=findCard+`<div class="levels">`+LEVELS.map(full).join('')+`</div>`}
+  return h+`</div>`}
+function rAteliers(){
+  let h=`<div class="top"><h1>Cours</h1></div>${crsTabs('a')}<div class="stack"><p class="muted small">Des séances à thème, à côté des parcours.</p><div class="list ateliers">`;
+  h+=ATELIERS.map(a=>{const n=(S.hist||[]).filter(e=>e.kind==='atelier'&&e.ref===a.id).length,paused=S.resume&&S.resume.ctx&&S.resume.ctx.kind==='atelier'&&S.resume.ctx.ref===a.id;
+    const pill=a.status==='open'?(paused?'<span class="pill warn">En cours</span>':`<span class="pill good">Disponible</span>`):'<span class="pill soon">À venir</span>';
+    return`<a class="item atl" href="#/atelier/${a.id}"><span class="grow"><b>${esc(a.t)}</b> ${pill}<br><span class="muted small">Niveau conseillé : ${esc(a.lv)}</span><br><span class="small">${esc(a.d)}</span>${a.status==='open'&&n?`<br><span class="muted small">${plural(n,'séance terminée','séances terminées')}</span>`:''}</span><span class="chev" aria-hidden="true">›</span></a>`}).join('')+`</div></div>`;
   return h}
+function rAtelier(id){
+  const a=ATELIERS.find(x=>x.id===id);
+  if(!a)return`<div class="top"><a class="back" href="#/ateliers">‹ Ateliers</a><h1>Atelier introuvable</h1></div>`;
+  const paused=S.resume&&S.resume.ctx&&S.resume.ctx.kind==='atelier'&&S.resume.ctx.ref===a.id;
+  let h=`<div class="top"><a class="back" href="#/ateliers">‹ Ateliers</a><h1>${esc(a.t)}</h1></div><div class="stack">
+  <section class="card stack"><p class="muted small">Niveau conseillé : ${esc(a.lv)}</p><p><b>${esc(a.d)}</b></p>`;
+  if(a.status==='open'){
+    h+=`${a.note?`<p class="muted small">${esc(a.note)}</p>`:''}`;
+    h+=paused?`<button class="btn" data-act="atresume">Reprendre</button><button class="btn ghost" data-act="atstart" data-v="both">Recommencer avec les deux verbes</button>`:`<button class="btn" data-act="atstart" data-v="both">Commencer</button>`;
+    h+=`<p class="muted small">Ou un seul verbe :</p><div class="opts two">${a.verbs.map(v=>`<button class="btn ghost" data-act="atstart" data-v="${v[0]}"><span class="vb"><b>${esc(v[1])}</b><span class="he" lang="he" dir="rtl">${esc(v[2])}</span></span></button>`).join('')}</div>`}
+  else{
+    h+=`<p><span class="pill soon">À venir</span></p>${a.prog?`<h2 class="sub-h2">Programme prévu</h2><ul class="plain">${a.prog.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:''}${a.note?`<p class="muted small">${esc(a.note)}</p>`:''}`}
+  return h+`</section></div>`}
 function rProgram(id){
   const l=levelById(id);if(!l)return`<div class="top"><a class="back" href="#/niveaux">‹ Niveaux</a><h1>Niveau introuvable</h1></div>`;
   const p=l.program;const mods=l.id==='inter'?INTER_MODULES.map(m=>[m.t,m.sub+'.']):l.id==='interplus'?PLUS_MODULES.map(m=>[m.t,m.sub+'.']):p.modules||fauxModules().map(m=>[m.t,m.lessons.length+' leçon'+(m.lessons.length>1?'s':'')+(m.test?' et un test':'')]);
@@ -233,3 +282,14 @@ function lvAct(a,b){
      box.querySelectorAll('.opt').forEach((x,k)=>{x.disabled=true;if(k===q.a)x.classList.add('right');else if(k===i)x.classList.add('wrong')});
      box.querySelector('.exfb').textContent=q.fb[i];return true}}
   return false}
+
+/* Atelier « Les verbes en pratique » : questions à trous construites à partir des formes du dictionnaire (habiter, apprendre) */
+function verbQs(which){
+  const D=dicoBuild(),spec=ATELIERS[0].verbs.filter(v=>which==='both'||v[0]===which);let all=[];
+  spec.forEach(v=>{const e=D.vmap.get(dkey(v[2]));if(!e)return;const pool=[];
+    const add=(tense,forms,pr,lab)=>forms.forEach((a,i)=>{const o=forms.filter((x,j)=>j!==i&&x!==a);if(o.length<3)return;
+      pool.push(mkFill({s:pr[i]+' ___',a,o:shuffle(o).slice(0,3),fr:v[1]+' · '+tense+' · '+lab[i]}))});
+    if(e.pres&&e.pres.length===4)add('présent',e.pres.map(x=>x[0]),['הוּא','הִיא','הֵם','הֵן'],['il','elle','ils','elles']);
+    if(e.c){add('passé',conjPast(e.c).map(x=>x[0]),PR_PAST.map(x=>x[0]),PR_PAST.map(x=>x[2]));add('futur',conjFut(e.c).map(x=>x[0]),PR_FUT.map(x=>x[0]),PR_FUT.map(x=>x[2]))}
+    all.push(shuffle(pool).slice(0,Math.ceil(10/spec.length)))});
+  return shuffle(all.flat())}
