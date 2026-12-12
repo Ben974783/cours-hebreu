@@ -21,7 +21,7 @@ async function rOffline(){
   return`<section class="card" aria-labelledby="g5"><h2 id="g5">Hors-ligne</h2>
   <p class="small" id="off-st" role="status">${st.core&&st.sw?'✓ L’application fonctionne sans connexion.':st.core?'✓ Application enregistrée. Relance-la une fois pour activer le mode hors-ligne.':'Ouvre l’application une fois avec une connexion pour l’enregistrer.'}<br>PDF des leçons : <b>${st.pdf}/${st.total}</b> disponibles hors-ligne${all?' ✓':''}.</p>
   <div class="bar" ${OFF.busy?'':'hidden'} id="off-bar"><i style="width:${OFF.total?Math.round(100*OFF.done/OFF.total):0}%"></i></div>
-  ${all?'':`<button class="btn" data-act="offdl" id="off-btn" ${OFF.busy?'disabled':''}>${OFF.busy?'Téléchargement…':'Télécharger les PDF (≈ 165 Mo)'}</button><p class="muted small">À faire une fois, de préférence en Wi-Fi. Les leçons, le vocabulaire et le dictionnaire marchent déjà sans connexion.</p>`}</section>`}
+  ${all?'':`<button class="btn" data-act="offdl" id="off-btn" ${OFF.busy?'disabled':''}>${OFF.busy?'Téléchargement…':'Télécharger les PDF (≈ 170 Mo)'}</button><p class="muted small">À faire une fois, de préférence en Wi-Fi. Les leçons, le vocabulaire et le dictionnaire marchent déjà sans connexion.</p>`}</section>`}
 function offAct(a){if(a!=='offdl')return false;
   const draw=async()=>{const s=document.getElementById('app').querySelector('#g5');if(!s)return;const box=s.closest('section');const h=await rOffline();const t=document.createElement('div');t.innerHTML=h;box.replaceWith(t.firstElementChild)};
   offDownload(draw).then(draw);draw();return true}
