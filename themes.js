@@ -24,7 +24,7 @@ const THEMES=[
  {id:'fetes',e:'🕎',t:'Fêtes juives',u:'Roch Hachana, Kippour, H’anouka, Pessah’, Pourim…',f:['fetes','vocarhsn','vocakpr','vocahanouka','vocapessah','vocapourim','vocashavouote','voca15shvat']},
  {id:'biblique',e:'📜',t:'Hébreu biblique',u:'Vocabulaire de la Bible et des théories',f:['vocabiblique','vocatorote']},
  {id:'travail',e:'💼',t:'Travail et métiers',u:'Métiers, emploi, bureau, recherche d’emploi',f:['metiers','vocaemploi','vocataasouka','vocabureau']},
- {id:'erp',e:'📦',t:'Mon travail : ERP, commandes, e-commerce',u:'Commandes, livraison, factures, impayés, login, souscription',f:['pro-commandes','pro-facturation','pro-ecommerce','pro-souscription','pro-systeme']},
+ {id:'erp',e:'📦',t:'Mon travail : ERP, commandes, e-commerce',u:'Commandes, livraison, factures, impayés, login, souscription',f:['pro-commandes','pro-facturation','pro-ecommerce','pro-souscription','pro-systeme','pro-exn']},
  {id:'entreprise',e:'🏢',t:'Entreprise et affaires',u:'Affaires, économie',f:['vocaffaires','kalkala']},
  {id:'argent',e:'🏦',t:'Banque et finance',u:'Banque, comptabilité, finance',f:['banque','habank','vocabank','vocakessef1','vocakessef2']},
  {id:'informatique',e:'💻',t:'Informatique et téléphone',u:'Ordinateur, internet, téléphone, pannes',f:['vocapc','vocainternet','takala','vocaportable','vocatelephone']},
