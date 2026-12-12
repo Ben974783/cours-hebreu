@@ -109,15 +109,15 @@ const PT_LETTERS=[
  {comp:'Lire un mot avec voyelles',p:'Comment se lit ce mot ?',big:'רָם',o:['ram','mar','nar','lam'],a:0}];
 const PT_MODS=[1,2,4,8,12];
 const heTxt=s=>`<span class="he" lang="he" dir="rtl">${esc(s)}</span>`;
-function ptUniq(a){return a.filter((x,i)=>a.indexOf(x)===i)}
+function ptUniq(a){const k=new Set();return a.filter(x=>{const n=normTxt(x);if(k.has(n))return false;k.add(n);return true})}
 /* questions tirées des leçons publiées (contenu déjà validé dans l'application) */
 function ptPool(mn){const m=MODULES.find(x=>x.n===mn);const Ls=m.lessons.map(lessonById);const lab=m.t;const out={fill:[],phrase:[],word:[]};
   Ls.forEach(L=>{
     (L.fills||[]).forEach(f=>out.fill.push({comp:'Conjuguer et accorder en contexte · '+lab,p:'Complète la phrase.',big:f.s,bigHe:true,o:[f.a,...f.o],a:0,he:true,shuffle:true,fr:f.fr}));
     const lines=L.dialogue.filter(d=>d[3]&&d[1].length>8);
-    lines.forEach(d=>{const others=ptUniq(Ls.flatMap(x=>x.dialogue).map(x=>x[3]).filter(x=>x&&x!==d[3]));
+    lines.forEach(d=>{const others=ptUniq(Ls.flatMap(x=>x.dialogue).map(x=>x[3]).filter(x=>x&&normTxt(x)!==normTxt(d[3])));
       if(others.length>=3)out.phrase.push({comp:'Comprendre une phrase · '+lab,p:'Que veut dire cette phrase ?',big:d[1],bigHe:true,o:[d[3],...shuffle(others).slice(0,3)],a:0,shuffle:true})});
-    L.words.filter(w=>strip(w[0]).length>2).forEach(w=>{const others=ptUniq(Ls.flatMap(x=>x.words).map(x=>x[2]).filter(x=>x&&x!==w[2]));
+    L.words.filter(w=>strip(w[0]).length>2).forEach(w=>{const others=ptUniq(Ls.flatMap(x=>x.words).map(x=>x[2]).filter(x=>x&&normTxt(x)!==normTxt(w[2])));
       if(others.length>=3)out.word.push({comp:'Vocabulaire · '+lab,p:'Que veut dire ce mot ?',big:w[0],bigHe:true,o:[w[2],...shuffle(others).slice(0,3)],a:0,shuffle:true,say:w[0]})})});
   return out}
 function ptProbeQs(mn){const pl=ptPool(mn);const seq=[];const kinds=['phrase','fill','word','fill','phrase','word'];const used=new Set();

@@ -148,9 +148,10 @@ FICHES.forEach(F=>{F.itemIds=[];F.sections.forEach((s,si)=>s.items.forEach((it,i
   const id=F.id+'-'+si+'-'+i;const ph=it.he.split(' ').length>=3&&!/[–\/]/.test(it.he);reg(id,it.he,it.fr,it.tr,ph?'phrase':'word',F.id);if(it.q===2)ITEMS[id].doubt=1;F.itemIds.push(id)}))});
 debInit();interInit();
 /* ========== QUESTIONS ========== */
+const normTxt=t=>String(t||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9\u0590-\u05ff]+/g,' ').trim();
 function distract(item,pool,field,n=3){
-  const seen=new Set([item[field]]);const out=[];
-  for(const x of shuffle(pool)){if(x.id!==item.id&&!seen.has(x[field])){seen.add(x[field]);out.push(x);if(out.length===n)break}}
+  const seen=new Set([normTxt(item[field])]);const out=[];
+  for(const x of shuffle(pool)){const k=normTxt(x[field]);if(x.id!==item.id&&!seen.has(k)){seen.add(k);out.push(x);if(out.length===n)break}}
   return out}
 function poolFor(item){
   let p=allIds().filter(id=>ITEMS[id].src===item.src).map(id=>ITEMS[id]);
