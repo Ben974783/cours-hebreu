@@ -625,7 +625,7 @@ function refreshVoiceStatus(){const e=$('#voice-status');if(e)e.textContent=voic
   const s=$('#s-voice');if(s&&heVoices.length)s.innerHTML=heVoices.map(v=>`<option value="${esc(v.name)}" ${heVoice&&heVoice.name===v.name?'selected':''}>${esc(v.name)}</option>`).join('')}
 function counts(){return{mots:knownIds().length,lecons:LESSONS.filter(l=>S.done[l.id]).length,tests:Object.keys(S.done).filter(k=>/^test/.test(k)).length}}
 function rSettings(){
-  const c=counts();
+  const c=counts();setTimeout(async()=>{const e=document.getElementById('off-slot');if(e)e.outerHTML=await rOffline()},0);
   return`<div class="top"><h1>Réglages</h1></div><div class="stack">
   <section class="card" aria-labelledby="g1"><h2 id="g1">Affichage</h2>
   <fieldset class="switch theme-set"><legend>Apparence<br><span class="muted small">Le choix est appliqué tout de suite</span></legend><div class="seg" role="radiogroup">${[['auto','Suivre l’appareil'],['light','Clair'],['dark','Sombre']].map(x=>`<label class="segi"><input type="radio" name="s-theme" value="${x[0]}" ${(S.set.theme||'auto')===x[0]?'checked':''}><span>${x[1]}</span></label>`).join('')}</div></fieldset>
@@ -639,6 +639,7 @@ function rSettings(){
   <label class="switch"><span>Voix</span><select id="s-voice">${heVoices.map(v=>`<option value="${esc(v.name)}" ${heVoice&&heVoice.name===v.name?'selected':''}>${esc(v.name)}</option>`).join('')||'<option>Voix par défaut</option>'}</select></label>
   <div class="switch"><span>Tester la voix</span><button class="spk wide" data-say="שָׁלוֹם, מָה שְׁלוֹמְךָ? אֲנִי לוֹמֵד עִבְרִית בְּתֵל אָבִיב." aria-pressed="false">${SPK}<span class="spk-t">Écouter</span></button></div>
   <details class="help"><summary>Obtenir une voix plus naturelle</summary>${IS_IOS?`<ol class="steps"><li>Réglages › Accessibilité › Contenu énoncé › Voix › Hébreu.</li><li>Télécharge la version « Améliorée » ou « Premium » si elle est proposée.</li><li>Reviens ici, ferme et rouvre la page, puis choisis-la dans « Voix ».</li></ol>`:`<p class="muted small" style="margin-top:8px">Les voix viennent de ton appareil. Dans les réglages de synthèse vocale de ton système, installe une voix hébraïque, puis recharge cette page. Les noms de menus varient selon l’appareil.</p>`}</details></section>
+  <div id="off-slot"></div>
   <section class="card" aria-labelledby="g3"><h2 id="g3">Progression</h2>
   <p class="small">Ta progression est enregistrée <b>uniquement dans ce navigateur, sur cet appareil</b> (stockage local du site). Elle n’est pas synchronisée : vider les données du site, changer d’appareil ou de navigateur la fait disparaître. Exporte une sauvegarde pour la garder ou la transférer.</p>
   <p class="muted small">Actuellement : ${plural(c.mots,'mot vu','mots vus')}, ${plural(c.lecons,'leçon terminée','leçons terminées')}, ${plural(c.tests,'test réussi','tests réussis')}, série de ${plural(S.streak,'jour','jours')}${S.resume?', 1 séance en pause':''}.</p>
@@ -779,7 +780,7 @@ document.addEventListener('click',async e=>{
   if(b.dataset.back!==undefined&&Q&&!Q.locked){const i=+b.dataset.back;Q.sel=Q.sel.filter(x=>x!==i);b.remove();document.querySelector(`[data-tok="${i}"]`).hidden=false;$('#check').disabled=!Q.sel.length;return}
   if(b.dataset.m&&Q){mClick(b);return}
   const a=b.dataset.act;if(!a)return;
-  if(lvAct(a,b)||debAct(a,b))return;
+  if(lvAct(a,b)||debAct(a,b)||offAct(a))return;
   switch(a){
     case'trad':S.set.fr=!S.set.fr;save();document.querySelectorAll('.dlg .fr').forEach(x=>x.hidden=!S.set.fr);b.textContent=S.set.fr?'Masquer la traduction':'Voir la traduction';b.setAttribute('aria-pressed',String(!!S.set.fr));break;
     case'pdfclose':pdfClose();break;case'pdfz':pdfZoom(+b.dataset.d);break;case'pdfp':pdfPage(+b.dataset.d);break;
