@@ -10,7 +10,7 @@ function loadPdfjs(){return pdfjsPromise||(pdfjsPromise=new Promise((ok,ko)=>{
 /* mémorise l'endroit d'où l'on ouvre le PDF (liens #/pdf/…) */
 document.addEventListener('click',e=>{const a=e.target.closest&&e.target.closest('a[href^="#/pdf/"]');if(!a)return;
   PDFV.ret={hash:curHash||'#/',y:window.scrollY,id:a.dataset.pid||'',tab:null};PDFV.pushed=true},true);
-function pdfTitle(n){return (typeof PDF_TITLES!=='undefined'&&PDF_TITLES[n])||('Leçon '+n)}
+function pdfTitle(n){if(n>100&&typeof INTER!=='undefined'){const L=INTER.find(l=>l.n===n-100);return 'Intermédiaire · leçon '+(n-100)+(L&&!L.soon?' · '+L.title:'')}return (typeof PDF_TITLES!=='undefined'&&PDF_TITLES[n])||('Leçon '+n)}
 function rPdf(n){
   const url=PDFS[n];
   if(!url)return`<div class="pdfv"><header class="pdfbar"><button class="btn small" data-act="pdfclose">‹ Fermer</button><h1>PDF introuvable</h1></header><div class="pdfmsg card stack"><p>Ce document n’existe pas.</p><button class="btn" data-act="pdfclose">Retour</button></div></div>`;

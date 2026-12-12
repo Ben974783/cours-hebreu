@@ -1,8 +1,8 @@
 /* Hébreu au quotidien — hors-ligne complet.
    - « hebreu-vN » : l'application (pages, scripts, polices) : mise à jour d'abord via le réseau, sinon le cache.
    - « pdf-hebreu » : les PDF des leçons (téléchargés depuis Réglages > Hors-ligne, ou à la première ouverture) ; jamais effacé par une mise à jour. */
-const CACHE='hebreu-v18',PDFC='pdf-hebreu';
-const CORE=['./','index.html','style.css','data.js','fiches1.js','fiches2.js','fiches3.js','themes.js','dico_conj.js','dico.js','pdfview.js','debutant.js','offline.js','niveaux.js','app.js','manifest.webmanifest','icon.png','icon-192.png','icon-512.png','lib/pdf.min.js','lib/pdf.worker.min.js',
+const CACHE='hebreu-v19',PDFC='pdf-hebreu';
+const CORE=['./','index.html','style.css','data.js','fiches1.js','fiches2.js','fiches3.js','themes.js','dico_conj.js','dico.js','pdfview.js','debutant.js','inter_data.js','inter.js','offline.js','niveaux.js','app.js','manifest.webmanifest','icon.png','icon-192.png','icon-512.png','lib/pdf.min.js','lib/pdf.worker.min.js',
  'fonts/inter-latin-400-normal.woff2','fonts/inter-latin-500-normal.woff2','fonts/inter-latin-600-normal.woff2','fonts/inter-latin-700-normal.woff2',
  'fonts/frank-ruhl-libre-hebrew-400-normal.woff2','fonts/frank-ruhl-libre-hebrew-500-normal.woff2','fonts/frank-ruhl-libre-hebrew-700-normal.woff2',
  'fonts/frank-ruhl-libre-latin-400-normal.woff2','fonts/frank-ruhl-libre-latin-500-normal.woff2','fonts/frank-ruhl-libre-latin-700-normal.woff2'];

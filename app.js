@@ -146,7 +146,7 @@ LESSONS.forEach(L=>{
 });
 FICHES.forEach(F=>{F.itemIds=[];F.sections.forEach((s,si)=>s.items.forEach((it,i)=>{
   const id=F.id+'-'+si+'-'+i;const ph=it.he.split(' ').length>=3&&!/[–\/]/.test(it.he);reg(id,it.he,it.fr,it.tr,ph?'phrase':'word',F.id);if(it.q===2)ITEMS[id].doubt=1;F.itemIds.push(id)}))});
-debInit();
+debInit();interInit();
 /* ========== QUESTIONS ========== */
 function distract(item,pool,field,n=3){
   const seen=new Set([item[field]]);const out=[];
@@ -156,6 +156,7 @@ function poolFor(item){
   let p=allIds().filter(id=>ITEMS[id].src===item.src).map(id=>ITEMS[id]);
   if(item.kind==='verb')p=p.filter(x=>x.kind==='verb'&&x.fr.split(' · ')[0]===item.fr.split(' · ')[0]);
   else p=p.filter(x=>x.kind!=='verb');
+  if(/^i\d+$/.test(item.src)){const q=p.filter(x=>(x.kind==='phrase')===(item.kind==='phrase'));if(q.length>=4)p=q}
   if(distract(item,p,'fr').length<3)p=allIds().map(id=>ITEMS[id]).filter(x=>x.kind!=='verb');
   return p}
 function mkQ(item){
@@ -370,6 +371,7 @@ function finishQ(){
     if(c.kind==='lesson'){const L=LESSONS.find(l=>l.id===c.ref);
       if(pct>=70){S.done[c.ref]=1;seedItems(L.itemIds);msg='Leçon validée.'}else msg='Il faut au moins 70 % pour valider la leçon. Relis la règle, puis réessaie.'}
     if(c.kind==='deb'){const L=debById(c.ref);if(pct>=70){S.done[c.ref]=1;seedItems(L.itemIds);msg='Leçon validée.'}else msg='Il faut au moins 70 % pour valider la leçon. Relis la leçon, puis réessaie.'}
+    if(c.kind==='int'){const L=interById(c.ref);if(pct>=70){S.done[c.ref]=1;seedItems(L.itemIds);msg='Leçon validée.'}else msg='Il faut au moins 70 % pour valider la leçon. Relis la leçon, puis réessaie.'}
     if(c.kind==='debtest'){if(pct>=70){S.done['debtest'+c.ref]=1;msg='Test du module réussi.'}else msg='Test non validé (70 % requis). Relis les leçons du module, puis réessaie.'}
     if(c.kind==='test'){if(pct>=70){S.done['test'+c.ref]=1;msg='Test du module réussi.'}else msg='Test non validé (70 % requis). Relis les leçons du module, puis réessaie.'}
     recordSession({sid:q.sid,kind:c.kind,ref:c.ref,label:c.label,pct,ok:q.ok,ko:q.ko});save()}
@@ -380,6 +382,10 @@ function finishQ(){
   ${c.kind==='lesson'&&pct>=70?`<p class="muted small">« Leçon validée » veut dire que tu as compris le contenu. Les mots, eux, reviennent en révision à J+1, J+3, J+7 puis J+21 : ils ne sont acquis qu’après plusieurs réussites.</p>`:''}
   ${errs.length?`<div class="card stack left"><h2>À retravailler (${errs.length})</h2><ul class="errs">${errs.map(e=>`<li><span class="he" lang="he" dir="rtl">${esc(H(e.he))}</span> <span>${esc(e.fr)}</span>${e.tr&&S.set.tr?` <span class="tr">${esc(e.tr)}</span>`:''}</li>`).join('')}</ul><p class="muted small">Ces mots reviennent dans ta prochaine révision.</p><a class="btn ghost" href="#/vocab/mots?f=due">Voir mes mots à revoir</a></div>`:`<p class="muted">Aucune erreur dans cette séance.</p>`}
   <div class="stack wide">`;
+  if(c.kind==='int'){const il=interById(c.ref),inx=INTER[INTER.indexOf(il)+1];
+    if(pct<70)h+=`<a class="btn" href="#/inter/${il.id}">Relire la leçon</a>`;
+    else if(inx&&!inx.soon)h+=`<a class="btn" href="#/inter/${inx.id}">Leçon suivante : ${inx.n} · ${esc(inx.title)}</a>`;
+    h+=`<a class="btn ${pct>=70&&inx&&!inx.soon?'ghost':''}" href="#/inter">Retour au niveau Intermédiaire</a>`}
   if(c.kind==='deb'||c.kind==='debtest'){const dl=c.kind==='deb'?debById(c.ref):null,dn=dl?DEB[DEB.indexOf(dl)+1]:null;
     if(dl&&pct<70)h+=`<a class="btn" href="#/debutant/${dl.id}">Relire la leçon</a>`;
     else if(dn)h+=`<a class="btn" href="#/debutant/${dn.id}">Leçon suivante : ${dn.n} · ${esc(dn.title)}</a>`;
@@ -432,6 +438,7 @@ function route(){
   if(p[0]==='niveaux'){const sub=p[1]==='test'?'test':p[1]==='debutant'&&p[2]==='apercu'?'apercu':p[1]||'';
     view={tab:'course',lv:sub||'list'};$('#app').dataset.w=sub==='test'||sub==='apercu'?'read':'wide';renderNav();
     $('#app').innerHTML=sub==='test'?rTest():sub==='apercu'?rPreview():sub?rProgram(sub):rLevels();window.scrollTo(0,0);const t=$('#app h1');if(t){t.tabIndex=-1;t.focus({preventScroll:true})}return}
+  if(p[0]==='inter'){const L=p[1]&&interById(p[1]);view={tab:'course',inter:p[1]||'list'};$('#app').dataset.w=L?'lesson':'wide';renderNav();$('#app').innerHTML=L?rIntLesson(p[1]):rInter();window.scrollTo(0,0);const t=$('#app h1');if(t){t.tabIndex=-1;t.focus({preventScroll:true})}return}
   if(p[0]==='debutant'){const L=p[1]&&debById(p[1]);view={tab:'course',deb:p[1]||'list'};$('#app').dataset.w=L?'lesson':'wide';renderNav();$('#app').innerHTML=L?rDeb(p[1]):rDebutant();window.scrollTo(0,0);const t=$('#app h1');if(t){t.tabIndex=-1;t.focus({preventScroll:true})}return}
   if(p[0]==='dico'){const vk=p[1]==='v'&&p[2]?decodeURIComponent(p[2]):null;view={tab:'vocab',sub:'dico'};$('#app').dataset.w=vk?'read':'wide';renderNav();
     $('#app').innerHTML=vk?rDicoVerb(vk):rDico();window.scrollTo(0,0);const t=$('#app h1');if(t){t.tabIndex=-1;t.focus({preventScroll:true})}if(!vk)dicoMount();return}
@@ -526,7 +533,7 @@ function rCourse(){
       h+=ok?`<button class="item" data-act="test" data-n="${m.n}"><span class="num ${S.done['test'+m.n]?'done':''}">${S.done['test'+m.n]?'✓':'✎'}</span><span class="grow"><b>Test du module ${m.n}</b><br><span class="muted small">${esc(desc)}</span></span><span class="pill ${S.done['test'+m.n]?'good':'warn'}">${S.done['test'+m.n]?'✓ Réussi':'Prêt'}</span></button>`
         :`<a class="item locked" href="#/cours/${first}"><span class="num">🔒</span><span class="grow"><b>Test du module ${m.n}</b><br><span class="muted small">Se débloque quand les ${m.lessons.length} leçons du module sont terminées. Prochaine : leçon ${lessonById(first).n}.${pn?' Source : leçon '+pn+' du PDF original.':''}</span></span><span class="pill">Verrouillé</span></a>`}
     h+=`</div></details>`});
-  const ks=Object.keys(PDFS).map(Number).sort((a,b)=>a-b);
+  const ks=Object.keys(PDFS).map(Number).filter(n=>n<100).sort((a,b)=>a-b);
   h+=`<details class="card mod" data-mod="pdf"><summary><span class="num">PDF</span><span class="grow"><b>Documents PDF originaux</b><br><span class="muted small">Les ${ks.length} leçons « Faux débutants », à lire telles quelles</span></span></summary><div class="list">`+ks.map(n=>{const L=LESSONS.find(x=>x.n===n);const tm=Object.keys(TEST_PDF).find(k=>TEST_PDF[k]===n);
     const tag=L?`<a class="small" href="#/cours/${L.id}">Leçon interactive ›</a>`:tm?`<a class="small" href="#/cours/faux">Test du module ${tm} dans l’app</a>`:'<span class="small muted">PDF seul</span>';
     return`<div class="item"><span class="num">${n}</span><span class="grow"><b>${esc(PDF_TITLES[n]||('Leçon '+n))}</b><br>${tag}</span><a class="pill" href="#/pdf/${n}" data-pid="pdf${n}">Lire le PDF</a></div>`}).join('')+`</div></details></div>`;
@@ -574,7 +581,7 @@ const nrm=s=>strip(String(s)).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,
 let SEARCH_IDX=null;
 const searchIdx=()=>SEARCH_IDX||(SEARCH_IDX=Object.keys(ITEMS).map(id=>{const it=ITEMS[id];return{id,k:nrm(it.fr)+' | '+nrm(it.he)+' | '+nrm(it.tr||'')}}));
 const matchQ=(k,q)=>{const t=nrm(q).split(' ').filter(Boolean);return t.every(x=>k.includes(x))};
-function srcLabel(it){if(typeof DEB!=='undefined'){const D=DEB.find(l=>l.id===it.src);if(D)return'Débutant · leçon '+D.n}const L=LESSONS.find(l=>l.id===it.src);if(L)return'Leçon '+L.n;const F=FICHES.find(f=>f.id===it.src);return F?F.title:''}
+function srcLabel(it){if(typeof INTER!=='undefined'){const I=INTER.find(l=>l.id===it.src);if(I)return'Intermédiaire · leçon '+I.n}if(typeof DEB!=='undefined'){const D=DEB.find(l=>l.id===it.src);if(D)return'Débutant · leçon '+D.n}const L=LESSONS.find(l=>l.id===it.src);if(L)return'Leçon '+L.n;const F=FICHES.find(f=>f.id===it.src);return F?F.title:''}
 function itemRow(id){const it=ITEMS[id];const st=itemState(id);
   return`<div class="wrow"><div class="grow"><b>${esc(it.fr)}</b><br>${trHtml(it.tr)}<span class="muted small"> ${esc(srcLabel(it))}</span></div>${heHtml(it.he)}<span class="pill st-${st}">${STATE_LBL[st]}</span>${spk(it.he)}</div>`}
 function vocabTabs(sub){return`<div class="tabs" role="tablist" aria-label="Vocabulaire"><a class="tab" role="tab" href="#/vocab" aria-selected="${!sub}">Vie quotidienne</a><a class="tab" role="tab" href="#/vocab/mots" aria-selected="${sub==='mots'}">Mes mots</a><a class="tab" role="tab" href="#/dico" aria-selected="${sub==='dico'}">Dictionnaire</a><a class="tab" role="tab" href="#/vocab/pdf" aria-selected="${sub==='pdf'}">Documents PDF</a></div>`}
@@ -605,7 +612,7 @@ function drawThemes(){const box=$('#tlist');if(!box)return;
 function rPdfLib(){
   return`<div class="stack"><div class="card stack"><h2>PDF complémentaires des fiches</h2>
   <p class="muted">Aucun PDF complémentaire n’a encore été ajouté aux fiches. Dès qu’un fichier sera rattaché à une fiche, il apparaîtra ici avec son titre, son thème et l’action « Lire le PDF ».</p></div>
-  <div class="card stack"><h2>PDF originaux du cours</h2><p class="muted">Les ${Object.keys(PDFS).length} PDF des leçons restent dans Cours, au niveau Faux débutant, liés à la leçon correspondante.</p>
+  <div class="card stack"><h2>PDF originaux du cours</h2><p class="muted">Les ${Object.keys(PDFS).filter(n=>n<100).length} PDF des leçons restent dans Cours, au niveau Faux débutant, liés à la leçon correspondante.</p>
   <a class="btn ghost" href="#/cours/faux">Ouvrir Cours · Faux débutant</a></div></div>`}
 function rFiche(id){
   const F=FICHES.find(x=>x.id===id);
@@ -780,7 +787,7 @@ document.addEventListener('click',async e=>{
   if(b.dataset.back!==undefined&&Q&&!Q.locked){const i=+b.dataset.back;Q.sel=Q.sel.filter(x=>x!==i);b.remove();document.querySelector(`[data-tok="${i}"]`).hidden=false;$('#check').disabled=!Q.sel.length;return}
   if(b.dataset.m&&Q){mClick(b);return}
   const a=b.dataset.act;if(!a)return;
-  if(lvAct(a,b)||debAct(a,b)||offAct(a))return;
+  if(lvAct(a,b)||debAct(a,b)||intAct(a,b)||offAct(a))return;
   switch(a){
     case'trad':S.set.fr=!S.set.fr;save();document.querySelectorAll('.dlg .fr').forEach(x=>x.hidden=!S.set.fr);b.textContent=S.set.fr?'Masquer la traduction':'Voir la traduction';b.setAttribute('aria-pressed',String(!!S.set.fr));break;
     case'pdfclose':pdfClose();break;case'pdfz':pdfZoom(+b.dataset.d);break;case'pdfp':pdfPage(+b.dataset.d);break;
