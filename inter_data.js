@@ -8,7 +8,7 @@ const INTER_MODULES=[
  {n:2,t:'Leçons 6 à 10',sub:'Le passé : être, avoir, se souvenir, meubler, révision',lessons:['i6','i7','i8','i9','i10']},
  {n:3,t:'Leçons 11 à 15',sub:'Meubler, chez moi, New York, sur toi, baisser le prix',lessons:['i11','i12','i13','i14','i15']},
  {n:4,t:'Leçons 16 à 20',sub:'Nombres, alyah, piel au passé, réveil, corps',lessons:['i16','i17','i18','i19','i20']},
- {n:5,t:'Leçons 21 à 25',sub:'En préparation',lessons:['i21','i22','i23','i24','i25']},
+ {n:5,t:'Leçons 21 à 25',sub:'Santé, l’heure, rendez-vous, permis, sortir',lessons:['i21','i22','i23','i24','i25']},
  {n:6,t:'Leçons 26 à 30',sub:'En préparation',lessons:['i26','i27','i28','i29','i30']},
  {n:7,t:'Leçons 31 à 35',sub:'En préparation',lessons:['i31','i32','i33','i34','i35']},
  {n:8,t:'Leçons 36 à 40',sub:'En préparation',lessons:['i36','i37','i38','i39','i40']},
