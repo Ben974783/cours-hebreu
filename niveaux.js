@@ -158,6 +158,11 @@ function ptAnswer(i,kind){const q=PT.cur;let ok=null;if(kind==='ans')ok=!!q.opts
   if(PT.phase==='A')PT.aLog.push(rec);else PT.curProbe.log.push(rec);PT.log.push(rec);ptNextQ()}
 /* résultat */
 function ptResult(){
+  const answered=PT.log.filter(x=>x.ok!==null&&!x.dk).length;
+  const unassessed=[...new Set(PT.log.filter(x=>x.ok===null||x.dk).map(x=>x.comp.split(' · ')[0]))].filter(c=>!PT.log.some(y=>y.ok!==null&&!y.dk&&y.comp.split(' · ')[0]===c));
+  if(answered<2)return{none:true,answered,skips:PT.log.filter(x=>x.ok===null).length,dk:PT.log.filter(x=>x.dk).length,unassessed,audioNote:''};
+  const r0=ptResult2();r0.unassessed=unassessed;return r0}
+function ptResult2(){
   const aud=PT.audio;const r={audioNote:!aud||!PT.log.some(x=>/^Écoute/.test(x.comp))?'L’écoute n’a pas été évaluée : l’audio n’est pas disponible sur cet appareil.':''};
   if(PT.phase==='A'||PT.aPass===false){r.level='debutant';r.mod=null;r.strong=[];r.weak=[...new Set(PT.aLog.filter(x=>!x.ok).map(x=>x.comp))];r.skips=PT.log.filter(x=>x.ok===null).length;return r}
   const ps=PT.probes;const passed=ps.filter(p=>p.status==='pass'),unk=ps.filter(p=>p.status==='unknown');
@@ -177,16 +182,22 @@ function ptHtml(){
      <div class="pt-alt"><button class="btn ghost" data-act="ptdk" data-i="0">Je ne sais pas</button><button class="btn ghost" data-act="ptskip">Passer cette question</button></div></div>
      <p class="muted small ptnote">Le test s’adapte à tes réponses : il n’a pas de nombre de questions fixé. Aucune réponse n’est notée en rouge ni ne compte dans ta progression.</p>`}
   const r=ptResult();PT.res=r;
+  if(r.none){const parts=[];if(r.skips)parts.push(r.skips+' question'+(r.skips>1?'s passée'+(r.skips>1?'s':''):' passée'));if(r.dk)parts.push(r.dk+' « Je ne sais pas »');
+    return`<div class="card read stack ptres"><p class="eyebrow">Résultat</p><h2 id="ptr-h" tabindex="-1">Pas assez de réponses pour estimer ton niveau</h2>
+     <p>${parts.length?esc(parts.join(' et '))+' : ':''}${r.answered?'une seule réponse':'aucune réponse'} exploitable. Je préfère ne pas te recommander un niveau sans réponses : une recommandation serait trompeuse.</p>
+     ${r.unassessed.length?`<p class="muted small">Compétences non évaluées : ${esc(r.unassessed.join(' ; '))}.</p>`:''}
+     <div class="stack"><button class="btn" data-act="ptstart">Refaire le test</button><a class="btn ghost" href="#/niveaux">Choisir un parcours</a></div></div>`}
   const lvl=r.level==='debutant'?levelById('debutant'):levelById('faux');
   let title,expl='',avail=true,mod=r.mod;
   if(r.level==='debutant'){title='Débutant · À partir de zéro';expl='Les premières lettres et le sens de lecture demandent encore de la pratique : le niveau Débutant est fait pour toi. Il commence par les lettres et les sons, puis les premiers mots.';avail=false}
   else if(r.insufficient){title='Résultat incertain';expl='Trop peu de réponses exploitables pour recommander un niveau. Tu peux commencer au module 1 de Faux débutant, choisir un autre niveau ou refaire le test plus tard.'}
-  else if(r.beyond){title='Faux débutant : compétences évaluées maîtrisées';expl='Tu réussis les questions de tous les modules évalués. Le niveau Intermédiaire est « À venir ». La banque de questions ne couvre pas encore assez ce niveau pour recommander un module : ce résultat se limite aux compétences évaluées. Le contenu disponible le plus proche est le module 13.'}
+  else if(r.beyond){title='Faux débutant : compétences évaluées maîtrisées';expl='Tu réussis les questions de tous les modules évalués. Le niveau Intermédiaire est disponible : tu peux le commencer à la leçon 1. La banque de questions ne couvre pas assez ce niveau pour recommander une leçon précise : ce résultat se limite aux compétences évaluées.'}
   else{title='Faux débutant · Module '+r.mod+' conseillé';
     expl=(r.strong.length?'Tu réussis : '+r.strong.join(' ; ')+'. ':'')+(r.weak.length?'À consolider : '+r.weak.join(' ; ')+'. ':'')+(r.contrast?'Tes résultats sont contrastés : je te propose de commencer au premier module où une compétence reste à consolider. ':'')+(r.unknown&&r.unknown.length?'Peu de réponses exploitables pour : '+r.unknown.join(' ; ')+'. ':'')+'Ce module fait partie du parcours publié.'}
   const startMod=r.level==='debutant'?1:r.mod;
   return`<div class="card read stack ptres"><p class="eyebrow">Résultat · niveau recommandé</p><h2 id="ptr-h" tabindex="-1">${esc(title)}</h2><p>${esc(expl)}</p>
    ${r.audioNote?`<p class="muted small">${esc(r.audioNote)}</p>`:''}
+   ${r.unassessed&&r.unassessed.length?`<p class="muted small">Compétences non évaluées : ${esc(r.unassessed.join(' ; '))}.</p>`:''}
    <p class="muted small">Ce résultat est une suggestion, pas un jugement. ${r.skips?'Tu as passé '+r.skips+' question'+(r.skips>1?'s':'')+' : elles ne comptent pas.':''}</p>
    <div class="stack">${avail?`<button class="btn" data-act="ptaccept" data-m="${startMod}">Commencer au module recommandé</button>`:`<a class="btn" href="#/debutant">Commencer le niveau Débutant</a>`}
    ${avail&&startMod>1?`<button class="btn ghost" data-act="ptreview" data-m="${startMod}">Revoir les modules précédents</button>`:''}
