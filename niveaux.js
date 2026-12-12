@@ -81,7 +81,7 @@ function rLevels(){
   return h}
 function rProgram(id){
   const l=levelById(id);if(!l)return`<div class="top"><a class="back" href="#/niveaux">‹ Niveaux</a><h1>Niveau introuvable</h1></div>`;
-  const p=l.program;const mods=p.modules||fauxModules().map(m=>[m.t,m.lessons.length+' leçon'+(m.lessons.length>1?'s':'')+(m.test?' et un test':'')]);
+  const p=l.program;const mods=l.id==='inter'?INTER_MODULES.map(m=>[m.t,m.sub+'.']):l.id==='interplus'?PLUS_MODULES.map(m=>[m.t,m.sub+'.']):p.modules||fauxModules().map(m=>[m.t,m.lessons.length+' leçon'+(m.lessons.length>1?'s':'')+(m.test?' et un test':'')]);
   let h=`<div class="top"><a class="back" href="#/niveaux">‹ Niveaux</a><h1>${esc(l.name)} · programme</h1></div><div class="stack" style="--lv:${l.color}">
    ${l.status==='soon'?`<p class="note-gen"><b>Programme en préparation.</b> Les contenus de ce niveau ne sont pas encore publiés ; ce programme est en attente de validation.</p>`:''}
    <section class="card stack"><h2>Prérequis</h2><ul class="plain">${p.pre.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></section>
