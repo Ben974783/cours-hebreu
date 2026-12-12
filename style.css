@@ -589,3 +589,27 @@ details.note-gen p{margin:0 0 12px;font-size:.92rem}
 .wrow>.grow{flex:1 1 9rem;overflow-wrap:break-word;word-break:normal}
 .wrow:has(>.pill)>.he{max-width:none;flex:1 1 auto;min-width:6rem}
 @media (max-width:520px){.wrow:has(>.pill)>.grow{flex-basis:100%}.wrow:has(>.pill)>.he{text-align:right;margin-inline-start:0}}
+
+/* ===== QCM : 3 zones (en-tête · lecture · barre d'action), sans défilement de page ===== */
+html:has(#app[data-w="quiz"]),body:has(#app[data-w="quiz"]){overflow:hidden;overscroll-behavior:none}
+body:has(#app[data-w="quiz"]){padding:0}
+#app[data-w="quiz"]{position:fixed;left:0;right:0;top:var(--vvt,0px);height:var(--vvh,100dvh);width:min(600px,100%);max-width:none;margin:0 auto;display:flex;flex-direction:column;overflow:hidden;padding:0 max(var(--sp-4,16px),env(safe-area-inset-left,0px)) 0 max(var(--sp-4,16px),env(safe-area-inset-right,0px));padding-top:env(safe-area-inset-top,0px)}
+#app[data-w="quiz"]>.top,#app[data-w="quiz"]>.bar{flex:none}
+#app[data-w="quiz"]>.top{padding:6px 0 6px;flex-wrap:nowrap}
+#app[data-w="quiz"] .q-wrap{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;padding:12px 2px 12px;scroll-padding-bottom:12px}
+#app[data-w="quiz"] #nx{flex:none;position:static;margin:0;min-height:calc(var(--tap,44px) + 24px + env(safe-area-inset-bottom,0px));background:var(--bg);border-top:1px solid var(--line)}
+#app[data-w="quiz"] #nx:empty{display:none}
+#app[data-w="quiz"] #nx .stick{position:static;background:none;padding:10px 0 calc(10px + env(safe-area-inset-bottom,0px))}
+#app[data-w="quiz"] #nx .btn{width:100%;min-height:var(--tap,44px)}
+.fb-ex[open]>summary{margin-bottom:4px}
+.fb-ex .fb-fix{margin:0 0 8px}
+
+@media (max-height:720px){
+ #app[data-w="quiz"] .q-wrap{gap:8px;padding:8px 2px 4px}
+ #app[data-w="quiz"] .q-card{padding:10px 12px;gap:4px}
+ #app[data-w="quiz"] .q-card .bigq,#app[data-w="quiz"] .q-card .he{font-size:calc(1.6rem*var(--he-scale))}
+ #app[data-w="quiz"] .opt{min-height:44px;padding:5px 10px}
+ #app[data-w="quiz"] .opts{gap:6px}
+ #app[data-w="quiz"] .feedback{padding:8px 12px}
+ #app[data-w="quiz"] .fb-ex summary{min-height:40px}
+}

@@ -259,7 +259,7 @@ function renderQ(){
   if(q.t==='match'){
     h+=`<div class="q-card"><div class="q-label">Associe chaque mot hébreu à sa traduction</div><p class="muted small">Touche un mot, puis sa traduction.</p></div><div class="match"><div class="col">${q.hes.map(x=>`<button class="opt he" data-m="he" data-id="${x.id}" lang="he" dir="rtl">${esc(H(x.he))}</button>`).join('')}</div><div class="col">${q.frs.map(x=>`<button class="opt" data-m="fr" data-id="${x.id}">${esc(x.fr)}</button>`).join('')}</div></div>`;Q.pairs=0;Q.err=0}
   const bar=q.t==='order'?`<div class="stick"><button class="btn" id="check" data-act="check" disabled>Vérifier</button></div>`:q.t==='type'?`<div class="stick"><button class="btn" id="check" data-act="tcheck" disabled>Vérifier</button></div>`:q.opts?`<div class="stick"><button class="btn" id="nextbtn" disabled aria-disabled="true">Question suivante</button></div>`:'';
-  h+=`<div id="fb"></div><div id="nx">${bar}</div></div>`;$('#app').innerHTML=h;window.scrollTo(0,0);
+  h+=`<div id="fb"></div></div><div id="nx">${bar}</div>`;$('#app').innerHTML=h;window.scrollTo(0,0);
   if(Q.fb&&Q.fb.i===Q.i)applyFb(q,false);
   else{persist();
     if(q.t==='listen')setTimeout(()=>{if(Q&&Q.qs[Q.i]===q&&!Q.locked&&voiceState==='ok')say(q.item.he)},250);
@@ -334,11 +334,16 @@ function applyFb(q,live){
   const wordMode=!!q.f&&q.t==='type'&&written&&nTok(fb.you)<=nTok(q.f.a);
   const df=written?diffAnswer(fb.you,wordMode?q.f.a:he):null;
   const you=written?`<p class="fb-you"><b>✗ Ta réponse</b><span class="he" lang="he" dir="rtl">${df.user}</span></p>`:'';
-  $('#fb').innerHTML=`<div class="feedback ${ok?'ok':'ko'}"><p class="fb-h">${fb.alt?'✓ Réponse acceptable':ok?'✓ Bonne réponse':'✗ Pas tout à fait'}</p>${fb.alt?'<p class="fb-alt">Ta phrase est correcte en hébreu, mais ce n’est pas celle de l’exercice (« je suis de… » se dit avec <span class="he" lang="he" dir="rtl">מ</span>). Compare :</p>':''}${written&&df.fix.length?`<ul class="fb-fix">${df.fix.slice(0,4).map(x=>`<li>${x}</li>`).join('')}</ul>`:''}${you}
-    ${he?`<p class="fb-ans"><b>${fb.alt?'Phrase attendue':ok?'Réponse':wordMode?'✓ Mot attendu':'✓ Bonne réponse'}</b>${written?`<span class="he" lang="he" dir="rtl">${df.target}</span>`:heHtml(he)}</p>`:''}${wordMode?`<p class="fb-sent"><span class="muted small">Phrase complète</span><span class="he" lang="he" dir="rtl">${heHtml(he)}</span></p>`:''}${fr?`<p class="fb-fr">${esc(fr)}</p>`:''}${tr&&S.set.tr?`<p class="tr">${esc(tr)}</p>`:''}
-    ${ex?`<details class="fb-ex"><summary>Voir l’explication</summary><p>${esc(ex)}</p></details>`:''}</div>`;
+  const fixes=written&&df.fix.length?`<ul class="fb-fix">${df.fix.slice(0,4).map(x=>`<li>${x}</li>`).join('')}</ul>`:'';
+  const altN=fb.alt?'<p class="fb-alt">Ta phrase est correcte en hébreu, mais ce n’est pas celle de l’exercice (« je suis de… » se dit avec <span class="he" lang="he" dir="rtl">מ</span>). Compare avec la phrase attendue.</p>':'';
+  const sent=wordMode?`<p class="fb-sent"><span class="muted small">Phrase complète</span><span class="he" lang="he" dir="rtl">${heHtml(he)}</span></p>`:'';
+  const trL=tr&&S.set.tr?`<p class="tr">${esc(tr)}</p>`:'';
+  const det=altN+fixes+sent+trL+(ex?`<p>${esc(ex)}</p>`:'')+((q.opts&&!q.f&&he)?`<p class="fb-sent"><span class="he" lang="he" dir="rtl">${esc(H(he))}</span> · ${esc(fr)}</p>`:'');
+  $('#fb').innerHTML=`<div class="feedback ${ok?'ok':'ko'}"><p class="fb-h">${fb.alt?'✓ Réponse acceptable':ok?'✓ Bonne réponse':'✗ Pas tout à fait'}</p>${you}
+    ${he&&(!q.opts||q.f)?`<p class="fb-ans"><b>${fb.alt?'Phrase attendue':ok?'Réponse':wordMode?'✓ Mot attendu':'✓ Bonne réponse'}</b>${written?`<span class="he" lang="he" dir="rtl">${df.target}</span>`:heHtml(he)}</p>`:''}${fr&&(!q.opts||q.f)?`<p class="fb-fr">${esc(fr)}</p>`:''}
+    ${det?`<details class="fb-ex"><summary>Voir l’explication</summary>${det}</details>`:''}</div>`;
   $('#nx').innerHTML=`<div class="stick"><button class="btn" data-act="next" id="nextbtn">${nextLbl}</button></div>`;
-  if(live){announce((ok?'Bonne réponse.':'Pas tout à fait. Bonne réponse : '+strip(correctText(q))+'.'));const nb=$('#nextbtn');if(nb)nb.focus({preventScroll:true});$('#fb').scrollIntoView({block:'nearest',behavior:'smooth'})}}
+  if(live){announce((ok?'Bonne réponse.':'Pas tout à fait. Bonne réponse : '+strip(correctText(q))+'.'));const nb=$('#nextbtn');if(nb)nb.focus({preventScroll:true})}}
 function answer(ok,q,extra){
   if(!Q||Q.locked)return;Q.locked=true;
   const first=!q.redone&&Q.i<Q.mainN;
@@ -833,3 +838,8 @@ document.addEventListener('change',e=>{const t=e.target;
 applySettings();
 if(!location.hash)history.replaceState(null,'','#/');
 route();
+
+/* QCM : la zone de lecture suit la hauteur visible (clavier ouvert) */
+(function(){const vv=window.visualViewport;if(!vv)return;const r=document.documentElement.style;
+  const f=()=>{r.setProperty('--vvh',vv.height+'px');r.setProperty('--vvt',vv.offsetTop+'px')};
+  vv.addEventListener('resize',f);vv.addEventListener('scroll',f);f()})();
