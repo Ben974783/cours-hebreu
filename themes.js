@@ -34,6 +34,13 @@ const THEMES=[
  {id:'droit',e:'⚖️',t:'Police et justice',u:'Police, tribunal, droit',f:['vocapolice','tribunal','vocajuridique','vocajustice']},
  {id:'armee',e:'🪖',t:'Armée',u:'Armée, grades, aviation, guerre',f:['armee','vocagrades','vocavions','vocanord','vocaretrait']}];
 
+/* « L'essentiel » : expressions déjà présentes dans les fiches (aucun contenu nouveau), à faire valider */
+const ESSENTIAL={saluer:['souhaits-0-7','souhaits-0-11','souhaits-0-10','souhaits-0-0','souhaits-0-3','vocaconversation-2-0','vocaconversation-2-1','basic-2-1','vocaconversation-0-8','basic-2-4']};
+/* Vie quotidienne : « Les bases » d'abord, « Situations spécifiques » à la fin */
+const BASES=[['saluer','1 · Saluer et se présenter'],['questions','2 · Demander de répéter, se faire comprendre'],['nombres','3 · Nombres, heure et prix'],['temps','3 · Nombres, heure et prix'],['ville','4 · Se repérer et se déplacer'],['voyage','4 · Se repérer et se déplacer'],['nourriture','6 · Café et restaurant'],['famille','7 · Famille, maison et routine'],['maison','7 · Famille, maison et routine'],['corps','8 · Santé et besoins immédiats']];
+const SPECIFIC=['admin','droit','argent','entreprise','erp','armee'];
+/* Documents PDF complémentaires des fiches (aucun fichier dans le dossier pour l'instant). Entrée : {n:clé PDFS,title,theme,fiche} */
+const FICHE_PDFS=[];
 let THEME_CACHE=null;
 /* construit les thèmes : retire les doublons (même hébreu sans voyelles + même sens), conserve l'ordre des fiches et des sections */
 function themesBuild(){
@@ -63,19 +70,27 @@ const starsHtml=n=>`<span class="stars" role="img" aria-label="${n} étoile${n>1
 function themesHome(){
   const B=themesBuild();
   let h=`<div class="tgames"><button class="btn" data-act="tsurprise">🎲 Surprends-moi</button><span class="muted small">${B.kept.toLocaleString('fr-FR')} mots, sans doublon, en ${B.list.length} thèmes</span></div><div class="tgrid">`;
-  B.list.forEach(T=>{const k=themeKnown(T),n=T.ids.length,st=themeStars(T);
-    h+=`<a class="tile" href="#/vocab/t/${T.id}" style="--p:${Math.round(100*k/n)}%"><span class="te" aria-hidden="true">${T.e}</span><b>${esc(T.t)}</b><span class="muted small">${n} mots</span><span class="tbar" aria-hidden="true"><i></i></span><span class="tfoot">${starsHtml(st)}<span class="muted small">${k}/${n}</span></span></a>`});
-  return h+`</div>`}
+  const get=id=>B.list.find(t=>t.id===id);
+  const tile=(T,eb)=>{const k=themeKnown(T),n=T.ids.length,st=themeStars(T);return`<a class="tile" href="#/vocab/t/${T.id}" style="--p:${Math.round(100*k/n)}%"><span class="te" aria-hidden="true">${T.e}</span>${eb?`<span class="eyebrow">${esc(eb)}</span>`:''}<b>${esc(T.t)}</b><span class="muted small">${n} mots</span><span class="tbar" aria-hidden="true"><i></i></span><span class="tfoot">${starsHtml(st)}<span class="muted small">${k}/${n}</span></span></a>`};
+  const bases=BASES.map(x=>[get(x[0]),x[1]]).filter(x=>x[0]);const used=new Set(bases.map(x=>x[0].id));
+  const spec=SPECIFIC.map(get).filter(Boolean);spec.forEach(T=>used.add(T.id));
+  const others=B.list.filter(T=>!used.has(T.id));
+  h=h.replace('<div class="tgrid">','');
+  h+=`<h2 class="grp-h">Les bases</h2><p class="muted small">À voir en premier, dans cet ordre.</p><div class="tgrid">${bases.map(x=>tile(x[0],x[1])).join('')}</div>`;
+  h+=`<h2 class="grp-h">Autres thèmes</h2><div class="tgrid">${others.map(T=>tile(T)).join('')}</div>`;
+  h+=`<h2 class="grp-h">Situations spécifiques</h2><p class="muted small">Formalités, finance, droit, armée et mon travail (ERP).</p><div class="tgrid">${spec.map(T=>tile(T)).join('')}</div>`;
+  return h}
 
 /* page d'un thème */
 function rTheme(id){
   const T=themeById(id);if(!T)return`<div class="top"><a class="back" href="#/vocab">‹ Vocabulaire</a><h1>Thème introuvable</h1></div>`;
   const k=themeKnown(T),n=T.ids.length;
   let h=`<div class="top"><a class="back" href="#/vocab">‹ Vocabulaire</a><h1><span aria-hidden="true">${T.e}</span> ${esc(T.t)}</h1></div><div class="stack">
+${ESSENTIAL[id]?`<section class="card stack ess" aria-labelledby="ess-t"><h2 id="ess-t">L’essentiel</h2><p class="muted small">${ESSENTIAL[id].length} expressions à connaître d’abord.</p><div>${ESSENTIAL[id].filter(i=>ITEMS[i]).map(tRow).join('')}</div><button class="btn" data-tmode="ess" data-id="${id}">Pratiquer l’essentiel</button></section>`:''}
   <section class="card stack thero"><div class="trow"><span class="te big" aria-hidden="true">${T.e}</span><div class="grow"><b>${n} mots</b> · ${k} déjà vus<div class="tbar" style="--p:${Math.round(100*k/n)}%"><i></i></div></div>${starsHtml(themeStars(T))}</div>
   <p class="muted small">Joue pour apprendre : chaque réponse t’aide à retenir le mot.</p>
   <div class="opts two"><button class="btn" data-tmode="qcm" data-id="${id}">⚡ Défi rapide</button><button class="btn" data-tmode="cards" data-id="${id}">🃏 Cartes</button><button class="btn" data-tmode="pairs" data-id="${id}">🔗 Paires</button><button class="btn" data-tmode="listen" data-id="${id}">🎧 Écoute</button></div></section>
-  <section class="stack"><h2>Tous les mots</h2>`;
+  <section class="stack"><h2>Tous les mots</h2><p class="muted small">Liste complète ci-dessous, et autres modes de pratique au-dessus.</p>`;
   T.blocks.forEach((b,bi)=>{h+=`<details class="card tblock" data-tb="${id}:${bi}" ${T.blocks.length===1?'open':''}><summary><b>${esc(b.title)}</b><span class="muted small"> · ${b.n} mots</span></summary><div class="tbody"></div></details>`});
   return h+`</section></div>`}
 function tRow(id){const it=ITEMS[id];const st=itemState(id);
@@ -86,6 +101,8 @@ document.addEventListener('toggle',e=>{const d=e.target;if(d&&d.matches&&d.match
 
 /* jeux */
 function tMode(m,id){
+  if(m==='ess'){const T=themeById(id);const ids=(ESSENTIAL[id]||[]).filter(i=>ITEMS[i]);if(!ids.length)return;
+    startQuiz(shuffle(ids).map(i=>{const q=mkQ(ITEMS[i]);if(q.t==='listen')q.t='he2fr';return q}),{kind:'theme',ref:id,label:'L’essentiel · '+(T?T.t:'')});return}
   const T=id==='all'?{id:'all',t:'Surprise',ids:themesBuild().list[Math.floor(Math.random()*themesBuild().list.length)].ids}:themeById(id);
   const ids=T.ids;const nm={qcm:'Défi rapide',listen:'Écoute',pairs:'Paires',cards:'Cartes'}[m];
   const ctx={kind:'theme',ref:T.id,label:T.e?T.e+' '+T.t+' · '+nm:T.t+' · '+nm};

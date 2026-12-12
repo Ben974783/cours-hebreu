@@ -644,10 +644,15 @@ function drawThemes(){const box=$('#tlist');if(!box)return;
     box.innerHTML=ids.length?`<p class="muted small">${plural(ids.length,'résultat','résultats')}${ids.length>60?' · les 60 premiers':''}</p><div class="card">${ids.slice(0,60).map(itemRow).join('')}</div>`:noResult();return}
   box.innerHTML=themesHome()}
 
+/* Documents complémentaires des fiches : liste branchée sur FICHE_PDFS (themes.js). Entrée : {n:clé dans PDFS, title, theme, fiche} */
 function rPdfLib(){
-  return`<div class="stack"><div class="card stack"><h2>PDF complémentaires des fiches</h2>
-  <p class="muted">Aucun PDF complémentaire n’a encore été ajouté aux fiches. Dès qu’un fichier sera rattaché à une fiche, il apparaîtra ici avec son titre, son thème et l’action « Lire le PDF ».</p></div>
-  <div class="card stack"><h2>PDF originaux du cours</h2><p class="muted">Les ${Object.keys(PDFS).filter(n=>n<100).length} PDF des leçons restent dans Cours, au niveau Faux débutant, liés à la leçon correspondante.</p>
+  const L=(typeof FICHE_PDFS!=='undefined'?FICHE_PDFS:[]).filter(d=>PDFS[d.n]);
+  const nOrig=Object.keys(PDFS).filter(n=>n<100).length;
+  const list=L.length?`<div class="card stack"><h2>Documents complémentaires</h2><div class="list">${L.map(d=>{const T=themeById(d.theme),F=FICHES.find(f=>f.id===d.fiche);
+    return`<div class="item"><span class="num">PDF</span><span class="grow"><b>${esc(d.title)}</b><br><span class="muted small">${T?esc(T.t):''}${F?' · fiche « '+esc(F.title)+' »':''}</span></span><a class="pill" href="#/pdf/${d.n}" data-pid="pdfd${d.n}">Lire le PDF</a></div>`}).join('')}</div></div>`
+   :`<div class="card stack"><h2>Documents complémentaires</h2><p><b>Aucun document complémentaire n’est disponible.</b></p><p class="muted small">Le dossier de l’application ne contient que les PDF des leçons (${nOrig} Faux débutant, 50 Intermédiaire, 50 Intermédiaire plus). Aucun fichier n’est rattaché à une fiche : les PDF manquants sont ceux que tu voudrais associer aux fiches (titre, thème, fiche). Dès qu’ils sont ajoutés, ils s’affichent ici avec « Lire le PDF ».</p></div>`;
+  return`<div class="stack">${list}
+  <div class="card stack"><h2>PDF originaux du cours</h2><p class="muted">Les PDF des leçons restent dans Cours, liés à la leçon correspondante.</p>
   <a class="btn ghost" href="#/cours/faux">Ouvrir Cours · Faux débutant</a></div></div>`}
 function rFiche(id){
   const F=FICHES.find(x=>x.id===id);

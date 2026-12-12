@@ -648,3 +648,7 @@ body:has(#app[data-w="quiz"]){padding:0}
 .item>.grow{flex:1 1 11rem;min-width:0}
 @media (max-width:430px){.item>.pill{order:5;margin-inline-start:calc(32px + 12px)}.item>.chev{margin-inline-start:auto}}
 @media (max-width:699px){.page-top h1{font-size:1.5rem}.page-top{padding:var(--sp-3) 0 var(--sp-3)}}
+
+.grp-h{font-size:1.125rem;margin:18px 0 4px}
+.tile .eyebrow{display:block;font-size:.75rem;font-weight:700;letter-spacing:.03em;color:var(--accent);text-transform:none;margin-bottom:2px}
+.ess .wrow{border-bottom:1px solid var(--line)}
