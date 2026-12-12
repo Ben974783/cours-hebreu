@@ -13,7 +13,7 @@ const INTER_MODULES=[
  {n:7,t:'Leçons 31 à 35',sub:'Supermarché, couleurs, banque, le même',lessons:['i31','i32','i33','i34','i35']},
  {n:8,t:'Leçons 36 à 40',sub:'Vêtements, Hif’il, perdre du poids, directions',lessons:['i36','i37','i38','i39','i40']},
  {n:9,t:'Leçons 41 à 45',sub:'Route, ville, Hitpa’el, famille',lessons:['i41','i42','i43','i44','i45']},
- {n:10,t:'Leçons 46 à 50',sub:'En préparation',lessons:['i46','i47','i48','i49','i50']}];
+ {n:10,t:'Leçons 46 à 50',sub:'Lire sans voyelles, métiers, révisions, soirées de gala',lessons:['i46','i47','i48','i49','i50']}];
 const INTER_PAST_LAB=['je','tu (m.)','tu (f.)','il','elle','nous','vous (m.)','vous (f.)','ils / elles'];
 const INTER_PRES_LAB=['m. sing.','f. sing.','m. plur.','f. plur.'];
 
