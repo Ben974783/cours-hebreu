@@ -38,6 +38,7 @@ function normalise(p){
 try{const r=localStorage.getItem(KEY);
   if(r){try{S=normalise(JSON.parse(r))}catch(e){storageCorrupt=true;try{localStorage.setItem(KEY+'-corrompu',r)}catch(_){}}}}
 catch(e){storageOK=false}
+try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S));storageOK=true}catch(e){storageOK=false}}
 let DEBMODE=false;
 const H=s=>(S.set.nik||DEBMODE)?s:strip(s);
@@ -580,6 +581,8 @@ function rToday(){
     if(nl){const obj=OBJ[nl.id]?'Tu apprends à '+OBJ[nl.id]+'.':nl.sub;main+=tCard({eyebrow:'Leçon suivante',title:'Leçon '+nl.n+' · '+nl.title,he:nl.words[0]?nl.words[0][0]:'',text:obj,btn:`<a class="btn" href="#/cours/${nl.id}">Commencer la leçon ${nl.n}</a>`})}
     else main+=`<section class="tcard"><h2>Toutes les leçons disponibles sont faites</h2><p class="tc-text">Les modules suivants arrivent.</p></section>`;
     sec+=revLine()+freeLine}
+  if(fresh0)sec+=`<label class="linkbtn filebtn">Déjà une sauvegarde ? Restaurer<input type="file" id="imp" accept="application/json,.json" hidden></label>`;
+  else if(bkDue())sec+=`<a class="sline" href="#/reglages"><span>Sauvegarder ma progression</span><b>${bkGet()?'Dernière il y a plus de 2 semaines':'Jamais sauvegardée'}</b><span class="chev" aria-hidden="true">›</span></a>`;
   const prog=fresh0?'':`<details class="prog-d" id="progd"><summary>Voir ma progression</summary>${progressBlock(kn)}</details>`;
   return`<div class="page-top solo"><h1>Aujourd’hui</h1>${n?`<span class="pill good">✓ Objectif atteint</span>`:''}</div>
   <div class="today-grid solo"><div class="today-main stack tstack">${main}<div class="tsec">${sec}</div>${prog}</div></div>`}
@@ -741,11 +744,13 @@ function rSettings(){
   <div class="switch"><span>Tester la voix</span><button class="spk wide" data-say="שָׁלוֹם, מָה שְׁלוֹמְךָ? אֲנִי לוֹמֵד עִבְרִית בְּתֵל אָבִיב." aria-pressed="false">${SPK}<span class="spk-t">Écouter</span></button></div>
   <details class="help"><summary>Obtenir une voix plus naturelle</summary>${IS_IOS?`<ol class="steps"><li>Réglages › Accessibilité › Contenu énoncé › Voix › Hébreu.</li><li>Télécharge la version « Améliorée » ou « Premium » si elle est proposée.</li><li>Reviens ici, ferme et rouvre la page, puis choisis-la dans « Voix ».</li></ol>`:`<p class="muted small" style="margin-top:8px">Les voix viennent de ton appareil. Dans les réglages de synthèse vocale de ton système, installe une voix hébraïque, puis recharge cette page. Les noms de menus varient selon l’appareil.</p>`}</details></section>
   <div id="off-slot"></div>
-  <section class="card" aria-labelledby="g3"><h2 id="g3">Progression</h2>
-  <p class="small">Ta progression est enregistrée <b>uniquement dans ce navigateur, sur cet appareil</b> (stockage local du site). Elle n’est pas synchronisée : vider les données du site, changer d’appareil ou de navigateur la fait disparaître. Exporte une sauvegarde pour la garder ou la transférer.</p>
+  <section class="card" aria-labelledby="g3"><h2 id="g3">Sauvegarde et autres appareils</h2>
+  <p class="small">Ta progression est enregistrée <b>sur cet appareil seulement</b>. Si tu supprimes l’icône ou vides les données du site, elle disparaît. Pour la garder ou la retrouver sur ton iPhone, ton iPad et ton Mac : enregistre une sauvegarde dans <b>Fichiers › iCloud Drive</b>, puis restaure-la sur l’autre appareil.</p>
   <p class="muted small">Actuellement : ${plural(c.mots,'mot vu','mots vus')}, ${plural(c.lecons,'leçon terminée','leçons terminées')}, ${plural(c.tests,'test réussi','tests réussis')}, série de ${plural(S.streak,'jour','jours')}${S.resume?', 1 séance en pause':''}.</p>
-  <div class="stack"><button class="btn ghost" data-act="export">Exporter ma progression (fichier)</button>
-  <label class="btn ghost filebtn">Importer une sauvegarde<input type="file" id="imp" accept="application/json,.json" hidden></label>
+  <p class="small" id="bkinfo">${bkInfo()}</p>
+  <div class="stack"><button class="btn" data-act="export">Sauvegarder dans Fichiers (iCloud Drive)</button>
+  <label class="btn ghost filebtn">Restaurer une sauvegarde<input type="file" id="imp" accept="application/json,.json" hidden></label>
+  <details class="help"><summary>Passer sur un autre appareil</summary><ol class="steps"><li>Sur l’appareil qui a la progression : « Sauvegarder dans Fichiers », choisis <b>iCloud Drive</b>, puis Enregistrer.</li><li>Sur le nouvel appareil, ouvre l’application, puis « Restaurer une sauvegarde » et choisis le fichier dans iCloud Drive.</li><li>Si les deux appareils ont déjà de la progression, choisis « Fusionner » pour garder le meilleur des deux.</li></ol></details>
   <button class="btn ghost danger" data-act="reset">Effacer ma progression…</button></div></section>
   ${IS_IOS?`<details class="card help"><summary>Limiter d’autres applis (iPhone)</summary><p class="muted small" style="margin-top:8px">Une page web ne peut pas bloquer d’autres apps. Temps d’écran le fait : Réglages › Temps d’écran › Limites d’app › Ajouter une limite, puis « Bloquer à la fin de la limite ».</p></details>`:''}
   <p class="muted small">Hébreu au quotidien · cours « À cours d’hébreu – Faux débutants ».</p></div>`}
@@ -764,12 +769,33 @@ async function doImport(file){
   const err=validateImport(o);if(err){toast(err+' Ta progression n’a pas changé.');return}
   const d=o.data&&o.app==='hebreu-quotidien'?o.data:o;const n=normalise(d);
   const nw={mots:Object.keys(n.items).length,lecons:LESSONS.filter(l=>n.done[l.id]).length};const cur=counts();
-  const r=await ask({title:'Remplacer ta progression ?',body:`<p>La sauvegarde contient <b>${plural(nw.mots,'mot','mots')}</b> et <b>${plural(nw.lecons,'leçon terminée','leçons terminées')}</b>, série de ${n.streak}.</p><p>Elle <b>remplace</b> ta progression actuelle (${plural(cur.mots,'mot','mots')}, ${plural(cur.lecons,'leçon terminée','leçons terminées')}).</p>`,actions:[{v:'ok',l:'Remplacer ma progression',primary:1},{v:'no',l:'Annuler'}]});
-  if(r!=='ok')return;
-  S=n;S.resume=null;save();applySettings();toast('Progression importée.');go('#/')}
-function doExport(){
-  const blob=new Blob([JSON.stringify({app:'hebreu-quotidien',version:2,exportedAt:new Date().toISOString(),data:S},null,1)],{type:'application/json'});
-  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='hebreu-sauvegarde-'+dayKey()+'.json';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000);toast('Sauvegarde exportée.')}
+  const empty=!cur.mots&&!cur.lecons&&!Object.keys(S.days||{}).length;
+  const r=empty?'rep':await ask({title:'Restaurer la sauvegarde ?',body:`<p>La sauvegarde contient <b>${plural(nw.mots,'mot','mots')}</b> et <b>${plural(nw.lecons,'leçon terminée','leçons terminées')}</b>, série de ${n.streak}.</p><p>Cet appareil a déjà ${plural(cur.mots,'mot','mots')} et ${plural(cur.lecons,'leçon terminée','leçons terminées')}.</p><p><b>Fusionner</b> garde le meilleur des deux. <b>Remplacer</b> efface la progression de cet appareil.</p>`,actions:[{v:'merge',l:'Fusionner (recommandé)',primary:1},{v:'rep',l:'Remplacer'},{v:'no',l:'Annuler'}]});
+  if(r!=='merge'&&r!=='rep')return;
+  const keepSet=S.set;S=r==='merge'?mergeProg(S,d):n;if(r==='merge')S.set=keepSet;
+  S.resume=null;save();applySettings();toast(r==='merge'?'Progressions fusionnées.':'Progression restaurée.');go('#/')}
+const BK='hebreu-bk';
+function bkGet(){try{return localStorage.getItem(BK)||''}catch(e){return''}}
+function bkInfo(){const t=bkGet();if(!t)return'Dernière sauvegarde : <b>aucune</b>.';const d=Math.floor((Date.now()-new Date(t))/864e5);return'Dernière sauvegarde : <b>'+(d<1?'aujourd’hui':d===1?'hier':'il y a '+d+' jours')+'</b>.'}
+function bkDue(){if(counts().mots<10&&!Object.keys(S.done).length)return false;const t=bkGet();if(!t)return(S.days&&Object.keys(S.days).length>=3);return(Date.now()-new Date(t))/864e5>=14&&(S.last||'')>t.slice(0,10)}
+async function doExport(){
+  const name='hebreu-sauvegarde-'+dayKey()+'.json',txt=JSON.stringify({app:'hebreu-quotidien',version:2,exportedAt:new Date().toISOString(),data:S},null,1);
+  const file=typeof File==='function'?new File([txt],name,{type:'application/json'}):null;let done=false;
+  if(file&&navigator.canShare&&navigator.canShare({files:[file]})){
+    try{await navigator.share({files:[file],title:'Sauvegarde Hébreu au quotidien'});done=true}catch(e){if(e&&e.name==='AbortError')return}}
+  if(!done){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([txt],{type:'application/json'}));a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000);done=true}
+  try{localStorage.setItem(BK,new Date().toISOString())}catch(e){}
+  const bi=$('#bkinfo');if(bi)bi.innerHTML=bkInfo();toast('Sauvegarde prête. Garde le fichier dans iCloud Drive.')}
+function mergeProg(a,b){/* a = appareil, b = sauvegarde ; garde le meilleur des deux */
+  const o=normalise(a);const n=normalise(b);
+  for(const[id,v]of Object.entries(n.items)){const c=o.items[id];if(!c||v.b>c.b||(v.b===c.b&&v.d>c.d))o.items[id]=v}
+  for(const k of Object.keys(n.done))o.done[k]=1;
+  for(const[k,v]of Object.entries(n.days))o.days[k]=Math.max(o.days[k]||0,v||0);
+  o.streak=Math.max(o.streak,n.streak);if(n.last>o.last)o.last=n.last;
+  for(const[k,v]of Object.entries(n.prog)){const c=o.prog[k];if(!c||((v.seen||[]).length>(c.seen||[]).length))o.prog[k]=v}
+  const seen=new Set(o.hist.map(h=>JSON.stringify(h)));n.hist.forEach(h=>{if(!seen.has(JSON.stringify(h)))o.hist.push(h)});o.hist=o.hist.sort((x,y)=>(x.day||'')<(y.day||'')?-1:1).slice(-40);
+  if(!o.placement&&n.placement)o.placement=n.placement;
+  return o}
 async function doReset(){
   const c=counts();
   const r=await ask({title:'Effacer ta progression ?',body:`<p>Seront supprimés, définitivement :</p><ul><li>${plural(c.mots,'mot vu','mots vus')} et leurs dates de révision</li><li>${plural(c.lecons,'leçon terminée','leçons terminées')} et ${plural(c.tests,'test réussi','tests réussis')}</li><li>ta série de ${plural(S.streak,'jour','jours')} et ton historique</li>${S.resume?'<li>la séance en pause</li>':''}</ul><p>Tes réglages d’affichage et d’audio sont conservés. <b>Pense à exporter une sauvegarde avant.</b></p>`,
