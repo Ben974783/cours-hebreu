@@ -1,0 +1,86 @@
+/* Atelier « Les médias » : brèves inventées pour l'exercice (aucun fait réel), vocabulaire des médias.
+   Contenu en attente de validation. Brève : {id, lv, t, he (titre), text:[[phrase hébreu, français]], vocab:[[hébreu, français]], qs:[[question, [propositions], n° bonne, explication, phrase clé]]} */
+const MEDIAS=[
+{id:'m1',lv:'plus',t:'Nouvelle ligne de train',he:'קַו רַכֶּבֶת חָדָשׁ נִפְתַּח הַיּוֹם',text:[
+ ['הַיּוֹם נִפְתַּח קַו רַכֶּבֶת חָדָשׁ בֵּין חֵיפָה לִירוּשָׁלַיִם.','Aujourd’hui, une nouvelle ligne de train a ouvert entre Haïfa et Jérusalem.'],
+ ['הַנְּסִיעָה תִּימַשֵּׁךְ כִּשְׁעָה וָחֵצִי.','Le trajet durera environ une heure et demie.'],
+ ['מְנַהֵל הַחֶבְרָה אָמַר שֶׁהַקַּו יָקֵל עַל אֲלָפֵי נוֹסְעִים.','Le directeur de la compagnie a dit que la ligne soulagera des milliers de voyageurs.'],
+ ['מְחִיר הַכַּרְטִיס יִהְיֶה עֶשְׂרִים וּשְׁנַיִם שְׁקָלִים.','Le prix du billet sera de vingt-deux shekels.']],
+ vocab:[['קַו','ligne'],['נִפְתַּח','a été ouvert'],['תִּימַשֵּׁךְ','durera'],['יָקֵל עַל','soulagera, facilitera'],['מְחִיר','prix']],
+ qs:[['Quelle nouvelle est annoncée ?',['La fermeture d’une gare','L’ouverture d’une ligne de train','Une grève des conducteurs','Une hausse des prix'],1,'קַו רַכֶּבֶת חָדָשׁ נִפְתַּח : une nouvelle ligne a ouvert.','הַיּוֹם נִפְתַּח קַו רַכֶּבֶת חָדָשׁ'],
+  ['Combien de temps dure le trajet ?',['30 minutes','Une heure','Une heure et demie','Trois heures'],2,'כִּשְׁעָה וָחֵצִי : environ 1 h 30.','הַנְּסִיעָה תִּימַשֵּׁךְ כִּשְׁעָה וָחֵצִי'],
+  ['Qui parle dans la brève ?',['Un voyageur','Le directeur de la compagnie','Le ministre','Un journaliste'],1,'מְנַהֵל הַחֶבְרָה : le directeur de la compagnie.','מְנַהֵל הַחֶבְרָה אָמַר'],
+  ['Quel est le prix du billet ?',['12 shekels','22 shekels','32 shekels','42 shekels'],1,'עֶשְׂרִים וּשְׁנַיִם : vingt-deux.','מְחִיר הַכַּרְטִיס יִהְיֶה עֶשְׂרִים וּשְׁנַיִם שְׁקָלִים']]},
+{id:'m2',lv:'plus',t:'Vague de chaleur',he:'חֻם כָּבֵד בְּסוֹף הַשָּׁבוּעַ',text:[
+ ['בְּסוֹף הַשָּׁבוּעַ יִהְיֶה חַם מְאוֹד בְּכָל הָאָרֶץ.','En fin de semaine, il fera très chaud dans tout le pays.'],
+ ['הַטֶּמְפֶּרָטוּרָה תַּגִּיעַ לְאַרְבָּעִים מַעֲלוֹת בָּעֲרָבָה.','La température atteindra quarante degrés dans la vallée de l’Arava.'],
+ ['הַמֻּמְחִים מַמְלִיצִים לִשְׁתּוֹת הַרְבֵּה מַיִם.','Les spécialistes recommandent de boire beaucoup d’eau.'],
+ ['וְלֹא לָצֵאת בֵּין הַשָּׁעוֹת אַחַת עֶשְׂרֵה לְאַרְבַּע.','Et de ne pas sortir entre onze heures et seize heures.']],
+ vocab:[['חֻם','chaleur'],['מַעֲלוֹת','degrés'],['מֻמְחִים','spécialistes'],['מַמְלִיצִים','recommandent'],['בְּכָל הָאָרֶץ','dans tout le pays']],
+ qs:[['De quoi parle la brève ?',['D’une tempête','D’une vague de chaleur','D’un incendie','D’une grève'],1,'חֻם כָּבֵד : forte chaleur.','בְּסוֹף הַשָּׁבוּעַ יִהְיֶה חַם מְאוֹד'],
+  ['Quelle température est annoncée dans l’Arava ?',['30 degrés','35 degrés','40 degrés','45 degrés'],2,'אַרְבָּעִים מַעֲלוֹת : quarante degrés.','תַּגִּיעַ לְאַרְבָּעִים מַעֲלוֹת'],
+  ['Que recommandent les spécialistes ?',['De porter un manteau','De boire beaucoup d’eau','De rester debout','De manger peu'],1,'לִשְׁתּוֹת הַרְבֵּה מַיִם.','לִשְׁתּוֹת הַרְבֵּה מַיִם'],
+  ['À quelles heures faut-il éviter de sortir ?',['De 6 h à 9 h','De 11 h à 16 h','De 18 h à 21 h','Toute la journée'],1,'מֵאַחַת עֶשְׂרֵה עַד אַרְבַּע : de 11 h à 16 h.','בֵּין הַשָּׁעוֹת אַחַת עֶשְׂרֵה לְאַרְבַּע']]},
+{id:'m3',lv:'plus',t:'Sport : victoire de l’équipe de la ville',he:'הַקְּבוּצָה הִמְשִׁיכָה לְנַצֵּחַ',text:[
+ ['קְבוּצַת הַכַּדּוּרְסַל שֶׁל הָעִיר נִצְּחָה אֶתְמוֹל בַּלַּיְלָה בְּתוֹצָאָה שֶׁל 85 מוּל 78.','L’équipe de basket de la ville a gagné hier soir sur le score de 85 contre 78.'],
+ ['הַשַּׂחְקָן הַצָּעִיר זָרַק עֶשְׂרִים וְאַרְבַּע נְקֻדּוֹת.','Le jeune joueur a marqué vingt-quatre points.'],
+ ['הַמְאַמֵּן אָמַר שֶׁהַקְּבוּצָה עוֹלָה בְּרָמָה.','L’entraîneur a dit que l’équipe progresse.'],
+ ['וְשֶׁהַמִּשְׂחָק הַבָּא יִהְיֶה קָשֶׁה.','Et que le prochain match sera difficile.']],
+ vocab:[['קְבוּצָה','équipe'],['נִצְּחָה','a gagné'],['שַׂחְקָן','joueur'],['נְקֻדּוֹת','points'],['מְאַמֵּן','entraîneur']],
+ qs:[['Quel sport est évoqué ?',['Football','Basket','Tennis','Natation'],1,'כַּדּוּרְסַל : basket-ball.','קְבוּצַת הַכַּדּוּרְסַל שֶׁל הָעִיר נִצְּחָה'],
+  ['Qui a gagné ?',['L’équipe adverse','L’équipe de la ville','Personne : match nul','On ne sait pas'],1,'נִצְּחָה : a gagné (l’équipe de la ville).','קְבוּצַת הַכַּדּוּרְסַל שֶׁל הָעִיר נִצְּחָה'],
+  ['Combien de points a marqué le jeune joueur ?',['14','24','34','85'],1,'עֶשְׂרִים וְאַרְבַּע : vingt-quatre.','זָרַק עֶשְׂרִים וְאַרְבַּע נְקֻדּוֹת'],
+  ['Que dit l’entraîneur du prochain match ?',['Qu’il sera facile','Qu’il sera difficile','Qu’il est annulé','Qu’il aura lieu ailleurs'],1,'הַמִּשְׂחָק הַבָּא יִהְיֶה קָשֶׁה.','הַמִּשְׂחָק הַבָּא יִהְיֶה קָשֶׁה']]},
+{id:'m4',lv:'plus',t:'Hausse des prix',he:'עֲלִיָּה בִּמְחִירֵי הַמְּזוֹן',text:[
+ ['מְחִירֵי הַמּוּצָרִים הַבְּסִיסִיִּים עָלוּ בַּחֹדֶשׁ הָאַחֲרוֹן בִּשְׁלוֹשָׁה אֲחוּזִים.','Les prix des produits de base ont augmenté le mois dernier de trois pour cent.'],
+ ['אֲנָשִׁים רַבִּים אוֹמְרִים שֶׁהֵם קוֹנִים פָּחוֹת.','Beaucoup de gens disent qu’ils achètent moins.'],
+ ['הָרְשָׁתוֹת טוֹעֲנוֹת שֶׁהָעֲלִיָּה נוֹבַעַת מֵעֲלוּיוֹת הַהוֹבָלָה.','Les enseignes affirment que la hausse vient du coût du transport.']],
+ vocab:[['עֲלִיָּה','hausse'],['מוּצָרִים','produits'],['אֲחוּזִים','pour cent'],['רְשָׁתוֹת','enseignes, chaînes'],['נוֹבַעַת מִן','provient de']],
+ qs:[['De combien les prix ont-ils augmenté ?',['1 %','3 %','10 %','30 %'],1,'שְׁלוֹשָׁה אֲחוּזִים : trois pour cent.','עָלוּ בַּחֹדֶשׁ הָאַחֲרוֹן בִּשְׁלוֹשָׁה אֲחוּזִים'],
+  ['Comment réagissent beaucoup de gens ?',['Ils achètent plus','Ils achètent moins','Ils changent de pays','Ils ne remarquent rien'],1,'קוֹנִים פָּחוֹת : ils achètent moins.','אֲנָשִׁים רַבִּים אוֹמְרִים שֶׁהֵם קוֹנִים פָּחוֹת'],
+  ['Selon les enseignes, d’où vient la hausse ?',['Des salaires','Du coût du transport','Des impôts','De la météo'],1,'עֲלוּיוֹת הַהוֹבָלָה : coût du transport.','נוֹבַעַת מֵעֲלוּיוֹת הַהוֹבָלָה']]},
+{id:'m5',lv:'avance',t:'Croissance économique',he:'הכלכלה צמחה ברבעון האחרון',text:[
+ ['הכלכלה צמחה ברבעון האחרון בשני אחוזים, כך עולה מנתונים שפורסמו אתמול.','L’économie a progressé de deux pour cent au dernier trimestre, selon des chiffres publiés hier.'],
+ ['הכלכלנים מעריכים שהצמיחה תימשך.','Les économistes estiment que la croissance va se poursuivre.'],
+ ['אולם הם מזהירים מפני עליית הריבית.','Cependant, ils mettent en garde contre la hausse des taux d’intérêt.']],
+ vocab:[['צמחה','a crû'],['רבעון','trimestre'],['נתונים','données, chiffres'],['מעריכים','estiment'],['מזהירים מפני','mettent en garde contre'],['ריבית','taux d’intérêt']],
+ qs:[['De combien l’économie a-t-elle progressé ?',['1 %','2 %','5 %','10 %'],1,'בשני אחוזים : de deux pour cent.','הכלכלה צמחה ברבעון האחרון בשני אחוזים'],
+  ['Sur quelle période ?',['Le dernier mois','Le dernier trimestre','La dernière année','La dernière semaine'],1,'רבעון : trimestre.','ברבעון האחרון'],
+  ['Que pensent les économistes de la suite ?',['Que la croissance s’arrêtera','Que la croissance va continuer','Qu’il y aura une crise','Qu’ils ne savent pas'],1,'הצמיחה תימשך : elle va se poursuivre.','הכלכלנים מעריכים שהצמיחה תימשך'],
+  ['De quoi mettent-ils en garde ?',['De la hausse des taux d’intérêt','De la baisse des prix','Du chômage','De l’inflation à zéro'],0,'עליית הריבית : hausse des taux.','הם מזהירים מפני עליית הריבית']]},
+{id:'m6',lv:'avance',t:'Levée de fonds',he:'חברת הייטק גייסה חמישים מיליון דולר',text:[
+ ['חברת הייטק ישראלית הודיעה על גיוס של חמישים מיליון דולר לפיתוח מערכת בינה מלאכותית.','Une entreprise de high-tech israélienne a annoncé une levée de cinquante millions de dollars pour développer un système d’intelligence artificielle.'],
+ ['מנכ"ל החברה אמר כי הכסף ישמש לגיוס עובדים חדשים ולהרחבת הפעילות באירופה.','Le directeur général a dit que l’argent servira à recruter de nouveaux employés et à étendre l’activité en Europe.'],
+ ['המשקיעים הביעו ביטחון בצמיחה העתידית של החברה.','Les investisseurs ont exprimé leur confiance dans la croissance future de l’entreprise.']],
+ vocab:[['גיוס','levée (de fonds), recrutement'],['בינה מלאכותית','intelligence artificielle'],['מנכ"ל','directeur général'],['הרחבה','extension'],['משקיעים','investisseurs'],['הביעו','ont exprimé']],
+ qs:[['Combien l’entreprise a-t-elle levé ?',['5 millions','15 millions','50 millions','500 millions'],2,'חמישים מיליון דולר.','גיוס של חמישים מיליון דולר'],
+  ['Pour développer quoi ?',['Une application de transport','Un système d’intelligence artificielle','Un jeu vidéo','Une usine'],1,'בינה מלאכותית : intelligence artificielle.','לפיתוח מערכת בינה מלאכותית'],
+  ['À quoi servira l’argent ?',['À rembourser des dettes','À recruter et à s’étendre en Europe','À acheter un immeuble','À verser des dividendes'],1,'גיוס עובדים והרחבת הפעילות באירופה.','לגיוס עובדים חדשים ולהרחבת הפעילות באירופה'],
+  ['Quelle est l’attitude des investisseurs ?',['Inquiète','Confiante','Indifférente','Hostile'],1,'הביעו ביטחון : ils expriment leur confiance.','המשקיעים הביעו ביטחון בצמיחה העתידית של החברה']]},
+{id:'m7',lv:'avance',t:'Un parc à la place d’un parking',he:'פארק חדש במקום חניון ישן',text:[
+ ['עיריית העיר החליטה להקים פארק חדש במקום חניון ישן.','La mairie a décidé de créer un nouveau parc à la place d’un vieux parking.'],
+ ['תושבים רבים בירכו על ההחלטה.','De nombreux habitants ont salué la décision.'],
+ ['אולם בעלי עסקים התלוננו שהמהלך יפגע בהכנסותיהם.','Mais des commerçants se sont plaints que cette démarche nuirait à leurs revenus.'],
+ ['העירייה הבטיחה למצוא פתרון חנייה חלופי עד סוף השנה.','La mairie a promis de trouver une solution de stationnement alternative d’ici la fin de l’année.']],
+ vocab:[['עירייה','mairie'],['להקים','créer, établir'],['חניון','parking'],['בירכו על','ont salué'],['התלוננו','se sont plaints'],['חלופי','alternatif']],
+ qs:[['Que décide la mairie ?',['Fermer un parc','Créer un parc à la place d’un parking','Construire un centre commercial','Agrandir le parking'],1,'פארק חדש במקום חניון ישן.','להקים פארק חדש במקום חניון ישן'],
+  ['Comment réagissent beaucoup d’habitants ?',['Ils protestent','Ils saluent la décision','Ils s’en moquent','Ils déménagent'],1,'בירכו על ההחלטה : ils ont salué.','תושבים רבים בירכו על ההחלטה'],
+  ['Pourquoi les commerçants se plaignent-ils ?',['Le parc est bruyant','Cela nuirait à leurs revenus','Les loyers montent','Le parc est trop petit'],1,'יפגע בהכנסותיהם : nuira à leurs revenus.','יפגע בהכנסותיהם'],
+  ['Que promet la mairie ?',['De supprimer le parc','Une solution de stationnement d’ici la fin de l’année','De baisser les impôts','De rouvrir le parking demain'],1,'פתרון חנייה חלופי עד סוף השנה.','למצוא פתרון חנייה חלופי עד סוף השנה']]},
+{id:'m8',lv:'avance',t:'Festival du cinéma',he:'פסטיבל הקולנוע נפתח אמש',text:[
+ ['פסטיבל הקולנוע השנתי נפתח אמש בהשתתפות מאות אורחים.','Le festival annuel du cinéma s’est ouvert hier soir avec la participation de centaines d’invités.'],
+ ['במהלך שבוע יוצגו עשרות סרטים, חלקם בבכורה עולמית.','Pendant une semaine, des dizaines de films seront projetés, certains en première mondiale.'],
+ ['הבמאים הצעירים זכו השנה לתשומת לב מיוחדת מצד המבקרים.','Les jeunes réalisateurs ont reçu cette année une attention particulière de la part des critiques.']],
+ vocab:[['פסטיבל','festival'],['אורחים','invités'],['יוצגו','seront projetés'],['בכורה','première'],['במאי','réalisateur'],['מבקר','critique']],
+ qs:[['Quand le festival s’est-il ouvert ?',['Hier soir','Il y a une semaine','Ce matin','Demain'],0,'אמש : hier soir.','נפתח אמש'],
+  ['Combien de temps dure-t-il ?',['Un jour','Une semaine','Un mois','Un an'],1,'במהלך שבוע : pendant une semaine.','במהלך שבוע יוצגו עשרות סרטים'],
+  ['Que signifie « בבכורה עולמית » ?',['En version originale','En première mondiale','En noir et blanc','Gratuitement'],1,'בכורה : première.','חלקם בבכורה עולמית'],
+  ['Qui a reçu une attention particulière ?',['Les acteurs célèbres','Les jeunes réalisateurs','Les producteurs','Les spectateurs'],1,'הבמאים הצעירים : les jeunes réalisateurs.','הבמאים הצעירים זכו השנה לתשומת לב מיוחדת']]}
+];
+/* vocabulaire des médias : [hébreu, translittération, français] */
+const MEDIA_VOC=[
+['חֲדָשׁוֹת','khadashot','les actualités, les informations'],['כּוֹתֶרֶת','koteret','un titre'],['עִתּוֹן','iton','un journal'],['כַּתָּבָה','katava','un article, un reportage'],
+['כַּתָּב','katav','un reporter, un correspondant'],['עוֹרֵךְ','orékh','un rédacteur en chef, un éditeur'],['רֵאָיוֹן','reayon','une interview'],['שִׁדּוּר','shidour','une émission, une diffusion'],
+['מַהֲדוּרָה','mahadoura','une édition (journal, bulletin)'],['תַּחֲזִית','takhazit','une prévision'],['צוֹפֶה','tsofé','un spectateur'],['מַאֲזִין','maazin','un auditeur'],
+['קוֹרֵא','koré','un lecteur'],['מָנוּי','manoui','un abonné, un abonnement'],['מָקוֹר','makor','une source'],['דִּוּוּחַ','divoua’h','un compte rendu, un rapport'],
+['אֲתָר חֲדָשׁוֹת','atar khadashot','un site d’actualités'],['פִּרְסוּם','pirsoum','une publication, une publicité'],['תָּכְנִית','tokhnit','une émission, un programme'],['עָרוּץ','aroutz','une chaîne (de télévision)']];

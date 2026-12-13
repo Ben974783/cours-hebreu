@@ -36,11 +36,9 @@ const LEVELS=[
 const ATELIERS=[
  {id:'verbes',t:'Les verbes en pratique',lv:'Faux débutant à Avancé',d:'Choisir la bonne forme d’un verbe (présent, passé, futur) selon le sujet.',status:'open',
   note:'Tu choisis le ou les temps, et un verbe ou tous. L’atelier suit ton niveau : seuls les verbes et les temps déjà étudiés (ou en cours d’étude) sont proposés.'},
- {id:'oral',t:'Compréhension orale',lv:'Dès Faux débutant',d:'Écouter de courtes scènes et répondre à des questions.',status:'soon',
-  prog:['Courtes scènes de la vie quotidienne, écoutées une à une.','Questions de compréhension après chaque écoute.'],
-  note:'Les activités d’écoute seront publiées après validation des enregistrements et des questions.'},
- {id:'medias',t:'Les médias',lv:'Intermédiaire plus et Avancé',d:'Titres et brèves d’actualité, vocabulaire des médias.',status:'soon',prog:['Titres et brèves d’actualité.','Vocabulaire des médias.']},
- {id:'culture',t:'Culture et traditions',lv:'Tous niveaux',d:'Fêtes, usages et repères culturels.',status:'soon',prog:['Fêtes, usages et repères culturels.']}];
+ {id:'oral',t:'Compréhension orale',lv:'Dès Faux débutant',d:'Écouter de courtes scènes et répondre à des questions.',status:'open'},
+ {id:'medias',t:'Les médias',lv:'Intermédiaire plus et Avancé',d:'Brèves d’actualité, vocabulaire des médias.',status:'open'},
+ {id:'culture',t:'Culture et traditions',lv:'Tous niveaux',d:'Fêtes, usages et repères culturels.',status:'open'}];
 const levelById=id=>LEVELS.find(l=>l.id===id);
 
 /* Leçon 1 Débutant : aperçu (contenu original, en attente de validation) */
@@ -118,6 +116,7 @@ function rAteliers(){
 function rAtelier(id){
   const a=ATELIERS.find(x=>x.id===id);
   if(!a)return`<div class="top"><a class="back" href="#/ateliers">‹ Ateliers</a><h1>Atelier introuvable</h1></div>`;
+  if(a.status==='open'&&a.id!=='verbes'&&typeof rAtelierX==='function')return rAtelierX(a);
   const paused=S.resume&&S.resume.ctx&&S.resume.ctx.kind==='atelier'&&S.resume.ctx.ref===a.id;
   let h=`<div class="top"><a class="back" href="#/ateliers">‹ Ateliers</a><h1>${esc(a.t)}</h1></div><div class="stack">
   <section class="card stack"><p class="muted small">Niveau conseillé : ${esc(a.lv)}</p><p><b>${esc(a.d)}</b></p>`;

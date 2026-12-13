@@ -270,7 +270,7 @@ function renderQ(){
   let h=qHeader()+'<div class="q-wrap">';
   const rev=q.rev?'<span class="pill">Mot à revoir d’une autre leçon</span>':'';
   if(q.t==='lire'){
-    h+=`<div class="q-card">${rev}<div class="q-label">${esc(q.lab)}</div>${q.big?`<div class="he bigq" lang="he" dir="rtl">${esc(q.big)}</div>`:''}${q.say?`<div>${spk(q.say)}</div>`:''}</div>
+    h+=`<div class="q-card">${rev}<div class="q-label">${esc(q.lab)}</div>${q.big?`<div class="he bigq" lang="he" dir="rtl">${esc(H(q.big))}</div>`:''}${q.pass?`<div class="atpass" lang="he" dir="rtl">${esc(H(q.pass))}</div>`:''}${q.say?`<div>${spk(q.say)}</div>`:''}</div>
     <div class="opts" role="group" aria-label="Propositions">${q.opts.map((o,i)=>`<button class="opt ${q.optHe?'he':''}" data-opt="${i}" ${q.optHe?'lang="he" dir="rtl"':''}>${esc(o.txt)}</button>`).join('')}</div>`}
   else if(q.t==='he2fr'||q.t==='listen'||q.t==='fr2he'){
     const it=q.item;
@@ -958,6 +958,7 @@ document.addEventListener('click',async e=>{
     case'fav':{const id=b.dataset.id,i=S.fav.indexOf(id);if(i<0){S.fav.push(id);toast('Ajouté aux favoris.')}else{S.fav.splice(i,1);toast('Retiré des favoris.')}save();const y=scrollY;route();scrollTo(0,y);const nb=document.querySelector('.favbtn[data-id="'+id+'"]');if(nb)nb.focus({preventScroll:true});break}
     case'atstart':{const qs=verbQs();if(!qs.length){toast('Ce verbe n’a pas de forme pour le temps choisi. Change le temps ou le verbe.');break}startQuiz(qs,{kind:'atelier',ref:'verbes',label:'Les verbes en pratique'});break}
     case'atresume':resumeQuiz();break;
+    case'atxgo':atxStart(b.dataset.a,b.dataset.i);break;
     case'more':memo.more+=60;drawWords();break;
     case'clearq':memo.q='';{const i=$('#q');if(i){i.value='';i.focus()}}drawWords();drawThemes();break;
     case'export':doExport();break;
