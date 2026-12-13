@@ -720,3 +720,9 @@ body:has(#app[data-w="quiz"]){padding:0}
 .top:has(.favbtn.inline){display:flex;align-items:center;gap:8px;flex-wrap:wrap}.top:has(.favbtn.inline) h1{flex:1;min-width:0}
 .tilew .tile{padding-right:46px}
 .favhint{margin:4px 2px}
+
+/* iPad : un mot hébreu ne se coupe jamais au milieu (ex. תַּפּוּחַ) */
+.wrow>.he{min-width:min-content;overflow-wrap:normal;word-break:keep-all;hyphens:none}
+.wrow>.he.big{flex:0 0 auto}
+.wrow .cmp{gap:6px;flex-wrap:nowrap}.wrow .cmp .btn{min-width:44px;width:auto;padding:0 10px}
+.wrow:has(>.cmp){flex-wrap:wrap}.wrow>.cmp{margin-inline-start:auto}

@@ -19,7 +19,7 @@ const plural=(n,a,b)=>n+' '+(n>1?b:a);
  resume : séance de quiz en cours (ajouté : reprise de l'exercice)
  hist   : 40 dernières séances terminées (ajouté : bilan du jour)                            */
 const KEY='hebreu-quotidien-v1';
-const DEFAULT_SET={nik:true,tr:true,rate:0.8,size:'m',theme:'auto',autoq:false};
+const DEFAULT_SET={nik:true,tr:true,rate:0.8,size:'m',theme:'auto',autoq:false,saym:'plene'};
 const fresh=()=>({items:{},done:{},streak:0,last:'',days:{},set:Object.assign({},DEFAULT_SET),prog:{},resume:null,hist:[],placement:null,fav:[],ver:2});
 let S=fresh(),storageOK=true,storageCorrupt=false;
 function normalise(p){
@@ -81,9 +81,15 @@ function spoken(t){
     if(!v&&'בכךפש'.includes(cons)&&c!==cons)return c+'ֶה';
     if(!v&&'בכךש'.includes(cons))return c+'ֶה';
     return c}
-  return plene(String(t)).replace(/___/g,'…')}
+  const T=sayFix(String(t)).replace(/___/g,'…');
+  const md=(typeof S!=='undefined'&&S.set&&S.set.saym)||'plene';
+  if(md==='nik')return T.replace(/[\u0591-\u05AF\u05BD\u05BF\u05C0\u05C3-\u05C6]/g,'');
+  return plene(T,md==='dag')}
+/* Corrections ponctuelles : mot (sans nikoud) → texte envoyé à la voix. À compléter quand un son est signalé faux. */
+const SAYFIX={};
+function sayFix(t){if(!Object.keys(SAYFIX).length)return t;return t.replace(/[\u05D0-\u05EA\u0591-\u05C7"׳״']+/g,w=>{const k=strip(w);return SAYFIX[k]!==undefined?SAYFIX[k]:w})}
 /* la voix du téléphone ignore le nikoud : on l'écrit en toutes lettres (ִ→י, ֹ/ֻ→ו) pour qu'elle lise גִּנָּה « guina » et non « Ghana » */
-function plene(t){
+function plene(t,keepDag){
   /* respellings sûrs (même son, lettre non ambiguë) : שׂ→ס, כּ→ק, כ/ך sans dagesh→ח */
   t=t.replace(/ש([\u05B0-\u05BC]*)\u05C2([\u05B0-\u05BC]*)/g,'ס$1$2').replace(/[כך]([\u05B0-\u05BB\u05C1\u05C2\u05C7]*)\u05BC([\u05B0-\u05BB]*)/g,(m,a,b)=>'ק'+a+b).replace(/[כך](?![\u05B0-\u05BB]*\u05BC)/g,'ח');
   const withV=t.replace(/([א-ת])([\u05B0-\u05BC\u05C1\u05C2\u05C7]*)(?=([א-ת]?))/g,(m,l,mk,nx)=>{
@@ -91,7 +97,9 @@ function plene(t){
     if(/\u05B4/.test(mk)&&nx!=='י')return l+mk+'י';
     if(/[\u05B9\u05BB]/.test(mk)&&nx!=='ו'&&nx!=='א')return l+mk+'ו';
     return m});
-  return strip(withV)}
+  if(!keepDag)return strip(withV);
+  /* mode « dagesh conservé » : on garde le point du בּ et du פּ (son b / p), on retire tout le reste */
+  return withV.replace(/([בפ])[\u05B0-\u05BB\u05C1\u05C2\u05C7]*\u05BC[\u05B0-\u05BB\u05C1\u05C2\u05C7]*/g,'$1\u05BC').replace(/(^|[^בפ])\u05BC/g,'$1').replace(/[\u0591-\u05BB\u05BD-\u05C7]/g,'')}
 function say(t,btn){try{
   const key=t;
   if(speakingKey===key&&btn){stopSay();return}
@@ -721,10 +729,15 @@ function counts(){return{mots:knownIds().length,lecons:LESSONS.filter(l=>S.done[
 /* Test des sons : écouter chaque cas ambigu et voir exactement le texte envoyé à la voix */
 const SONS_L=[['בַּ','b','« ba »'],['בַ','v','« va »'],['כָּ','k','« ka »'],['כָ','kh','« kha » (comme ח)'],['ךְ','kh','final : « kh »'],['פָּ','p','« pa »'],['פָ','f','« fa »  (voix : à vérifier)'],['שָׁ','ch','« cha »'],['שָׂ','s','« sa »'],['סָ','s','« sa »'],['וָ','v','« va »'],['בְּ','b','préfixe « be- » (dans)'],['בְ','v','« ve- »'],['כְּ','k','préfixe « ke- » (comme)'],['לְ','l','« le- » (à)'],['וְ','v','« ve- » (et)']];
 const SONS_W=[['שִׁיר','chir','chanson'],['שִׂים','sim','mettre'],['שָׂם','sam','il a mis'],['שָׁם','cham','là-bas'],['סֵפֶר','séfer','livre'],['סִפֵּר','siper','il a raconté'],['פָּרִיז','paris','Paris'],['פְּרִי','pri','fruit'],['הַפְסָקָה','hafsaka','pause'],['כְּבָר','kvar','déjà'],['כַּלָּה','kala','mariée'],['כָּלָה','kala','elle a fini'],['בַּיִת','bayit','maison'],['אָבִיב','aviv','printemps'],['לָבוֹא','lavo','venir'],['לִכְתּוֹב','likhtov','écrire'],['חֲבֵרִים','haverim','amis'],['תַּפּוּחַ','tapouah','pomme']];
+const SONS_CMP=[['תַּפּוּחַ','pomme','tapouah'],['מַפָּה','carte, nappe','mapa'],['כִּפָּה','kippa','kipa'],['חֻפָּה','dais nuptial','houpa'],['סַבָּא','grand-père','saba'],['שַׁבָּת','shabbat','shabat'],['סֵפֶר','livre','séfer'],['מִשְׁפָּחָה','famille','mishpaha']];
 function rSons(){
   const row=x=>`<div class="wrow"><span class="he big" lang="he" dir="rtl">${esc(x[0])}</span><div class="grow"><b>${esc(x[1])}</b> · ${esc(x[2])}<br><span class="muted small">Envoyé à la voix : <span class="he" lang="he" dir="rtl">${esc(spoken(x[0]))}</span></span></div>${spk(x[0])}</div>`;
   return`<div class="top"><a class="back" href="#/reglages">‹ Réglages</a><h1>Test des sons</h1></div><div class="stack">
   <p class="note-gen"><b>Pourquoi ce test ?</b> La voix de l’appareil ignore les points de l’hébreu (nikoud), y compris le dagesh du ב, כ, פ et les points du ש. L’app remplace donc, pour les lettres isolées et les syllabes, la lettre ambiguë par une lettre sans ambiguïté (ב sans point → ו, כ sans point → ח, כּ → ק, שׂ → ס). Écoute chaque ligne et signale celles qui sonnent faux.</p>
+  <section class="card stack"><h2>Comparer les lectures</h2><p class="muted small">Sur ton appareil, écoute les 3 lectures de chaque mot. Choisis ensuite la lecture qui sonne juste le plus souvent : elle s’appliquera à toute l’app.</p>
+  ${SONS_CMP.map(w=>`<div class="wrow"><span class="he big" lang="he" dir="rtl">${esc(w[0])}</span><div class="grow"><b>${esc(w[1])}</b> · ${esc(w[2])}</div><div class="row cmp">${[['plene','A'],['nik','B'],['dag','C']].map(m=>`<button type="button" class="btn ghost small" data-act="saycmp" data-m="${m[0]}" data-t="${esc(w[0])}" aria-label="Lecture ${m[1]} : ${esc(w[2])}">${m[1]}</button>`).join('')}</div></div>`).join('')}
+  <fieldset class="switch"><legend>Lecture utilisée dans l’app<br><span class="muted small">A : lettres pleines (actuelle) · B : avec nikoud · C : dagesh conservé</span></legend><div class="seg" role="radiogroup">${[['plene','A'],['nik','B'],['dag','C']].map(x=>`<label class="segi"><input type="radio" name="s-saym" value="${x[0]}" ${(S.set.saym||'plene')===x[0]?'checked':''}><span>${x[1]}</span></label>`).join('')}</div></fieldset>
+  <p class="muted small">Un mot reste faux avec toutes les lectures ? Note-le et envoie-le moi : je l’ajoute à la liste de corrections de l’app.</p></section>
   <section class="card stack"><h2>Lettres et syllabes</h2>${SONS_L.map(row).join('')}</section>
   <section class="card stack"><h2>Mots</h2><p class="muted small">Pour les mots entiers, la voix choisit seule la prononciation : c’est ici qu’un écart peut rester.</p>${SONS_W.map(row).join('')}</section></div>`}
 function rSettings(){
@@ -939,6 +952,7 @@ document.addEventListener('click',async e=>{
     case'test':{const n=+b.dataset.n;startQuiz(mkTest(shuffle(TESTS[n]).slice(0,8)),{kind:'test',ref:n,label:'Test du module '+n});break}
     case'review':startReview(false);break;
     case'free':startReview(true);break;
+    case'saycmp':{const o=S.set.saym;S.set.saym=b.dataset.m;say(b.dataset.t);S.set.saym=o;break}
     case'fav':{const id=b.dataset.id,i=S.fav.indexOf(id);if(i<0){S.fav.push(id);toast('Ajouté aux favoris.')}else{S.fav.splice(i,1);toast('Retiré des favoris.')}save();const y=scrollY;route();scrollTo(0,y);const nb=document.querySelector('.favbtn[data-id="'+id+'"]');if(nb)nb.focus({preventScroll:true});break}
     case'atstart':startQuiz(verbQs(b.dataset.v),{kind:'atelier',ref:'verbes',label:'Les verbes en pratique'});break;
     case'atresume':resumeQuiz();break;
@@ -955,6 +969,7 @@ document.addEventListener('change',e=>{const t=e.target;
   if(t.name==='s-theme'){S.set.theme=t.value;save();applySettings()}
   if(t.id==='s-size'){S.set.size=t.value;save();applySettings()}
   if(t.id==='s-rate'){S.set.rate=+t.value;save()}
+  if(t.name==='s-saym'){S.set.saym=t.value;save();toast('Lecture '+({plene:'A',nik:'B',dag:'C'})[t.value]+' utilisée partout.')}
   if(t.id==='s-voice'){S.set.voice=t.value;pickVoice();save();say('שָׁלוֹם, אֲנִי לוֹמֵד עִבְרִית.')}
   if(t.id==='imp'&&t.files[0]){doImport(t.files[0]);t.value=''}});
 
