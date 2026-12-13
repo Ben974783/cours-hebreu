@@ -209,7 +209,8 @@ function mixType(qs){let k=0;return qs.map(q=>{
     return {t:'type',item:q.item,target:q.item.he,prompt:q.item.fr,label:'Écris la phrase en hébreu'}}}
   return q})}
 const KB=[['ק','ר','א','ט','ו','ן','ם','פ'],['ש','ד','ג','כ','ע','י','ח','ל','ך','ף'],['ז','ס','ב','ה','נ','מ','צ','ת','ץ']];
-const kbHtml=()=>`<div class="kb" id="kb" hidden>${KB.map(r=>`<div class="r">${r.map(c=>`<button type="button" data-k="${c}" lang="he">${c}</button>`).join('')}</div>`).join('')}<div class="r"><button type="button" class="w" data-k=" ">espace</button><button type="button" class="w" data-kdel="1">⌫</button></div></div>`;
+/* Disposition identique au clavier hébreu de l’iPhone : ק à gauche en haut, ⌫ en haut à droite, espace en bas */
+const kbHtml=()=>`<div class="kb" id="kb" hidden>${KB.map((r,i)=>`<div class="r">${r.map(c=>`<button type="button" data-k="${c}" lang="he">${c}</button>`).join('')}${i===0?'<button type="button" class="del" data-kdel="1" aria-label="Effacer">⌫</button>':''}</div>`).join('')}<div class="r"><button type="button" class="w" data-k=" ">רווח</button></div></div>`;
 function kbIns(c){const i=document.querySelector('.hin');if(!i)return;i.value+=c;i.dispatchEvent(new Event('input'));const b=$('#check');if(b)b.disabled=!i.value.trim()}
 function kbDel(){const i=document.querySelector('.hin');if(!i)return;i.value=i.value.slice(0,-1);const b=$('#check');if(b)b.disabled=!i.value.trim()}
 function kbToggle(){const k=$('#kb'),i=document.querySelector('.hin');if(!k||!i)return;k.hidden=!k.hidden;i.setAttribute('inputmode',k.hidden?'text':'none');if(k.hidden)i.focus()}
