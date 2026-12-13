@@ -19,7 +19,7 @@ const plural=(n,a,b)=>n+' '+(n>1?b:a);
  resume : séance de quiz en cours (ajouté : reprise de l'exercice)
  hist   : 40 dernières séances terminées (ajouté : bilan du jour)                            */
 const KEY='hebreu-quotidien-v1';
-const DEFAULT_SET={nik:true,tr:true,rate:0.8,size:'m',theme:'auto',autoq:false,saym:'plene'};
+const DEFAULT_SET={nik:true,tr:true,rate:0.8,size:'m',theme:'auto',autoq:false,saym:'nik',saymV:2};
 const fresh=()=>({items:{},done:{},streak:0,last:'',days:{},set:Object.assign({},DEFAULT_SET),prog:{},resume:null,hist:[],placement:null,fav:[],ver:2});
 let S=fresh(),storageOK=true,storageCorrupt=false;
 function normalise(p){
@@ -30,6 +30,7 @@ function normalise(p){
   if(typeof p.last==='string')o.last=p.last;
   if(p.days&&typeof p.days==='object')o.days=p.days;
   o.set=Object.assign({},DEFAULT_SET,p.set&&typeof p.set==='object'?p.set:{});
+  if(o.set.saymV!==2){o.set.saym='nik';o.set.saymV=2}
   if(p.prog&&typeof p.prog==='object')o.prog=p.prog;
   if(p.resume&&typeof p.resume==='object')o.resume=p.resume;
   if(Array.isArray(p.hist))o.hist=p.hist.slice(-40);
@@ -82,7 +83,7 @@ function spoken(t){
     if(!v&&'בכךש'.includes(cons))return c+'ֶה';
     return c}
   const T=sayFix(String(t)).replace(/___/g,'…');
-  const md=(typeof S!=='undefined'&&S.set&&S.set.saym)||'plene';
+  const md=(typeof S!=='undefined'&&S.set&&S.set.saym)||'nik';
   if(md==='nik')return T.replace(/[\u0591-\u05AF\u05BD\u05BF\u05C0\u05C3-\u05C6]/g,'');
   return plene(T,md==='dag')}
 /* Corrections ponctuelles : mot (sans nikoud) → texte envoyé à la voix. À compléter quand un son est signalé faux. */
@@ -736,7 +737,7 @@ function rSons(){
   <p class="note-gen"><b>Pourquoi ce test ?</b> La voix de l’appareil ignore les points de l’hébreu (nikoud), y compris le dagesh du ב, כ, פ et les points du ש. L’app remplace donc, pour les lettres isolées et les syllabes, la lettre ambiguë par une lettre sans ambiguïté (ב sans point → ו, כ sans point → ח, כּ → ק, שׂ → ס). Écoute chaque ligne et signale celles qui sonnent faux.</p>
   <section class="card stack"><h2>Comparer les lectures</h2><p class="muted small">Sur ton appareil, écoute les 3 lectures de chaque mot. Choisis ensuite la lecture qui sonne juste le plus souvent : elle s’appliquera à toute l’app.</p>
   ${SONS_CMP.map(w=>`<div class="wrow"><span class="he big" lang="he" dir="rtl">${esc(w[0])}</span><div class="grow"><b>${esc(w[1])}</b> · ${esc(w[2])}</div><div class="row cmp">${[['plene','A'],['nik','B'],['dag','C']].map(m=>`<button type="button" class="btn ghost small" data-act="saycmp" data-m="${m[0]}" data-t="${esc(w[0])}" aria-label="Lecture ${m[1]} : ${esc(w[2])}">${m[1]}</button>`).join('')}</div></div>`).join('')}
-  <fieldset class="switch"><legend>Lecture utilisée dans l’app<br><span class="muted small">A : lettres pleines (actuelle) · B : avec nikoud · C : dagesh conservé</span></legend><div class="seg" role="radiogroup">${[['plene','A'],['nik','B'],['dag','C']].map(x=>`<label class="segi"><input type="radio" name="s-saym" value="${x[0]}" ${(S.set.saym||'plene')===x[0]?'checked':''}><span>${x[1]}</span></label>`).join('')}</div></fieldset>
+  <fieldset class="switch"><legend>Lecture utilisée dans l’app<br><span class="muted small">A : lettres pleines · B : avec nikoud (par défaut) · C : dagesh conservé</span></legend><div class="seg" role="radiogroup">${[['plene','A'],['nik','B'],['dag','C']].map(x=>`<label class="segi"><input type="radio" name="s-saym" value="${x[0]}" ${(S.set.saym||'nik')===x[0]?'checked':''}><span>${x[1]}</span></label>`).join('')}</div></fieldset>
   <p class="muted small">Un mot reste faux avec toutes les lectures ? Note-le et envoie-le moi : je l’ajoute à la liste de corrections de l’app.</p></section>
   <section class="card stack"><h2>Lettres et syllabes</h2>${SONS_L.map(row).join('')}</section>
   <section class="card stack"><h2>Mots</h2><p class="muted small">Pour les mots entiers, la voix choisit seule la prononciation : c’est ici qu’un écart peut rester.</p>${SONS_W.map(row).join('')}</section></div>`}
