@@ -9,7 +9,7 @@ const PR_PRES2=[['אֲנִי · אַתָּה · הוּא','ani · ata · hou','j
 
 /* construit les formes du passé et du futur à partir des formes de base */
 const sp=s=>{const i=s.indexOf('|');return[s.slice(0,i),s.slice(i+1)]};
-let _CJ=null;const CJ=()=>_CJ||(_CJ=(()=>{const m={};CONJ_RAW.forEach(r=>{m[dkey(r[0])]={p3:sp(r[1]),p3f:sp(r[2]),s1:sp(r[3]),p3p:sp(r[4]),f1:sp(r[5]),f3:sp(r[6]),f3p:sp(r[7]),red:!!r[8]}});return m})());
+let _CJ=null;const CJ=()=>_CJ||(_CJ=(()=>{const m={};const put=r=>{m[dkey(r[0])]={p3:sp(r[1]),p3f:sp(r[2]),s1:sp(r[3]),p3p:sp(r[4]),f1:sp(r[5]),f3:sp(r[6]),f3p:sp(r[7]),red:!!r[8]}};CONJ_RAW.forEach(put);(typeof vxAll==='function'?vxAll():[]).forEach(x=>put(x.raw));return m})());
 function conjPast(c){
   const [s,st]=c.s1,sh='ְ';const dag=s.endsWith(sh)||/\u05B7$/.test(s);
   let s2=s;if(c.red){const g=/^[אהחע]/.test(s);s2=s.replace('ָ',g?'ֲ':sh)}
@@ -35,6 +35,11 @@ function dicoBuild(){
   const verbs=[],nouns=[],vk=new Map();
   LESSONS.forEach(l=>(l.verbs||[]).forEach(v=>{const k=dkey(v.inf);if(vk.has(k))return;
     const e={k,he:v.inf,tr:v.itr,fr:v.fr,pres:v.f,c:CJ()[k]||null,lesson:l.id,n:l.n};vk.set(k,e);verbs.push(e)}));
+  const VXL={inter:()=>INTER,plus:()=>INTERP,avance:()=>INTERA},VXR={inter:'inter',plus:'plus',avance:'avance'};
+  (typeof vxAll==='function'?vxAll():[]).forEach(x=>{const k=dkey(x.inf),c=CJ()[k],ex=vk.get(k);
+    if(ex){if(!ex.c){ex.c=c;if(!ex.pres)ex.pres=x.pres}return}
+    const L=(VXL[x.lv]()||[]).find(l=>l.n===x.n);
+    const e={k,he:x.inf,tr:x.tr,fr:x.fr,pres:x.pres,c,xlv:x.lv,xn:x.n,xid:L?L.id:null,xhref:L?'#/'+VXR[x.lv]+'/'+L.id:null};vk.set(k,e);verbs.push(e)});
   const cand=[];
   FICHES.forEach(F=>F.sections.forEach(s=>s.items.forEach(it=>{
     const h=strip(it.he.trim());
@@ -104,7 +109,7 @@ function rDicoVerb(key){
   const D=dicoBuild(),e=D.vmap.get(key);
   if(!e)return`<div class="top"><a class="back" href="#/dico">‹ Dictionnaire</a><h1>Verbe introuvable</h1></div>`;
   let h=`<div class="top"><a class="back" href="#/dico">‹ Dictionnaire</a><h1>${esc(e.fr)}</h1></div>
-  <div class="card cj-head"><div class="cj-inf">${heHtml(e.he)}${spk(e.he)}</div>${e.tr?`<div>${trHtml(e.tr)}</div>`:''}<p class="muted small">${e.lesson?`Vu dans la <a href="#/cours/${e.lesson}">leçon ${e.n}</a>.`:`Vu dans la fiche <a href="#/vocab/f/${e.fiche}">« ${esc(e.ft)} »</a>.`}${e.doubt?' Écriture à vérifier.':''}</p></div>`;
+  <div class="card cj-head"><div class="cj-inf">${heHtml(e.he)}${spk(e.he)}</div>${e.tr?`<div>${trHtml(e.tr)}</div>`:''}<p class="muted small">${e.xlv?`Vu dans ${e.xhref?`la <a href="${e.xhref}">leçon ${e.xn}</a>`:`la leçon ${e.xn}`} du niveau ${({inter:'Intermédiaire',plus:'Intermédiaire plus',avance:'Avancé'})[e.xlv]}.`:e.lesson?`Vu dans la <a href="#/cours/${e.lesson}">leçon ${e.n}</a>.`:`Vu dans la fiche <a href="#/vocab/f/${e.fiche}">« ${esc(e.ft)} »</a>.`}${e.doubt?' Écriture à vérifier.':''}</p></div>`;
   if(e.pres){
     h+=`<section class="card cj" aria-labelledby="cj-p"><h2 id="cj-p">Présent</h2><p class="muted small">Le présent a 4 formes : le verbe s’accorde en genre et en nombre.</p>`+
       e.pres.map((f,i)=>`<div class="cjr"><span class="cjp"><small>${esc(PR_PRES2[i][2])}</small></span><span class="cjf">${heHtml(f[0])}${trHtml(f[1])}</span>${spk(f[0])}</div>`).join('')+`</section>`}

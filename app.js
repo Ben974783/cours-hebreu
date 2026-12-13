@@ -956,7 +956,7 @@ document.addEventListener('click',async e=>{
     case'free':startReview(true);break;
     case'saycmp':{const o=S.set.saym;S.set.saym=b.dataset.m;say(b.dataset.t);S.set.saym=o;break}
     case'fav':{const id=b.dataset.id,i=S.fav.indexOf(id);if(i<0){S.fav.push(id);toast('Ajouté aux favoris.')}else{S.fav.splice(i,1);toast('Retiré des favoris.')}save();const y=scrollY;route();scrollTo(0,y);const nb=document.querySelector('.favbtn[data-id="'+id+'"]');if(nb)nb.focus({preventScroll:true});break}
-    case'atstart':startQuiz(verbQs(b.dataset.v),{kind:'atelier',ref:'verbes',label:'Les verbes en pratique'});break;
+    case'atstart':{const qs=verbQs();if(!qs.length){toast('Ce verbe n’a pas de forme pour le temps choisi. Change le temps ou le verbe.');break}startQuiz(qs,{kind:'atelier',ref:'verbes',label:'Les verbes en pratique'});break}
     case'atresume':resumeQuiz();break;
     case'more':memo.more+=60;drawWords();break;
     case'clearq':memo.q='';{const i=$('#q');if(i){i.value='';i.focus()}}drawWords();drawThemes();break;
@@ -971,6 +971,9 @@ document.addEventListener('change',e=>{const t=e.target;
   if(t.name==='s-theme'){S.set.theme=t.value;save();applySettings()}
   if(t.id==='s-size'){S.set.size=t.value;save();applySettings()}
   if(t.id==='s-rate'){S.set.rate=+t.value;save()}
+  if(t.name==='at-t'){const v=[...document.querySelectorAll('input[name=at-t]:checked')].map(x=>x.value);S.set.atT=v.length?v:['pres'];if(!v.length){const f=document.querySelector('input[name=at-t][value=pres]');if(f)f.checked=true}save();return}
+  if(t.name==='at-all'){S.set.atAll=t.checked;save();const y=window.scrollY;route();window.scrollTo(0,y);return}
+  if(t.name==='at-v'){S.set.atV=t.value;save();return}
   if(t.name==='s-saym'){S.set.saym=t.value;save();toast('Lecture '+({plene:'A',nik:'B',dag:'C'})[t.value]+' utilisée partout.')}
   if(t.id==='s-voice'){S.set.voice=t.value;pickVoice();save();say('שָׁלוֹם, אֲנִי לוֹמֵד עִבְרִית.')}
   if(t.id==='imp'&&t.files[0]){doImport(t.files[0]);t.value=''}});

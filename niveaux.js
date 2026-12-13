@@ -34,9 +34,8 @@ const LEVELS=[
    ex:{q:'Laquelle de ces phrases exprime une opinion nuancée ?',opts:['C’est faux.','Je n’en suis pas certain, mais il me semble que…','Tout le monde le sait.'],he:false,a:1,why:'Une opinion nuancée marque le doute ou la prudence. (Dans le niveau publié, cet exercice sera en hébreu.)'}}}
 ];
 const ATELIERS=[
- {id:'verbes',t:'Les verbes en pratique',lv:'Faux débutant à Intermédiaire',d:'Choisir la bonne forme d’un verbe (présent, passé, futur) selon le sujet.',status:'open',
-  verbs:[['habiter','Habiter','לָגוּר'],['apprendre','Apprendre','לִלְמֹד']],
-  note:'Deux verbes pour commencer : habiter et apprendre. Les formes viennent du dictionnaire de l’application.'},
+ {id:'verbes',t:'Les verbes en pratique',lv:'Faux débutant à Avancé',d:'Choisir la bonne forme d’un verbe (présent, passé, futur) selon le sujet.',status:'open',
+  note:'Tu choisis le ou les temps, et un verbe ou tous. L’atelier suit ton niveau : seuls les verbes et les temps déjà étudiés (ou en cours d’étude) sont proposés.'},
  {id:'oral',t:'Compréhension orale',lv:'Dès Faux débutant',d:'Écouter de courtes scènes et répondre à des questions.',status:'soon',
   prog:['Courtes scènes de la vie quotidienne, écoutées une à une.','Questions de compréhension après chaque écoute.'],
   note:'Les activités d’écoute seront publiées après validation des enregistrements et des questions.'},
@@ -123,9 +122,16 @@ function rAtelier(id){
   let h=`<div class="top"><a class="back" href="#/ateliers">‹ Ateliers</a><h1>${esc(a.t)}</h1></div><div class="stack">
   <section class="card stack"><p class="muted small">Niveau conseillé : ${esc(a.lv)}</p><p><b>${esc(a.d)}</b></p>`;
   if(a.status==='open'){
+    const U=atAvail(),sel=atSel(U),vk=atVk(U);
     h+=`${a.note?`<p class="muted small">${esc(a.note)}</p>`:''}`;
-    h+=paused?`<button class="btn" data-act="atresume">Reprendre</button><button class="btn ghost" data-act="atstart" data-v="both">Recommencer avec les deux verbes</button>`:`<button class="btn" data-act="atstart" data-v="both">Commencer</button>`;
-    h+=`<p class="muted small">Ou un seul verbe :</p><div class="opts two">${a.verbs.map(v=>`<button class="btn ghost" data-act="atstart" data-v="${v[0]}"><span class="vb"><b>${esc(v[1])}</b><span class="he" lang="he" dir="rtl">${esc(v[2])}</span></span></button>`).join('')}</div>`}
+    h+=`<fieldset class="switch atf"><legend>Temps à travailler<br><span class="muted small">Un ou plusieurs. Un temps grisé n’est pas encore étudié dans ton parcours.</span></legend><div class="seg" role="group">${AT_TENSES.map(([k,l])=>`<label class="segi"><input type="checkbox" name="at-t" value="${k}" ${U.tenses[k]?'':'disabled'} ${sel.includes(k)?'checked':''}><span>${l}</span></label>`).join('')}</div></fieldset>`;
+    if(!U.tenses.past)h+=`<p class="muted small">Le passé s’ouvre avec la leçon 45 du niveau Faux débutant (« Passons au passé »).</p>`;
+    if(!U.tenses.fut)h+=`<p class="muted small">Le futur s’ouvre avec le niveau Intermédiaire plus.</p>`;
+    h+=`<p><label for="at-v"><b>Verbes</b></label></p><select id="at-v" class="atsel" name="at-v"><option value="all" ${vk==='all'?'selected':''}>Tous mes verbes (${U.verbs.length})</option>`+
+      AT_GROUPS.map(g=>{const vs=U.verbs.filter(e=>atGroup(e)===g[0]);return vs.length?`<optgroup label="${esc(g[1])}">${vs.map(e=>`<option value="${esc(e.k)}" ${vk===e.k?'selected':''}>${esc(e.fr.split(',')[0])} · ${esc(e.he)}</option>`).join('')}</optgroup>`:''}).join('')+`</select>`;
+    if(U.preview)h+=`<p class="muted small">Tu n’as pas encore commencé de leçon avec des verbes : voici les premiers verbes du cours.</p>`;
+    h+=`<label class="atall"><input type="checkbox" name="at-all" ${S.set.atAll?'checked':''}><span>Afficher aussi les temps et les verbes pas encore étudiés</span></label>`;
+    h+=paused?`<button class="btn" data-act="atresume">Reprendre</button><button class="btn ghost" data-act="atstart">Recommencer avec ce choix</button>`:`<button class="btn" data-act="atstart">Commencer</button>`}
   else{
     h+=`<p><span class="pill soon">À venir</span></p>${a.prog?`<h2 class="sub-h2">Programme prévu</h2><ul class="plain">${a.prog.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:''}${a.note?`<p class="muted small">${esc(a.note)}</p>`:''}`}
   return h+`</section></div>`}
@@ -284,13 +290,34 @@ function lvAct(a,b){
      box.querySelector('.exfb').textContent=q.fb[i];return true}}
   return false}
 
-/* Atelier « Les verbes en pratique » : questions à trous construites à partir des formes du dictionnaire (habiter, apprendre) */
-function verbQs(which){
-  const D=dicoBuild(),spec=ATELIERS[0].verbs.filter(v=>which==='both'||v[0]===which);let all=[];
-  spec.forEach(v=>{const e=D.vmap.get(dkey(v[2]));if(!e)return;const pool=[];
-    const add=(tense,forms,pr,lab)=>forms.forEach((a,i)=>{const o=forms.filter((x,j)=>j!==i&&x!==a);if(o.length<3)return;
-      pool.push(mkFill({s:pr[i]+' ___',a,o:shuffle(o).slice(0,3),fr:v[1]+' · '+tense+' · '+lab[i]}))});
-    if(e.pres&&e.pres.length===4)add('présent',e.pres.map(x=>x[0]),['הוּא','הִיא','הֵם','הֵן'],['il','elle','ils','elles']);
-    if(e.c){add('passé',conjPast(e.c).map(x=>x[0]),PR_PAST.map(x=>x[0]),PR_PAST.map(x=>x[2]));add('futur',conjFut(e.c).map(x=>x[0]),PR_FUT.map(x=>x[0]),PR_FUT.map(x=>x[2]))}
-    all.push(shuffle(pool).slice(0,Math.ceil(10/spec.length)))});
-  return shuffle(all.flat())}
+/* Atelier « Les verbes en pratique » : verbes et temps alignés sur le niveau étudié, au choix de la personne */
+const AT_TENSES=[['pres','Présent'],['past','Passé'],['fut','Futur']];
+const AT_GROUPS=[['faux','Faux débutant'],['inter','Intermédiaire'],['plus','Intermédiaire plus'],['avance','Avancé']];
+const atGroup=e=>e.xlv||'faux';
+const atSeen=id=>!!id&&(!!S.done[id]||!!(S.prog[id]&&S.prog[id].seen&&S.prog[id].seen.length)||!!(S.resume&&S.resume.ctx&&S.resume.ctx.ref===id)||(S.hist||[]).some(e=>e.ref===id)||isSkipped(id));
+function atProg(){const mx=a=>a.reduce((m,l)=>atSeen(l.id)&&l.n>m?l.n:m,0);return{faux:mx(LESSONS),inter:mx(INTER),plus:mx(INTERP),avance:mx(INTERA)}}
+/* ce qui est ouvert : le passé s’ouvre à la leçon 45 (Faux débutant), le futur au niveau Intermédiaire plus */
+function atAvail(){
+  const p=atProg(),all=!!S.set.atAll,hi=p.inter>0||p.plus>0||p.avance>0,D=dicoBuild();
+  const tenses={pres:true,past:all||p.faux>=45||hi,fut:all||p.plus>0||p.avance>0};
+  const unl=e=>{if(all)return true;
+    if(e.xlv)return e.xlv==='inter'?(p.inter>=e.xn||p.plus>0||p.avance>0):e.xlv==='plus'?(p.plus>=e.xn||p.avance>0):p.avance>=e.xn;
+    return p.faux>=e.n||hi};
+  const ok=e=>(e.lesson||e.xlv)&&((e.pres&&e.pres.length===4)||e.c);
+  const rank=e=>AT_GROUPS.findIndex(g=>g[0]===atGroup(e))*1000+(e.xn||e.n||0);
+  let verbs=D.verbs.filter(e=>ok(e)&&unl(e)),preview=false;
+  if(verbs.length<4){preview=true;verbs=D.verbs.filter(e=>e.lesson&&ok(e)).sort((a,b)=>a.n-b.n).slice(0,4)}
+  verbs.sort((a,b)=>rank(a)-rank(b));
+  return{tenses,verbs,preview}}
+const atSel=U=>{const s=(S.set.atT||['pres','past','fut']).filter(k=>U.tenses[k]);return s.length?s:['pres']};
+const atVk=U=>{const v=S.set.atV||'all';return v==='all'||U.verbs.some(e=>e.k===v)?v:'all'};
+function verbQs(){
+  const U=atAvail(),ts=atSel(U),vk=atVk(U),list=vk==='all'?U.verbs:U.verbs.filter(e=>e.k===vk),pool=[];
+  list.forEach(e=>{const name=e.fr.split(',')[0],base=[];
+    const add=(tense,forms,pr,lab)=>forms.forEach((a,i)=>{const o=[...new Set(forms.filter((x,j)=>j!==i&&x!==a))];if(o.length<3)return;
+      base.push(mkFill({s:pr[i]+' ___',a,o:shuffle(o).slice(0,3),fr:name+' · '+tense+' · '+lab[i]}))});
+    if(ts.includes('pres')&&e.pres&&e.pres.length===4)add('présent',e.pres.map(x=>x[0]),['הוּא','הִיא','הֵם','הֵן'],['il','elle','ils','elles']);
+    if(e.c){if(ts.includes('past'))add('passé',conjPast(e.c).map(x=>x[0]),PR_PAST.map(x=>x[0]),PR_PAST.map(x=>x[2]));
+      if(ts.includes('fut'))add('futur',conjFut(e.c).map(x=>x[0]),PR_FUT.map(x=>x[0]),PR_FUT.map(x=>x[2]))}
+    shuffle(base).slice(0,list.length>3?3:10).forEach(q=>pool.push(q))});
+  return shuffle(pool).slice(0,10)}
