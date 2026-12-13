@@ -26,11 +26,11 @@ const LEVELS=[
    goals:['Parler de ses projets au futur.','Expliquer ses choix (parce que, mais, pour que).','Comprendre des conversations plus développées.'],
    modules:[['Le futur des verbes courants','Dire ce que l’on fera.'],['Expliquer un choix','Cause, but et opposition.'],['Projets de vacances et de travail','Parler d’avenir dans des situations réelles.'],['Suivre une conversation','Comprendre un échange à rythme naturel.']],
    ex:{q:'Complète : מָחָר ___ עִבְרִית.',opts:['אֶלְמַד','לָמַדְתִּי','לוֹמֵד'],he:true,a:0,why:'« מָחָר » veut dire « demain » : il faut le futur, première personne. « אֶלְמַד » = j’étudierai. « לָמַדְתִּי » est le passé et « לוֹמֵד » le présent.'}}},
- {id:'avance',name:'Avancé',sub:'Textes, registres, opinion',color:'#8C3A2D',status:'soon',
-  help:'Pour lire des textes plus exigeants, distinguer les registres de langue et exprimer une opinion nuancée.',
+ {id:'avance',name:'Avancé',sub:'Textes de société, verbes, traduction',color:'#8C3A2D',status:'open',
+  help:'Pour lire des textes de société et d’actualité, enrichir ton vocabulaire (verbes de tous les binyanim, noms, expressions) et t’entraîner à traduire.',
   program:{pre:['Avoir terminé le niveau Intermédiaire plus.'],
-   goals:['Lire des textes plus exigeants (articles, récits).','Distinguer les registres : courant, soutenu, familier.','Exprimer une opinion nuancée et argumenter.'],
-   modules:[['Lire la presse','Titres, articles courts, vocabulaire de l’actualité.'],['Les registres de langue','Reconnaître et choisir le bon registre.'],['Argumenter et nuancer','Donner son avis sans l’imposer.'],['Culture et médias','Comprendre des contenus authentiques.']],
+   goals:['Lire des textes de société et d’actualité (travail, réseaux sociaux, histoire d’Israël).','Enrichir son vocabulaire : verbes, noms, expressions.','Traduire du français vers l’hébreu des phrases complètes.'],
+   modules:[['Leçons 1 à 5','Licenciement, hypocrite, réseaux sociaux, collaboration, l’État d’Israël. Disponibles.'],['Leçons 6 à 10','Société israélienne, travail, ascenseur, femme de courage, conscription. À venir.'],['Leçons 11 à 15','Une action / un verbe, fils aîné, voleurs, violence, irresponsable. À venir.'],['Leçons 16 à 20','Affronter les problèmes, pluie torrentielle, jugement, douleurs, Crèm-Bo. À venir.']],
    ex:{q:'Laquelle de ces phrases exprime une opinion nuancée ?',opts:['C’est faux.','Je n’en suis pas certain, mais il me semble que…','Tout le monde le sait.'],he:false,a:1,why:'Une opinion nuancée marque le doute ou la prudence. (Dans le niveau publié, cet exercice sera en hébreu.)'}}}
 ];
 const ATELIERS=[
@@ -65,33 +65,34 @@ function lvStats(l){
     return{line:`${ms.length} modules · ${LESSONS.length} leçons · ${tests} tests`,done,total:LESSONS.length}}
   if(l.id==='inter'){const r=interReady();return{line:`10 modules · ${r.length} leçons disponibles sur 50`,done:interDoneN(),total:r.length}}
   if(l.id==='interplus'){const r=interReady(INTERP);return{line:`10 modules · ${r.length} leçons disponibles sur 50`,done:interDoneN(INTERP),total:r.length}}
+  if(l.id==='avance'){const r=interReady(INTERA);return{line:`4 modules · ${r.length} leçons disponibles sur 20`,done:interDoneN(INTERA),total:r.length}}
   if(l.id==='debutant'){return{line:`${DEB_MODULES.length} modules · ${DEB.length} leçons · ${DEB_MODULES.length} tests`,done:debDoneN(),total:DEB.length}}
   const n=l.program&&l.program.modules?l.program.modules.length:0;
   return{line:n?`Programme prévu : ${n} modules`:'Programme en préparation',done:0,total:0}}
 function exBlock(ex,id){const op=ex.opts.map((o,i)=>`<button class="opt" data-act="lvex" data-ex="${id}" data-i="${i}">${ex.he?`<span class="he" lang="he" dir="rtl">${esc(o)}</span>`:esc(o)}</button>`).join('');
   return`<div class="card stack ex" id="ex-${id}"><p class="eyebrow">Exemple d’exercice</p><p><b>${ex.he&&/[א-ת]/.test(ex.q)?esc(ex.q).replace(/([֐-׿]+(?:[ ֐-׿]*[֐-׿])?)/g,'<span class="he" lang="he" dir="rtl">$1</span>'):esc(ex.q)}</b></p><div class="opts">${op}</div><p class="exfb muted small" role="status" aria-live="polite"></p></div>`}
 const crsTabs=a=>`<div class="tabs seg2" role="tablist" aria-label="Cours"><a class="tab" role="tab" href="#/niveaux" aria-selected="${a==='p'}">Parcours</a><a class="tab" role="tab" href="#/ateliers" aria-selected="${a==='a'}">Ateliers</a></div>`;
-const lvGo=id=>id==='debutant'?'#/debutant':id==='inter'?'#/inter':id==='interplus'?'#/plus':'#/cours/faux';
+const lvGo=id=>id==='debutant'?'#/debutant':id==='inter'?'#/inter':id==='interplus'?'#/plus':id==='avance'?'#/avance':'#/cours/faux';
 /* niveau en cours = celui de la dernière séance de leçon, sinon celui qui a de la progression */
 function levelNow(){
   for(const e of (S.hist||[]).slice().reverse()){
     if(e.kind==='lesson'||e.kind==='test')return'faux';
     if(e.kind==='deb'||e.kind==='debtest')return'debutant';
-    if(e.kind==='int'){const L=interById(e.ref);if(L)return L.lv==='plus'?'interplus':'inter'}}
+    if(e.kind==='int'){const L=interById(e.ref);if(L)return L.lv==='avance'?'avance':L.lv==='plus'?'interplus':'inter'}}
   if(lessonInProgress())return'faux';
-  if(interDoneN(INTERP))return'interplus';if(interDoneN())return'inter';if(debDoneN())return'debutant';
+  if(interDoneN(INTERA))return'avance';if(interDoneN(INTERP))return'interplus';if(interDoneN())return'inter';if(debDoneN())return'debutant';
   if(Object.keys(S.done).length)return'faux';
   return null}
 function levelResume(id){
   if(id==='faux'){const L=lessonInProgress()||nextLesson();if(!L)return null;const m=modOf(L.id);
     return{href:'#/cours/'+L.id,lbl:(lessonStatus(L.id)==='doing'?'Reprendre':'Continuer'),line:(m?'Module '+m.n+' · ':'')+'Leçon '+L.n+' · '+L.title}}
   if(id==='debutant'){const L=debNext();return L?{href:'#/debutant/'+L.id,lbl:'Continuer',line:'Leçon '+L.n+' · '+L.title}:null}
-  const pl=id==='interplus',L=interNext(pl?INTERP:INTER);
-  return L?{href:'#/'+(pl?'plus':'inter')+'/'+L.id,lbl:'Continuer',line:'Leçon '+L.n+' · '+L.title}:null}
+  const pl=id==='interplus',av=id==='avance',L=interNext(av?INTERA:pl?INTERP:INTER);
+  return L?{href:'#/'+(av?'avance':pl?'plus':'inter')+'/'+L.id,lbl:'Continuer',line:'Leçon '+L.n+' · '+L.title}:null}
 function rLevels(){
   const pl=placementOf();const started=Object.keys(S.done).length||Object.keys(S.prog).length||knownIds().length;
   const now=levelNow(),nowL=now&&levelById(now),rs=now&&levelResume(now);
-  const act=l=>{const open=l.status==='open';return open?((l.id==='debutant'?debDoneN():l.id==='inter'?interDoneN():l.id==='interplus'?interDoneN(INTERP):started)?'Reprendre':'Commencer'):'À venir'};
+  const act=l=>{const open=l.status==='open';return open?((l.id==='debutant'?debDoneN():l.id==='inter'?interDoneN():l.id==='interplus'?interDoneN(INTERP):l.id==='avance'?interDoneN(INTERA):started)?'Reprendre':'Commencer'):'À venir'};
   const full=l=>{const st=lvStats(l),open=l.status==='open',go1=lvGo(l.id);
     return`<article class="card lvl" style="--lv:${l.color}" aria-labelledby="lv-${l.id}"><div class="lvl-bar" aria-hidden="true"></div>
      <div class="lvl-body stack"><h2 id="lv-${l.id}">${esc(l.name)}</h2><p class="lvl-sub">${esc(l.sub)}</p><p>${esc(l.help)}</p>
@@ -130,14 +131,14 @@ function rAtelier(id){
   return h+`</section></div>`}
 function rProgram(id){
   const l=levelById(id);if(!l)return`<div class="top"><a class="back" href="#/niveaux">‹ Niveaux</a><h1>Niveau introuvable</h1></div>`;
-  const p=l.program;const mods=l.id==='inter'?INTER_MODULES.map(m=>[m.t,m.sub+'.']):l.id==='interplus'?PLUS_MODULES.map(m=>[m.t,m.sub+'.']):p.modules||fauxModules().map(m=>[m.t,m.lessons.length+' leçon'+(m.lessons.length>1?'s':'')+(m.test?' et un test':'')]);
+  const p=l.program;const mods=l.id==='inter'?INTER_MODULES.map(m=>[m.t,m.sub+'.']):l.id==='interplus'?PLUS_MODULES.map(m=>[m.t,m.sub+'.']):l.id==='avance'?AVANCE_MODULES.map(m=>[m.t,m.sub+'.']):p.modules||fauxModules().map(m=>[m.t,m.lessons.length+' leçon'+(m.lessons.length>1?'s':'')+(m.test?' et un test':'')]);
   let h=`<div class="top"><a class="back" href="#/niveaux">‹ Niveaux</a><h1>${esc(l.name)} · programme</h1></div><div class="stack" style="--lv:${l.color}">
    ${l.status==='soon'?`<p class="note-gen"><b>Programme en préparation.</b> Les contenus de ce niveau ne sont pas encore publiés ; ce programme est en attente de validation.</p>`:''}
    <section class="card stack"><h2>Prérequis</h2><ul class="plain">${p.pre.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></section>
    <section class="card stack"><h2>À la fin du parcours</h2><ul class="plain">${p.goals.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></section>
    <section class="card stack"><h2>${p.modules?'Modules proposés':'Modules'}</h2><ol class="plain steps">${mods.map(m=>`<li><b>${esc(m[0])}</b><br><span class="muted small">${esc(m[1])}</span></li>`).join('')}</ol></section>
    ${p.ex?exBlock(p.ex,l.id):''}
-   <div class="stack">${l.status==='open'?`<a class="btn" href="${l.id==='debutant'?'#/debutant':l.id==='inter'?'#/inter':l.id==='interplus'?'#/plus':'#/cours/faux'}">Ouvrir les modules</a>`:''}<a class="btn ghost" href="#/niveaux/test">Trouver mon niveau</a></div></div>`;
+   <div class="stack">${l.status==='open'?`<a class="btn" href="${l.id==='debutant'?'#/debutant':l.id==='inter'?'#/inter':l.id==='interplus'?'#/plus':l.id==='avance'?'#/avance':'#/cours/faux'}">Ouvrir les modules</a>`:''}<a class="btn ghost" href="#/niveaux/test">Trouver mon niveau</a></div></div>`;
   return h}
 function rPreview(){
   const P=PREVIEW;
