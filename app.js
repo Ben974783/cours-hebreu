@@ -20,7 +20,7 @@ const plural=(n,a,b)=>n+' '+(n>1?b:a);
  hist   : 40 dernières séances terminées (ajouté : bilan du jour)                            */
 const KEY='hebreu-quotidien-v1';
 const DEFAULT_SET={nik:true,tr:true,rate:0.8,size:'m',theme:'auto',autoq:false};
-const fresh=()=>({items:{},done:{},streak:0,last:'',days:{},set:Object.assign({},DEFAULT_SET),prog:{},resume:null,hist:[],placement:null,ver:2});
+const fresh=()=>({items:{},done:{},streak:0,last:'',days:{},set:Object.assign({},DEFAULT_SET),prog:{},resume:null,hist:[],placement:null,fav:[],ver:2});
 let S=fresh(),storageOK=true,storageCorrupt=false;
 function normalise(p){
   const o=fresh();if(!p||typeof p!=='object')return o;
@@ -33,6 +33,7 @@ function normalise(p){
   if(p.prog&&typeof p.prog==='object')o.prog=p.prog;
   if(p.resume&&typeof p.resume==='object')o.resume=p.resume;
   if(Array.isArray(p.hist))o.hist=p.hist.slice(-40);
+  if(Array.isArray(p.fav))o.fav=p.fav.filter(x=>typeof x==='string').slice(0,200);
   if(p.placement&&typeof p.placement==='object'&&Number.isFinite(p.placement.mod))o.placement={level:'faux',mod:p.placement.mod,t:p.placement.t||0};
   return o}
 try{const r=localStorage.getItem(KEY);
@@ -795,6 +796,7 @@ function mergeProg(a,b){/* a = appareil, b = sauvegarde ; garde le meilleur des 
   for(const[k,v]of Object.entries(n.prog)){const c=o.prog[k];if(!c||((v.seen||[]).length>(c.seen||[]).length))o.prog[k]=v}
   const seen=new Set(o.hist.map(h=>JSON.stringify(h)));n.hist.forEach(h=>{if(!seen.has(JSON.stringify(h)))o.hist.push(h)});o.hist=o.hist.sort((x,y)=>(x.day||'')<(y.day||'')?-1:1).slice(-40);
   if(!o.placement&&n.placement)o.placement=n.placement;
+  n.fav.forEach(f=>{if(!o.fav.includes(f))o.fav.push(f)});
   return o}
 async function doReset(){
   const c=counts();
@@ -937,6 +939,7 @@ document.addEventListener('click',async e=>{
     case'test':{const n=+b.dataset.n;startQuiz(mkTest(shuffle(TESTS[n]).slice(0,8)),{kind:'test',ref:n,label:'Test du module '+n});break}
     case'review':startReview(false);break;
     case'free':startReview(true);break;
+    case'fav':{const id=b.dataset.id,i=S.fav.indexOf(id);if(i<0){S.fav.push(id);toast('Ajouté aux favoris.')}else{S.fav.splice(i,1);toast('Retiré des favoris.')}save();const y=scrollY;route();scrollTo(0,y);const nb=document.querySelector('.favbtn[data-id="'+id+'"]');if(nb)nb.focus({preventScroll:true});break}
     case'atstart':startQuiz(verbQs(b.dataset.v),{kind:'atelier',ref:'verbes',label:'Les verbes en pratique'});break;
     case'atresume':resumeQuiz();break;
     case'more':memo.more+=60;drawWords();break;

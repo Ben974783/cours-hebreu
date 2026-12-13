@@ -712,3 +712,11 @@ body:has(#app[data-w="quiz"]){padding:0}
 .due-ban .grow{flex:1 1 auto;min-width:0}.due-ban .btn{width:auto;flex:0 0 auto}
 @media (max-width:699px){.ltm-l{white-space:nowrap}.ltm-c{flex:1 1 auto;min-width:0;text-align:right}}
 .chips .fchip{padding-inline:12px;font-size:.9375rem}
+/* favoris */
+.tilew{position:relative;display:flex}.tilew>.tile{flex:1;min-width:0}
+.favbtn{position:absolute;top:2px;right:2px;width:44px;height:44px;border:0;background:transparent;font-size:1.5rem;line-height:1;color:var(--muted,#6b7280);cursor:pointer;border-radius:12px}
+.favbtn[aria-pressed="true"]{color:#E39A12}
+.favbtn.inline{position:static;flex:none;margin-inline-start:auto}
+.top:has(.favbtn.inline){display:flex;align-items:center;gap:8px;flex-wrap:wrap}.top:has(.favbtn.inline) h1{flex:1;min-width:0}
+.tilew .tile{padding-right:46px}
+.favhint{margin:4px 2px}

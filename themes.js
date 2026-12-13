@@ -67,25 +67,29 @@ function themeStars(T){const f=themeKnown(T)/Math.max(1,T.ids.length);return f>=
 const starsHtml=n=>`<span class="stars" role="img" aria-label="${n} étoile${n>1?'s':''} sur 3">${'★'.repeat(n)}${'☆'.repeat(3-n)}</span>`;
 
 /* accueil : grille de thèmes */
+const isFav=id=>(S.fav||[]).includes(id);
+const favBtn=T=>`<button type="button" class="favbtn" data-act="fav" data-id="${T.id}" aria-pressed="${isFav(T.id)}" aria-label="${isFav(T.id)?'Retirer':'Ajouter'} « ${esc(T.t)} » ${isFav(T.id)?'des':'aux'} favoris">${isFav(T.id)?'★':'☆'}</button>`;
 function themesHome(){
   const B=themesBuild();
   let h=`<div class="tgames"><button class="btn" data-act="tsurprise">🎲 Surprends-moi</button><span class="muted small">${B.kept.toLocaleString('fr-FR')} mots, sans doublon, en ${B.list.length} thèmes</span></div><div class="tgrid">`;
   const get=id=>B.list.find(t=>t.id===id);
-  const tile=(T,eb)=>{const k=themeKnown(T),n=T.ids.length,st=themeStars(T);return`<a class="tile" href="#/vocab/t/${T.id}" style="--p:${Math.round(100*k/n)}%"><span class="te" aria-hidden="true">${T.e}</span>${eb?`<span class="eyebrow">${esc(eb)}</span>`:''}<b>${esc(T.t)}</b><span class="muted small">${n} mots</span><span class="tbar" aria-hidden="true"><i></i></span><span class="tfoot">${starsHtml(st)}<span class="muted small">${k}/${n}</span></span></a>`};
-  const bases=BASES.map(x=>[get(x[0]),x[1]]).filter(x=>x[0]);const used=new Set(bases.map(x=>x[0].id));
-  const spec=SPECIFIC.map(get).filter(Boolean);spec.forEach(T=>used.add(T.id));
-  const others=B.list.filter(T=>!used.has(T.id));
+  const tile=(T,eb)=>{const k=themeKnown(T),n=T.ids.length,st=themeStars(T);return`<div class="tilew"><a class="tile" href="#/vocab/t/${T.id}" style="--p:${Math.round(100*k/n)}%"><span class="te" aria-hidden="true">${T.e}</span>${eb?`<span class="eyebrow">${esc(eb)}</span>`:''}<b>${esc(T.t)}</b><span class="muted small">${n} mots</span><span class="tbar" aria-hidden="true"><i></i></span><span class="tfoot">${starsHtml(st)}<span class="muted small">${k}/${n}</span></span></a>${favBtn(T)}</div>`};
+  const favs=(S.fav||[]).map(get).filter(Boolean);const fset=new Set(favs.map(x=>x.id));
+  const bases=BASES.map(x=>[get(x[0]),x[1]]).filter(x=>x[0]&&!fset.has(x[0].id));const used=new Set(BASES.map(x=>x[0]));
+  const spec=SPECIFIC.map(get).filter(x=>x&&!fset.has(x.id));SPECIFIC.forEach(i=>used.add(i));
+  const others=B.list.filter(T=>!used.has(T.id)&&!fset.has(T.id));
   h=h.replace('<div class="tgrid">','');
-  h+=`<h2 class="grp-h">Les bases</h2><p class="muted small">À voir en premier, dans cet ordre.</p><div class="tgrid">${bases.map(x=>tile(x[0],x[1])).join('')}</div>`;
+  h+=favs.length?`<h2 class="grp-h">★ Mes favoris</h2><div class="tgrid">${favs.map(T=>tile(T)).join('')}</div>`:`<p class="muted small favhint">Touche ☆ sur un thème pour le mettre ici, tout en haut.</p>`;
+  if(bases.length)h+=`<h2 class="grp-h">Les bases</h2><p class="muted small">À voir en premier, dans cet ordre.</p><div class="tgrid">${bases.map(x=>tile(x[0],x[1])).join('')}</div>`;
   h+=`<h2 class="grp-h">Autres thèmes</h2><div class="tgrid">${others.map(T=>tile(T)).join('')}</div>`;
-  h+=`<h2 class="grp-h">Situations spécifiques</h2><p class="muted small">Formalités, finance, droit, armée et mon travail (ERP).</p><div class="tgrid">${spec.map(T=>tile(T)).join('')}</div>`;
+  if(spec.length)h+=`<h2 class="grp-h">Situations spécifiques</h2><p class="muted small">Formalités, finance, droit, armée et mon travail (ERP).</p><div class="tgrid">${spec.map(T=>tile(T)).join('')}</div>`;
   return h}
 
 /* page d'un thème */
 function rTheme(id){
   const T=themeById(id);if(!T)return`<div class="top"><a class="back" href="#/vocab">‹ Vocabulaire</a><h1>Thème introuvable</h1></div>`;
   const k=themeKnown(T),n=T.ids.length;
-  let h=`<div class="top"><a class="back" href="#/vocab">‹ Vocabulaire</a><h1><span aria-hidden="true">${T.e}</span> ${esc(T.t)}</h1></div><div class="stack">
+  let h=`<div class="top"><a class="back" href="#/vocab">‹ Vocabulaire</a><h1><span aria-hidden="true">${T.e}</span> ${esc(T.t)}</h1><button type="button" class="favbtn inline" data-act="fav" data-id="${T.id}" aria-pressed="${isFav(T.id)}" aria-label="${isFav(T.id)?'Retirer des favoris':'Ajouter aux favoris'}">${isFav(T.id)?'★':'☆'}</button></div><div class="stack">
 ${ESSENTIAL[id]?`<section class="card stack ess" aria-labelledby="ess-t"><h2 id="ess-t">L’essentiel</h2><p class="muted small">${ESSENTIAL[id].length} expressions à connaître d’abord.</p><button class="btn" data-tmode="ess" data-id="${id}">Pratiquer l’essentiel</button><div>${ESSENTIAL[id].filter(i=>ITEMS[i]).map(tRow).join('')}</div></section>`:''}
   <section class="card stack thero"><div class="trow"><span class="te big" aria-hidden="true">${T.e}</span><div class="grow"><b>${n} mots</b> · ${k} déjà vus<div class="tbar" style="--p:${Math.round(100*k/n)}%"><i></i></div></div>${starsHtml(themeStars(T))}</div>
   <p class="muted small">Joue pour apprendre : chaque réponse t’aide à retenir le mot.</p>
