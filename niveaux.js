@@ -30,7 +30,7 @@ const LEVELS=[
   help:'Pour lire des textes de société et d’actualité, enrichir ton vocabulaire (verbes de tous les binyanim, noms, expressions) et t’entraîner à traduire.',
   program:{pre:['Avoir terminé le niveau Intermédiaire plus.'],
    goals:['Lire des textes de société et d’actualité (travail, réseaux sociaux, histoire d’Israël).','Enrichir son vocabulaire : verbes, noms, expressions.','Traduire du français vers l’hébreu des phrases complètes.'],
-   modules:[['Leçons 1 à 5','Licenciement, hypocrite, réseaux sociaux, collaboration, l’État d’Israël. Disponibles.'],['Leçons 6 à 10','Société israélienne, travail, ascenseur, femme de courage, conscription. À venir.'],['Leçons 11 à 15','Une action / un verbe, fils aîné, voleurs, violence, irresponsable. À venir.'],['Leçons 16 à 20','Affronter les problèmes, pluie torrentielle, jugement, douleurs, Crèm-Bo. À venir.']],
+   modules:[['Leçons 1 à 5','Licenciement, hypocrite, réseaux sociaux, collaboration, l’État d’Israël. Disponibles.'],['Leçons 6 à 10','Société israélienne, travail, ascenseur, femme de courage, conscription. Disponibles.'],['Leçons 11 à 15','Une action / un verbe, fils aîné, voleurs, violence, irresponsable. Disponibles.'],['Leçons 16 à 20','Affronter les problèmes, pluie torrentielle, jugement, douleurs, Crèm-Bo. Disponibles.']],
    ex:{q:'Laquelle de ces phrases exprime une opinion nuancée ?',opts:['C’est faux.','Je n’en suis pas certain, mais il me semble que…','Tout le monde le sait.'],he:false,a:1,why:'Une opinion nuancée marque le doute ou la prudence. (Dans le niveau publié, cet exercice sera en hébreu.)'}}}
 ];
 const ATELIERS=[
