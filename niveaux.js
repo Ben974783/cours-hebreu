@@ -313,8 +313,10 @@ const atVk=U=>{const v=S.set.atV||'all';return v==='all'||U.verbs.some(e=>e.k===
 function verbQs(){
   const U=atAvail(),ts=atSel(U),vk=atVk(U),list=vk==='all'?U.verbs:U.verbs.filter(e=>e.k===vk),pool=[];
   list.forEach(e=>{const name=e.fr.split(',')[0],base=[];
-    const add=(tense,forms,pr,lab)=>forms.forEach((a,i)=>{const o=[...new Set(forms.filter((x,j)=>j!==i&&x!==a))];if(o.length<3)return;
-      base.push(mkFill({s:pr[i]+' ___',a,o:shuffle(o).slice(0,3),fr:name+' · '+tense+' · '+lab[i]}))});
+    const add=(tense,forms,pr,lab)=>{const uniq=[];const seen=new Set();forms.forEach((x,j)=>{if(!seen.has(x)){seen.add(x);uniq.push(j)}});
+      forms.forEach((a,i)=>{const oth=uniq.filter(j=>forms[j]!==a);if(oth.length<3)return;
+        const grid=tense==='présent'&&forms.length===4,ch=(grid?[0,1,2,3]:[...shuffle(oth).slice(0,3),i]).sort((x,y)=>x-y);
+        base.push({t:'fill',f:{s:pr[i]+' ___',a,o:ch.filter(j=>j!==i).map(j=>forms[j]),fr:name+' · '+tense+' · '+lab[i]},fix:grid?'grid':'order',opts:ch.map(j=>({txt:forms[j],ok:j===i}))})})};
     if(ts.includes('pres')&&e.pres&&e.pres.length===4)add('présent',e.pres.map(x=>x[0]),['הוּא','הִיא','הֵם','הֵן'],['il','elle','ils','elles']);
     if(e.c){if(ts.includes('past'))add('passé',conjPast(e.c).map(x=>x[0]),PR_PAST.map(x=>x[0]),PR_PAST.map(x=>x[2]));
       if(ts.includes('fut'))add('futur',conjFut(e.c).map(x=>x[0]),PR_FUT.map(x=>x[0]),PR_FUT.map(x=>x[2]))}

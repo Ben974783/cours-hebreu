@@ -45,6 +45,9 @@ function save(){try{localStorage.setItem(KEY,JSON.stringify(S));storageOK=true}c
 let DEBMODE=false;
 const H=s=>(S.set.nik||DEBMODE)?s:strip(s);
 const heHtml=(s,cls='')=>`<span class="he ${cls}" lang="he" dir="rtl">${esc(H(s))}</span>`;
+/* Tableau des verbes : lu de droite à gauche, masculin à droite, féminin à gauche, singulier en haut, pluriel en dessous */
+const VCOL=[['זָכָר','Masculin','m'],['נְקֵבָה','Féminin','f']],VROW=[['יָחִיד','Singulier'],['רַבִּים','Pluriel']];
+const vGrid=(f,label)=>`<div class="vcmp" role="table" dir="rtl" aria-label="${esc(label)}"><div class="vh" role="row"><span></span>${VCOL.map(c=>`<span class="${c[2]}" role="columnheader"><span class="vhe" lang="he">${c[0]}</span><small>${c[1]}</small></span>`).join('')}</div>${[0,1].map(r=>`<div role="row"><span class="vl" role="rowheader"><span class="vhe" lang="he">${VROW[r][0]}</span><small>${VROW[r][1]}</small></span>${[0,1].map(c=>{const x=f[r*2+c];return`<span class="vc ${VCOL[c][2]}" role="cell">${heHtml(x[0])}${trHtml(x[1])}${spk(x[0])}</span>`}).join('')}</div>`).join('')}</div>`;
 const trHtml=s=>S.set.tr&&s?`<span class="tr">${esc(s)}</span>`:'';
 function toast(m){const t=$('#toast');t.textContent=m;t.hidden=false;clearTimeout(toast.t);toast.t=setTimeout(()=>t.hidden=true,2600)}
 
@@ -197,6 +200,7 @@ function mkQ(item){
   const kinds=item.kind==='phrase'&&toks.length>=3&&toks.length<=9?['order','he2fr','listen']:(item.kind==='verb'?['he2fr','listen']:['he2fr','fr2he','listen']);
   const k=kinds[Math.floor(Math.random()*kinds.length)];
   if(k==='order')return{t:'order',item,toks:shuffle(toks)};
+  if(item.kind==='verb'&&(k==='he2fr'||k==='listen')){const fm=VL.map(l=>pool.find(x=>x.fr.endsWith(' · '+l)));if(fm.every(Boolean))return{t:k,item,vf:true,opts:fm.map(x=>({txt:x.fr,ok:x.id===item.id}))}}
   if(k==='he2fr'||k==='listen'){const d=distract(item,pool,'fr');return{t:k,item,opts:shuffle([item,...d]).map(x=>({txt:x.fr,ok:x.id===item.id}))}}
   const d=distract(item,pool,'he');return{t:'fr2he',item,opts:shuffle([item,...d]).map(x=>({txt:x.he,ok:x.id===item.id}))}}
 const normT=s=>strip(String(s)).replace(/[\u200b-\u200f\u202a-\u202e\u2066-\u2069\ufeff\u00ad]/g,'').replace(/[\u05be\u05f3\u05f4]/g,m=>m==='\u05be'?' ':'').replace(/[.,!?;:"“”'’״\-–—()…]/g,' ').replace(/[ךםןףץ]/g,c=>({'ך':'כ','ם':'מ','ן':'נ','ף':'פ','ץ':'צ'}[c])).replace(/\s+/g,' ').trim();
@@ -227,6 +231,10 @@ function buildSession(ids,n,extra){
  Une séance (Q) est enregistrée dans S.resume après chaque réponse et à chaque nouvelle question :
  on peut quitter, recharger la page ou revenir en arrière, puis reprendre à la même question (correction comprise).
  Une réponse n'est comptée qu'une fois (verrou Q.fb), un bilan n'est enregistré qu'une fois (identifiant de séance sid). */
+/* Réponses des formes de verbe : toujours les mêmes quatre cases, aux mêmes places (masculin à droite, féminin à gauche) */
+const VFL=[['זָכָר','יָחִיד','Masculin singulier','m'],['נְקֵבָה','יָחִיד','Féminin singulier','f'],['זָכָר','רַבִּים','Masculin pluriel','m'],['נְקֵבָה','רַבִּים','Féminin pluriel','f']];
+const vfBtn=(i,cls)=>`<button class="opt vfo ${VFL[i][3]}" data-opt="${i}"><span class="vhe" lang="he">${VFL[i][0]} · ${VFL[i][1]}</span><small>${VFL[i][2]}</small></button>`;
+const vfOpts=q=>`<div class="opts vfq" dir="rtl" role="group" aria-label="Forme du verbe">${q.opts.map((o,i)=>vfBtn(i)).join('')}</div>`;
 const ser=q=>{const o=Object.assign({},q);
   if(q.item)o.item=(q.item.id&&ITEMS[q.item.id])?q.item.id:q.item;
   if(q.items)o.items=q.items.map(x=>x.id);if(q.hes)o.hes=q.hes.map(x=>x.id);if(q.frs)o.frs=q.frs.map(x=>x.id);return o};
@@ -274,12 +282,13 @@ function renderQ(){
     <div class="opts" role="group" aria-label="Propositions">${q.opts.map((o,i)=>`<button class="opt ${q.optHe?'he':''}" data-opt="${i}" ${q.optHe?'lang="he" dir="rtl"':''}>${esc(o.txt)}</button>`).join('')}</div>`}
   else if(q.t==='he2fr'||q.t==='listen'||q.t==='fr2he'){
     const it=q.item;
-    if(q.t==='he2fr')h+=`<div class="q-card">${rev}<div class="q-label">Que veut dire ce mot ?</div>${heHtml(it.he)}${trHtml(it.tr)}<div>${spk(it.he)}</div></div>`;
-    else if(q.t==='listen')h+=`<div class="q-card">${rev}<div class="q-label">Écoute, puis choisis le sens</div><div>${spk(it.he)}</div><div><button class="btn ghost" data-act="noaudio">Je ne peux pas écouter</button></div></div>`;
+    const vn=q.vf?`<p class="muted">Verbe : <b>${esc(it.fr.split(' · ')[0])}</b></p>`:'';
+    if(q.t==='he2fr')h+=`<div class="q-card">${rev}<div class="q-label">${q.vf?'Quelle est cette forme du verbe ?':'Que veut dire ce mot ?'}</div>${heHtml(it.he)}${trHtml(it.tr)}<div>${spk(it.he)}</div>${vn}</div>`;
+    else if(q.t==='listen')h+=`<div class="q-card">${rev}<div class="q-label">${q.vf?'Écoute, puis choisis la forme du verbe':'Écoute, puis choisis le sens'}</div><div>${spk(it.he)}</div>${vn}<div><button class="btn ghost" data-act="noaudio">Je ne peux pas écouter</button></div></div>`;
     else h+=`<div class="q-card">${rev}<div class="q-label">Comment dit-on en hébreu ?</div><h2>${esc(it.fr)}</h2></div>`;
-    h+=`<div class="opts" role="group" aria-label="Propositions">${q.opts.map((o,i)=>`<button class="opt ${q.t==='fr2he'?'he':''}" data-opt="${i}" ${q.t==='fr2he'?'lang="he" dir="rtl"':''}>${esc(q.t==='fr2he'?H(o.txt):o.txt)}</button>`).join('')}</div>`}
+    h+=q.vf?vfOpts(q):`<div class="opts" role="group" aria-label="Propositions">${q.opts.map((o,i)=>`<button class="opt ${q.t==='fr2he'?'he':''}" data-opt="${i}" ${q.t==='fr2he'?'lang="he" dir="rtl"':''}>${esc(q.t==='fr2he'?H(o.txt):o.txt)}</button>`).join('')}</div>`}
   if(q.t==='fill'){
-    h+=`<div class="q-card">${rev}<div class="q-label">Complète la phrase</div>${heHtml(q.f.s)}<div class="muted small">${esc(q.f.fr)}</div></div><div class="opts" role="group" aria-label="Propositions">${q.opts.map((o,i)=>`<button class="opt he" data-opt="${i}" lang="he" dir="rtl">${esc(H(o.txt))}</button>`).join('')}</div>`}
+    h+=`<div class="q-card">${rev}<div class="q-label">Complète la phrase</div>${heHtml(q.f.s)}<div class="muted small">${esc(q.f.fr)}</div></div>${q.fix==='grid'?`<div class="opts vfq" dir="rtl" role="group" aria-label="Forme du verbe">${q.opts.map((o,i)=>`<button class="opt vfo ${VFL[i][3]}" data-opt="${i}"><span class="vhe" lang="he">${VFL[i][0]} · ${VFL[i][1]}</span><span class="he vfw" lang="he" dir="rtl">${esc(H(o.txt))}</span><small>${VFL[i][2]}</small></button>`).join('')}</div>`:`<div class="opts" role="group" aria-label="Propositions">${q.opts.map((o,i)=>`<button class="opt he" data-opt="${i}" lang="he" dir="rtl">${esc(H(o.txt))}</button>`).join('')}</div>`}`}
   if(q.t==='order'){
     h+=`<div class="q-card">${rev}<div class="q-label">Remets la phrase en ordre</div><h2>${esc(q.item.fr)}</h2><p class="muted small">Touche les mots dans l’ordre de lecture : le premier mot de la phrase est à droite.</p></div>
     <div class="ans" id="ans" aria-label="Ta phrase" dir="rtl"></div><div class="bank" id="bank" dir="rtl">${q.toks.map((t,i)=>`<button class="chip" data-tok="${i}" lang="he">${esc(H(t))}</button>`).join('')}</div>
@@ -434,7 +443,7 @@ function finishQ(){
   else if(nd>0&&c.kind!=='review')h+=`<button class="btn" data-act="review">Réviser mes mots (${plural(Math.min(15,nd),'mot','mots')})</button><a class="btn ghost" href="#/">Retour à Aujourd’hui</a>`;
   else{const nl=nextLesson();h+=c.kind==='review'&&!nd?`<a class="btn" href="#/">Retour à Aujourd’hui</a>`:(nl&&c.kind==='lesson'?`<a class="btn" href="#/cours/${nl.id}">Leçon suivante : ${nl.n} · ${esc(nl.title)}</a><a class="btn ghost" href="#/">Retour à Aujourd’hui</a>`:`<a class="btn" href="#/">Retour à Aujourd’hui</a>`)}
   h+=`</div></div>`;
-  $('#app').innerHTML=h;curHash='#/bilan';if(location.hash!=='#/bilan')history.replaceState(null,'','#/bilan');renderNav();window.scrollTo(0,0);
+  $('#app').dataset.w='read';$('#app').innerHTML=h;curHash='#/bilan';if(location.hash!=='#/bilan')history.replaceState(null,'','#/bilan');renderNav();window.scrollTo(0,0);
   const b=$('#bilan-h');if(b)b.focus({preventScroll:true});announce('Séance terminée. '+pct+' pour cent.')}
 function pauseQuiz(){if(Q){persist();Q=null}}
 
@@ -643,9 +652,7 @@ function rLesson(id,tab){
         `<div class="sec-act"><button class="btn ghost small" data-act="trad" aria-pressed="${!!S.set.fr}">${S.set.fr?'Masquer la traduction':'Voir la traduction'}</button><button class="btn ghost small" data-say="${esc(all)}" aria-label="Écouter tout le dialogue">🔊 Tout écouter</button></div>`)}
     if(k==='words')h+=sec(k,'Vocabulaire',`<div class="card read vgrid">${L.words.map(w=>`<div class="wrow">${heHtml(w[0])}<div class="grow"><b>${esc(w[2])}</b><br>${trHtml(w[1])}</div>${spk(w[0])}</div>`).join('')}</div>`);
     if(k==='verbs')h+=sec(k,'Verbes à retenir',L.verbs.map(v=>`<div class="card read verb"><div class="sec-t"><h3>${heHtml(v.inf)}</h3><span class="muted">${esc(v.fr)} ${trHtml('· '+v.itr)}</span></div>
-      <div class="vcmp" role="table" aria-label="Présent de ${esc(v.fr)}"><div class="vh" role="row"><span></span><span class="m" role="columnheader">Masculin</span><span class="f" role="columnheader">Féminin</span></div>
-      <div role="row"><span class="vl" role="rowheader">Singulier</span><span class="vc m" role="cell">${heHtml(v.f[0][0])}${trHtml(v.f[0][1])}${spk(v.f[0][0])}</span><span class="vc f" role="cell">${heHtml(v.f[1][0])}${trHtml(v.f[1][1])}${spk(v.f[1][0])}</span></div>
-      <div role="row"><span class="vl" role="rowheader">Pluriel</span><span class="vc m" role="cell">${heHtml(v.f[2][0])}${trHtml(v.f[2][1])}${spk(v.f[2][0])}</span><span class="vc f" role="cell">${heHtml(v.f[3][0])}${trHtml(v.f[3][1])}${spk(v.f[3][0])}</span></div></div>${dicoLink(v)}</div>`).join(''));
+      ${vGrid(v.f,'Présent de '+v.fr)}${dicoLink(v)}</div>`).join(''));
     if(k==='use')h+=sec(k,'Phrases utiles',`<p class="muted small">Des phrases que tu diras vraiment, construites avec la grammaire de la leçon.</p><div class="card read">`+L.phrases.map(p=>`<div class="d-line"><div class="grow">${heHtml(p[0])}${S.set.tr?`<div class="tr">${esc(p[1])}</div>`:''}<div class="fr">${esc(p[2])}</div></div>${spk(p[0])}</div>`).join('')+`</div>`);
     if(k==='train')h+=sec(k,'S’entraîner',`<div class="stack"><button class="btn" data-act="practice" data-id="${id}">S’entraîner · leçon ${L.n}</button><p class="muted small">Un quiz court réutilise les mots, les phrases et les verbes de cette leçon.</p></div>`);
     if(k==='res')h+=sec(k,'Ressources',`<div class="card stack res-card">

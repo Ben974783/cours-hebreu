@@ -112,7 +112,7 @@ function rDicoVerb(key){
   <div class="card cj-head"><div class="cj-inf">${heHtml(e.he)}${spk(e.he)}</div>${e.tr?`<div>${trHtml(e.tr)}</div>`:''}<p class="muted small">${e.xlv?`Vu dans ${e.xhref?`la <a href="${e.xhref}">leçon ${e.xn}</a>`:`la leçon ${e.xn}`} du niveau ${({inter:'Intermédiaire',plus:'Intermédiaire plus',avance:'Avancé'})[e.xlv]}.`:e.lesson?`Vu dans la <a href="#/cours/${e.lesson}">leçon ${e.n}</a>.`:`Vu dans la fiche <a href="#/vocab/f/${e.fiche}">« ${esc(e.ft)} »</a>.`}${e.doubt?' Écriture à vérifier.':''}</p></div>`;
   if(e.pres){
     h+=`<section class="card cj" aria-labelledby="cj-p"><h2 id="cj-p">Présent</h2><p class="muted small">Le présent a 4 formes : le verbe s’accorde en genre et en nombre.</p>`+
-      e.pres.map((f,i)=>`<div class="cjr"><span class="cjp"><small>${esc(PR_PRES2[i][2])}</small></span><span class="cjf">${heHtml(f[0])}${trHtml(f[1])}</span>${spk(f[0])}</div>`).join('')+`</section>`}
+      (e.pres.length===4?vGrid(e.pres,'Présent de '+e.fr):'')+`</section>`}
   if(e.c){
     h+=`<section class="card cj" aria-labelledby="cj-pa"><h2 id="cj-pa">Passé</h2>${cjRows(conjPast(e.c),PR_PAST)}</section>
     <section class="card cj" aria-labelledby="cj-f"><h2 id="cj-f">Futur</h2>${cjRows(conjFut(e.c),PR_FUT)}</section>
