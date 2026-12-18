@@ -90,7 +90,7 @@ function iPara(t){return`<div class="ipara"><p class="itx he" lang="he" dir="rtl
 function rIntLesson(id){
   const L=interById(id);if(!L)return`<div class="top"><a class="back" href="#/inter">‹ Intermédiaire</a><h1>Leçon introuvable</h1></div>`;
   const next=interArr(L)[interArr(L).indexOf(L)+1],R=interRoute(L),NM=interLvName(L);
-  let h=`<div class="top"><a class="back" href="#/${R}">‹ ${NM}</a><h1>Leçon ${L.n} · ${esc(L.title)}</h1></div><div class="stack" id="intpage">${vidCard(L.id,L.title)}`;
+  let h=`<div class="top"><a class="back" href="#/${R}">‹ ${NM}</a><h1>Leçon ${L.n} · ${esc(L.title)}</h1></div><div class="stack" id="intpage">`;
   if(L.soon)return h+`<section class="card stack"><p>${(L.lv==='inter'&&L.n===8)?'Cette leçon sera ajoutée quand le PDF correspondant sera disponible.':'Cette leçon est en préparation.'}</p></section><a class="btn ghost" href="#/pdf/${interPdfN(L)}">Lire le PDF original</a><a class="btn ghost" href="#/${R}">Retour au niveau</a></div>`;
   h+=`<p class="note-gen"><b>En attente de validation.</b> Traductions et exercices rédigés pour l’app : à relire.</p>
    <button class="btn ghost small" data-act="inttr" aria-pressed="false">Afficher les traductions</button>`;
@@ -110,6 +110,7 @@ function rIntLesson(id){
   h+=`<section class="card stack"><h2>S’entraîner</h2><p class="muted small">${S.done[id]?'Leçon validée. Tu peux t’entraîner encore.':'Il faut au moins 70 % pour valider la leçon.'}</p><button class="btn" data-act="intpractice" data-id="${id}">S’entraîner · leçon ${L.n}</button></section>`;
   if(L.qs&&L.qs.length)h+=`<section class="card stack"><h2>Questions sur le texte</h2><p class="muted small">Réponds à voix haute ou par écrit, en hébreu.</p><ol class="plain steps">${L.qs.map(q=>`<li><span class="he" lang="he" dir="rtl">${esc(H(q[0]))}</span> ${spk(q[0])}<br><span class="ifr muted small">${esc(q[1])}</span></li>`).join('')}</ol></section>`;
   h+=`<a class="btn ghost" href="#/pdf/${interPdfN(L)}" data-pid="pdfi${interPdfN(L)}">Lire le PDF original</a>`;
+  h+=vidCard(L.id,L.title);
   if(next&&!next.soon&&S.done[id])h+=`<a class="btn" href="#/${R}/${next.id}">Leçon suivante : ${next.n} · ${esc(next.title)}</a>`;
   return h+`</div>`}
 function intAct(a,b){

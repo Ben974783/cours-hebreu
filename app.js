@@ -642,7 +642,7 @@ function rLesson(id,tab){
   <div class="ltoc-mw"><details class="ltoc-m" id="ltocm"><summary><span class="ltm-l">Dans cette leçon</span><span class="ltm-c" id="ltmc">${curLbl}</span></summary><ol>${lis}</ol></details><a class="ltm-train" href="#/cours/${id}/train" data-jump="train">S’entraîner</a></div>`;
   const sec=(k,title,body,extra)=>`<section class="lsec" id="sec-${k}" data-sec="${k}" aria-labelledby="h-${k}"><div class="sec-t"><h2 id="h-${k}">${title}</h2>${extra||''}</div>${body}</section>`;
   let h=`<div class="top"><a class="back" href="#/cours/faux" data-ret="${id}">‹ Cours</a><h1>Leçon ${L.n} · ${esc(L.title)}</h1></div>
-  <div class="lesson-grid"><div class="ltoc-wrap">${toc}</div><div class="lbody">${vidCard(id,L.title)}`;
+  <div class="lesson-grid"><div class="ltoc-wrap">${toc}</div><div class="lbody">`;
   secs.forEach(t=>{const k=t[0];
     if(k==='goal'){const p1=(String(L.rule).match(/<p>([\s\S]*?)<\/p>/)||[])[1]||'';const short=p1.replace(/<[^>]+>/g,'').replace(/\s+/g,' ').trim();
       h+=sec(k,'Objectif',`<div class="card read goal"><p class="lesson-obj">${m?'<span class="muted small">Module '+m.n+' · '+esc(m.t)+'</span><br>':''}<b>${esc(obj)}</b></p>${short?`<p>${esc(short)}</p>`:''}<p class="muted small">Au programme : ${esc(L.sub)}</p></div>`)}
@@ -657,6 +657,7 @@ function rLesson(id,tab){
     if(k==='train')h+=sec(k,'S’entraîner',`<div class="stack"><button class="btn" data-act="practice" data-id="${id}">S’entraîner · leçon ${L.n}</button><p class="muted small">Un quiz court réutilise les mots, les phrases et les verbes de cette leçon.</p></div>`);
     if(k==='res')h+=sec(k,'Ressources',`<div class="card stack res-card">
       ${pdfUrl(L.n)?`<a class="btn ghost" href="#/pdf/${L.n}" data-pid="lesson-pdf">📄 Lire le PDF original de la leçon</a><p class="muted small">Le PDF s’ouvre dans l’application ; « Fermer » te ramène ici, au même endroit.</p>`:'<p class="muted small">Pas de PDF pour cette leçon.</p>'}</div>`)});
+  h+=vidCard(id,L.title);
   return h+`</div></div>`}
 /* après affichage : arrivée à la bonne section, suivi de la lecture */
 let lessonObs=null;

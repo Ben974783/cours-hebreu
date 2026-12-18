@@ -161,7 +161,7 @@ function rDebutant(){
 function rDeb(id){
   const L=debById(id);if(!L)return`<div class="top"><a class="back" href="#/debutant">‹ Débutant</a><h1>Leçon introuvable</h1></div>`;
   const m=debModOf(id),next=DEB[DEB.indexOf(L)+1];
-  let h=`<div class="top"><a class="back" href="#/debutant">‹ Débutant</a><h1>Leçon ${L.n} · ${esc(L.title)}</h1></div><div class="stack hide-tr" id="debpage">${vidCard(L.id,L.title)}
+  let h=`<div class="top"><a class="back" href="#/debutant">‹ Débutant</a><h1>Leçon ${L.n} · ${esc(L.title)}</h1></div><div class="stack hide-tr" id="debpage">
    <p class="note-gen"><b>En attente de validation.</b> Hébreu et transcription à relire.</p>
    <section class="card stack"><h2>Objectif</h2><p>${heWrap(L.goal)}</p></section>`;
   if(L.how&&L.how.length)h+=`<section class="card stack"><h2>À retenir</h2><ul class="plain">${L.how.map(x=>`<li>${x.replace(/([\u0590-\u05FF]+)/g,'<span class="he" lang="he" dir="rtl">$1</span>')}</li>`).join('')}</ul></section>`;
@@ -173,7 +173,7 @@ function rDeb(id){
    <button class="btn ghost small" data-act="debhide" aria-pressed="true">Afficher la transcription</button>
    <div class="dwords">${L.words.map((w,i)=>`<div class="wrow"><span class="he big" lang="he" dir="rtl">${esc(w[0])}</span><div class="grow"><b>${esc(w[2])}</b><br><span class="tr">${esc(w[1])}</span></div>${spk(w[0])}</div>`).join('')}</div></section>
    <section class="card stack"><h2>S’entraîner</h2><p class="muted small">${S.done[id]?'Leçon validée. Tu peux t’entraîner encore.':'Il faut au moins 70 % pour valider la leçon.'}</p><button class="btn" data-act="debpractice" data-id="${id}">S’entraîner · leçon ${L.n}</button></section>
-   ${next&&S.done[id]?`<a class="btn" href="#/debutant/${next.id}">Leçon suivante : ${next.n} · ${esc(next.title)}</a>`:''}</div>`;
+   ${vidCard(L.id,L.title)}${next&&S.done[id]?`<a class="btn" href="#/debutant/${next.id}">Leçon suivante : ${next.n} · ${esc(next.title)}</a>`:''}</div>`;
   return h}
 function debAct(a,b){
   switch(a){
