@@ -161,7 +161,7 @@ function rDebutant(){
 function rDeb(id){
   const L=debById(id);if(!L)return`<div class="top"><a class="back" href="#/debutant">‹ Débutant</a><h1>Leçon introuvable</h1></div>`;
   const m=debModOf(id),next=DEB[DEB.indexOf(L)+1];
-  let h=`<div class="top"><a class="back" href="#/debutant">‹ Débutant</a><h1>Leçon ${L.n} · ${esc(L.title)}</h1></div><div class="stack hide-tr" id="debpage">
+  let h=`<div class="top"><a class="back" href="#/debutant">‹ Débutant</a><h1>Leçon ${L.n} · ${esc(L.title)}</h1></div><div class="stack hide-tr" id="debpage">${vidCard(L.id,L.title)}
    <p class="note-gen"><b>En attente de validation.</b> Hébreu et transcription à relire.</p>
    <section class="card stack"><h2>Objectif</h2><p>${heWrap(L.goal)}</p></section>`;
   if(L.how&&L.how.length)h+=`<section class="card stack"><h2>À retenir</h2><ul class="plain">${L.how.map(x=>`<li>${x.replace(/([\u0590-\u05FF]+)/g,'<span class="he" lang="he" dir="rtl">$1</span>')}</li>`).join('')}</ul></section>`;

@@ -757,3 +757,11 @@ body:has(#app[data-w="quiz"]){padding:0}
 .vfq .opt.m .vhe,.vfq .opt.m small{color:var(--masc)}.vfq .opt.f .vhe,.vfq .opt.f small{color:var(--fem)}
 .vfq .opt .mk{display:block;font-size:.75rem}
 .q-card:has(+.vfq){min-height:250px}
+/* Vidéos explicatives */
+.vid{display:flex;flex-direction:column;gap:6px;padding:12px 14px}
+.vid .eyebrow{margin:0 0 2px}
+.vid-l{display:flex;align-items:center;gap:12px;padding:10px 4px;min-height:48px;color:inherit;text-decoration:none;border-top:1px solid var(--line)}
+.vid-l:first-of-type{border-top:0}
+.vid-p{flex:none;width:34px;height:34px;border-radius:50%;background:var(--accent,#303D91);color:#fff;display:flex;align-items:center;justify-content:center;font-size:.9rem}
+.vid-l.alt .vid-p{background:transparent;color:var(--muted);border:1px solid var(--line);font-size:1.1rem}
+.vid-l b{font-weight:600;overflow-wrap:anywhere}
