@@ -84,9 +84,9 @@ function iFind(m,k){if(m.has(k))return m.get(k);
 function iColor(t,L){const lx=iLex(L);
   return String(H(t)).split(/(\s+)/).map(tok=>{if(!tok.trim())return tok;const k=iKey(tok);let c=null;
     if(k){const v=iFind(lx.vb,k);if(v)c='cv-'+v;else if(iFind(lx.vo,k))c='cv-vo'}
-    return c?`<span class="${c}">${esc(tok)}</span>`:esc(tok)}).join('')}
+    return c?`<span class="${c}">${esc(tok)}</span>`:esc(tok)}).join('').replace(/^/,'').replace(/[\s\S]*/,m=>brk(m))}
 const iColLegend=`<p class="ileg small" id="ileg"><span class="cv-ms">verbe m. sing.</span> <span class="cv-fs">f. sing.</span> <span class="cv-mp">m. plur.</span> <span class="cv-fp">f. plur.</span> <span class="cv-p1">1re pers.</span> <span class="cv-vo">vocabulaire de la leçon</span></p>`;
-function iPara(t){return`<div class="ipara"><p class="itx he" lang="he" dir="rtl">${esc(H(t[0]))}</p>${spk(t[0])}<p class="ifr muted">${esc(t[1])}</p></div>`}
+function iPara(t){return`<div class="ipara"><p class="itx he" lang="he" dir="rtl">${brk(esc(H(t[0])))}</p>${spk(t[0])}<p class="ifr muted">${esc(t[1])}</p></div>`}
 function rIntLesson(id){
   const L=interById(id);if(!L)return`<div class="top"><a class="back" href="#/inter">‹ Intermédiaire</a><h1>Leçon introuvable</h1></div>`;
   const next=interArr(L)[interArr(L).indexOf(L)+1],R=interRoute(L),NM=interLvName(L);

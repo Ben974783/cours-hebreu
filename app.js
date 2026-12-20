@@ -44,7 +44,9 @@ try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}ca
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S));storageOK=true}catch(e){storageOK=false}}
 let DEBMODE=false;
 const H=s=>(S.set.nik||DEBMODE)?s:strip(s);
-const heHtml=(s,cls='')=>`<span class="he ${cls}" lang="he" dir="rtl">${esc(H(s))}</span>`;
+/* Lisibilité : chaque nouvelle phrase (ou nouvelle réplique « – ») commence sur une nouvelle ligne */
+const brk=h=>String(h).replace(/([.?!…])((?:<\/span>)?)[ \u00a0]+(?=(?:<span[^>]*>)?(?:[–—-][ \u00a0]|[\u0590-\u05ff]))/g,'$1$2<br>');
+const heHtml=(s,cls='')=>`<span class="he ${cls}" lang="he" dir="rtl">${brk(esc(H(s)))}</span>`;
 /* Tableau des verbes : lu de droite à gauche, masculin à droite, féminin à gauche, singulier en haut, pluriel en dessous */
 const VCOL=[['זָכָר','Masculin','m'],['נְקֵבָה','Féminin','f']],VROW=[['יָחִיד','Singulier'],['רַבִּים','Pluriel']];
 const vGrid=(f,label)=>`<div class="vcmp" role="table" dir="rtl" aria-label="${esc(label)}"><div class="vh" role="row"><span></span>${VCOL.map(c=>`<span class="${c[2]}" role="columnheader"><span class="vhe" lang="he">${c[0]}</span><small>${c[1]}</small></span>`).join('')}</div>${[0,1].map(r=>`<div role="row"><span class="vl" role="rowheader"><span class="vhe" lang="he">${VROW[r][0]}</span><small>${VROW[r][1]}</small></span>${[0,1].map(c=>{const x=f[r*2+c];return`<span class="vc ${VCOL[c][2]}" role="cell">${heHtml(x[0])}${trHtml(x[1])}${spk(x[0])}</span>`}).join('')}</div>`).join('')}</div>`;
@@ -286,7 +288,7 @@ function renderQ(){
   let h=qHeader()+'<div class="q-wrap">';
   const rev=q.rev?'<span class="pill">Mot à revoir d’une autre leçon</span>':'';
   if(q.t==='lire'){
-    h+=`<div class="q-card">${rev}<div class="q-label">${esc(q.lab)}</div>${q.big?`<div class="he bigq" lang="he" dir="rtl">${esc(H(q.big))}</div>`:''}${q.pass?`<div class="atpass" lang="he" dir="rtl">${esc(H(q.pass))}</div>`:''}${q.say?`<div>${spk(q.say)}</div>`:''}</div>
+    h+=`<div class="q-card">${rev}<div class="q-label">${esc(q.lab)}</div>${q.big?`<div class="he bigq" lang="he" dir="rtl">${esc(H(q.big))}</div>`:''}${q.pass?`<div class="atpass" lang="he" dir="rtl">${brk(esc(H(q.pass)))}</div>`:''}${q.say?`<div>${spk(q.say)}</div>`:''}</div>
     <div class="opts" role="group" aria-label="Propositions">${q.opts.map((o,i)=>`<button class="opt ${q.optHe?'he':''}" data-opt="${i}" ${q.optHe?'lang="he" dir="rtl"':''}>${esc(o.txt)}</button>`).join('')}</div>`}
   else if(q.t==='he2fr'||q.t==='listen'||q.t==='fr2he'){
     const it=q.item;
