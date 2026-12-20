@@ -1,0 +1,157 @@
+Résultats des tests — branche audit-v77 — 2026-12-20T20:23Z
+Environnement : Chromium (Playwright) sous Linux, simulation d’écrans iPhone/iPad/ordinateur. Pas d’appareil réel.
+
+=== donnees
+OK   aucune entrée supprimée (16161 en référence, 16161 actuelles)
+OK   171 leçons présentes · 171
+OK   aucune entrée vide
+OK   170 PDF présents · 170
+OK   chaque script de la page est dans le cache hors-ligne
+OK   chaque fichier du cache existe
+OK   aucune erreur JavaScript au chargement
+OK   aucune lettre finale au milieu d’un mot
+OK   aucun dagesh dans א ח ע (ni dans ה hors mappiq final)
+OK   jamais deux voyelles sur une même lettre
+tous les tests passent
+=== unit_reponses
+OK   nikud ignoré
+OK   lettre finale au milieu tolérée
+OK   ponctuation ignorée
+OK   maqaf = espace
+OK   marques bidi ignorées
+OK   plein : מאוחר pour מְאֻחָר
+OK   plein : שימוש pour שִׁמּוּשׁ
+OK   plein : תיק pour תִּיק (déjà plein)
+OK   plein : ספרייה pour סִפְרִיָּה
+OK   plein : תוכנית pour תָּכְנִית ? (qamats qatan non toléré)
+OK   refus : שר pour שִׁיר
+OK   refus : שיר pour שָׁר
+OK   refus : mot différent
+OK   refus : lettre en trop non mater
+OK   sens identique détecté
+OK   sens différent
+OK   note entre parenthèses ignorée
+tous les tests passent
+=== fonctions
+OK   iPhone · sauvegarde existante relue sans perte · {"b":4,"done":1,"streak":5,"fav":1}
+OK   iPhone · une erreur de QCM est expliquée (« Tu as choisi… »)
+OK   iPhone · bilan : défilement libre · {"w":"read","ov":"visible","h":"#/bilan"}
+OK   iPhone · bilan : bouton « Refaire ces mots maintenant »
+OK   iPhone · refaire les erreurs lance une séance
+OK   iPhone · saisie « מאוחר » acceptée pour « מְאֻחָר »
+OK   iPhone · saisie fausse refusée
+OK   iPhone · lien « Mes mots difficiles » sur Aujourd’hui
+OK   iPhone · séance « mots difficiles » lancée
+OK   iPhone · erreur comptée (k) et mot remis en boîte 0
+OK   iPhone · restauration annulable sans perte
+OK   iPhone · aucune erreur JavaScript
+OK   iPad · sauvegarde existante relue sans perte · {"b":4,"done":1,"streak":5,"fav":1}
+OK   iPad · une erreur de QCM est expliquée (« Tu as choisi… »)
+OK   iPad · bilan : défilement libre · {"w":"read","ov":"visible","h":"#/bilan"}
+OK   iPad · bilan : bouton « Refaire ces mots maintenant »
+OK   iPad · refaire les erreurs lance une séance
+OK   iPad · saisie « מאוחר » acceptée pour « מְאֻחָר »
+OK   iPad · saisie fausse refusée
+OK   iPad · lien « Mes mots difficiles » sur Aujourd’hui
+OK   iPad · séance « mots difficiles » lancée
+OK   iPad · erreur comptée (k) et mot remis en boîte 0
+OK   iPad · restauration annulable sans perte
+OK   iPad · aucune erreur JavaScript
+tous les tests passent
+=== qa_exercices
+{
+ "questions": 16161,
+ "fills": 950,
+ "bad": {
+  "doublon_option": {
+   "n": 0,
+   "ex": []
+  },
+  "homographe": {
+   "n": 0,
+   "ex": []
+  },
+  "meme_sens": {
+   "n": 0,
+   "ex": []
+  },
+  "match_ambigu": {
+   "n": 0,
+   "ex": []
+  },
+  "fill_doublon": {
+   "n": 0,
+   "ex": []
+  },
+  "sans_bonne_reponse": {
+   "n": 0,
+   "ex": []
+  }
+ }
+}
+erreurs JS 0 []
+=== parcours_pages
+pages 240 problèmes 0
+SUITE COMPLÈTE : OK
+
+=== Comparaison exercices : production (main, v76) — même script, un tirage
+{
+ "questions": 16161,
+ "fills": 950,
+ "bad": {
+  "doublon_option": {
+   "n": 4,
+   "ex": [
+    "l35-w15",
+    "l37-w4",
+    "l40-w2",
+    "armee-0-7"
+   ]
+  },
+  "homographe": {
+   "n": 12,
+   "ex": [
+    "l20-w5 / l20-w6",
+    "l26-w1 / l26-w2",
+    "l37-w4 / l37-w3",
+    "l40-w2 / l40-w1",
+    "metiers-0-36 / metiers-0-80",
+    "habank-0-54 / habank-0-60"
+   ]
+  },
+  "meme_sens": {
+   "n": 61,
+   "ex": [
+    "l1-w20 / l1-w19",
+    "l1-p2 / l1-p3",
+    "l8-w2 / l8-w7",
+    "l8-w6 / l8-w7",
+    "l15-w7 / l15-w8",
+    "l19-w2 / l19-p0"
+   ]
+  },
+  "match_ambigu": {
+   "n": 0,
+   "ex": []
+  },
+  "fill_doublon": {
+   "n": 30,
+   "ex": [
+    "לָמָּה אַתְּ לֹא ___ לְהִתְקַשֵּׁר לְמָלוֹן אַחֵר?",
+    "הֵם מְאוֹד אוֹהֲבִים אוֹתוֹ. הֵם מְאוֹד קְרוֹבִים ___.",
+    "אַתָּה ___ לִי עַל הַשְּׁאֵלוֹת.",
+    "הֵם ___ חֲנוּכַּת בַּיִת בְּיוֹם רִאשׁוֹן.",
+    "סְלִיחָה אֲבָל אַתֶּם לֹא ___ לָנוּ מַיִם.",
+    "הַתַּלְמִידִים ___ לְהִיזָּכֵר בְּשִׁעוּרִים רַבִּים."
+   ]
+  },
+  "sans_bonne_reponse": {
+   "n": 0,
+   "ex": []
+  }
+ }
+}
+erreurs JS 0 []
+
+=== Accessibilité axe-core WCAG 2 A/AA (9 écrans, clair + sombre, 393 px)
+{}

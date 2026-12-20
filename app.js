@@ -140,7 +140,7 @@ function touch(id,ok){
   const it=S.items[id];const isDue=!it||it.d<=Date.now();
   if(ok&&it&&!isDue){it.seen=1;save();return}
   const n=it||(S.items[id]={b:0,d:0,seen:1});n.seen=1;
-  if(ok)n.b=Math.min(4,n.b+1);else n.b=0;
+  if(ok)n.b=Math.min(4,n.b+1);else{n.b=0;n.k=(n.k||0)+1}
   n.d=dueAt(n.b);save()}
 function seedItems(ids){ids.forEach(id=>{if(!S.items[id])S.items[id]={b:1,d:dueAt(1),seen:1}});save()}
 const knownIds=()=>Object.keys(S.items).filter(id=>ITEMS[id]);
@@ -184,9 +184,15 @@ FICHES.forEach(F=>{F.itemIds=[];F.sections.forEach((s,si)=>s.items.forEach((it,i
 debInit();interInit();
 /* ========== QUESTIONS ========== */
 const normTxt=t=>String(t||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9\u0590-\u05ff]+/g,' ').trim();
+/* Sens d’une traduction : chaque partie séparée par , ; / « ou », sans les notes entre parenthèses ni l’article initial */
+const glossParts=fr=>String(fr||'').replace(/\([^)]*\)/g,' ').split(/[,;\/]| ou | – /).map(p=>normTxt(p).replace(/^(le|la|les|l|un|une|des|du|de|se|s|d)\s+/,'').trim()).filter(Boolean);
+const sameSense=(a,b)=>{const A=new Set(glossParts(a));return glossParts(b).some(p=>A.has(p))};
+/* Un distracteur n’est jamais une autre bonne réponse : ni même sens, ni même mot hébreu (homographe, même son), ni même texte */
 function distract(item,pool,field,n=3){
-  const seen=new Set([normTxt(item[field])]);const out=[];
-  for(const x of shuffle(pool)){const k=normTxt(x[field]);if(x.id!==item.id&&!seen.has(k)){seen.add(k);out.push(x);if(out.length===n)break}}
+  const seen=new Set([normTxt(item.fr)]),seenH=new Set([normT(item.he)]);const out=[];
+  for(const x of shuffle(pool)){const k=normTxt(x.fr),h=normT(x.he);
+    if(x.id===item.id||seen.has(k)||seenH.has(h)||out.some(y=>sameSense(y.fr,x.fr))||sameSense(x.fr,item.fr))continue;
+    seen.add(k);seenH.add(h);out.push(x);if(out.length===n)break}
   return out}
 function poolFor(item){
   let p=allIds().filter(id=>ITEMS[id].src===item.src).map(id=>ITEMS[id]);
@@ -201,9 +207,9 @@ function mkQ(item){
   const k=kinds[Math.floor(Math.random()*kinds.length)];
   if(k==='order')return{t:'order',item,toks:shuffle(toks)};
   if(item.kind==='verb'&&(k==='he2fr'||k==='listen')){const fm=VL.map(l=>pool.find(x=>x.fr.endsWith(' · '+l)));if(fm.every(Boolean))return{t:k,item,vf:true,opts:fm.map(x=>({txt:x.fr,ok:x.id===item.id}))}}
-  if(k==='he2fr'||k==='listen'){const d=distract(item,pool,'fr');return{t:k,item,opts:shuffle([item,...d]).map(x=>({txt:x.fr,ok:x.id===item.id}))}}
-  const d=distract(item,pool,'he');return{t:'fr2he',item,opts:shuffle([item,...d]).map(x=>({txt:x.he,ok:x.id===item.id}))}}
-const normT=s=>strip(String(s)).replace(/[\u200b-\u200f\u202a-\u202e\u2066-\u2069\ufeff\u00ad]/g,'').replace(/[\u05be\u05f3\u05f4]/g,m=>m==='\u05be'?' ':'').replace(/[.,!?;:"“”'’״\-–—()…]/g,' ').replace(/[ךםןףץ]/g,c=>({'ך':'כ','ם':'מ','ן':'נ','ף':'פ','ץ':'צ'}[c])).replace(/\s+/g,' ').trim();
+  if(k==='he2fr'||k==='listen'){const d=distract(item,pool,'fr');return{t:k,item,opts:shuffle([item,...d]).map(x=>({txt:x.fr,ok:x.id===item.id,he:x.he}))}}
+  const d=distract(item,pool,'he');return{t:'fr2he',item,opts:shuffle([item,...d]).map(x=>({txt:x.he,ok:x.id===item.id,fr:x.fr}))}}
+const normT=s=>strip(String(s).replace(/\u05be/g,' ')).replace(/[\u200b-\u200f\u202a-\u202e\u2066-\u2069\ufeff\u00ad]/g,'').replace(/[\u05be\u05f3\u05f4]/g,m=>m==='\u05be'?' ':'').replace(/[.,!?;:"“”'’״\-–—()…]/g,' ').replace(/[ךםןףץ]/g,c=>({'ך':'כ','ם':'מ','ן':'נ','ף':'פ','ץ':'צ'}[c])).replace(/\s+/g,' ').trim();
 const mkType=item=>({t:'type',item,target:item.he,prompt:item.fr,label:'Écris en hébreu'});
 const mkTypeFill=f=>({t:'type',f,target:f.a,prompt:f.fr,sentence:f.s,label:/\s/.test(f.a)?'Écris seulement ce qui manque (pas la phrase entière)':'Écris seulement le mot qui manque'});
 function mixType(qs){let k=0;return qs.map(q=>{
@@ -218,8 +224,10 @@ const kbHtml=()=>`<div class="kb" id="kb" hidden>${KB.map((r,i)=>`<div class="r"
 function kbIns(c){const i=document.querySelector('.hin');if(!i)return;i.value+=c;i.dispatchEvent(new Event('input'));const b=$('#check');if(b)b.disabled=!i.value.trim()}
 function kbDel(){const i=document.querySelector('.hin');if(!i)return;i.value=i.value.slice(0,-1);const b=$('#check');if(b)b.disabled=!i.value.trim()}
 function kbToggle(){const k=$('#kb'),i=document.querySelector('.hin');if(!k||!i)return;k.hidden=!k.hidden;i.setAttribute('inputmode',k.hidden?'text':'none');if(k.hidden)i.focus()}
-function mkMatch(items){return{t:'match',items:items,hes:shuffle(items),frs:shuffle(items)}}
-function mkFill(f,lid){return{t:'fill',f,opts:shuffle([f.a,...f.o]).map(x=>({txt:x,ok:x===f.a}))}}
+function mkMatch(items){const kept=[];items.forEach(x=>{if(!kept.some(y=>normT(y.he)===normT(x.he)||sameSense(y.fr,x.fr)||normTxt(y.fr)===normTxt(x.fr)))kept.push(x)});
+  return{t:'match',items:kept,hes:shuffle(kept),frs:shuffle(kept)}}
+function mkFill(f,lid){const seen=new Set([normT(f.a)]),o=[];(f.o||[]).forEach(x=>{const k=normT(x);if(!seen.has(k)){seen.add(k);o.push(x)}});
+  return{t:'fill',f,opts:shuffle([f.a,...o]).map(x=>({txt:x,ok:x===f.a}))}}
 function mkTest(lines){return mixType(lines.map(l=>({t:'order',item:{id:null,he:l[1],fr:l[0],tr:''},toks:shuffle(l[1].split(' '))})))}
 function buildSession(ids,n,extra){
   const items=shuffle(ids).slice(0,n).map(id=>ITEMS[id]);const qs=[];
@@ -377,10 +385,13 @@ function applyFb(q,live){
   const df=written?diffAnswer(fb.you,wordMode?q.f.a:he):null;
   const you=written?`<p class="fb-you"><b>✗ Ta réponse</b><span class="he" lang="he" dir="rtl">${df.user}</span></p>`:'';
   const fixes=written&&df.fix.length?`<ul class="fb-fix">${df.fix.slice(0,4).map(x=>`<li>${x}</li>`).join('')}</ul>`:'';
-  const altN=fb.alt?'<p class="fb-alt">Ta phrase est correcte en hébreu, mais ce n’est pas celle de l’exercice (« je suis de… » se dit avec <span class="he" lang="he" dir="rtl">מ</span>). Compare avec la phrase attendue.</p>':'';
+  const co=q.opts&&!q.vf&&!ok&&fb.chosen!=null&&fb.chosen>=0?q.opts[fb.chosen]:null;
+  const gN=co&&it&&co.txt&&q.t!=='fr2he'&&glossParts(co.txt).join()===glossParts(it.fr).join()&&co.txt!==it.fr?' Attention au genre ou au nombre : regarde la terminaison.':'';
+  const whyN=co&&co.he&&q.t!=='fr2he'?`<p class="fb-why">Tu as choisi « ${esc(co.txt)} » : en hébreu, c’est <span class="he" lang="he" dir="rtl">${esc(H(co.he))}</span>.${gN}</p>`:co&&co.fr&&q.t==='fr2he'?`<p class="fb-why">Tu as choisi <span class="he" lang="he" dir="rtl">${esc(H(co.txt))}</span>, qui veut dire « ${esc(co.fr)} ».</p>`:'';
+  const altN=fb.plene?'<p class="fb-alt">Accepté : tu as écrit le mot avec ou sans les lettres de lecture <span class="he" lang="he" dir="rtl">ו</span> / <span class="he" lang="he" dir="rtl">י</span> (orthographe pleine ou défective). Les deux s’écrivent.</p>':fb.alt?'<p class="fb-alt">Ta phrase est correcte en hébreu, mais ce n’est pas celle de l’exercice (« je suis de… » se dit avec <span class="he" lang="he" dir="rtl">מ</span>). Compare avec la phrase attendue.</p>':'';
   const sent=wordMode?`<p class="fb-sent"><span class="muted small">Phrase complète</span><span class="he" lang="he" dir="rtl">${heHtml(he)}</span></p>`:'';
   const trL=tr&&S.set.tr?`<p class="tr">${esc(tr)}</p>`:'';
-  const det=altN+fixes+sent+trL+(ex?`<p>${esc(ex)}</p>`:'')+((q.opts&&!q.f&&he)?`<p class="fb-sent"><span class="he" lang="he" dir="rtl">${esc(H(he))}</span> · ${esc(fr)}</p>`:'');
+  const det=whyN+altN+fixes+sent+trL+(ex?`<p>${esc(ex)}</p>`:'')+((q.opts&&!q.f&&he)?`<p class="fb-sent"><span class="he" lang="he" dir="rtl">${esc(H(he))}</span> · ${esc(fr)}</p>`:'');
   $('#fb').innerHTML=`<div class="feedback ${ok?'ok':'ko'}"><p class="fb-h">${fb.alt?'✓ Réponse acceptable':ok?'✓ Bonne réponse':'✗ Pas tout à fait'}</p>${you}
     ${he&&(!q.opts||q.f)?`<p class="fb-ans"><b>${fb.alt?'Phrase attendue':ok?'Réponse':wordMode?'✓ Mot attendu':'✓ Bonne réponse'}</b>${written?`<span class="he" lang="he" dir="rtl">${df.target}</span>`:heHtml(he)}</p>`:''}${fr&&(!q.opts||q.f)?`<p class="fb-fr">${esc(fr)}</p>`:''}
     ${det?`<details class="fb-ex"><summary>Voir l’explication</summary>${det}</details>`:''}</div>`;
@@ -407,7 +418,23 @@ function altsOf(target){const t=normT(target),o=[];
   return o}
 function typeCheck(){const q=Q&&Q.qs[Q.i];const i=$('#tin');if(!q||Q.locked||!i||!i.value.trim())return;
   const v=normT(i.value),ok=v===normT(q.target)||(!!q.f&&v===normT(q.f.s.replace('___',q.f.a)));
-  const alt=!ok&&!q.f&&altsOf(q.target).includes(v);answer(ok||alt,q,{you:i.value,alt})}
+  const alt=!ok&&!q.f&&altsOf(q.target).includes(v);
+  const pl=!ok&&!alt&&(plene(v,q.target)||(!!q.f&&plene(v,q.f.a)));
+  answer(ok||alt||pl,q,{you:i.value,alt:alt||pl,plene:pl})}
+/* Orthographe pleine (כתיב מלא) : « מאוחר » pour « מְאֻחָר », « שימוש » pour « שִׁמּוּשׁ ».
+   Règle appliquée (Académie de la langue hébraïque, règles de l’écriture sans voyelles) : on accepte un ו après une lettre
+   portant « o / ou » (holam, qoubbouts), un י après une lettre portant « i » (hiriq), et le doublement d’un ו ou י consonne
+   à l’intérieur du mot. Rien d’autre n’est toléré : « שר » n’est jamais accepté pour « שִׁיר ». */
+function pleneRe(t){const FIN={'ך':'כ','ם':'מ','ן':'נ','ף':'פ','ץ':'צ'};
+  return String(t).normalize('NFD').split(/[\s\u05be]+/).filter(Boolean).map(w=>{let out='',i=0;const L=[...w];const segs=[];
+    L.forEach(ch=>{if(/[\u05d0-\u05ea]/.test(ch))segs.push({c:FIN[ch]||ch,m:''});else if(segs.length&&/[\u0591-\u05c7]/.test(ch))segs[segs.length-1].m+=ch});
+    segs.forEach((s,k)=>{out+=s.c;const last=k===segs.length-1;
+      if(/[\u05b9\u05bb]/.test(s.m)&&!(segs[k+1]&&segs[k+1].c==='ו'))out+='ו?';
+      else if(/\u05b4/.test(s.m)&&!(segs[k+1]&&segs[k+1].c==='י')&&!last)out+='י?';
+      if(k>0&&!last&&(s.c==='ו'||s.c==='י')&&/[\u05b1-\u05b8\u05ba]/.test(s.m))out+=s.c+'?'});
+    return out}).join(' ')}
+function plene(v,t){if(!v||!t)return false;const T=normT(t);if(v===T)return false;
+  try{return new RegExp('^'+pleneRe(t)+'$').test(v)}catch(e){return false}}
 function nextQ(){if(!Q||!Q.fb||Q.fb.i!==Q.i)return;Q.i++;Q.fb=null;Q.locked=false;persist();renderQ()}
 
 function finishQ(){
@@ -423,12 +450,12 @@ function finishQ(){
     if(c.kind==='debtest'){if(pct>=70){S.done['debtest'+c.ref]=1;msg='Test du module réussi.'}else msg='Test non validé (70 % requis). Relis les leçons du module, puis réessaie.'}
     if(c.kind==='test'){if(pct>=70){S.done['test'+c.ref]=1;msg='Test du module réussi.'}else msg='Test non validé (70 % requis). Relis les leçons du module, puis réessaie.'}
     recordSession({sid:q.sid,kind:c.kind,ref:c.ref,label:c.label,pct,ok:q.ok,ko:q.ko});save()}
-  const errs=q.errs;const nd=due().length;
+  const errs=q.errs;const nd=due().length;LASTERRS=errs.map(e=>e.id).filter(Boolean);
   let h=`<div class="res"><div class="q-label">${esc(c.label)} · séance terminée</div><h1 tabindex="-1" id="bilan-h" class="big">${pct} %</h1>
   <p>${plural(q.first,'réussite','réussites')} du premier coup sur ${q.mainN} · ${plural(q.ko,'erreur','erreurs')}${q.ko?' (reposées en fin de séance)':''}</p>
   ${msg?`<p class="verdict"><b>${msg}</b></p>`:''}
   ${c.kind==='lesson'&&pct>=70?`<p class="muted small">« Leçon validée » veut dire que tu as compris le contenu. Les mots, eux, reviennent en révision à J+1, J+3, J+7 puis J+21 : ils ne sont acquis qu’après plusieurs réussites.</p>`:''}
-  ${errs.length?`<div class="card stack left"><h2>À retravailler (${errs.length})</h2><ul class="errs">${errs.map(e=>`<li><span class="he" lang="he" dir="rtl">${esc(H(e.he))}</span> <span>${esc(e.fr)}</span>${e.tr&&S.set.tr?` <span class="tr">${esc(e.tr)}</span>`:''}</li>`).join('')}</ul><p class="muted small">Ces mots reviennent dans ta prochaine révision.</p><a class="btn ghost" href="#/vocab/mots?f=due">Voir mes mots à revoir</a></div>`:`<p class="muted">Aucune erreur dans cette séance.</p>`}
+  ${errs.length?`<div class="card stack left"><h2>À retravailler (${errs.length})</h2><ul class="errs">${errs.map(e=>`<li><span class="he" lang="he" dir="rtl">${esc(H(e.he))}</span> <span>${esc(e.fr)}</span>${e.tr&&S.set.tr?` <span class="tr">${esc(e.tr)}</span>`:''}</li>`).join('')}</ul><p class="muted small">Ces mots reviennent dans ta prochaine révision.</p>${errs.some(e=>e.id&&ITEMS[e.id])?`<button class="btn" data-act="redoerrs">Refaire ces mots maintenant</button>`:''}<a class="btn ghost" href="#/vocab/mots?f=due">Voir mes mots à revoir</a></div>`:`<p class="muted">Aucune erreur dans cette séance.</p>`}
   <div class="stack wide">`;
   if(c.kind==='int'){const il=interById(c.ref),ia=interArr(il),inx=ia[ia.indexOf(il)+1],ir=interRoute(il);
     if(pct<70)h+=`<a class="btn" href="#/${ir}/${il.id}">Relire la leçon</a>`;
@@ -582,7 +609,7 @@ function rToday(){
   const revLine=()=>!kn?'':d?`<button type="button" class="sline" data-act="review"><span>Réviser mes mots</span><b>${plural(d,'mot','mots')}${d>15?' · 15 max par séance':''}</b><span class="chev" aria-hidden="true">›</span></button>`
     :`<p class="sline calm"><span>✓ Rien à réviser.</span>${nd?`<span class="muted"> Prochaine révision ${dayLabel(nd.day)} (${plural(nd.n,'mot','mots')}).</span>`:''}</p>`;
   const lessonLine=l=>l?`<a class="sline" href="#/cours/${l.id}"><span>Prochaine leçon</span><b>${l.n} · ${esc(l.title)}</b><span class="chev" aria-hidden="true">›</span></a>`:'';
-  const freeLine=kn?`<button class="linkbtn" data-act="free">Entraînement libre</button>`:'';
+  const hn=hardIds().length;const freeLine=kn?`<button class="linkbtn" data-act="free">Entraînement libre</button>${hn>=3?` · <button class="linkbtn" data-act="hard">Mes mots difficiles (${hn})</button>`:''}`:'';
   if(ri){const c=ri.ctx;const r=S.resume;const wd=r&&r.qs&&r.qs.map(q=>typeof q.item==='string'?q.item:null).find(Boolean);
     main+=tCard({eyebrow:'Séance en pause',title:c.label,he:sigWord(wd)||'',text:ri.text+(c.words?' · '+plural(c.words,'mot','mots'):'')+'.',btn:`<button class="btn" data-act="resumeq">Reprendre l’exercice</button>`});
     sec+=revLine()+`<button class="linkbtn" data-act="drop">Abandonner cette séance</button>`}
@@ -775,6 +802,7 @@ function rSettings(){
   <div class="stack"><button class="btn" data-act="export">Sauvegarder dans Fichiers (iCloud Drive)</button>
   <label class="btn ghost filebtn">Restaurer une sauvegarde<input type="file" id="imp" accept="application/json,.json" hidden></label>
   <details class="help"><summary>Passer sur un autre appareil</summary><ol class="steps"><li>Sur l’appareil qui a la progression : « Sauvegarder dans Fichiers », choisis <b>iCloud Drive</b>, puis Enregistrer.</li><li>Sur le nouvel appareil, ouvre l’application, puis « Restaurer une sauvegarde » et choisis le fichier dans iCloud Drive.</li><li>Si les deux appareils ont déjà de la progression, choisis « Fusionner » pour garder le meilleur des deux.</li></ol></details>
+  ${(()=>{try{return localStorage.getItem(KEY+'-avant-restauration')}catch(e){return null}})()?`<button class="btn ghost" data-act="undoimp">Annuler la dernière restauration</button>`:''}
   <button class="btn ghost danger" data-act="reset">Effacer ma progression…</button></div></section>
   ${IS_IOS?`<details class="card help"><summary>Limiter d’autres applis (iPhone)</summary><p class="muted small" style="margin-top:8px">Une page web ne peut pas bloquer d’autres apps. Temps d’écran le fait : Réglages › Temps d’écran › Limites d’app › Ajouter une limite, puis « Bloquer à la fin de la limite ».</p></details>`:''}
   <p class="muted small">Hébreu au quotidien · cours « À cours d’hébreu – Faux débutants ».</p></div>`}
@@ -796,8 +824,11 @@ async function doImport(file){
   const empty=!cur.mots&&!cur.lecons&&!Object.keys(S.days||{}).length;
   const r=empty?'rep':await ask({title:'Restaurer la sauvegarde ?',body:`<p>La sauvegarde contient <b>${plural(nw.mots,'mot','mots')}</b> et <b>${plural(nw.lecons,'leçon terminée','leçons terminées')}</b>, série de ${n.streak}.</p><p>Cet appareil a déjà ${plural(cur.mots,'mot','mots')} et ${plural(cur.lecons,'leçon terminée','leçons terminées')}.</p><p><b>Fusionner</b> garde le meilleur des deux. <b>Remplacer</b> efface la progression de cet appareil.</p>`,actions:[{v:'merge',l:'Fusionner (recommandé)',primary:1},{v:'rep',l:'Remplacer'},{v:'no',l:'Annuler'}]});
   if(r!=='merge'&&r!=='rep')return;
+  try{localStorage.setItem(KEY+'-avant-restauration',JSON.stringify({t:new Date().toISOString(),data:S}))}catch(e){}
   const keepSet=S.set;S=r==='merge'?mergeProg(S,d):n;if(r==='merge')S.set=keepSet;
-  S.resume=null;save();applySettings();toast(r==='merge'?'Progressions fusionnées.':'Progression restaurée.');go('#/')}
+  S.resume=null;save();applySettings();toast((r==='merge'?'Progressions fusionnées.':'Progression restaurée.')+' L’état précédent est gardé : Réglages › « Annuler la dernière restauration ».');go('#/')}
+function undoImport(){let o;try{o=JSON.parse(localStorage.getItem(KEY+'-avant-restauration')||'null')}catch(e){o=null}
+  if(!o||!o.data){toast('Aucune restauration à annuler.');return}S=normalise(o.data);save();try{localStorage.removeItem(KEY+'-avant-restauration')}catch(e){}applySettings();toast('Progression d’avant la restauration remise en place.');go('#/')}
 const BK='hebreu-bk';
 function bkGet(){try{return localStorage.getItem(BK)||''}catch(e){return''}}
 function bkInfo(){const t=bkGet();if(!t)return'Dernière sauvegarde : <b>aucune</b>.';const d=Math.floor((Date.now()-new Date(t))/864e5);return'Dernière sauvegarde : <b>'+(d<1?'aujourd’hui':d===1?'hier':'il y a '+d+' jours')+'</b>.'}
@@ -886,9 +917,14 @@ const lessonQs=id=>{const L=lessonById(id);
   const fills=L.fills.map(f=>mkFill(f,id));
   const old=shuffle(due().filter(i=>ITEMS[i].src!==id)).slice(0,5).map(i=>Object.assign(mkQ(ITEMS[i]),{rev:true}));
   return mixType(shuffle(mine.concat(fills))).concat(old)};
+/* Mots difficiles : ratés au moins deux fois (compteur k, enregistré à chaque erreur) et pas encore consolidés */
+const hardIds=()=>knownIds().filter(id=>(S.items[id].k||0)>=2&&S.items[id].b<3).sort((a,b)=>(S.items[b].k||0)-(S.items[a].k||0));
+let LASTERRS=[];
+function startHard(){const ids=hardIds().slice(0,15);if(!ids.length){toast('Aucun mot difficile pour le moment.');return}startQuiz(buildSession(ids,15),{kind:'hard',ref:'',label:'Mes mots difficiles'})}
+function startRedoErrs(){const ids=LASTERRS.filter(id=>ITEMS[id]);if(!ids.length)return;startQuiz(buildSession(ids,ids.length),{kind:'redo',ref:'',label:'Mes erreurs de la séance'})}
 function startReview(free){
   let ids;
-  if(!free){ids=due().sort((a,b)=>S.items[a].d-S.items[b].d).slice(0,15);if(!ids.length){toast('Aucun mot à revoir pour le moment.');return}}
+  if(!free){ids=due().sort((a,b)=>((S.items[b].k||0)-(S.items[a].k||0))||(S.items[a].d-S.items[b].d)).slice(0,15);if(!ids.length){toast('Aucun mot à revoir pour le moment.');return}}
   else{ids=shuffle(knownIds()).slice(0,15);if(!ids.length)return}
   startQuiz(buildSession(ids,15),{kind:free?'free':'review',ref:'',label:free?'Entraînement libre':'Révision'})}
 function fMode(m,id){
@@ -961,6 +997,9 @@ document.addEventListener('click',async e=>{
     case'practice':startQuiz(lessonQs(b.dataset.id),{kind:'lesson',ref:b.dataset.id,label:'Leçon '+lessonById(b.dataset.id).n+' · Entraînement'});break;
     case'test':{const n=+b.dataset.n;startQuiz(mkTest(shuffle(TESTS[n]).slice(0,8)),{kind:'test',ref:n,label:'Test du module '+n});break}
     case'review':startReview(false);break;
+    case'hard':startHard();break;
+    case'undoimp':undoImport();break;
+    case'redoerrs':startRedoErrs();break;
     case'free':startReview(true);break;
     case'saycmp':{const o=S.set.saym;S.set.saym=b.dataset.m;say(b.dataset.t);S.set.saym=o;break}
     case'fav':{const id=b.dataset.id,i=S.fav.indexOf(id);if(i<0){S.fav.push(id);toast('Ajouté aux favoris.')}else{S.fav.splice(i,1);toast('Retiré des favoris.')}save();const y=scrollY;route();scrollTo(0,y);const nb=document.querySelector('.favbtn[data-id="'+id+'"]');if(nb)nb.focus({preventScroll:true});break}

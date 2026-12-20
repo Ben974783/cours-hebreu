@@ -96,7 +96,7 @@ const DEB=[
  letters:[],finals:[],vowels:[],
  how:['Beaucoup de mots ont un point dans la lettre (dagesh), par exemple אַבָּא : on lit « aba ». Il ne change pas la lecture, il double parfois le son.','Le féminin se termine souvent par ה ou ת : יֶלֶד (un garçon), יַלְדָּה (une fille).'],
  ex:null,
- words:[['אַבָּא','aba','papa'],['אִמָּא','ima','maman'],['בֵּן','bén','un fils'],['בַּת','bat','une fille'],['אָח','akh','un frère'],['אָחוֹת','akhot','une sœur'],['סָבָא','sava','grand-père'],['סַבְתָּא','savta','grand-mère'],['יֶלֶד','yèlèd','un garçon, un enfant'],['יַלְדָּה','yalda','une fille (enfant)']]},
+ words:[['אַבָּא','aba','papa'],['אִמָּא','ima','maman'],['בֵּן','bén','un fils'],['בַּת','bat','une fille'],['אָח','akh','un frère'],['אָחוֹת','akhot','une sœur'],['סַבָּא','sava','grand-père'],['סַבְתָּא','savta','grand-mère'],['יֶלֶד','yèlèd','un garçon, un enfant'],['יַלְדָּה','yalda','une fille (enfant)']]},
 {id:'d10',n:10,title:'La maison et les boissons',sub:'Les objets et les mots du quotidien',
  goal:'Lire et comprendre les mots de la maison, du repas et des boissons.',
  letters:[],finals:[],vowels:[],

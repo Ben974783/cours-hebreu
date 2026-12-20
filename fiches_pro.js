@@ -88,7 +88,7 @@ FICHES.push(
   ['page','דַּף','daf'],
   ['bouton','לַחְצָן','lah’tsane'],
   ['cliquer','לִלְחוֹץ','lilh’ots'],
-  ['distributeur','מֻפִּיץ','moufits'],
+  ['distributeur','מֵפִיץ','moufits'],
   ['revendeur','מְשַׁוֵּק','méchavèk'],
   ['fabricant','יַצְרָן','yatsrane']])},
  {t:'Compte et connexion (login)',items:mk([
@@ -184,7 +184,7 @@ FICHES.push(
   ['expérience utilisateur','חֲוַיַּת מִשְׁתַּמֵּשׁ','h’avayat michtamèch'],
   ['indisponibilité du service','הַשְׁבָּתַת שֵׁירוּת','achbatat chérout',1]])},
  {t:'Le métier de distributeur',items:mk([
-  ['distributeur à valeur ajoutée','מֻפִּיץ בְּעֶרֶךְ מוּסָף','moufits béérèkh mousaf',1],
+  ['distributeur à valeur ajoutée','מֵפִיץ בְּעֶרֶךְ מוּסָף','moufits béérèkh mousaf',1],
   ['éditeur, fabricant (vendor)','יַצְרָן','yatsrane'],
   ['revendeur (partenaire)','מְשַׁוֵּק','méchavèk'],
   ['intégrateur','מְשַׁלֵּב מַעֲרָכוֹת','méchalèv ma’arakhot',1],
