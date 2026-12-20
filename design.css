@@ -226,3 +226,13 @@ input[type="search"]:focus,#q:focus{border-color:var(--accent);outline:3px solid
 @media (min-width:900px){.nav .nv-set{display:flex}}
 /* dictionnaire : écoute à gauche, français au centre, hébreu à droite (comme la maquette) */
 .dr>.spk{order:0}.dr>.dr-b{order:1;flex:1;min-width:0}.dr>.dr-he{order:2;text-align:right;margin-inline-start:auto}
+/* Le texte : l’hébreu occupe toute la largeur ; locuteur en petite étiquette au-dessus, écoute en simple icône */
+.dlg .d-line{flex-wrap:wrap;align-items:flex-start;column-gap:10px;row-gap:4px}
+.dlg .d-line>.sp:empty{display:none}
+.dlg .d-line>.sp{flex:0 0 100%;width:auto;max-width:max-content;padding:1px 10px;margin:0;font-size:.85rem}
+.dlg .d-line>.grow{flex:1 1 0;min-width:0}
+.dlg .d-line>.spk{flex:none;width:44px;min-width:44px;height:44px;padding:0;justify-content:center;border-radius:50%}
+.dlg .d-line>.spk .spk-t{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.dlg .d-line .he{display:block;text-align:right;line-height:1.75}
+.dlg .d-line>.sp{flex:0 0 100%;max-width:none;background:none;color:var(--accent);text-align:right;padding:0;font-weight:750;font-size:.9rem;border-radius:0}
+.card.read.dlg{padding:6px 14px}
