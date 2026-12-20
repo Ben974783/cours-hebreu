@@ -100,3 +100,6 @@ Voir `docs/resultats_tests.txt`. Exécutés dans Chromium (Playwright) en simula
 Mise en production (après ton accord) : fusionner `audit-v77` dans `main` (`git checkout main && git merge --ff-only audit-v77 && git push`). GitHub Pages republie en ~1 min ; l'appli se met à jour à la réouverture (cache `hebreu-v77`).
 
 Retour arrière : `git revert --no-edit <commit-de-fusion>` puis `git push` (ou `git reset --hard 5ed4636 && git push --force-with-lease`, plus brutal). Remettre `hebreu-v78` dans `sw.js` si l'on revient en arrière après une mise en production, pour forcer le rafraîchissement du cache. Les progressions ne sont pas affectées : la clé et le format de sauvegarde sont inchangés, le champ `k` est simplement ignoré par l'ancienne version.
+
+## 9. Préproduction
+Une copie privée de la branche `audit-v77` est ouverte dans Claude (artifact « Hébreu au quotidien », libellé « Préprod v77 »). Elle a sa propre adresse, donc **sa propre progression, séparée de celle de la production**. Limites : les 170 PDF n'y sont pas inclus (inchangés), le mode hors-ligne n'y fonctionne pas, et la lecture vocale dépend du navigateur. Chargement vérifié dans le lecteur d'artifacts (écran d'accueil affiché, aucune erreur de l'application).

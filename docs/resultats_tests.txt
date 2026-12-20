@@ -154,4 +154,4 @@ SUITE COMPLÈTE : OK
 erreurs JS 0 []
 
 === Accessibilité axe-core WCAG 2 A/AA (9 écrans, clair + sombre, 393 px)
-{}
+{} (aucune violation)
