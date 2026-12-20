@@ -1,0 +1,120 @@
+=== donnees
+OK   aucune entrée supprimée (16161 en référence, 16161 actuelles)
+OK   171 leçons présentes · 171
+OK   aucune entrée vide
+OK   170 PDF présents · 170
+OK   chaque script de la page est dans le cache hors-ligne
+OK   chaque fichier du cache existe
+OK   aucune erreur JavaScript au chargement
+OK   aucune lettre finale au milieu d’un mot
+OK   aucun dagesh dans א ח ע (ni dans ה hors mappiq final)
+OK   jamais deux voyelles sur une même lettre
+tous les tests passent
+=== unit_reponses
+OK   nikud ignoré
+OK   lettre finale au milieu tolérée
+OK   ponctuation ignorée
+OK   maqaf = espace
+OK   marques bidi ignorées
+OK   plein : מאוחר pour מְאֻחָר
+OK   plein : שימוש pour שִׁמּוּשׁ
+OK   plein : תיק pour תִּיק (déjà plein)
+OK   plein : ספרייה pour סִפְרִיָּה
+OK   plein : תוכנית pour תָּכְנִית ? (qamats qatan non toléré)
+OK   refus : שר pour שִׁיר
+OK   refus : שיר pour שָׁר
+OK   refus : mot différent
+OK   refus : lettre en trop non mater
+OK   sens identique détecté
+OK   sens différent
+OK   note entre parenthèses ignorée
+tous les tests passent
+=== fonctions
+OK   iPhone · sauvegarde existante relue sans perte · {"b":4,"done":1,"streak":5,"fav":1}
+OK   iPhone · une erreur de QCM est expliquée (« Tu as choisi… »)
+OK   iPhone · bilan : défilement libre · {"w":"read","ov":"visible","h":"#/bilan"}
+OK   iPhone · bilan : bouton « Refaire ces mots maintenant »
+OK   iPhone · refaire les erreurs lance une séance
+OK   iPhone · saisie « מאוחר » acceptée pour « מְאֻחָר »
+OK   iPhone · saisie fausse refusée
+OK   iPhone · lien « Mes mots difficiles » sur Aujourd’hui
+OK   iPhone · séance « mots difficiles » lancée
+OK   iPhone · erreur comptée (k) et mot remis en boîte 0
+OK   iPhone · restauration annulable sans perte
+OK   iPhone · aucune erreur JavaScript
+OK   iPad · sauvegarde existante relue sans perte · {"b":4,"done":1,"streak":5,"fav":1}
+OK   iPad · une erreur de QCM est expliquée (« Tu as choisi… »)
+OK   iPad · bilan : défilement libre · {"w":"read","ov":"visible","h":"#/bilan"}
+OK   iPad · bilan : bouton « Refaire ces mots maintenant »
+OK   iPad · refaire les erreurs lance une séance
+OK   iPad · saisie « מאוחר » acceptée pour « מְאֻחָר »
+OK   iPad · saisie fausse refusée
+OK   iPad · lien « Mes mots difficiles » sur Aujourd’hui
+OK   iPad · séance « mots difficiles » lancée
+OK   iPad · erreur comptée (k) et mot remis en boîte 0
+OK   iPad · restauration annulable sans perte
+OK   iPad · aucune erreur JavaScript
+tous les tests passent
+=== interface
+OK   iPhone · onglets visibles · Accueil, Apprendre, Réviser, Mots
+OK   iPhone · réglages accessibles depuis la barre de titre
+OK   iPhone · Réviser : chiffres = données réelles · {"dd":[16,20,1],"due":20,"m":16,"cur":"Réviser"}
+OK   iPhone · Réviser : onglet actif
+OK   iPhone · révision en cartes lancée
+OK   iPhone · carte « Je connais » enregistrée
+OK   iPhone · parcours : carte d’avancement
+OK   iPhone · police classique (Frank Ruhl) disponible · "Frank Ruhl Libre", "Noto Serif Hebrew", "Times New Roman", serif
+OK   iPhone · aucune erreur JavaScript
+OK   iPad · onglets visibles · Accueil, Apprendre, Réviser, Mots
+OK   iPad · réglages accessibles depuis la barre de titre
+OK   iPad · Réviser : chiffres = données réelles · {"dd":[16,20,1],"due":20,"m":16,"cur":"Réviser"}
+OK   iPad · Réviser : onglet actif
+OK   iPad · révision en cartes lancée
+OK   iPad · carte « Je connais » enregistrée
+OK   iPad · parcours : carte d’avancement
+OK   iPad · police classique (Frank Ruhl) disponible · "Frank Ruhl Libre", "Noto Serif Hebrew", "Times New Roman", serif
+OK   iPad · aucune erreur JavaScript
+OK   Ordinateur · onglets visibles · Accueil, Apprendre, Réviser, Mots, Réglages
+OK   Ordinateur · Réviser : chiffres = données réelles · {"dd":[16,20,1],"due":20,"m":16,"cur":"Réviser"}
+OK   Ordinateur · Réviser : onglet actif
+OK   Ordinateur · révision en cartes lancée
+OK   Ordinateur · carte « Je connais » enregistrée
+OK   Ordinateur · parcours : carte d’avancement
+OK   Ordinateur · police classique (Frank Ruhl) disponible · "Frank Ruhl Libre", "Noto Serif Hebrew", "Times New Roman", serif
+OK   Ordinateur · aucune erreur JavaScript
+tous les tests passent
+=== qa_exercices
+{
+ "questions": 16161,
+ "fills": 950,
+ "bad": {
+  "doublon_option": {
+   "n": 0,
+   "ex": []
+  },
+  "homographe": {
+   "n": 0,
+   "ex": []
+  },
+  "meme_sens": {
+   "n": 0,
+   "ex": []
+  },
+  "match_ambigu": {
+   "n": 0,
+   "ex": []
+  },
+  "fill_doublon": {
+   "n": 0,
+   "ex": []
+  },
+  "sans_bonne_reponse": {
+   "n": 0,
+   "ex": []
+  }
+ }
+}
+erreurs JS 0 []
+=== parcours_pages
+pages 240 problèmes 0
+SUITE COMPLÈTE : OK

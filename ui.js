@@ -1,0 +1,55 @@
+/* Interface v78 : barre de titre des écrans principaux, en-tête de niveau (« Mon parcours »), écran « Réviser ».
+   Chargé avant app.js : aucune référence à app.js au chargement, seulement à l'exécution. */
+
+/* Écrans principaux : le titre devient une barre bleu nuit, avec l'accès aux réglages */
+const TOP_HASH=/^#\/(cours|niveaux|ateliers|reviser|vocab|vocab\/mots|vocab\/pdf|dico|reglages)?$/;
+function decorate(){
+  const app=document.getElementById('app');if(!app||app.dataset.w==='quiz')return;
+  const h=(location.hash||'#/').split('?')[0];
+  if(TOP_HASH.test(h)&&h!=='#/'){
+    const top=app.querySelector(':scope>.top,:scope>.page-top');
+    if(top&&!top.classList.contains('appbar')){top.classList.add('appbar');
+      if(!/reglages/.test(h))top.insertAdjacentHTML('beforeend',`<a class="ab-set" href="#/reglages" aria-label="Réglages">${svgI('set')}</a>`)}}
+  /* pages d'un niveau : carte d'avancement en tête */
+  const lv=h==='#/cours/faux'?'faux':h==='#/inter'?'inter':h==='#/plus'?'interplus':h==='#/avance'?'avance':h==='#/debutant'?'debutant':null;
+  if(lv){const top=app.querySelector('.top');if(top&&!app.querySelector('.lv-head')){top.insertAdjacentHTML('afterend',lvHead(lv));
+    /* la carte « Prochaine étape » remplace la carte de reprise qui menait au même endroit */
+    const go=app.querySelector('.lv-head .lvh-go');if(go)app.querySelectorAll('a.card.cur').forEach(c=>{if(c.getAttribute('href')===go.getAttribute('href'))c.hidden=true})}}}
+
+function lvHead(id){
+  const L=levelById(id);if(!L)return'';const st=lvStats(L),pct=st.total?Math.round(100*st.done/st.total):0,rs=levelResume(id);
+  return`<section class="lv-head" aria-labelledby="lvh-t"><div class="row"><span class="lvh-ic">${svgI('chart')}</span><div class="grow"><h2 id="lvh-t">${esc(L.name)}</h2><p class="muted small">${st.done} / ${st.total} leçons terminées</p></div><b class="pc-pct">${pct} %</b></div>
+  <div class="bar good" role="img" aria-label="${st.done} leçons terminées sur ${st.total}"><i style="width:${pct}%"></i></div>
+  ${rs?`<a class="lvh-go" href="${rs.href}"><span class="grow"><span class="muted small">${esc(rs.lbl==='Reprendre'?'En cours':'Prochaine étape')}</span><br><b>${esc(rs.line)}</b></span><span class="btn small pill-btn">Continuer</span></a>`:''}</section>`}
+
+/* Écran « Réviser » : révision du jour, cartes, activité de la semaine, points à consolider */
+function weekActivity(){
+  const out=[];const now=new Date();const lbl=['Dim','Lun','Mar','Mer','Jeu','Ven','Sam'];
+  for(let k=6;k>=0;k--){const d=new Date(now.getFullYear(),now.getMonth(),now.getDate()-k);out.push({l:lbl[d.getDay()],n:(S.days||{})[dayKey(d)]||0,today:k===0})}
+  return out}
+function lessonsDoneAll(){return Object.keys(S.done||{}).filter(k=>!/^test/.test(k)&&S.done[k]).length}
+function rReviser(){
+  const kn=knownIds().length,d=due(),nd=nextDue(),hard=hardIds(),m=mastered();
+  const dv=d.filter(id=>ITEMS[id]&&ITEMS[id].kind==='verb'),dp=d.filter(id=>ITEMS[id]&&ITEMS[id].kind==='phrase');
+  const wk=weekActivity(),mx=Math.max(3,...wk.map(x=>x.n)),tot=wk.reduce((s,x)=>s+x.n,0);
+  let h=`<div class="top"><h1>Réviser</h1></div><div class="stack rev-page">`;
+  if(!kn)return h+`<section class="card stack"><h2>Rien à réviser pour l’instant</h2><p class="muted">Les mots arrivent ici dès ta première leçon ou ton premier exercice.</p><a class="btn" href="#/cours">Commencer une leçon</a></section></div>`;
+  h+=d.length?`<section class="hero-blue" aria-labelledby="rv-t"><div class="hb-row"><span class="hb-ic">${svgI('rev')}</span><div class="grow"><h2 id="rv-t">Révision du jour</h2><p class="hb-sub">${plural(d.length,'mot','mots')} à revoir${d.length>15?' · 15 par séance':''}</p></div></div>
+    <button class="btn hb-btn" data-act="review">Commencer</button><button class="linkbtn hb-link" data-act="revcards">Réviser en cartes (« À revoir » / « Je connais »)</button></section>`
+    :`<section class="rev-card calm" aria-labelledby="rv-t"><span class="rc-ic">${svgI('check')}</span><div class="grow"><h2 id="rv-t">Révision du jour</h2><p>Rien à réviser${nd?` · prochaine ${dayLabel(nd.day)} (${plural(nd.n,'mot','mots')})`:''}</p></div></section>`;
+  h+=`<dl class="tiles"><div class="tile good"><span class="t-ic">${svgI('book')}</span><dt>Mots consolidés</dt><dd>${m}</dd></div><div class="tile"><span class="t-ic">${svgI('rev')}</span><dt>À revoir</dt><dd>${d.length}</dd></div><div class="tile"><span class="t-ic">${svgI('check')}</span><dt>Leçons terminées</dt><dd>${lessonsDoneAll()}</dd></div></dl>`;
+  h+=`<section class="card week" aria-labelledby="wk-t"><h2 id="wk-t">Activité de la semaine</h2><p class="muted small">${plural(tot,'séance terminée','séances terminées')} sur 7 jours · série de ${plural(S.streak||0,'jour','jours')}</p>
+    <div class="wk-chart" role="img" aria-label="${wk.map(x=>x.l+' : '+x.n).join(', ')}">${wk.map(x=>`<div class="wk-col${x.today?' today':''}"><span class="wk-n">${x.n||''}</span><i style="height:${Math.round(100*x.n/mx)}%"></i><span class="wk-l">${x.l}</span></div>`).join('')}</div></section>`;
+  const row=(ic,t,sub,act,n)=>`<button type="button" class="cons-row" data-act="${act}" ${n?'':'disabled'}><span class="cr-ic">${svgI(ic)}</span><span class="grow"><b>${t}</b><br><span class="muted small">${sub}</span></span><span class="chev" aria-hidden="true">›</span></button>`;
+  h+=`<section class="card cons" aria-labelledby="cs-t"><h2 id="cs-t"><span class="cs-ic">${svgI('target')}</span>À consolider</h2>
+    ${row('target','Mes mots difficiles',hard.length?plural(hard.length,'mot raté','mots ratés')+' au moins deux fois':'Aucun pour le moment','hard',hard.length)}
+    ${row('course','Verbes à revoir',dv.length?plural(dv.length,'forme','formes')+' à revoir':'Aucun aujourd’hui','revverbs',dv.length)}
+    ${row('vocab','Phrases à revoir',dp.length?plural(dp.length,'phrase','phrases')+' à revoir':'Aucune aujourd’hui','revphr',dp.length)}
+    <button class="btn" data-act="${hard.length?'hard':'free'}">Révision ciblée ›</button>
+    <p class="muted small">La révision ciblée commence par tes mots difficiles ; sans mot difficile, elle reprend des mots déjà vus.</p></section>`;
+  h+=`<details class="card prog-d"><summary>Comprendre ma progression</summary>${progressBlock(kn)}</details>`;
+  return h+`</div>`}
+function startRevKind(kind){const ids=due().filter(id=>ITEMS[id]&&ITEMS[id].kind===kind).slice(0,15);if(!ids.length)return;
+  startQuiz(buildSession(ids,15),{kind:'review',ref:'',label:kind==='verb'?'Révision · verbes':'Révision · phrases'})}
+function startRevCards(){const ids=due().sort((a,b)=>((S.items[b].k||0)-(S.items[a].k||0))||(S.items[a].d-S.items[b].d)).slice(0,15);if(!ids.length)return;
+  view={tab:'rev'};renderNav();document.getElementById('app').dataset.w='read';cards(ids,0,0,{id:'revision',title:'Révision',back:'#/reviser'})}

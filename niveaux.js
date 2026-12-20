@@ -97,7 +97,7 @@ function rLevels(){
      <div class="lvl-act">${open?`<a class="btn" href="${go1}">${act(l)}</a><a class="btn ghost" href="#/niveaux/${l.id}">Voir le programme</a>`:`<span class="pill soon">À venir</span><a class="btn ghost" href="#/niveaux/${l.id}">Voir le programme</a>`}</div></div></article>`};
   const row=l=>{const st=lvStats(l),open=l.status==='open';
     return`<a class="item lvrow" href="${open?lvGo(l.id):'#/niveaux/'+l.id}" style="--lv:${l.color}"><span class="grow"><b>${esc(l.name)}</b><br><span class="muted small">${esc(open&&st.total?st.done+' / '+st.total+' leçons':st.line)}</span></span>${open?'':'<span class="pill soon">À venir</span>'}<span class="chev" aria-hidden="true">›</span></a>`};
-  let h=`<div class="top"><h1>Cours</h1></div>${crsTabs('p')}<div class="stack">`;
+  let h=`<div class="top"><h1>Apprendre</h1></div>${crsTabs('p')}<div class="stack">`;
   if(rs)h+=`<a class="card cur resume" href="${rs.href}"><span class="q-label">${esc(rs.lbl)} · ${esc(nowL.name)}</span><br><b>${esc(rs.line)}</b></a>`;
   const findCard=`<section class="card2 find stack" aria-labelledby="find-t"><h2 id="find-t">Trouver mon niveau</h2><p>Un test facultatif de quelques minutes te propose un point de départ. Tu peux aussi choisir ton parcours directement.</p><a class="btn" href="#/niveaux/test">${pl?'Refaire le test':'Faire le test'}</a>
    ${pl?`<p class="muted small">Point de départ actuel : <b>Faux débutant · module ${pl.mod}</b>. Tes leçons, mots et révisions ne changent pas si tu refais le test.</p><button class="linkbtn" data-act="plclear">Retirer mon point de départ</button>`:''}</section>`;
@@ -108,7 +108,7 @@ function rLevels(){
   else{h+=findCard+`<div class="levels">`+LEVELS.map(full).join('')+`</div>`}
   return h+`</div>`}
 function rAteliers(){
-  let h=`<div class="top"><h1>Cours</h1></div>${crsTabs('a')}<div class="stack"><p class="muted small">Des séances à thème, à côté des parcours.</p><div class="list ateliers">`;
+  let h=`<div class="top"><h1>Apprendre</h1></div>${crsTabs('a')}<div class="stack"><p class="muted small">Des séances à thème, à côté des parcours.</p><div class="list ateliers">`;
   h+=ATELIERS.map(a=>{const n=(S.hist||[]).filter(e=>e.kind==='atelier'&&e.ref===a.id).length,paused=S.resume&&S.resume.ctx&&S.resume.ctx.kind==='atelier'&&S.resume.ctx.ref===a.id;
     const pill=a.status==='open'?(paused?'<span class="pill warn">En cours</span>':`<span class="pill good">Disponible</span>`):'<span class="pill soon">À venir</span>';
     return`<a class="item atl" href="#/atelier/${a.id}"><span class="grow"><b>${esc(a.t)}</b> ${pill}<br><span class="muted small">Niveau conseillé : ${esc(a.lv)}</span><br><span class="small">${esc(a.d)}</span>${a.status==='open'&&n?`<br><span class="muted small">${plural(n,'séance terminée','séances terminées')}</span>`:''}</span><span class="chev" aria-hidden="true">›</span></a>`}).join('')+`</div></div>`;

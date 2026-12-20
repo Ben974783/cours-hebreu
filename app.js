@@ -19,7 +19,7 @@ const plural=(n,a,b)=>n+' '+(n>1?b:a);
  resume : séance de quiz en cours (ajouté : reprise de l'exercice)
  hist   : 40 dernières séances terminées (ajouté : bilan du jour)                            */
 const KEY='hebreu-quotidien-v1';
-const DEFAULT_SET={nik:true,tr:true,rate:0.8,size:'m',theme:'auto',autoq:false,saym:'nik',saymV:2};
+const DEFAULT_SET={nik:true,tr:true,rate:0.8,size:'m',hefont:'sans',theme:'auto',autoq:false,saym:'nik',saymV:2};
 const fresh=()=>({items:{},done:{},streak:0,last:'',days:{},set:Object.assign({},DEFAULT_SET),prog:{},resume:null,hist:[],placement:null,fav:[],ver:2});
 let S=fresh(),storageOK=true,storageCorrupt=false;
 function normalise(p){
@@ -308,7 +308,7 @@ function renderQ(){
 `}
   if(q.t==='match'){
     h+=`<div class="q-card"><div class="q-label">Associe chaque mot hébreu à sa traduction</div><p class="muted small">Touche un mot, puis sa traduction.</p></div><div class="match"><div class="col">${q.hes.map(x=>`<button class="opt he" data-m="he" data-id="${x.id}" lang="he" dir="rtl">${esc(H(x.he))}</button>`).join('')}</div><div class="col">${q.frs.map(x=>`<button class="opt" data-m="fr" data-id="${x.id}">${esc(x.fr)}</button>`).join('')}</div></div>`;Q.pairs=0;Q.err=0}
-  const bar=q.t==='order'?`<div class="stick"><button class="btn" id="check" data-act="check" disabled>Vérifier</button></div>`:q.t==='type'?`<div class="stick"><button class="btn" id="check" data-act="tcheck" disabled>Vérifier</button></div>`:q.opts?`<div class="stick"><button class="btn" id="nextbtn" disabled aria-disabled="true">Question suivante</button></div>`:'';
+  const bar=q.t==='order'?`<div class="stick"><button class="btn" id="check" data-act="check" disabled>Vérifier</button></div>`:q.t==='type'?`<div class="stick"><button class="btn" id="check" data-act="tcheck" disabled>Vérifier</button></div>`:q.opts?`<div class="stick"><button class="btn" id="nextbtn" disabled aria-disabled="true">Continuer</button></div>`:'';
   h+=`<div id="fb"></div></div><div id="nx">${bar}</div>`;$('#app').innerHTML=h;window.scrollTo(0,0);
   if(Q.fb&&Q.fb.i===Q.i)applyFb(q,false);
   else{persist();
@@ -378,7 +378,7 @@ function applyFb(q,live){
     ['#bank','#ans','#tin','#kb'].forEach(x=>{const e=$(x);if(e)e.hidden=true});document.querySelectorAll('.kbt').forEach(e=>{const r=e.closest('.row');if(r)r.hidden=true});const cr=ck&&ck.closest('.row');if(cr)cr.hidden=true}
   const it=q.item;const he=q.f?q.f.s.replace('___',q.f.a):(q.t==='order'||q.t==='type')&&q.target?q.target:(it?it.he:'');
   const fr=q.f?q.f.fr:(it?it.fr:'');const tr=it?it.tr:'';
-  const ex=expl(it);const nextLbl=(Q.i+1>=Q.qs.length&&!(Q.i+1===Q.mainN&&Q.redo.length))?'Voir le bilan':'Question suivante';
+  const ex=expl(it);const nextLbl=(Q.i+1>=Q.qs.length&&!(Q.i+1===Q.mainN&&Q.redo.length))?'Voir le bilan':'Continuer';
   const written=!ok&&fb.you&&(q.t==='order'||q.t==='type');
   const nTok=x=>normT(x).split(' ').filter(Boolean).length;
   const wordMode=!!q.f&&q.t==='type'&&written&&nTok(fb.you)<=nTok(q.f.a);
@@ -492,9 +492,10 @@ const STATUS_LBL={done:'Terminée',doing:'En cours',todo:'À faire',skip:'Passé
 const lessonInProgress=()=>LESSONS.find(l=>lessonStatus(l.id)==='doing');
 const modOf=lid=>MODULES.find(m=>m.lessons&&m.lessons.includes(lid));
 const modDone=m=>m.lessons.every(l=>S.done[l]);
-const ICON={today:'<path d="M3 12 12 4l9 8"/><path d="M5 10v10h14V10"/>',course:'<path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M4 21V5"/>',vocab:'<path d="M4 6h16M4 12h16M4 18h10"/>',dico:'<circle cx="11" cy="11" r="6"/><path d="m20 20-4.2-4.2"/>',set:'<circle cx="12" cy="12" r="3"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M5.6 18.4l2.1-2.1M16.3 7.7l2.1-2.1"/>'};
-function renderNav(){const t=[['today','#/','Aujourd’hui'],['course','#/cours','Cours'],['vocab','#/vocab','Vocabulaire'],['set','#/reglages','Réglages']];
-  $('#nav').innerHTML='<span class="brand" aria-hidden="true"><span class="he" lang="he">א</span>Hébreu au quotidien</span>'+t.map(x=>`<a href="${x[1]}" ${view&&view.tab===x[0]?'aria-current="page"':''}><svg viewBox="0 0 24 24" aria-hidden="true">${ICON[x[0]]}</svg><span>${x[2]}</span></a>`).join('');
+const ICON={today:'<path d="M3.5 11.2 12 4l8.5 7.2"/><path d="M5.5 9.8V20h4.5v-5.5h4V20h4.5V9.8"/>',course:'<path d="M12 6.5C10.3 5.2 7.9 4.6 4 4.8v13.4c3.9-.2 6.3.4 8 1.7 1.7-1.3 4.1-1.9 8-1.7V4.8c-3.9-.2-6.3.4-8 1.7z"/><path d="M12 6.5v13.4"/>',rev:'<path d="M20 11a8 8 0 0 0-14.3-4.9L4 8"/><path d="M4 3.5V8h4.5"/><path d="M4 13a8 8 0 0 0 14.3 4.9L20 16"/><path d="M20 20.5V16h-4.5"/>',vocab:'<path d="M5 4.5h11a3 3 0 0 1 3 3v12H8a3 3 0 0 1-3-3z"/><path d="M5 16.5a3 3 0 0 1 3-3h11"/><path d="M9 8.5h6"/>',dico:'<circle cx="11" cy="11" r="6"/><path d="m20 20-4.2-4.2"/>',set:'<circle cx="12" cy="12" r="3"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M5.6 18.4l2.1-2.1M16.3 7.7l2.1-2.1"/>',book:'<path d="M12 6.5C10.3 5.2 7.9 4.6 4 4.8v13.4c3.9-.2 6.3.4 8 1.7 1.7-1.3 4.1-1.9 8-1.7V4.8c-3.9-.2-6.3.4-8 1.7z"/><path d="M12 6.5v13.4"/>',target:'<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="4"/><circle cx="12" cy="12" r=".8"/>',check:'<circle cx="12" cy="12" r="8.5"/><path d="m8.3 12.2 2.5 2.5 4.9-5"/>',chart:'<path d="M5 19V11M10 19V6M15 19v-9M20 19V4"/>',cards:'<rect x="6" y="4" width="13" height="16" rx="2"/><path d="M3.5 7.5v11a2 2 0 0 0 2 2h9"/>'};
+const svgI=(k,c)=>`<svg class="ic ${c||''}" viewBox="0 0 24 24" aria-hidden="true">${ICON[k]}</svg>`;
+function renderNav(){const t=[['today','#/','Accueil'],['course','#/cours','Apprendre'],['rev','#/reviser','Réviser'],['vocab','#/vocab','Mots'],['set','#/reglages','Réglages']];
+  $('#nav').innerHTML='<span class="brand" aria-hidden="true"><span class="he" lang="he">א</span>Hébreu au quotidien</span>'+t.map(x=>`<a href="${x[1]}" class="nv-${x[0]}" ${view&&view.tab===x[0]?'aria-current="page"':''}><svg viewBox="0 0 24 24" aria-hidden="true">${ICON[x[0]]}</svg><span>${x[2]}</span></a>`).join('');
   $('#nav').hidden=!!Q||!!(view&&view.pdf)}
 
 /* ========== ROUTEUR (adresses #/… compatibles GitHub Pages et rechargement direct) ==========
@@ -502,7 +503,8 @@ function renderNav(){const t=[['today','#/','Aujourd’hui'],['course','#/cours'
 let curHash=null,retId=null;
 function parse(h){const [path,qs]=h.replace(/^#\/?/,'').split('?');const p=path.split('/').filter(Boolean);return{p,q:new URLSearchParams(qs||'')}}
 function go(h){if((location.hash||'#/')===h){route();return}location.hash=h;route()}
-function route(){
+function route(){route0();try{decorate()}catch(e){}}
+function route0(){
   const h=location.hash||'#/';curHash=h;const{p,q}=parse(h);
   DEBMODE=p[0]==='debutant'||(p[0]==='quiz'&&!!(((Q||restoreResume())||{}).ctx||{}).deb)||(p[0]==='quiz'&&(((Q||restoreResume())||{}).ctx||{}).kind==='atelier');
   if(Q&&h!=='#/quiz'){pauseQuiz();toast('Exercice mis en pause : reprends-le depuis Aujourd’hui.')}
@@ -526,10 +528,12 @@ function route(){
     if(p[1]&&lessonById(p[1])){v.lesson=p[1];v.ltab=SECS.some(s=>s[0]===p[2])?p[2]:(p[2]==='chat'?null:(S.prog[p[1]]&&S.prog[p[1]].sec)||DEF_SEC);v.lexp=SECS.some(s=>s[0]===p[2]);if(p[2]==='chat'){if(C&&C.id===p[1])v.chat=p[1];else{history.replaceState(null,'','#/cours/'+p[1])}}}}
   else if(p[0]==='vocab'){v={tab:'vocab'};if(p[1]==='t'&&themeById(p[2]))v.theme=p[2];else if(p[1]==='f'&&FICHES.find(f=>f.id===p[2]))v.fiche=p[2];else if(p[1]==='pdf'){v.sub='pdf'}else if(p[1]==='mots'){v.sub='mots';if(q.get('f')){memo.filter=q.get('f');history.replaceState(null,'','#/vocab/mots')}}}
   else if(p[0]==='reglages')v={tab:'set'};
+  else if(p[0]==='reviser')v={tab:'rev'};
   view=v;renderNav();$('#app').dataset.w=v.lesson&&!v.chat?'lesson':(v.fiche||v.theme||v.chat)?'read':'wide';
   if(v.tab==='today')html=rToday();
   else if(v.tab==='course')html=v.chat?rChat():v.lesson?rLesson(v.lesson,v.ltab||DEF_SEC):v.faux?rCourse():rLevels();
   else if(v.tab==='vocab')html=v.theme?rTheme(v.theme):v.fiche?rFiche(v.fiche):rVocab(v.sub);
+  else if(v.tab==='rev')html=rReviser();
   else html=rSettings();
   $('#app').innerHTML=html;
   if(v.chat){chatDraw()}
@@ -602,37 +606,34 @@ function tCard(o){
 function rToday(){
   const kn=knownIds().length,n=sessionsToday(),d=due().length,nl=nextLesson(),ri=resumeInfo(),lp=lessonInProgress();
   const fresh0=!kn&&!Object.keys(S.done).length&&!S.resume&&!Object.keys(S.prog).length;
-  let main='',sec='';
-  if(!storageOK)main+=`<div class="card2 warn-box" role="alert"><b>Sauvegarde impossible.</b> Ce navigateur refuse d’enregistrer ta progression (navigation privée ?). Elle sera perdue à la fermeture.</div>`;
-  if(storageCorrupt)main+=`<div class="card2 warn-box" role="alert"><b>Données illisibles.</b> Ta sauvegarde précédente était corrompue ; elle a été mise de côté et l’application repart de zéro.</div>`;
-  const nd=nextDue();
-  const revLine=()=>!kn?'':d?`<button type="button" class="sline" data-act="review"><span>Réviser mes mots</span><b>${plural(d,'mot','mots')}${d>15?' · 15 max par séance':''}</b><span class="chev" aria-hidden="true">›</span></button>`
-    :`<p class="sline calm"><span>✓ Rien à réviser.</span>${nd?`<span class="muted"> Prochaine révision ${dayLabel(nd.day)} (${plural(nd.n,'mot','mots')}).</span>`:''}</p>`;
-  const lessonLine=l=>l?`<a class="sline" href="#/cours/${l.id}"><span>Prochaine leçon</span><b>${l.n} · ${esc(l.title)}</b><span class="chev" aria-hidden="true">›</span></a>`:'';
-  const hn=hardIds().length;const freeLine=kn?`<button class="linkbtn" data-act="free">Entraînement libre</button>${hn>=3?` · <button class="linkbtn" data-act="hard">Mes mots difficiles (${hn})</button>`:''}`:'';
+  const nd=nextDue(),hn=hardIds().length;
+  let warn='',hero='',sec='';
+  if(!storageOK)warn+=`<div class="card2 warn-box" role="alert"><b>Sauvegarde impossible.</b> Ce navigateur refuse d’enregistrer ta progression (navigation privée ?). Elle sera perdue à la fermeture.</div>`;
+  if(storageCorrupt)warn+=`<div class="card2 warn-box" role="alert"><b>Données illisibles.</b> Ta sauvegarde précédente était corrompue ; elle a été mise de côté et l’application repart de zéro.</div>`;
+  const heroCard=(t,sub,btn,he,extra)=>`<section class="hero-blue" aria-labelledby="hb-t"><div class="hb-row"><span class="hb-ic">${svgI('book')}</span><div class="grow"><h2 id="hb-t">${esc(t)}</h2><p class="hb-sub">${esc(sub)}</p></div>${he?`<span class="hb-he he" lang="he" dir="rtl" aria-hidden="true">${esc(H(he))}</span>`:''}</div>${btn}${extra||''}</section>`;
+  const lvNow=levelNow(),rs=lvNow&&lvNow!=='faux'?levelResume(lvNow):null;
   if(ri){const c=ri.ctx;const r=S.resume;const wd=r&&r.qs&&r.qs.map(q=>typeof q.item==='string'?q.item:null).find(Boolean);
-    main+=tCard({eyebrow:'Séance en pause',title:c.label,he:sigWord(wd)||'',text:ri.text+(c.words?' · '+plural(c.words,'mot','mots'):'')+'.',btn:`<button class="btn" data-act="resumeq">Reprendre l’exercice</button>`});
-    sec+=revLine()+`<button class="linkbtn" data-act="drop">Abandonner cette séance</button>`}
+    hero=heroCard('Reprendre l’exercice',c.label+' · '+ri.text,`<button class="btn hb-btn" data-act="resumeq">Continuer</button>`,sigWord(wd)||'',`<button class="linkbtn hb-link" data-act="drop">Abandonner cette séance</button>`)}
   else if(fresh0&&nl){const obj=OBJ[nl.id]?'Tu apprends à '+OBJ[nl.id]+'.':nl.sub;
-    main+=tCard({eyebrow:'Pour commencer',title:'Leçon '+nl.n+' · '+nl.title,he:nl.words[0]?nl.words[0][0]:'',text:obj,btn:`<a class="btn" href="#/cours/${nl.id}">Commencer</a>`});
-    sec+=`<p class="muted small">Les mots de cette leçon reviendront ici pour être révisés.</p>`}
+    hero=heroCard('Commencer ma première leçon','Leçon '+nl.n+' · '+nl.title,`<a class="btn hb-btn" href="#/cours/${nl.id}">Commencer</a>`,nl.words[0]?nl.words[0][0]:'',`<p class="hb-note">${esc(obj)}</p>`)}
+  else if(rs){hero=heroCard(rs.lbl==='Reprendre'?'Reprendre ma leçon':'Continuer mon parcours',levelById(lvNow).name+' · '+rs.line,`<a class="btn hb-btn" href="${rs.href}">Continuer</a>`,'')}
   else if(lp){const s0=(S.prog[lp.id]&&S.prog[lp.id].sec)||DEF_SEC;const sl=SECS.find(s=>s[0]===s0);
-    main+=tCard({eyebrow:'Leçon en cours',title:'Leçon '+lp.n+' · '+lp.title,he:lp.words[0]?lp.words[0][0]:'',text:sl&&s0!==DEF_SEC?'Reprise : '+sl[1]+'.':'',btn:`<a class="btn" href="#/cours/${lp.id}/${s0}">Reprendre la leçon</a>`});
-    sec+=revLine()}
-  else if(d&&!n){const first=due().sort((a,b)=>S.items[a].d-S.items[b].d)[0];
-    main+=tCard({eyebrow:'Révision du jour',title:'Réviser mes mots',he:sigWord(first),text:plural(d,'mot','mots')+' à revoir'+(d>15?' · séance de 15 mots maximum':'')+'.',btn:`<button class="btn" data-act="review">Réviser mes mots</button>`});
-    sec+=lessonLine(nl)}
-  else if(n){main+=`<section class="tcard done" aria-labelledby="tc-t"><h2 id="tc-t">✓ Objectif du jour atteint</h2><p class="tc-text">Tu peux t’arrêter là. La suite est facultative.</p></section>`;
-    sec+=revLine()+lessonLine(nl)+freeLine}
-  else{
-    if(nl){const obj=OBJ[nl.id]?'Tu apprends à '+OBJ[nl.id]+'.':nl.sub;main+=tCard({eyebrow:'Leçon suivante',title:'Leçon '+nl.n+' · '+nl.title,he:nl.words[0]?nl.words[0][0]:'',text:obj,btn:`<a class="btn" href="#/cours/${nl.id}">Commencer la leçon ${nl.n}</a>`})}
-    else main+=`<section class="tcard"><h2>Toutes les leçons disponibles sont faites</h2><p class="tc-text">Les modules suivants arrivent.</p></section>`;
-    sec+=revLine()+freeLine}
-  if(fresh0)sec+=`<label class="linkbtn filebtn">Déjà une sauvegarde ? Restaurer<input type="file" id="imp" accept="application/json,.json" hidden></label>`;
+    hero=heroCard('Reprendre ma leçon','Leçon '+lp.n+' · '+lp.title+(sl&&s0!==DEF_SEC?' · '+sl[1]:''),`<a class="btn hb-btn" href="#/cours/${lp.id}/${s0}">Continuer</a>`,lp.words[0]?lp.words[0][0]:'')}
+  else if(nl){const obj=OBJ[nl.id]?'Tu apprends à '+OBJ[nl.id]+'.':nl.sub;
+    hero=heroCard('Leçon suivante','Leçon '+nl.n+' · '+nl.title,`<a class="btn hb-btn" href="#/cours/${nl.id}">Commencer la leçon ${nl.n}</a>`,nl.words[0]?nl.words[0][0]:'',`<p class="hb-note">${esc(obj)}</p>`)}
+  else hero=heroCard('Toutes les leçons disponibles sont faites','Les modules suivants arrivent.',`<a class="btn hb-btn" href="#/cours">Voir les niveaux</a>`,'');
+  const rev=!kn?'':d?`<section class="rev-card" aria-labelledby="rc-t"><span class="rc-ic">${svgI('rev')}</span><div class="grow"><h2 id="rc-t">Révision du jour</h2><p>${plural(d,'mot','mots')} à revoir${d>15?' · 15 par séance':''}</p></div><button class="btn small pill-btn" data-act="review">Commencer</button></section>`
+    :`<section class="rev-card calm" aria-labelledby="rc-t"><span class="rc-ic">${svgI('check')}</span><div class="grow"><h2 id="rc-t">Révision du jour</h2><p>Rien à réviser${nd?` · prochaine ${dayLabel(nd.day)} (${plural(nd.n,'mot','mots')})`:''}</p></div></section>`;
+  const lv=lvNow||'faux',L=levelById(lv),st=lvStats(L),pct=st.total?Math.round(100*st.done/st.total):0;
+  const progCard=fresh0?'':`<a class="prog-card" href="#/reviser" aria-label="Voir ma progression : ${esc(L.name)}, ${pct} %"><div class="pc-h"><h2>Votre progression</h2><b class="pc-pct">${pct} %</b></div>
+    <div class="bar good" role="img" aria-label="${st.done} leçons terminées sur ${st.total}"><i style="width:${pct}%"></i></div>
+    <dl class="pc-stats"><div><dt>leçons terminées</dt><dd>${st.done}</dd></div><div><dt>mots vus</dt><dd>${kn}</dd></div><div><dt>votre niveau</dt><dd class="pc-lv">${esc(L.name)}</dd></div></dl></a>`;
+  if(kn)sec+=`<button class="linkbtn" data-act="free">Entraînement libre</button>${hn>=3?` · <button class="linkbtn" data-act="hard">Mes mots difficiles (${hn})</button>`:''}`;
+  if(fresh0)sec+=`<a class="linkbtn" href="#/niveaux/test">Trouver mon niveau</a> · <label class="linkbtn filebtn">Déjà une sauvegarde ? Restaurer<input type="file" id="imp" accept="application/json,.json" hidden></label>`;
   else if(bkDue())sec+=`<a class="sline" href="#/reglages"><span>Sauvegarder ma progression</span><b>${bkGet()?'Dernière il y a plus de 2 semaines':'Jamais sauvegardée'}</b><span class="chev" aria-hidden="true">›</span></a>`;
-  const prog=fresh0?'':`<details class="prog-d" id="progd"><summary>Voir ma progression</summary>${progressBlock(kn)}</details>`;
-  return`<div class="page-top solo"><h1>Aujourd’hui</h1>${n?`<span class="pill good">✓ Objectif atteint</span>`:''}</div>
-  <div class="today-grid solo"><div class="today-main stack tstack">${main}<div class="tsec">${sec}</div>${prog}</div></div>`}
+  return`<header class="appbar home"><div class="ab-row"><p class="ab-brand">Hébreu au quotidien</p><a class="ab-set" href="#/reglages" aria-label="Réglages">${svgI('set')}</a></div></header>
+  <div class="home stack">${warn}<div class="greet"><h1>Bonjour</h1><p class="muted">${n?'<span class="pill good">✓ Objectif du jour atteint</span> Tu peux t’arrêter là, la suite est facultative.':'Continue ton apprentissage de l’hébreu à ton rythme.'}</p></div>
+  ${hero}${rev}${progCard}${sec?`<div class="tsec">${sec}</div>`:''}</div>`}
 
 /* ========== COURS ========== */
 const openMods=new Set();
@@ -710,7 +711,7 @@ function itemRow(id){const it=ITEMS[id];const st=itemState(id);
 function vocabTabs(sub){return`<div class="tabs seg4" role="tablist" aria-label="Vocabulaire"><a class="tab" role="tab" href="#/vocab" aria-selected="${!sub}">Vie quotidienne</a><a class="tab" role="tab" href="#/vocab/mots" aria-selected="${sub==='mots'}">Mes mots</a><a class="tab" role="tab" href="#/dico" aria-selected="${sub==='dico'}">Dictionnaire</a><a class="tab" role="tab" href="#/vocab/pdf" aria-selected="${sub==='pdf'}">PDF</a></div>`}
 const searchBox=(ph,scope)=>`<div class="search"><label class="sr-only" for="q">Rechercher</label><input id="q" type="search" inputmode="search" autocomplete="off" placeholder="${ph}" aria-describedby="qscope" value="${esc(memo.q)}"></div><p class="qscope muted small" id="qscope">${scope}</p>`;
 function rVocab(sub){
-  let h=`<div class="top"><h1>Vocabulaire</h1></div>${vocabTabs(sub)}`;
+  let h=`<div class="top"><h1>Mots</h1></div>${vocabTabs(sub)}`;
   if(sub==='mots'){
     const ids=knownIds();const c={due:ids.filter(isDueItem).length,learning:ids.filter(i=>palier(i)==='learning').length,acquired:ids.filter(i=>palier(i)==='acquired').length};
     h+=`<div class="stack">${c.due?`<section class="due-ban" aria-label="À revoir"><div class="grow"><b>${plural(c.due,'mot','mots')} à revoir aujourd’hui</b><br><span class="muted small">${ids.length} mots vus · ${c.learning} en cours · ${c.acquired} consolidés</span></div><button class="btn" data-act="review">Réviser</button></section>`
@@ -785,6 +786,7 @@ function rSettings(){
   <label class="switch"><span>Voyelles (nikoud)<br><span class="muted small">Les points sous les lettres</span></span><input type="checkbox" id="s-nik" ${S.set.nik?'checked':''}></label>
   <label class="switch"><span>Phonétique<br><span class="muted small">Prononciation en lettres latines</span></span><input type="checkbox" id="s-tr" ${S.set.tr?'checked':''}></label>
   <label class="switch"><span>Taille de l’hébreu<br><span class="muted small">Plus grand = voyelles plus lisibles</span></span><select id="s-size"><option value="s" ${S.set.size==='s'?'selected':''}>Petite</option><option value="m" ${S.set.size==='m'?'selected':''}>Normale</option><option value="l" ${S.set.size==='l'?'selected':''}>Grande</option><option value="xl" ${S.set.size==='xl'?'selected':''}>Très grande</option></select></label>
+  <label class="switch"><span>Police de l’hébreu<br><span class="muted small">Moderne (sans empattement) ou classique (Frank Ruhl)</span></span><select id="s-hefont"><option value="sans" ${S.set.hefont!=='serif'?'selected':''}>Moderne</option><option value="serif" ${S.set.hefont==='serif'?'selected':''}>Classique</option></select></label>
   <div class="switch"><span>Aperçu</span><span>${heHtml('שָׁלוֹם, מָה שְׁלוֹמְךָ?')}</span></div></section>
   <section class="card" aria-labelledby="g2"><h2 id="g2">Audio</h2>
   <p class="small voice-st" id="voice-status" role="status">${esc(voiceStatusText())}</p>
@@ -857,7 +859,7 @@ async function doReset(){
   const r=await ask({title:'Effacer ta progression ?',body:`<p>Seront supprimés, définitivement :</p><ul><li>${plural(c.mots,'mot vu','mots vus')} et leurs dates de révision</li><li>${plural(c.lecons,'leçon terminée','leçons terminées')} et ${plural(c.tests,'test réussi','tests réussis')}</li><li>ta série de ${plural(S.streak,'jour','jours')} et ton historique</li>${S.resume?'<li>la séance en pause</li>':''}</ul><p>Tes réglages d’affichage et d’audio sont conservés. <b>Pense à exporter une sauvegarde avant.</b></p>`,
     actions:[{v:'ok',l:'Effacer ma progression',danger:1,primary:1},{v:'no',l:'Annuler'}]});
   if(r!=='ok')return;const set=S.set;S=fresh();S.set=set;save();toast('Progression effacée.');go('#/')}
-const applySettings=()=>{const r=document.documentElement;r.dataset.size=S.set.size||'m';const t=S.set.theme;if(t==='light'||t==='dark')r.dataset.theme=t;else r.removeAttribute('data-theme')};
+const applySettings=()=>{const r=document.documentElement;r.dataset.size=S.set.size||'m';r.dataset.hefont=S.set.hefont==='serif'?'serif':'sans';const t=S.set.theme;if(t==='light'||t==='dark')r.dataset.theme=t;else r.removeAttribute('data-theme')};
 /* ========== CONVERSATION AVEC CLAUDE ========== */
 function lessonBrief(L){
   const plain=L.rule.replace(/<[^>]+>/g,' ').replace(/\s+/g,' ').trim();
@@ -939,7 +941,7 @@ function cards(list,i,ok,F){
     recordSession({sid:'c'+Date.now(),kind:F.back?'theme':'fiche',ref:F.id,label:(F.back?'':'Fiche « ')+F.title+(F.back?'':' »')+' · Cartes',pct:Math.round(100*ok/list.length)});save();
     $('#app').innerHTML=`<div class="res"><div class="q-label">Cartes terminées</div><h1 class="big" tabindex="-1" id="bilan-h">${ok}/${list.length}</h1><p>mots sus du premier coup</p><a class="btn" href="${F.back||'#/vocab/f/'+F.id}">Retour</a></div>`;$('#bilan-h').focus({preventScroll:true});return}
   const it=ITEMS[list[i]];let side=0;
-  const draw=()=>{$('#app').innerHTML=`<div class="top">${back}<div class="grow"><div class="q-ctx">Fiche « ${esc(F.title)} » · Cartes</div><div class="q-count" id="qcount" tabindex="-1">Carte ${i+1} sur ${list.length}</div></div></div><div class="bar"><i style="width:${Math.round(100*i/list.length)}%"></i></div><div class="q-wrap"><button class="q-card flip" id="flip" style="width:100%;color:inherit">${side?`<h2>${esc(it.fr)}</h2>${heHtml(it.he)}${trHtml(it.tr)}`:`${heHtml(it.he)}${trHtml(it.tr)}<span class="muted small">Touche pour voir la traduction</span>`}</button>${side?`<div class="row"><button class="btn ghost" id="no">À revoir</button><button class="btn" id="yes">Je savais</button></div>`:`<div>${spk(it.he)}</div>`}</div>`;
+  const draw=()=>{$('#app').innerHTML=`<div class="top">${back}<div class="grow"><div class="q-ctx">${F.back?esc(F.title):'Fiche « '+esc(F.title)+' »'} · Cartes</div><div class="q-count" id="qcount" tabindex="-1">Carte ${i+1} sur ${list.length}</div></div></div><div class="bar"><i style="width:${Math.round(100*i/list.length)}%"></i></div><div class="q-wrap"><button class="q-card flip" id="flip" style="width:100%;color:inherit">${side?`<h2>${esc(it.fr)}</h2>${heHtml(it.he)}${trHtml(it.tr)}`:`${heHtml(it.he)}${trHtml(it.tr)}<span class="muted small">Touche pour voir la traduction</span>`}</button>${side?`<div class="row"><button class="btn ghost" id="no">À revoir</button><button class="btn" id="yes">Je connais</button></div>`:`<div>${spk(it.he)}</div>`}</div>`;
     $('#flip').onclick=()=>{side=1;draw();$(side?'#yes':'#flip').focus({preventScroll:true})};if(side){$('#yes').onclick=()=>{touch(it.id,true);cards(list,i+1,ok+1,F)};$('#no').onclick=()=>{touch(it.id,false);cards(list,i+1,ok,F)}}};
   draw();$('#qcount').focus({preventScroll:true})}
 function mClick(b){
@@ -998,6 +1000,9 @@ document.addEventListener('click',async e=>{
     case'test':{const n=+b.dataset.n;startQuiz(mkTest(shuffle(TESTS[n]).slice(0,8)),{kind:'test',ref:n,label:'Test du module '+n});break}
     case'review':startReview(false);break;
     case'hard':startHard();break;
+    case'revverbs':startRevKind('verb');break;
+    case'revphr':startRevKind('phrase');break;
+    case'revcards':startRevCards();break;
     case'undoimp':undoImport();break;
     case'redoerrs':startRedoErrs();break;
     case'free':startReview(true);break;
@@ -1018,6 +1023,7 @@ document.addEventListener('change',e=>{const t=e.target;
   if(t.id==='s-autoq'){S.set.autoq=t.checked;save()}
   if(t.name==='s-theme'){S.set.theme=t.value;save();applySettings()}
   if(t.id==='s-size'){S.set.size=t.value;save();applySettings()}
+  if(t.id==='s-hefont'){S.set.hefont=t.value;save();applySettings()}
   if(t.id==='s-rate'){S.set.rate=+t.value;save()}
   if(t.name==='at-t'){const v=[...document.querySelectorAll('input[name=at-t]:checked')].map(x=>x.value);S.set.atT=v.length?v:['pres'];if(!v.length){const f=document.querySelector('input[name=at-t][value=pres]');if(f)f.checked=true}save();return}
   if(t.name==='at-all'){S.set.atAll=t.checked;save();const y=window.scrollY;route();window.scrollTo(0,y);return}
