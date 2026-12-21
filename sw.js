@@ -1,7 +1,7 @@
 /* Hébreu au quotidien — hors-ligne complet.
    - « hebreu-vN » : l'application (pages, scripts, polices) : mise à jour d'abord via le réseau, sinon le cache.
    - « pdf-hebreu » : les PDF des leçons (téléchargés depuis Réglages > Hors-ligne, ou à la première ouverture) ; jamais effacé par une mise à jour. */
-const CACHE='hebreu-v81',PDFC='pdf-hebreu';
+const CACHE='hebreu-v82',PDFC='pdf-hebreu';
 const CORE=['./','index.html','style.css','design.css','data.js','fiches1.js','fiches2.js','fiches3.js','fiches_pro.js','themes.js','dico_conj.js','dico.js','verbes_gen.js','pdfview.js','debutant.js','inter_data.js','inter_data2.js','inter_data3.js','inter_data4.js','inter_data5.js','inter_data6.js','inter_data7.js','inter_data8.js','inter_data9.js','inter_data10.js','inter_data11.js','inter_data_end.js','plus_data.js','plus_data1.js','plus_data2.js','plus_data3.js','plus_data4.js','plus_data5.js','plus_data6.js','plus_data7.js','plus_data8.js','plus_data9.js','plus_data10.js','plus_data_end.js','avance_data.js','avance_data1.js','avance_data2.js','avance_data3.js','avance_data4.js','avance_data_end.js','inter.js','offline.js','niveaux.js','videos.js','ateliers_data1.js','ateliers_data2.js','ateliers_data3.js','ateliers.js','ui.js','parler.js','app.js','manifest.webmanifest','icon.png','icon-192.png','icon-512.png','icon-maskable-512.png','lib/pdf.min.js','lib/pdf.worker.min.js',
  'fonts/inter-latin-400-normal.woff2','fonts/inter-latin-500-normal.woff2','fonts/inter-latin-600-normal.woff2','fonts/inter-latin-700-normal.woff2',
  'fonts/frank-ruhl-libre-hebrew-400-normal.woff2','fonts/frank-ruhl-libre-hebrew-500-normal.woff2','fonts/frank-ruhl-libre-hebrew-700-normal.woff2',
