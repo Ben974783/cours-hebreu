@@ -33,10 +33,11 @@ function rReviser(){
   const dv=d.filter(id=>ITEMS[id]&&ITEMS[id].kind==='verb'),dp=d.filter(id=>ITEMS[id]&&ITEMS[id].kind==='phrase');
   const wk=weekActivity(),mx=Math.max(3,...wk.map(x=>x.n)),tot=wk.reduce((s,x)=>s+x.n,0);
   let h=`<div class="top"><h1>Réviser</h1></div><div class="stack rev-page">`;
-  if(!kn)return h+`<section class="card stack"><h2>Rien à réviser pour l’instant</h2><p class="muted">Les mots arrivent ici dès ta première leçon ou ton premier exercice.</p><a class="btn" href="#/cours">Commencer une leçon</a></section></div>`;
+  if(!kn)return h+`<section class="card stack"><h2>Rien à réviser pour l’instant</h2><p class="muted">Les mots arrivent ici dès ta première leçon ou ton premier exercice.</p><a class="btn" href="#/cours">Commencer une leçon</a></section>${parCard()}</div>`;
   h+=d.length?`<section class="hero-blue" aria-labelledby="rv-t"><div class="hb-row"><span class="hb-ic">${svgI('rev')}</span><div class="grow"><h2 id="rv-t">Révision du jour</h2><p class="hb-sub">${plural(d.length,'mot','mots')} à revoir${d.length>15?' · 15 par séance':''}</p></div></div>
     <button class="btn hb-btn" data-act="review">Commencer</button><button class="linkbtn hb-link" data-act="revcards">Réviser en cartes (« À revoir » / « Je connais »)</button></section>`
     :`<section class="rev-card calm" aria-labelledby="rv-t"><span class="rc-ic">${svgI('check')}</span><div class="grow"><h2 id="rv-t">Révision du jour</h2><p>Rien à réviser${nd?` · prochaine ${dayLabel(nd.day)} (${plural(nd.n,'mot','mots')})`:''}</p></div></section>`;
+  h+=parCard();
   h+=`<dl class="tiles"><div class="tile good"><span class="t-ic">${svgI('book')}</span><dt>Mots consolidés</dt><dd>${m}</dd></div><div class="tile"><span class="t-ic">${svgI('rev')}</span><dt>À revoir</dt><dd>${d.length}</dd></div><div class="tile"><span class="t-ic">${svgI('check')}</span><dt>Leçons terminées</dt><dd>${lessonsDoneAll()}</dd></div></dl>`;
   h+=`<section class="card week" aria-labelledby="wk-t"><h2 id="wk-t">Activité de la semaine</h2><p class="muted small">${plural(tot,'séance terminée','séances terminées')} sur 7 jours · série de ${plural(S.streak||0,'jour','jours')}</p>
     <div class="wk-chart" role="img" aria-label="${wk.map(x=>x.l+' : '+x.n).join(', ')}">${wk.map(x=>`<div class="wk-col${x.today?' today':''}"><span class="wk-n">${x.n||''}</span><i style="height:${Math.round(100*x.n/mx)}%"></i><span class="wk-l">${x.l}</span></div>`).join('')}</div></section>`;

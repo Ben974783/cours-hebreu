@@ -236,3 +236,11 @@ input[type="search"]:focus,#q:focus{border-color:var(--accent);outline:3px solid
 .dlg .d-line .he{display:block;text-align:right;line-height:1.75}
 .dlg .d-line>.sp{flex:0 0 100%;max-width:none;background:none;color:var(--accent);text-align:right;padding:0;font-weight:750;font-size:.9rem;border-radius:0}
 .card.read.dlg{padding:6px 14px}
+/* Parler avec Claude */
+.par-card{color:var(--fg);text-decoration:none}.par-card .chev{color:var(--muted);font-size:1.4rem}
+.par-f{display:flex;flex-direction:column;gap:6px;font-weight:650}
+.par-f select{width:100%;min-width:0;max-width:100%;min-height:48px;font-size:1rem}
+.par-steps{margin:0;padding-inline-start:22px;display:flex;flex-direction:column;gap:8px}
+#par-msg{width:100%;box-sizing:border-box;margin-top:12px;padding:12px;font:inherit;font-size:1rem;line-height:1.5;color:var(--fg);background:var(--bg);border:1.5px solid var(--line);border-radius:var(--r-ctl);unicode-bidi:plaintext}
+.parler{max-width:640px}
+.par-f select{appearance:none;-webkit-appearance:none;color:var(--fg);border:1.5px solid var(--line);border-radius:var(--r-ctl);padding:10px 38px 10px 14px;font-family:inherit;text-overflow:ellipsis;background:var(--bg) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%237C8DA5' stroke-width='2.5' stroke-linecap='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") right 12px center/18px no-repeat}
