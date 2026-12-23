@@ -11,7 +11,7 @@ const PR_PRES2=[['אֲנִי · אַתָּה · הוּא','ani · ata · hou','j
 const sp=s=>{const i=s.indexOf('|');return[s.slice(0,i),s.slice(i+1)]};
 let _CJ=null;const CJ=()=>_CJ||(_CJ=(()=>{const m={};const put=r=>{m[dkey(r[0])]={p3:sp(r[1]),p3f:sp(r[2]),s1:sp(r[3]),p3p:sp(r[4]),f1:sp(r[5]),f3:sp(r[6]),f3p:sp(r[7]),red:!!r[8],s2:r[9]?sp(r[9]):null}};CONJ_RAW.forEach(put);(typeof vxAll==='function'?vxAll():[]).forEach(x=>put(x.raw));return m})());
 function conjPast(c){
-  const [s,st]=c.s1,sh='ְ';const dag=s.endsWith(sh)||/\u05B7$/.test(s);
+  const [s,st]=c.s1,sh='ְ';const dag=/\u05B0[\u05C1\u05C2]?$/.test(s)||/\u05B7$/.test(s);
   let s2=s;if(c.red){const g=/^[אהחע]/.test(s);s2=s.replace('ָ',g?'ֲ':sh)}
   const st2=c.s2?c.s2[1]:st;if(c.s2)s2=c.s2[0];
   const T=(a,b)=>s+(dag?a:a.replace('ּ',''));

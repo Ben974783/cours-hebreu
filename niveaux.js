@@ -106,6 +106,7 @@ function rLevels(){
     h+=`<details class="card lv-others"><summary><b>Autres niveaux</b><span class="muted small"> · ${LEVELS.length-1}</span></summary><div class="list">${LEVELS.filter(l=>l.id!==now).map(row).join('')}</div></details>`;
     h+=`<a class="item lvrow" href="#/niveaux/test"><span class="grow"><b>Trouver mon niveau</b><br><span class="muted small">${pl?'Point de départ : module '+pl.mod+' · refaire le test':'Test facultatif de quelques minutes'}</span></span><span class="chev" aria-hidden="true">›</span></a>`}
   else{h+=findCard+`<div class="levels">`+LEVELS.map(full).join('')+`</div>`}
+  h+=`<a class="item lvrow" href="#/pro"><span class="grow"><b>Hébreu professionnel</b><br><span class="muted small">12 situations de travail, à tout niveau</span></span><span class="chev" aria-hidden="true">›</span></a>`;
   return h+`</div>`}
 function rAteliers(){
   let h=`<div class="top"><h1>Apprendre</h1></div>${crsTabs('a')}<div class="stack"><p class="muted small">Des séances à thème, à côté des parcours.</p><div class="list ateliers">`;
@@ -314,7 +315,8 @@ function verbQs(){
   const U=atAvail(),ts=atSel(U),vk=atVk(U),list=vk==='all'?U.verbs:U.verbs.filter(e=>e.k===vk),pool=[];
   list.forEach(e=>{const name=e.fr.split(',')[0],base=[];
     const add=(tense,forms,pr,lab)=>{const uniq=[];const seen=new Set();forms.forEach((x,j)=>{if(!seen.has(x)){seen.add(x);uniq.push(j)}});
-      forms.forEach((a,i)=>{const oth=uniq.filter(j=>forms[j]!==a);if(oth.length<3)return;
+      const pf={'présent':'p','passé':'a','futur':'f'}[tense];
+      forms.forEach((a,i)=>{if(cjNv(e.k,pf+i))return;const oth=uniq.filter(j=>forms[j]!==a);if(oth.length<3)return;
         const grid=tense==='présent'&&forms.length===4,ch=(grid?[0,1,2,3]:[...shuffle(oth).slice(0,3),i]).sort((x,y)=>x-y);
         base.push({t:'fill',f:{s:pr[i]+' ___',a,o:ch.filter(j=>j!==i).map(j=>forms[j]),fr:name+' · '+tense+' · '+lab[i]},fix:grid?'grid':'order',opts:ch.map(j=>({txt:forms[j],ok:j===i}))})})};
     if(ts.includes('pres')&&e.pres&&e.pres.length===4)add('présent',e.pres.map(x=>x[0]),['הוּא','הִיא','הֵם','הֵן'],['il','elle','ils','elles']);

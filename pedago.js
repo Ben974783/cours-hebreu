@@ -1,6 +1,9 @@
-/* Pédagogie adaptative : suivi des quatre compétences, erreurs classées par type, séances de 5, 10 ou 15 minutes, aide progressive.
+/* Pédagogie adaptative : observations par compétence, erreurs classées par type, séances personnalisées, aide progressive. Déterministe et hors ligne.
    Chargé avant base.js : aucune référence aux autres fichiers au chargement, seulement à l'exécution.
-   S.ped = { sk:{mem,lec,eco:[0/1…]}, or:{n,co}, te:{type:[ratés,réussis]}, err:[{id,t,ts}], ms, ver }
+   S.ped = { sk:{mem,lec,eco:[0/1…]}, or:{n,co}, te:{type:[ratés,réussis]}, err:[{id,t,ts,n}], ms, ver,
+             ob:{compétence:[0 raté | 1 réussi sans aide | 2 réussi avec la phonétique]}, ot:{compétence:date}, vb:{verbe:[ratés,réussis,date]},
+             rec:[questions récentes], mt:{type de question:[ms,n]} }   (ob, ot, vb, rec, mt : ajoutés en V87, vides pour les anciens utilisateurs)
+   Critères et seuils : docs/V87_COMPETENCES.md. Une réponse lente n'est jamais comptée comme une erreur.
    - Une réponse n'est notée qu'une fois (appelé par answer(), verrouillé par Q.fb).
    - Les intervalles de révision (boîtes 0 à 4), les leçons et les tests ne dépendent pas de ces données. */
 const PED_SK={mem:['Mémorisation','Retrouver le mot hébreu : QCM vers l’hébreu, écriture, paires, ordre des mots'],lec:['Compréhension écrite','Lire l’hébreu et en trouver le sens'],eco:['Compréhension orale','Comprendre à l’écoute, sans voir le mot'],or:['Expression orale','Phrases dites au prof']};
@@ -13,18 +16,32 @@ const PED_TE={
  ordre:['Ordre des mots','L’adjectif suit le nom, et « ce… ci » suit aussi le nom. La négation לֹא se place juste avant le verbe, אֵין avant ce qui n’existe pas. « Être » ne se dit pas au présent.'],
  ortho:['Orthographe','Le mot est le bon, mais une ou deux lettres changent. Attention aux lettres qui se prononcent pareil : ט / ת, כ / ק, ס / שׂ, א / ע, ח / כ.'],
  ecoute:['Écoute','Le mot est connu à l’écrit, mais pas reconnu à l’oreille. Réécoute-le, puis dis-le à voix haute.'],
- sens:['Sens du mot','Ce n’est pas une règle : c’est un mot à mémoriser. Il revient dans ta révision.']};
-const PED_MAX=20;
-function pedNorm(p){p=obj(p)||{};const o={sk:{mem:[],lec:[],eco:[]},or:{n:0,co:0},te:{},err:[],ms:0,ver:1},n=x=>Number.isFinite(x)&&x>=0?Math.floor(x):0;
+ sens:['Vocabulaire','Ce n’est pas une règle : c’est un mot à mémoriser. Il revient dans ta révision.'],
+ trad:['Traduction','La phrase choisie ne dit pas la même chose. Repère d’abord le verbe, puis qui fait l’action.'],
+ compr:['Compréhension','Le sens général n’est pas le bon. Cherche d’abord le verbe et les mots que tu connais, puis relis la phrase.'],
+ vocal:['Vocalisation','Les lettres sont justes, mais les voyelles changent le mot. Le même squelette de consonnes peut donner plusieurs mots.']};
+/* étiquettes qui ne sont pas des fautes : jamais comptées ni enregistrées */
+const PED_NF={var:'Variante acceptable',trans:'Transcription incertaine',nc:'Type non déterminé'};
+/* sept compétences affichées */
+const PED_OB={voc:['Vocabulaire','Reconnaître et retrouver un mot'],lec:['Lecture','Comprendre une phrase ou un texte écrit'],eco:['Compréhension orale','Comprendre à l’écoute, sans voir le mot'],ecr:['Expression écrite','Écrire en hébreu, au clavier'],orl:['Expression orale','Phrases dites au prof'],gra:['Grammaire','Ordre des mots, accords, petits mots'],cjg:['Conjugaison','Présent, passé, futur, infinitif']};
+const PED_OK=Object.keys(PED_OB).filter(k=>k!=='orl');
+const PED_MAX=20,PED_OMAX=30;
+function pedNorm(p){p=obj(p)||{};const o={sk:{mem:[],lec:[],eco:[]},or:{n:0,co:0},te:{},err:[],ms:0,ver:2,ob:{},ot:{},vb:{},rec:[],mt:{}},n=x=>Number.isFinite(x)&&x>=0?Math.floor(x):0;
   const sk=obj(p.sk)||{};Object.keys(o.sk).forEach(k=>{if(Array.isArray(sk[k]))o.sk[k]=sk[k].map(x=>x?1:0).slice(-PED_MAX)});
   if(obj(p.or))o.or={n:n(p.or.n),co:n(p.or.co)};
   Object.keys(PED_TE).forEach(k=>{const v=obj(p.te)&&p.te[k];if(Array.isArray(v))o.te[k]=[n(v[0]),n(v[1])]});
-  if(Array.isArray(p.err))o.err=p.err.filter(e=>obj(e)&&ID_OK.test(e.id)&&PED_TE[e.t]&&Number.isFinite(e.ts)).map(e=>({id:e.id,t:e.t,ts:e.ts})).slice(-150);
+  if(Array.isArray(p.err))o.err=p.err.filter(e=>obj(e)&&ID_OK.test(e.id)&&PED_TE[e.t]&&Number.isFinite(e.ts)).map(e=>Object.assign({id:e.id,t:e.t,ts:e.ts},n(e.n)>1?{n:n(e.n)}:{})).slice(-150);
+  PED_OK.forEach(k=>{const a=obj(p.ob)&&p.ob[k];o.ob[k]=Array.isArray(a)?a.filter(x=>x===0||x===1||x===2).slice(-PED_OMAX):[];const d=obj(p.ot)&&p.ot[k];if(Number.isFinite(d))o.ot[k]=d});if(obj(p.ot)&&Number.isFinite(p.ot.orl))o.ot.orl=p.ot.orl;
+  if(obj(p.vb))Object.entries(p.vb).slice(0,250).forEach(([k,v])=>{if(/^[א-ת]{2,12}$/.test(k)&&Array.isArray(v))o.vb[k]=[n(v[0]),n(v[1]),n(v[2])]});
+  if(Array.isArray(p.rec))o.rec=p.rec.filter(x=>typeof x==='string'&&x.length<90).slice(-120);
+  if(obj(p.mt))Object.entries(p.mt).slice(0,20).forEach(([k,v])=>{if(/^[a-z0-9]{2,8}$/i.test(k)&&Array.isArray(v))o.mt[k]=[Math.min(120000,n(v[0])),Math.min(50,n(v[1]))]});
   o.ms=Math.min(120000,n(p.ms));return o}
 function pedMerge(a,b){a=pedNorm(a);b=pedNorm(b);Object.keys(a.sk).forEach(k=>{if(b.sk[k].length>a.sk[k].length)a.sk[k]=b.sk[k]});
   a.or={n:Math.max(a.or.n,b.or.n),co:Math.max(a.or.co,b.or.co)};
   Object.keys(b.te).forEach(k=>{const x=a.te[k]||[0,0],y=b.te[k];a.te[k]=[Math.max(x[0],y[0]),Math.max(x[1],y[1])]});
-  const m=new Map();a.err.concat(b.err).forEach(e=>{const k=e.id+'|'+e.t,c=m.get(k);if(!c||e.ts>c.ts)m.set(k,e)});a.err=[...m.values()].sort((x,y)=>x.ts-y.ts).slice(-150);a.ms=a.ms||b.ms;return a}
+  const m=new Map();a.err.concat(b.err).forEach(e=>{const k=e.id+'|'+e.t,c=m.get(k);if(!c||e.ts>c.ts)m.set(k,e)});a.err=[...m.values()].sort((x,y)=>x.ts-y.ts).slice(-150);a.ms=a.ms||b.ms;
+  PED_OK.forEach(k=>{if((b.ot[k]||0)>(a.ot[k]||0)||b.ob[k].length>a.ob[k].length&&!a.ot[k]){a.ob[k]=b.ob[k];if(b.ot[k])a.ot[k]=b.ot[k]}});if(b.ot.orl)a.ot.orl=Math.max(a.ot.orl||0,b.ot.orl);
+  Object.keys(b.vb).forEach(k=>{if(!a.vb[k]||b.vb[k][2]>a.vb[k][2])a.vb[k]=b.vb[k]});Object.keys(b.mt).forEach(k=>{if(!a.mt[k])a.mt[k]=b.mt[k]});return a}
 const ped=()=>S.ped||(S.ped=pedNorm(null));
 
 /* ---------- classer une erreur ---------- */
@@ -35,6 +52,8 @@ function pedPair(a,b){if(a===b)return null;const plur=x=>/(ימ|ות)$/.test(x);
 const levN=(a,b)=>{const m=[...Array(b.length+1).keys()];for(let i=1;i<=a.length;i++){let p=m[0];m[0]=i;for(let j=1;j<=b.length;j++){const t=m[j];m[j]=Math.min(m[j]+1,m[j-1]+1,p+(a[i-1]===b[j-1]?0:1));p=t}}return m[b.length]};
 function pedType(q,fb){
   const it=q.item,co=q.opts&&fb.chosen>=0?q.opts[fb.chosen]:null;
+  if(q.cj)return q.t==='type'?cjErrT(q,fb.you):cjErr(q,co?co.txt:'');
+  if(fb.vocal)return fb.vocal;
   if(q.vf||q.fix==='grid'||(it&&it.kind==='verb'))return q.t==='listen'&&!q.vf?'ecoute':'conj';
   if(q.t==='order')return'ordre';
   if(q.t==='type'){const u=normT(fb.you||'').split(' ').filter(Boolean),t=normT(q.f&&u.length<=normT(q.f.a).split(' ').length?q.f.a:q.f?q.f.s.replace('___',q.f.a):q.target).split(' ').filter(Boolean);
@@ -43,23 +62,38 @@ function pedType(q,fb){
       if(d.length&&d.every(x=>PED_PREP.test(x[1])))return'prep';
       const p=d.map(x=>pedPair(x[0],x[1])).find(Boolean);if(p)return p;
       if(d.every(x=>levN(x[0],x[1])<=(x[1].length>4?2:1)))return'ortho'}
-    return'sens'}
+    /* un autre mot connu : confusion de vocabulaire. Sinon, on ne devine pas. */
+    return u.length===1&&t.length===1&&pedMot(u[0])?'sens':'nc'}
+  if(q.t==='lire')return'compr';
   const right=q.f?q.f.a:q.t==='fr2he'&&it?it.he:null;
   if(right&&co){const a=normT(co.txt),b=normT(right);if(PED_PREP.test(b)||(/^[ובלמכה]/.test(b)&&a.slice(1)===b.slice(1)))return'prep';const p=pedPair(a,b);if(p)return p;
     if(q.f&&levN(a,b)<=2&&b.length>2)return'conj'}
   if(it&&co&&q.t!=='fr2he'&&typeof co.txt==='string'){const g=x=>(/\((masc|fém)/.exec(x)||[])[1],n=x=>(/\b(sing|plur)/.exec(x)||[])[1];
     if(glossParts(co.txt).join()===glossParts(it.fr).join()&&co.txt!==it.fr)return g(co.txt)!==g(it.fr)?'genre':n(co.txt)!==n(it.fr)?'nombre':'sens'}
-  return q.t==='listen'?'ecoute':'sens'}
+  if(q.f)return'nc';
+  return q.t==='listen'?'ecoute':it&&it.kind==='phrase'?(q.t==='fr2he'?'trad':'compr'):'sens'}
+/* mot du contenu écrit avec ces consonnes */
+let _PM=null;const pedMot=w=>{const n=Object.keys(ITEMS).length;if(!_PM||_PM.n!==n){const m=new Map();Object.values(ITEMS).forEach(x=>{if(x.kind!=='phrase'&&!x.nv){const k=normT(x.he);if(!m.has(k))m.set(k,x)}});_PM={n,m}}return _PM.m.get(w)};
+function cjErrT(q,you){const v=cjVerbs().find(x=>x.k===q.cj.k),u=normT(you||'').split(' ').pop();if(!v)return'conj';const f=v[q.cj.t]&&v[q.cj.t].find(x=>normT(x)===u);if(f)return cjErr(q,f);const k=[...v.p,...v.a,...v.f,v.he].some(x=>normT(x)===u);return k?'conj':levN(u,normT(q.f.a))<=1?'ortho':'conj'}
 const pedSkill=q=>q.t==='listen'?'eco':q.t==='fr2he'||q.t==='type'||q.t==='match'||q.t==='order'?'mem':'lec';
+/* compétence observée par une question : une seule, la plus directement testée */
+const pedOb=q=>q.t==='listen'||(q.t==='lire'&&q.say&&!q.pass&&!q.conv)?'eco':q.cj||q.vf||q.fix||(q.item&&q.item.kind==='verb')?'cjg':q.t==='lire'?'lec':q.t==='type'?(q.f?'gra':'ecr'):q.t==='order'||q.t==='fill'?'gra':q.t==='he2fr'&&q.item&&q.item.kind==='phrase'?'lec':'voc';
+/* réponse donnée avec la phonétique sous les yeux */
+const pedAidee=q=>q.t==='he2fr'&&!!S.set.tr&&!(q.aide&&q.aide.tr===false)&&!!(q.item&&q.item.tr);
+const pedSig=q=>q.cj?'c:'+q.cj.k+':'+q.cj.t+q.cj.i+(q.base?'b':''):q.f?'f:'+normT(q.f.s+' '+q.f.a).slice(0,60):q.item?(q.item.id||normT(q.item.he).slice(0,50))+'|'+q.t:q.t;
 /* appelé une fois par réponse */
 function pedNote(q,ok,fb){
   const P=ped(),k=pedSkill(q);P.sk[k].push(ok?1:0);P.sk[k]=P.sk[k].slice(-PED_MAX);
-  if(Q&&Q.t0){const ms=Math.min(90000,Date.now()-Q.t0);if(ms>800)P.ms=Math.round(P.ms?P.ms*.9+ms*.1:ms)}
+  const ko=pedOb(q),cd=ok?(pedAidee(q)?2:1):0;P.ob[ko].push(cd);P.ob[ko]=P.ob[ko].slice(-PED_OMAX);P.ot[ko]=Date.now();P.rec=P.rec.filter(x=>x!==pedSig(q)).concat(pedSig(q)).slice(-120);
+  if(Q)(Q.lg=Q.lg||[]).push([ko,cd]);
+  if(q.cj){const v=P.vb[q.cj.k]=P.vb[q.cj.k]||[0,0,0];v[ok?1:0]++;v[2]=Date.now();if(v[0]+v[1]>40){v[0]=Math.round(v[0]/2);v[1]=Math.round(v[1]/2)}}
+  if(Q&&Q.t0){const ms=Math.min(90000,Date.now()-Q.t0);if(ms>800){P.ms=Math.round(P.ms?P.ms*.9+ms*.1:ms);const m=P.mt[q.t]||[ms,0];P.mt[q.t]=[Math.round(m[0]*.8+ms*.2),Math.min(50,m[1]+1)];Q.el=(Q.el||0)+ms}}
   const id=q.item&&q.item.id&&ITEMS[q.item.id]?q.item.id:null;
-  if(!ok){const t=q.t==='match'?'sens':pedType(q,fb||{});const x=P.te[t]=P.te[t]||[0,0];x[0]++;
-    if(id){P.err=P.err.filter(e=>!(e.id===id&&e.t===t));P.err.push({id,t,ts:Date.now()});P.err=P.err.slice(-150)}return t}
+  if(!ok){const t=q.t==='match'?'sens':pedType(q,fb||{});if(!PED_TE[t])return t;if(Q)Q.lg[Q.lg.length-1][2]=t;const x=P.te[t]=P.te[t]||[0,0];x[0]++;
+    if(id){const o=P.err.find(e=>e.id===id&&e.t===t);P.err=P.err.filter(e=>e!==o);P.err.push(Object.assign({id,t,ts:Date.now()},o?{n:(o.n||1)+1}:{}));P.err=P.err.slice(-150)}return t}
   /* réussi : le mot sort de la liste de ce type quand il est réussi dans une révision ciblée */
   if(id&&Q&&Q.ctx.kind==='cible'){const e=P.err.find(e=>e.id===id&&e.t===Q.ctx.ref);if(e){P.err=P.err.filter(x=>x!==e);const x=P.te[e.t]=P.te[e.t]||[0,0];x[1]++}}
+  if(id&&S.items[id]&&S.items[id].b>=3)P.err=P.err.filter(e=>e.id!==id);
   return null}
 const pedRule=t=>PED_TE[t]?`<p class="fb-rule"><b>${esc(PED_TE[t][0])}.</b> ${esc(PED_TE[t][1]).replace(/(\u05be?[\u0591-\u05bd\u05bf-\u05c7]*[\u05d0-\u05ea][\u0591-\u05c7\u05d0-\u05ea]*)/g,'<span class="he" lang="he" dir="rtl">$1</span>')}</p>`:'';
 const pedLesson=id=>{const it=id&&ITEMS[id];if(!it)return'';const L=lessonById(it.src);return L?`<p><a href="#/cours/${L.id}/rule">Relire la grammaire de la leçon ${L.n}</a></p>`:''};
@@ -77,29 +111,31 @@ function pedAide(q,item){const m=S.set.aide||'auto';if(m==='full')return null;if
 function pedQ(id){const it=ITEMS[id],b=S.items[id]?S.items[id].b:0,ph=it.kind==='phrase',n=pedLevel('mem');let q=mkQ(it);
   const cible=(()=>{const c=['mem','lec','eco'].map(k=>[k,ped().sk[k].length,pedPct(k)]).filter(x=>x[0]!=='eco'||voiceState==='ok');c.sort((x,y)=>(x[1]<6?-1:0)-(y[1]<6?-1:0)||(x[2]??0)-(y[2]??0));return Math.random()<.5?c[0][0]:null})();
   for(let i=0;cible&&i<6&&pedSkill(q)!==cible;i++)q=mkQ(it);
+  { /* pas deux fois de suite la même question sur le même mot */ const rec=ped().rec;for(let i=0;i<4&&rec.includes(pedSig(q));i++)q=mkQ(it)}
   if(!ph&&n>=2&&b>=2&&it.he.split(' ').length<3&&Math.random()<.4&&it.kind==='word')q=mkType(it);
   if(q.t==='listen'&&voiceState!=='ok')q.t='he2fr';
   const a=pedAide(q,it);if(a)q.aide=a;return q}
 
 /* ---------- séances ---------- */
+/* durée d'une question : tes propres temps quand il y en a au moins cinq de ce type, sinon une valeur de départ (secondes, correction comprise) */
+const PED_SEC={he2fr:14,fr2he:15,listen:16,fill:18,order:32,type:38,match:35,lire:45};
+const pedQs=q=>{const m=ped().mt[q.t],n=q.t==='match'?1:0;return m&&m[1]>=5?Math.max(5,Math.min(90,m[0]/1000+3)):PED_SEC[q.t]||20};
 const pedSec=()=>{const m=ped().ms;return m?Math.max(8,Math.min(45,m/1000+3)):20};
+const pedTemps=()=>Q?Q.el||0:0;
 const pedNb=min=>Math.max(6,Math.min(80,Math.round(min*60/pedSec())));
 /* choix des mots : 1. à revoir (les plus en retard) ; 2. erreurs récentes ; 3. mots déjà vus les moins solides ; 4. mots nouveaux de la leçon en cours */
 function pedPick(n){
   const out=[],set=new Set(),add=(l,max)=>{let k=0;for(const id of l){if(out.length>=n||k>=max)break;if(sure(id)&&!set.has(id)){set.add(id);out.push(id);k++}}};
   const now=Date.now();
-  add(due().sort((a,b)=>((S.items[b].k||0)-(S.items[a].k||0))||(S.items[a].d-S.items[b].d)),Math.ceil(n*.6));
-  add(ped().err.slice().reverse().map(e=>e.id),Math.ceil(n*.2));
-  const L=pedLessonNow();if(L)add((L.itemIds||[]).filter(id=>!S.items[id]&&ITEMS[id].kind!=='phrase'),Math.max(2,Math.ceil(n*.2)));
-  add(due(),n);add(knownIds().sort((a,b)=>S.items[a].b-S.items[b].b||S.items[a].d-S.items[b].d||0).filter(id=>S.items[id].d>now),n);
-  if(L)add((L.itemIds||[]).filter(id=>!S.items[id]),n);
+  const D=dueOrder(),frein=D.length>30,rec=new Set(ped().rec.slice(-60).map(x=>x.split('|')[0]));add(D,Math.ceil(n*.6));
+  /* difficultés confirmées (ratées au moins deux fois) avant les erreurs isolées */
+  add(ped().err.slice().sort((a,b)=>((b.n||1)>1)-((a.n||1)>1)||b.ts-a.ts).map(e=>e.id),Math.ceil(n*.2));
+  /* pas de mot nouveau quand plus de deux séances de révision sont en retard */
+  const L=pedLessonNow();if(L&&!frein)add((L.itemIds||[]).filter(id=>!S.items[id]&&ITEMS[id].kind!=='phrase'),Math.max(2,Math.ceil(n*.2)));
+  add(D,n);add(knownIds().sort((a,b)=>rec.has(a)-rec.has(b)||S.items[a].b-S.items[b].b||S.items[a].d-S.items[b].d||0).filter(id=>S.items[id].d>now),n);
+  if(L&&!frein)add((L.itemIds||[]).filter(id=>!S.items[id]),n);
   return out}
 function pedLessonNow(){const lv=levelNow();if(!lv)return knownIds().length?nextLesson():null;const r=levelResume(lv),id=r&&r.href.split('/').pop();return id&&parFind(id)||null}
-function startDuree(min){const n=pedNb(min),ids=pedPick(n);if(ids.length<4){toast('Il faut avoir vu quelques mots : commence par une leçon.');go('#/cours');return}
-  /* reconnaissance avant production : les mots les plus fragiles d'abord, les nouveaux au milieu */
-  const old=ids.filter(i=>S.items[i]),neu=ids.filter(i=>!S.items[i]);const o=shuffle(old);neu.forEach((x,i)=>o.splice(Math.min(o.length,3+i*3),0,x));
-  const qs=o.map(id=>S.items[id]?pedQ(id):Object.assign(mkQ(ITEMS[id]),{neuf:1}));
-  startQuiz(qs,{kind:'duree',ref:String(min),label:'Séance de '+min+' minutes',min})}
 function startCible(t){const ids=[...new Set(ped().err.filter(e=>e.t===t).reverse().map(e=>e.id))].filter(i=>ITEMS[i]).slice(0,12);if(!ids.length){toast('Aucune erreur de ce type à reprendre.');return}
   /* on reprend chaque mot sous une forme qui teste la même règle */
   const mk=id=>{const it=ITEMS[id];let q=mkQ(it);const veut=t==='ecoute'?'listen':t==='ordre'?'order':t==='ortho'?'type':t==='genre'||t==='nombre'||t==='prep'?'fr2he':null;
@@ -110,11 +146,5 @@ function startComp(k){const ids=pedPick(24);const mk=id=>{const it=ITEMS[id];let
   startQuiz(qs,{kind:'comp',ref:k,label:PED_SK[k][0]})}
 
 /* ---------- blocs d'écran ---------- */
-function pedDurees(){const m=S.set.aide||'auto';return`<section class="card ped-d" aria-labelledby="pd-t"><h2 id="pd-t">Une séance adaptée</h2><p class="muted small">Mots à revoir, erreurs récentes et quelques mots de ta leçon.</p>
-  <div class="ped-3">${[5,10,15].map(x=>`<button type="button" class="ped-b" data-act="duree" data-min="${x}"><b>${x}</b><span>min</span><small>≈ ${pedNb(x)} questions</small></button>`).join('')}</div>
-  <label class="ped-a"><span>Aide à la lecture</span><select id="s-aide">${Object.entries(AIDES).map(([k,l])=>`<option value="${k}" ${m===k?'selected':''}>${l}</option>`).join('')}</select></label></section>`}
 function pedTypes(){const P=ped(),n={};P.err.forEach(e=>{if(ITEMS[e.id])n[e.t]=(n[e.t]||0)+1});const l=Object.entries(n).sort((a,b)=>b[1]-a[1]);
   return`<section class="card ped-t" aria-labelledby="pt-t"><h2 id="pt-t">Mes erreurs, par règle</h2>${l.length?`<div class="list">${l.map(([t,c])=>`<details class="ped-r"><summary><span class="grow"><b>${esc(PED_TE[t][0])}</b><br><span class="muted small">${plural(c,'mot à reprendre','mots à reprendre')}</span></span><span class="chev" aria-hidden="true">›</span></summary>${pedRule(t)}<button type="button" class="btn small" data-act="cible" data-t="${t}">M’entraîner sur ce point</button></details>`).join('')}</div><p class="muted small">Classement automatique, d’après ta réponse. Un mot réussi ici sort de la liste.</p>`:'<p class="muted small">Tes prochaines erreurs seront rangées ici : genre, nombre, verbe, ordre des mots…</p>'}</section>`}
-function pedComp(){const P=ped(),row=k=>{const o=k==='or',a=o?null:P.sk[k],p=o?null:pedPct(k);
-    return`<div class="ped-k"><div class="ped-kh"><b>${PED_SK[k][0]}</b><span>${o?(P.or.n?plural(P.or.n,'réponse dite ou écrite','réponses dites ou écrites')+' au prof':'pas encore commencé'):a.length?p+' %':'pas encore mesuré'}</span></div>${o?'':`<div class="bar sm" role="img" aria-label="${p==null?'pas encore mesuré':p+' % sur les '+a.length+' dernières réponses'}"><i style="width:${p||0}%"></i></div>`}<p class="muted small">${PED_SK[k][1]}</p>${o?'<a class="btn ghost small" href="#/scenes">Parler avec le prof</a>':`<button type="button" class="btn ghost small" data-act="comp" data-ck="${k}" ${k==='eco'&&voiceState!=='ok'?'disabled':''}>M’entraîner</button>`}</div>`};
-  return`<section class="card ped-c" aria-labelledby="pc-t"><h2 id="pc-t">Mes quatre compétences</h2><div class="ped-g">${Object.keys(PED_SK).map(row).join('')}</div><p class="muted small">Pourcentages calculés sur tes ${PED_MAX} dernières réponses de chaque type. L’oral n’a pas de note : l’IA ne peut pas l’évaluer de façon fiable.</p></section>`}

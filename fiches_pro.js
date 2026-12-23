@@ -42,7 +42,7 @@ FICHES.push(
   ['en stock','בַּמְּלַאי','bamlaï'],
   ['rupture de stock','אָזַל מֵהַמְּלַאי','azal mèhamlaï'],
   ['entrepôt','מַחְסָן','mah’sane']])}]},
-{id:'pro-facturation',cat:'Travail et argent',title:'Facturation et paiement',he:'חִשּׁוּבִיּוֹת וְתַשְׁלוּם',sections:[
+{id:'pro-facturation',cat:'Travail et argent',title:'Facturation et paiement',he:'חֶשְׁבּוֹנִיּוֹת וְתַשְׁלוּם',sections:[
  {t:'Factures',items:mk([
   ['facture','חֶשְׁבּוֹנִית','h’èchbonit'],
   ['numéro de facture','מִסְפַּר חֶשְׁבּוֹנִית','mispar h’èchbonit'],

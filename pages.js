@@ -25,7 +25,7 @@ function progressBlock(kn){
   <dt>Série</dt><dd>Jours de suite avec au moins une séance terminée. Elle augmente de 1 à ta première séance du jour et retombe à 1 si tu manques un jour.</dd>
   <dt>Mots vus</dt><dd>Mots rencontrés dans un exercice ou dans une leçon validée. Ce nombre ne baisse jamais.</dd>
   <dt>Objectif du jour</dt><dd>Terminer une séance jusqu’au bilan : leçon, test, révision ou fiche.</dd>
-  <dt>Révision</dt><dd>Un mot réussi revient 1 jour, puis 3, 7 et 21 jours plus tard. Une erreur le remet à revoir tout de suite. Un jour manqué ne fait rien perdre.</dd>
+  <dt>Révision</dt><dd>Un mot réussi revient 1 jour, puis 3, 7 et 21 jours plus tard ; s’il est encore réussi sans la phonétique, 45, 90, puis 180 jours plus tard. Une erreur le remet à revoir tout de suite. Un jour manqué ne fait rien perdre.</dd>
   <dt>Palier d’un mot</dt><dd>« En cours » ou « Consolidé » (réussi plusieurs fois de suite). Il se voit dans Vocabulaire › Mes mots, séparément de l’échéance « À revoir ».</dd></dl></details></section>`}
 /* carte principale compacte : repère hébreu intégré, titre, une ligne de contexte, un bouton */
 function tCard(o){

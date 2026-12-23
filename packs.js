@@ -4,7 +4,7 @@
    - Les autres paquets arrivent quand un écran en a besoin ; hors connexion, ils viennent du cache (sw.js les met tous en cache à l'installation).
    - Les identifiants, l'ordre des fichiers et les adresses #/… sont inchangés. */
 const PACK_FILES={
-  fiches:['fiches1.js','fiches2.js','fiches3.js','fiches_pro.js'],
+  fiches:['fiches1.js','fiches2.js','fiches3.js','fiches_pro.js','pro_data.js'],
   inter:['inter_data.js','inter_data2.js','inter_data3.js','inter_data4.js','inter_data5.js','inter_data6.js','inter_data7.js','inter_data8.js','inter_data9.js','inter_data10.js','inter_data11.js','inter_data_end.js'],
   plus:['plus_data.js','plus_data1.js','plus_data2.js','plus_data3.js','plus_data4.js','plus_data5.js','plus_data6.js','plus_data7.js','plus_data8.js','plus_data9.js','plus_data10.js','plus_data_end.js'],
   avance:['avance_data.js','avance_data1.js','avance_data2.js','avance_data3.js','avance_data4.js','avance_data_end.js']};
@@ -34,6 +34,7 @@ function packsOfRoute(h){const{p,q}=parse(h),lv=id=>{if(/^[tf]-/.test(id||''))re
   switch(p[0]){
     case'inter':case'plus':case'avance':return[p[0]];
     case'vocab':case'dico':case'atelier':case'ateliers':return PACK_ALL;
+    case'pro':return['fiches'];case'seance':return S.set.obj==='pro'?['fiches']:[];
     case'':case'libre':return lv((pfCurOf('lecon')||{}).l);
     case'scenes':case'prof':case'ecrire':return lv(q.get('l')||(pfCurOf('lecon')||{}).l);
     case'bilan-prof':return lv(((S.prof&&S.prof.last)||{}).l);

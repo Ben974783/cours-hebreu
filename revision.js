@@ -2,6 +2,7 @@
 
 /* ========== RÉVISION ESPACÉE ==========
  Boîtes 0 à 4. Intervalles : boîte 0 = tout de suite, 1 = J+1, 2 = J+3, 3 = J+7, 4 = J+21.
+ - Mot déjà en boîte 4 et réussi sans aide : 45, puis 90, puis 180 jours (compteur r) ; intervalle réduit de 30 % s'il a été raté au moins 3 fois.
  - Bonne réponse : le mot monte d'une boîte (maximum 4) ; il revient le jour calendaire J+n à minuit.
  - Erreur : le mot retombe en boîte 0 et redevient dû immédiatement ; s'il est réussi à la reprise
    de la même séance, il repart en boîte 1 (J+1).
@@ -10,18 +11,26 @@
  - Réussite d'un mot qui n'est pas à revoir (entraînement libre, leçon refaite) : la boîte n'avance pas.
  - Fin d'une leçon validée (≥ 70 %) : les mots non encore répondus sont enregistrés en boîte 1, à revoir à J+1. */
 const IV=[0,1,3,7,21];
+/* V87 : un mot consolidé et encore réussi sans la phonétique revient de plus en plus tard, au lieu de tous les 21 jours sans fin.
+   Comparaison préalable des règles : outils/simu_revision.js, docs/V87_MOTEUR_ADAPTATIF.md. Les dates déjà enregistrées ne sont pas recalculées. */
+const IVL=[21,45,90,180];
+const dansJ=n=>{const d=new Date();return new Date(d.getFullYear(),d.getMonth(),d.getDate()+n).getTime()};
 const startOfDay=(ms)=>{const d=new Date(ms);return new Date(d.getFullYear(),d.getMonth(),d.getDate()).getTime()};
 const dueAt=b=>IV[b]===0?Date.now():(()=>{const d=new Date();return new Date(d.getFullYear(),d.getMonth(),d.getDate()+IV[b]).getTime()})();
 const allIds=()=>Object.keys(ITEMS);
 const known=id=>S.items[id]&&S.items[id].seen;
-function touch(id,ok){
+function touch(id,ok,aide){
   /* Règle : une bonne réponse ne fait monter le mot que s'il était nouveau ou à revoir (échéance atteinte).
      Répéter un exercice le même jour ne fait donc pas avancer le calendrier. Une erreur remet toujours le mot en boîte 0. */
   const it=S.items[id];const isDue=!it||it.d<=Date.now();
   if(ok&&it&&!isDue){it.seen=1;save();return}
   const n=it||(S.items[id]={b:0,d:0,seen:1});n.seen=1;
-  if(ok)n.b=Math.min(4,n.b+1);else{n.b=0;n.k=(n.k||0)+1}
-  n.d=dueAt(n.b);save()}
+  if(ok){if(n.b===4&&!aide)n.r=Math.min(3,(n.r||0)+1);n.b=Math.min(4,n.b+1)}else{n.b=0;n.k=(n.k||0)+1;delete n.r}
+  n.d=n.b===4&&n.r?dansJ(Math.round(IVL[n.r]*(n.k>=3?.7:1))):dueAt(n.b);save()}
+/* ordre de révision : le retard rapporté à l'intervalle prévu. Un mot en retard de 2 jours sur 1 est presque oublié, un mot en retard de 2 jours sur 21 se rattrape :
+   quand tout ne tient pas dans une séance, commencer par ce qui se rattrape évite de tout réapprendre (voir la simulation). */
+const retard=id=>{const x=S.items[id];return(Date.now()-x.d)/DAY/(x.b===4&&x.r?IVL[x.r]:IV[x.b]||.5)};
+const dueOrder=()=>{const R=new Map(due().map(i=>[i,retard(i)]));return[...R.keys()].sort((a,b)=>R.get(a)-R.get(b))};
 function seedItems(ids){ids.forEach(id=>{if(!S.items[id])S.items[id]={b:1,d:dueAt(1),seen:1}});save()}
 /* entrée dont l’hébreu ou le sens n’est pas confirmé (q:2 à confirmer, q:3 sans source) : lisible partout, jamais notée */
 const sure=id=>!!ITEMS[id]&&!ITEMS[id].nv;

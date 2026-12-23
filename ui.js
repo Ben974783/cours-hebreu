@@ -47,11 +47,13 @@ function rReviser(){
     ${row('target','Mes mots difficiles',hard.length?plural(hard.length,'mot raté','mots ratés')+' au moins deux fois':'Aucun pour le moment','hard',hard.length)}
     ${row('course','Verbes à revoir',dv.length?plural(dv.length,'forme','formes')+' à revoir':'Aucun aujourd’hui','revverbs',dv.length)}
     ${row('vocab','Phrases à revoir',dp.length?plural(dp.length,'phrase','phrases')+' à revoir':'Aucune aujourd’hui','revphr',dp.length)}
+    <a class="cons-row" href="#/conjuguer"><span class="cr-ic">${svgI('course')}</span><span class="grow"><b>Conjuguer en contexte</b><br><span class="muted small">Changer la personne, changer le temps</span></span><span class="chev" aria-hidden="true">›</span></a>
+    <a class="cons-row" href="#/pro"><span class="cr-ic">${svgI('target')}</span><span class="grow"><b>Hébreu professionnel</b><br><span class="muted small">12 situations de travail</span></span><span class="chev" aria-hidden="true">›</span></a>
     <button class="btn" data-act="${hard.length?'hard':'free'}">Révision ciblée ›</button>
     <p class="muted small">La révision ciblée commence par tes mots difficiles ; sans mot difficile, elle reprend des mots déjà vus.</p></section>`;
   h+=`<details class="card prog-d"><summary>Comprendre ma progression</summary>${progressBlock(kn)}</details>`;
   return h+`</div>`}
 function startRevKind(kind){const ids=due().filter(id=>ITEMS[id]&&ITEMS[id].kind===kind).slice(0,15);if(!ids.length)return;
   startQuiz(buildSession(ids,15),{kind:'review',ref:'',label:kind==='verb'?'Révision · verbes':'Révision · phrases'})}
-function startRevCards(){const ids=due().sort((a,b)=>((S.items[b].k||0)-(S.items[a].k||0))||(S.items[a].d-S.items[b].d)).slice(0,15);if(!ids.length)return;
+function startRevCards(){const ids=dueOrder().slice(0,15);if(!ids.length)return;
   view={tab:'rev'};renderNav();document.getElementById('app').dataset.w='read';cards(ids,0,0,{id:'revision',title:'Révision',back:'#/reviser'})}

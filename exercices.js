@@ -14,11 +14,11 @@ const de=o=>{const q=Object.assign({},o);
   if(o.items){q.items=o.items.map(i=>ITEMS[i]);if(q.items.some(x=>!x))return null}
   if(o.hes)q.hes=o.hes.map(i=>ITEMS[i]);if(o.frs)q.frs=o.frs.map(i=>ITEMS[i]);return q};
 function persist(){if(!Q)return;
-  S.resume={sid:Q.sid,ctx:Q.ctx,qs:Q.qs.map(ser),i:Q.i,mainN:Q.mainN,ok:Q.ok,ko:Q.ko,first:Q.first,redo:Q.redo.map(ser),errs:Q.errs,fb:Q.fb,t:Date.now()};save()}
+  S.resume={sid:Q.sid,ctx:Q.ctx,qs:Q.qs.map(ser),i:Q.i,mainN:Q.mainN,ok:Q.ok,ko:Q.ko,first:Q.first,redo:Q.redo.map(ser),errs:Q.errs,fb:Q.fb,xt:Q.xt||0,lg:(Q.lg||[]).slice(-200),el:pedTemps(),t:Date.now()};save()}
 function restoreResume(){
   try{const r=S.resume;if(!r||!Array.isArray(r.qs))return null;
     const qs=r.qs.map(de),redo=(r.redo||[]).map(de);if(qs.some(x=>!x)||redo.some(x=>!x)||r.i>=qs.length+1)return null;
-    return{sid:r.sid,ctx:r.ctx,qs,i:r.i,mainN:r.mainN,ok:r.ok,ko:r.ko,first:r.first||0,redo,errs:r.errs||[],fb:r.fb||null,locked:!!r.fb,sel:[]}}catch(e){return null}}
+    return{sid:r.sid,ctx:r.ctx,qs,i:r.i,mainN:r.mainN,ok:r.ok,ko:r.ko,first:r.first||0,redo,errs:r.errs||[],fb:r.fb||null,xt:+r.xt||0,lg:Array.isArray(r.lg)?r.lg:[],el:+r.el||0,ts:Date.now(),locked:!!r.fb,sel:[]}}catch(e){return null}}
 const resumeInfo=()=>{const r=S.resume;if(!r||!r.ctx)return null;
   const q=qPos(r);return{ctx:r.ctx,text:q}};
 function qPos(o){const total=o.mainN,i=o.i;
@@ -32,8 +32,8 @@ async function startQuiz(qs,ctx){
     const c=await ask({title:'Une séance est déjà en pause',body:'<p><b>'+esc(r.ctx.label)+'</b> · '+esc(r.text)+'.</p><p>Si tu en commences une autre, celle-ci est abandonnée. Les réponses déjà données restent comptées pour la révision.</p>',
       actions:[{v:'resume',l:'Reprendre la séance en pause',primary:1},{v:'new',l:'Abandonner et commencer'},{v:'no',l:'Annuler'}]});
     if(c==='resume'){resumeQuiz();return}if(c!=='new')return}
-  ctx.words=distinctWords(qs);
-  Q={sid:Date.now().toString(36)+Math.random().toString(36).slice(2,6),ctx,qs:qs.slice(),i:0,mainN:qs.length,ok:0,ko:0,first:0,redo:[],errs:[],fb:null,locked:false,sel:[]};
+  ctx.words=/^(conj|pro)$/.test(ctx.kind)?0:distinctWords(qs);
+  Q={sid:Date.now().toString(36)+Math.random().toString(36).slice(2,6),ctx,qs:qs.slice(),i:0,mainN:qs.length,ok:0,ko:0,first:0,redo:[],errs:[],fb:null,xt:0,lg:[],el:0,ts:Date.now(),locked:false,sel:[]};
   persist();go('#/quiz')}
 function resumeQuiz(){const q=restoreResume();if(!q){S.resume=null;save();toast('Cette séance ne peut plus être reprise.');go('#/');return}Q=q;go('#/quiz')}
 function ctxLine(){const c=Q.ctx;return c.label+(c.words?' · '+plural(c.words,'mot','mots'):'')}
@@ -59,13 +59,13 @@ function renderQ(){
     else h+=`<div class="q-card">${rev}<div class="q-label">Comment dit-on en hébreu ?</div><h2>${esc(it.fr)}</h2></div>`;
     h+=q.vf?vfOpts(q):`<div class="opts" role="group" aria-label="Propositions">${q.opts.map((o,i)=>`<button class="opt ${q.t==='fr2he'?'he':''}" data-opt="${i}" ${q.t==='fr2he'?'lang="he" dir="rtl"':''}>${esc(q.t==='fr2he'?H(o.txt):o.txt)}</button>`).join('')}</div>`}
   if(q.t==='fill'){
-    h+=`<div class="q-card">${rev}<div class="q-label">Complète la phrase</div>${heHtml(q.f.s)}<div class="muted small">${esc(q.f.fr)}</div></div>${q.fix==='grid'?`<div class="opts vfq" dir="rtl" role="group" aria-label="Forme du verbe">${q.opts.map((o,i)=>`<button class="opt vfo ${VFL[i][3]}" data-opt="${i}"><span class="vhe" lang="he">${VFL[i][0]} · ${VFL[i][1]}</span><span class="he vfw" lang="he" dir="rtl">${esc(H(o.txt))}</span><small>${VFL[i][2]}</small></button>`).join('')}</div>`:`<div class="opts" role="group" aria-label="Propositions">${q.opts.map((o,i)=>`<button class="opt he" data-opt="${i}" lang="he" dir="rtl">${esc(H(o.txt))}</button>`).join('')}</div>`}`}
+    h+=`<div class="q-card">${rev}<div class="q-label">${esc(q.lab||'Complète la phrase')}</div>${q.base?`<p class="q-base"><span class="he" lang="he" dir="rtl">${esc(H(q.base))}</span></p>`:''}${heHtml(q.f.s)}<div class="muted small">${esc(q.f.fr)}</div></div>${q.fix==='grid'?`<div class="opts vfq" dir="rtl" role="group" aria-label="Forme du verbe">${q.opts.map((o,i)=>`<button class="opt vfo ${VFL[i][3]}" data-opt="${i}"><span class="vhe" lang="he">${VFL[i][0]} · ${VFL[i][1]}</span><span class="he vfw" lang="he" dir="rtl">${esc(q.nikf?o.txt:H(o.txt))}</span><small>${VFL[i][2]}</small></button>`).join('')}</div>`:`<div class="opts" role="group" aria-label="Propositions">${q.opts.map((o,i)=>`<button class="opt he" data-opt="${i}" lang="he" dir="rtl">${esc(q.nikf?o.txt:H(o.txt))}</button>`).join('')}</div>`}`}
   if(q.t==='order'){
     h+=`<div class="q-card">${rev}<div class="q-label">Remets la phrase en ordre</div><h2>${esc(q.item.fr)}</h2><p class="muted small">Touche les mots dans l’ordre de lecture : le premier mot de la phrase est à droite.</p></div>
     <div class="ans" id="ans" aria-label="Ta phrase" dir="rtl"></div><div class="bank" id="bank" dir="rtl">${q.toks.map((t,i)=>`<button class="chip" data-tok="${i}" lang="he">${esc(H(t))}</button>`).join('')}</div>
     <div class="row"><button class="btn ghost small" data-act="clear">Effacer</button></div>`}
   if(q.t==='type'){
-    h+=`<div class="q-card">${rev}<div class="q-label">${esc(q.label)}</div>${q.sentence?heHtml(q.sentence)+`<div class="muted small">${esc(q.prompt)}</div>`:`<h2>${esc(q.prompt)}</h2>`}</div>
+    h+=`<div class="q-card">${rev}<div class="q-label">${esc(q.lab||q.label)}</div>${q.base?`<p class="q-base"><span class="he" lang="he" dir="rtl">${esc(H(q.base))}</span></p>`:''}${q.sentence?heHtml(q.sentence)+`<div class="muted small">${esc(q.prompt)}</div>`:`<h2>${esc(q.prompt)}</h2>`}</div>
     <input class="hin" id="tin" lang="he" dir="rtl" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="כתוב כאן…" aria-label="Ta réponse en hébreu">
     <div class="row" style="margin-top:8px"><button type="button" class="kbt" data-act="kbtoggle">⌨ Clavier hébreu</button><span class="grow"></span></div>${kbHtml()}
 `}
@@ -151,27 +151,31 @@ function applyFb(q,live){
   const co=q.opts&&!q.vf&&!ok&&fb.chosen!=null&&fb.chosen>=0?q.opts[fb.chosen]:null;
   const gN=co&&it&&co.txt&&q.t!=='fr2he'&&glossParts(co.txt).join()===glossParts(it.fr).join()&&co.txt!==it.fr?' Attention au genre ou au nombre : regarde la terminaison.':'';
   const whyN=co&&co.he&&q.t!=='fr2he'?`<p class="fb-why">Tu as choisi « ${esc(co.txt)} » : en hébreu, c’est <span class="he" lang="he" dir="rtl">${esc(H(co.he))}</span>.${gN}</p>`:co&&co.fr&&q.t==='fr2he'?`<p class="fb-why">Tu as choisi <span class="he" lang="he" dir="rtl">${esc(H(co.txt))}</span>, qui veut dire « ${esc(co.fr)} ».</p>`:'';
-  const altN=fb.plene?'<p class="fb-alt">Accepté : tu as écrit le mot avec ou sans les lettres de lecture <span class="he" lang="he" dir="rtl">ו</span> / <span class="he" lang="he" dir="rtl">י</span> (orthographe pleine ou défective). Les deux s’écrivent.</p>':fb.alt?'<p class="fb-alt">Ta phrase est correcte en hébreu, mais ce n’est pas celle de l’exercice (« je suis de… » se dit avec <span class="he" lang="he" dir="rtl">מ</span>). Compare avec la phrase attendue.</p>':'';
+  const altN=fb.plene?'<p class="fb-alt">Accepté : tu as écrit le mot avec ou sans les lettres de lecture <span class="he" lang="he" dir="rtl">ו</span> / <span class="he" lang="he" dir="rtl">י</span> (orthographe pleine ou défective). Les deux s’écrivent.</p>':['syn','genre','ordre','voy'].some(k=>fb[k])?`<p class="fb-alt">${REP_NOTE[['syn','genre','ordre','voy'].find(k=>fb[k])]}</p>`:fb.alt?'<p class="fb-alt">Ta phrase est correcte en hébreu, mais ce n’est pas celle de l’exercice (« je suis de… » se dit avec <span class="he" lang="he" dir="rtl">מ</span>). Compare avec la phrase attendue.</p>':'';
   const sent=wordMode?`<p class="fb-sent"><span class="muted small">Phrase complète</span><span class="he" lang="he" dir="rtl">${heHtml(he)}</span></p>`:'';
   const trL=tr&&S.set.tr?`<p class="tr">${esc(tr)}</p>`:'';
   const det=whyN+altN+fixes+sent+trL+(ex?`<p>${esc(ex)}</p>`:'')+rg+((q.opts&&!q.f&&he)?`<p class="fb-sent"><span class="he" lang="he" dir="rtl">${esc(H(he))}</span> · ${esc(fr)}</p>`:'');
+  const court=!ok?pedCourt(q,fb):'',exm=!ok?pedExemple(q):'';
   $('#fb').innerHTML=`<div class="feedback ${ok?'ok':'ko'}"><p class="fb-h">${fb.alt?'✓ Réponse acceptable':ok?'✓ Bonne réponse':'✗ Pas tout à fait'}</p>${you}
     ${he&&(!q.opts||q.f)?`<p class="fb-ans"><b>${fb.alt?'Phrase attendue':ok?'Réponse':wordMode?'✓ Mot attendu':'✓ Bonne réponse'}</b>${written?`<span class="he" lang="he" dir="rtl">${df.target}</span>`:heHtml(he)}</p>`:''}${fr&&(!q.opts||q.f)?`<p class="fb-fr">${esc(fr)}</p>`:''}
-    ${det?`<details class="fb-ex"><summary>Voir l’explication</summary>${det}</details>`:''}</div>`;
+    ${court}
+    ${det||exm?`<details class="fb-ex"><summary>Voir l’explication</summary>${det}${exm}</details>`:''}${!ok&&!q.redone&&q.t!=='match'?'<button type="button" class="btn ghost small" data-act="refaire">Refaire cette question</button>':''}</div>`;
   $('#nx').innerHTML=`<div class="stick"><button class="btn" data-act="next" id="nextbtn">${nextLbl}</button></div>`;
-  if(live){announce((ok?'Bonne réponse.':'Pas tout à fait. Bonne réponse : '+strip(correctText(q))+'.'));const nb=$('#nextbtn');if(nb)nb.focus({preventScroll:true})}}
+  if(live){announce((ok?'Bonne réponse.':'Pas tout à fait. Bonne réponse : '+strip(correctText(q))+'.'));const nb=$('#nextbtn');if(nb)nb.focus({preventScroll:true});
+    /* la correction remonte au-dessus du bouton « Continuer » si elle est cachée */
+    if(!ok){const f=$('#fb').getBoundingClientRect(),bas=innerHeight-(($('#nx .stick')||{}).offsetHeight||0)-8,d=Math.min(f.bottom-bas,f.top-12);if(d>0)window.scrollBy({top:d,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'})}}}
 function answer(ok,q,extra){
   if(!Q||Q.locked)return;Q.locked=true;
   const first=!q.redone&&Q.i<Q.mainN;
   if(ok){Q.ok++;if(first)Q.first++}else{Q.ko++;
     if(!q.redone&&Q.i<Q.mainN){const c=Object.assign({},q,{redone:true});if(Q.noAudio&&c.t==='listen')c.t='he2fr';if(c.t==='order')c.toks=shuffle(c.toks);Q.redo.push(c)}
     if(q.item&&q.item.he&&!Q.errs.some(e=>e.he===q.item.he))Q.errs.push({he:q.item.he,fr:q.item.fr,tr:q.item.tr||'',id:q.item.id||null})}
-  if(q.item&&q.item.id)touch(q.item.id,ok);
+  if(q.item&&q.item.id)touch(q.item.id,ok,pedAidee(q));
   Q.fb=Object.assign({i:Q.i,ok},extra||{});const te=pedNote(q,ok,Q.fb);if(te)Q.fb.te=te;AIDE=null;persist();applyFb(q,true);
   const it=q.item;if(S.set.autoq&&ok&&it&&it.he&&!q.f&&q.t!=='listen'&&voiceState==='ok')say(it.he)}
 function orderCheck(){
   const q=Q.qs[Q.i];if(Q.locked)return;const got=Q.sel.map(i=>q.toks[i]);const want=q.item.he.split(' ');
-  const ok=got.join(' ')===want.join(' ');answer(ok,q,{you:got.join(' ')})}
+  const ok=got.join(' ')===want.join(' ')||normT(got.join(' '))===normT(want.join(' ')),bouge=!ok&&!repStricte(q)&&tempsBouge(normT(got.join(' ')),normT(want.join(' ')));answer(ok||bouge,q,Object.assign({you:got.join(' ')},bouge?{alt:true,ordre:true}:{}))}
 /* variantes acceptées : « pronom + מ + lieu » (je suis de…) ↔ « pronom + גר ב + lieu » (j'habite à…) */
 function altsOf(target){const t=normT(target),o=[];
   const G={'אני':['גר','גרה'],'אתה':['גר'],'את':['גרה'],'הוא':['גר'],'היא':['גרה'],'אנחנו':['גרים','גרות'],'אתמ':['גרים'],'אתנ':['גרות'],'המ':['גרים'],'הנ':['גרות']};
@@ -180,10 +184,8 @@ function altsOf(target){const t=normT(target),o=[];
   if(m)for(const g of G[m[2]]){const place=m[3];o.push(normT(t.replace(m[0],`${m[1]}${m[2]} ${g} ב${place}${m[4]}`)))}
   return o}
 function typeCheck(){const q=Q&&Q.qs[Q.i];const i=$('#tin');if(!q||Q.locked||!i||!i.value.trim())return;
-  const v=normT(i.value),ok=v===normT(q.target)||(!!q.f&&v===normT(q.f.s.replace('___',q.f.a)));
-  const alt=!ok&&!q.f&&altsOf(q.target).includes(v);
-  const pl=!ok&&!alt&&(plene(v,q.target)||(!!q.f&&plene(v,q.f.a)));
-  answer(ok||alt||pl,q,{you:i.value,alt:alt||pl,plene:pl})}
+  if(!/[א-ת]/.test(i.value)){toast('Écris en lettres hébraïques : le clavier est juste en dessous.');i.focus();return}
+  const {ok,...x}=repVerdict(i.value,q);answer(ok,q,Object.assign({you:i.value},x))}
 /* Orthographe pleine (כתיב מלא) : « מאוחר » pour « מְאֻחָר », « שימוש » pour « שִׁמּוּשׁ ».
    Règle appliquée (Académie de la langue hébraïque, règles de l’écriture sans voyelles) : on accepte un ו après une lettre
    portant « o / ou » (holam, qoubbouts), un י après une lettre portant « i » (hiriq), et le doublement d’un ו ou י consonne
@@ -198,6 +200,9 @@ function pleneRe(t){const FIN={'ך':'כ','ם':'מ','ן':'נ','ף':'פ','ץ':'צ'
     return out}).join(' ')}
 function plene(v,t){if(!v||!t)return false;const T=normT(t);if(v===T)return false;
   try{return new RegExp('^'+pleneRe(t)+'$').test(v)}catch(e){return false}}
+/* « Refaire » : la question revient tout de suite au lieu d'attendre la fin ; elle n'est posée qu'une fois de plus et ne compte pas comme réussite du premier coup */
+function refaireQ(){if(!Q||!Q.fb||Q.fb.ok)return;const q=Q.qs[Q.i];if(q.redone)return;const k=Q.redo.length-1,c=k>=0&&pedSig(Q.redo[k])===pedSig(q)?Q.redo.pop():Object.assign({},q,{redone:true});if(c.t==='order')c.toks=shuffle(c.toks);if(c.opts&&!c.vf&&c.fix!=='grid')c.opts=shuffle(c.opts);
+  Q.qs.splice(Q.i+1,0,c);Q.mainN++;Q.xt=(Q.xt||0)+1;nextQ()}
 function nextQ(){if(!Q||!Q.fb||Q.fb.i!==Q.i)return;Q.i++;Q.fb=null;Q.locked=false;persist();renderQ()}
 
 function finishQ(){
@@ -215,10 +220,11 @@ function finishQ(){
     recordSession({sid:q.sid,kind:c.kind,ref:c.ref,label:c.label,pct,ok:q.ok,ko:q.ko});save()}
   const errs=q.errs;const nd=due().length;LASTERRS=errs.map(e=>e.id).filter(Boolean);
   let h=`<div class="res"><div class="q-label">${esc(c.label)} · séance terminée</div><h1 tabindex="-1" id="bilan-h" class="big">${pct} %</h1>
-  <p>${plural(q.first,'réussite','réussites')} du premier coup sur ${q.mainN} · ${plural(q.ko,'erreur','erreurs')}${q.ko?' (reposées en fin de séance)':''}</p>
+  <p>${plural(q.first,'réussite','réussites')} du premier coup sur ${q.mainN-(q.xt||0)} · ${plural(q.ko,'erreur','erreurs')}${q.ko?' (reposées dans la séance)':''}</p>
   ${msg?`<p class="verdict"><b>${msg}</b></p>`:''}
   ${c.kind==='lesson'&&pct>=70?`<p class="muted small">« Leçon validée » veut dire que tu as compris le contenu. Les mots, eux, reviennent en révision à J+1, J+3, J+7 puis J+21 : ils ne sont acquis qu’après plusieurs réussites.</p>`:''}
   ${errs.length?`<div class="card stack left"><h2>À retravailler (${errs.length})</h2><ul class="errs">${errs.map(e=>`<li><span class="he" lang="he" dir="rtl">${esc(H(e.he))}</span> <span>${esc(e.fr)}</span>${e.tr&&S.set.tr?` <span class="tr">${esc(e.tr)}</span>`:''}</li>`).join('')}</ul><p class="muted small">Ces mots reviennent dans ta prochaine révision.</p>${errs.some(e=>e.id&&ITEMS[e.id])?`<button class="btn" data-act="redoerrs">Refaire ces mots maintenant</button>`:''}<a class="btn ghost" href="#/vocab/mots?f=due">Voir mes mots à revoir</a></div>`:`<p class="muted">Aucune erreur dans cette séance.</p>`}
+  ${pedBilan(q)}
   <div class="stack wide">`;
   if(c.kind==='int'){const il=interById(c.ref),ia=interArr(il),inx=ia[ia.indexOf(il)+1],ir=interRoute(il);
     if(pct<70)h+=`<a class="btn" href="#/${ir}/${il.id}">Relire la leçon</a>`;
@@ -251,7 +257,7 @@ function startHard(){const ids=hardIds().slice(0,15);if(!ids.length){toast('Aucu
 function startRedoErrs(){const ids=LASTERRS.filter(id=>ITEMS[id]);if(!ids.length)return;startQuiz(buildSession(ids,ids.length),{kind:'redo',ref:'',label:'Mes erreurs de la séance'})}
 function startReview(free){
   let ids;
-  if(!free){ids=due().sort((a,b)=>((S.items[b].k||0)-(S.items[a].k||0))||(S.items[a].d-S.items[b].d)).slice(0,15);if(!ids.length){toast('Aucun mot à revoir pour le moment.');return}}
+  if(!free){ids=dueOrder().slice(0,15);if(!ids.length){toast('Aucun mot à revoir pour le moment.');return}}
   else{ids=shuffle(knownIds()).slice(0,15);if(!ids.length)return}
   startQuiz(buildSession(ids,15),{kind:free?'free':'review',ref:'',label:free?'Entraînement libre':'Révision'})}
 function fMode(m,id){

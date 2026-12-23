@@ -51,6 +51,7 @@ function route0(){
   if(p[0]==='parler'){history.replaceState(null,'',h.replace('#/parler','#/scenes'));return route0()}
   if(p[0]==='scenes'||p[0]==='libre'||p[0]==='prof'||p[0]==='ecrire'||p[0]==='bilan-prof'||p[0]==='erreurs'){view={tab:'today',prof:p[0]==='prof'||p[0]==='ecrire'};$('#app').dataset.w='read';renderNav();$('#app').innerHTML=p[0]==='libre'?rLibre():p[0]==='scenes'?rScenes(q.get('l')):p[0]==='prof'?rProf(q.get('l'),q.get('s')):p[0]==='ecrire'?rEcrire(q.get('l'),q.get('s')):p[0]==='bilan-prof'?rBilan():rErreurs();
     if(p[0]==='prof')pfDraw();if(p[0]==='ecrire')pwDraw();window.scrollTo(0,0);const t=$('#app h1');if(t){t.tabIndex=-1;t.focus({preventScroll:true})}return}
+  if(p[0]==='seance'||p[0]==='competences'||p[0]==='conjuguer'||p[0]==='pro'){view={tab:p[0]==='pro'?'course':'rev'};$('#app').dataset.w='read';renderNav();$('#app').innerHTML=p[0]==='seance'?rSeance():p[0]==='competences'?rCompetences():p[0]==='conjuguer'?rConj():rPro(p[1]);window.scrollTo(0,0);const t=$('#app h1');if(t){t.tabIndex=-1;t.focus({preventScroll:true})}return}
   if(p[0]==='sons'){view={tab:'set'};$('#app').dataset.w='read';renderNav();$('#app').innerHTML=rSons();window.scrollTo(0,0);const t=$('#app h1');if(t){t.tabIndex=-1;t.focus({preventScroll:true})}return}
   if(p[0]==='pdf'){const n=+p[1];view={tab:'course',pdf:n};$('#app').dataset.w='pdf';renderNav();$('#app').innerHTML=rPdf(n);window.scrollTo(0,0);pdfMount(n);return}
   if(p[0]==='cours'){v={tab:'course'};if(p[1]==='faux')v.faux=true;
@@ -129,6 +130,7 @@ document.addEventListener('click',async e=>{
     case'tcheck':typeCheck();break;
     case'kbtoggle':kbToggle();break;
     case'next':nextQ();break;
+    case'refaire':refaireQ();break;
     case'noaudio':{if(!Q||Q.locked)break;Q.noAudio=true;Q.qs.forEach((q,i)=>{if(i>=Q.i&&q.t==='listen')q.t='he2fr'});Q.redo.forEach(q=>{if(q.t==='listen')q.t='he2fr'});persist();renderQ();toast('Les exercices d’écoute sont remplacés pour ce test');break}
     case'quit':{
       const r=await ask({title:'Quitter l’exercice ?',body:`<p><b>${esc(ctxLine())}</b> · ${esc(qPos(Q))}.</p><p><b>Mettre en pause :</b> tu reprends exactement ici depuis l’accueil, avec « Continuer ».</p><p><b>Abandonner :</b> la séance est supprimée${Q.ctx.kind==='lesson'?' et la leçon n’est pas validée':''}.</p><p class="muted small">Dans les deux cas, les réponses déjà données restent comptées pour la révision.</p>`,
@@ -156,6 +158,8 @@ document.addEventListener('click',async e=>{
     case'more':memo.more+=60;drawWords();break;
     case'clearq':memo.q='';{const i=$('#q');if(i){i.value='';i.focus()}}drawWords();drawThemes();break;
     case'duree':startDuree(+b.dataset.min);break;
+    case'seance':startSeance();break;
+    case'pro':proAct(b);break;
     case'cible':startCible(b.dataset.t);break;
     case'comp':startComp(b.dataset.ck);break;
     case'export':doExport();break;
