@@ -86,7 +86,7 @@ const pedSec=()=>{const m=ped().ms;return m?Math.max(8,Math.min(45,m/1000+3)):20
 const pedNb=min=>Math.max(6,Math.min(80,Math.round(min*60/pedSec())));
 /* choix des mots : 1. à revoir (les plus en retard) ; 2. erreurs récentes ; 3. mots déjà vus les moins solides ; 4. mots nouveaux de la leçon en cours */
 function pedPick(n){
-  const out=[],set=new Set(),add=(l,max)=>{let k=0;for(const id of l){if(out.length>=n||k>=max)break;if(ITEMS[id]&&!set.has(id)){set.add(id);out.push(id);k++}}};
+  const out=[],set=new Set(),add=(l,max)=>{let k=0;for(const id of l){if(out.length>=n||k>=max)break;if(sure(id)&&!set.has(id)){set.add(id);out.push(id);k++}}};
   const now=Date.now();
   add(due().sort((a,b)=>((S.items[b].k||0)-(S.items[a].k||0))||(S.items[a].d-S.items[b].d)),Math.ceil(n*.6));
   add(ped().err.slice().reverse().map(e=>e.id),Math.ceil(n*.2));

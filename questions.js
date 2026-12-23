@@ -6,7 +6,7 @@ const sameSense=(a,b)=>{const A=new Set(glossParts(a));return glossParts(b).some
 /* Un distracteur n’est jamais une autre bonne réponse : ni même sens, ni même mot hébreu (homographe, même son), ni même texte */
 function distract(item,pool,field,n=3){
   const seen=new Set([normTxt(item.fr)]),seenH=new Set([normT(item.he)]);const out=[];
-  for(const x of shuffle(pool)){const k=normTxt(x.fr),h=normT(x.he);
+  for(const x of shuffle(pool)){if(x.nv)continue;const k=normTxt(x.fr),h=normT(x.he);
     if(x.id===item.id||seen.has(k)||seenH.has(h)||out.some(y=>sameSense(y.fr,x.fr))||sameSense(x.fr,item.fr))continue;
     seen.add(k);seenH.add(h);out.push(x);if(out.length===n)break}
   return out}
@@ -46,6 +46,6 @@ function mkFill(f,lid){const seen=new Set([normT(f.a)]),o=[];(f.o||[]).forEach(x
   return{t:'fill',f,opts:shuffle([f.a,...o]).map(x=>({txt:x,ok:x===f.a}))}}
 function mkTest(lines){return mixType(lines.map(l=>({t:'order',item:{id:null,he:l[1],fr:l[0],tr:''},toks:shuffle(l[1].split(' '))})))}
 function buildSession(ids,n,extra){
-  const items=shuffle(ids).slice(0,n).map(id=>ITEMS[id]);const qs=[];
+  const items=shuffle(ids.filter(sure)).slice(0,n).map(id=>ITEMS[id]);const qs=[];
   items.forEach((it,i)=>{qs.push(mkQ(it));if(i%6===5){const w=items.slice(i-4,i+1).filter(x=>x.kind!=='verb');if(w.length>=4)qs.push(mkMatch(w.slice(0,5)))}});
   return qs}

@@ -2,7 +2,7 @@
    Rédigées pour l'app (pas issues d'un PDF) ; q=1 signale un terme à faire confirmer par les équipes en Israël
    (beaucoup de termes informatiques y sont des mots anglais prononcés à l'hébraïque). */
 (function(){
-const mk=a=>a.map(x=>{const o={fr:x[0],he:x[1],tr:x[2]};if(x[3])o.q=2;return o});
+const mk=a=>a.map(x=>{const o={fr:x[0],he:x[1],tr:x[2]};if(x[3])o.q=x[3]===3?3:2;return o});
 FICHES.push(
 {id:'pro-commandes',cat:'Travail et argent',title:'Commandes et livraisons',he:'הַזְמָנוֹת וּמִשְׁלוֹחִים',sections:[
  {t:'La commande',items:mk([
@@ -35,7 +35,7 @@ FICHES.push(
   ['expédier','לִשְׁלוֹחַ','lichlo’ah’'],
   ['livrer, fournir','לְסַפֵּק','lésapèk'],
   ['commande expédiée','הַהַזְמָנָה נִשְׁלְחָה','hahazmana nichleh’a'],
-  ['commande livrée','הַהַזְמָנָה סֻפְּקָה','hahazmana soupka'],
+  ['commande livrée','הַהַזְמָנָה סֻפְּקָה','hahazmana soupka',1],
   ['retard','אִחוּר','ih’our'],
   ['retour de produit','הַחְזָרַת מוּצָר','ah’zarat moutsar'],
   ['stock','מְלַאי','mlaï'],
@@ -67,7 +67,7 @@ FICHES.push(
   ['impayé, non payé','לֹא שֻׁלַּם','lo choulam'],
   ['facture impayée','חֶשְׁבּוֹנִית שֶׁלֹּא שֻׁלְּמָה','h’èchbonit chélo choulma'],
   ['dettes ouvertes (impayés)','חוֹבוֹת פְּתוּחִים','h’ovot pétouh’im',1],
-  ['retard de paiement','פִּיגוּר בְּתַשְׁלוּם','pigour bétachloum'],
+  ['retard de paiement','פִּיגוּר בְּתַשְׁלוּם','pigour bétachloum',1],
   ['date d’échéance','תַּאֲרִיךְ פֵּירָעוֹן','ta’arikh pira’one',1],
   ['relance de paiement','תִּזְכּוֹרֶת תַּשְׁלוּם','tizkorèt tachloum'],
   ['virement bancaire','הַעֲבָרָה בַּנְקָאִית','a’avara bankaït'],
@@ -81,7 +81,7 @@ FICHES.push(
   ['e-commerce','מִסְחָר אֶלֶקְטְרוֹנִי','mish’ar élèktroni'],
   ['site web','אֲתָר','atar'],
   ['boutique en ligne','חֲנוּת מְקֻוֶּנֶת','h’anout mékouvènèt'],
-  ['catalogue','קָטָלוֹג','katalog'],
+  ['catalogue','קָטָלוֹג','katalog',3],
   ['panier','עֶגְלַת קְנִיּוֹת','agalat knioyot'],
   ['code promo','קוֹד הֲנָחָה','kod anah’a'],
   ['recherche','חִיפּוּשׁ','h’ipouch'],
@@ -112,11 +112,11 @@ FICHES.push(
   ['abonnement, souscription','מִנּוּי','minoui'],
   ['abonné','מָנוּי','manouï'],
   ['licence','רִשָּׁיוֹן','richayone'],
-  ['nombre de licences','כַּמּוּת רִשְׁיוֹנוֹת','kamout richyonot'],
+  ['nombre de licences','כַּמּוּת רִשְׁיוֹנוֹת','kamout richyonot',1],
   ['contrat','חוֹזֶה','h’oze'],
   ['période d’essai','תְּקוּפַת נִיסָּיוֹן','tkoufat nissayone'],
   ['durée, période','תְּקוּפָה','tkoufa'],
-  ['mensuel','חֹדְשִׁי','h’odchi'],
+  ['mensuel','חֹדְשִׁי','h’odchi',1],
   ['annuel','שְׁנָתִי','chnati'],
   ['prix par mois','מְחִיר לְחוֹדֶשׁ','méh’ir léh’odèch'],
   ['cycle de facturation','מַחֲזוֹר חִיּוּב','mah’azor h’iyoub',1],
@@ -137,7 +137,7 @@ FICHES.push(
 {id:'pro-systeme',cat:'Travail et argent',title:'Système ERP et phrases utiles',he:'מַעֲרֶכֶת וּמִשְׁפָּטִים שִׁמּוּשִׁיִּים',sections:[
  {t:'Le système',items:mk([
   ['système','מַעֲרֶכֶת','ma’arèkhèt'],
-  ['rapport','דּוּ״חַ','douah’'],
+  ['rapport','דּוּ״חַ','douah’',1],
   ['champ','שָׂדֶה','sadé'],
   ['tableau','טַבְלָה','tavla'],
   ['ligne','שׁוּרָה','choura'],
@@ -160,7 +160,7 @@ FICHES.push(
   ['Le paiement est en retard de trente jours.','הַתַּשְׁלוּם בְּאִחוּר שֶׁל שְׁלוֹשִׁים יוֹם.','hatachloum béih’our chèl chlochim yom'],
   ['Je n’arrive pas à me connecter.','אֲנִי לֹא מַצְלִיחַ לְהִתְחַבֵּר.','ani lo matsli’ah’ léhitah’abèr'],
   ['Pouvez-vous réinitialiser mon mot de passe ?','אֶפְשָׁר לְאַפֵּס לִי אֶת הַסִּיסְמָה?','èfchar léapès li ète hasisma'],
-  ['L’abonnement expire le mois prochain.','הַמִּנּוּי פּוֹקֵעַ בַּחוֹדֶשׁ הַבָּא.','hamanoui pokè’a bah’odèch haba'],
+  ['L’abonnement expire le mois prochain.','הַמִּנּוּי פּוֹקֵעַ בַּחוֹדֶשׁ הַבָּא.','haminoui pokè’a bah’odèch haba'],
   ['Je voudrais renouveler la licence.','אֲנִי רוֹצֶה לְחַדֵּשׁ אֶת הָרִשָּׁיוֹן.','ani rotsé léh’adèch ète harichayone'],
   ['Pouvez-vous m’envoyer la facture ?','אֶפְשָׁר לִשְׁלוֹחַ לִי אֶת הַחֶשְׁבּוֹנִית?','èfchar lichlo’ah’ li ète hah’èchbonit']])}]},
 {id:'pro-exn',cat:'Travail et argent',title:'Distribution et services (Exclusive Networks)',he:'הַפָּצָה וְשֵׁירוּתִים',sections:[
@@ -168,10 +168,10 @@ FICHES.push(
   ['portail client','פּוֹרְטָל לָקוֹחוֹת','portal lakoh’ot'],
   ['portail partenaires','פּוֹרְטָל שֻׁתָּפִים','portal choutafim'],
   ['portail B2B','פּוֹרְטָל בִּי טוּ בִּי','portal bi tou bi',1],
-  ['plateforme','פְּלַטְפוֹרְמָה','platforma'],
+  ['plateforme','פְּלַטְפוֹרְמָה','platforma',3],
   ['plateforme à la demande (on-demand)','פְּלַטְפוֹרְמָה עֲנָנִית לְפִי דְּרִישָׁה','platforma ananit lefi dricha',1],
   ['je gère le portail client','אֲנִי אַחְרַאי עַל פּוֹרְטָל הַלָּקוֹחוֹת','ani ah’raï ’al portal halakoh’ot'],
-  ['je suis responsable de la plateforme','אֲנִי הָאַחְרַאי עַל הַפְּלַטְפוֹרְמָה','ani haah’raï ’al haplatforma'],
+  ['je suis responsable de la plateforme','אֲנִי הָאַחְרַאי עַל הַפְּלַטְפוֹרְמָה','ani haah’raï ’al haplatforma',3],
   ['espace client','אֵזוֹר אִישִׁי','èzor ichi'],
   ['gestion des utilisateurs','נִיהוּל מִשְׁתַּמְּשִׁים','nihoul michtamchim',1],
   ['rôle, profil d’accès','תַּפְקִיד','tafkid'],
@@ -194,18 +194,18 @@ FICHES.push(
   ['solution','פִּתְרוֹן','pitron'],
   ['projet','פְּרוֹיֶקְט','proyèkt'],
   ['appel d’offres','מִכְרָז','mikhraz'],
-  ['liste de prix','מְחִירוֹן','méh’iron'],
+  ['liste de prix','מְחִירוֹן','méh’iron',1],
   ['marge','מִרְוָח','mirvah’'],
   ['enregistrement d’une affaire (deal)','רִישּׁוּם עִסְקָה','richoum isska',1],
   ['pré-vente','טֶרֶם מְכִירָה','térèm mékhira',1],
   ['revenu récurrent','הַכְנָסָה חוֹזֶרֶת','akhnasa h’ozèrèt'],
-  ['marketing','שִׁיווּק','chivouk']])},
+  ['marketing','שִׁיווּק','chivouk',1]])},
  {t:'Services et logistique',items:mk([
   ['services professionnels','שֵׁירוּתִים מִקְצוֹעִיִּים','chéroutim mik’tsoïyim'],
   ['formation, entraînement','הַדְרָכָה','adrakha'],
   ['support technique 24h/24','תְּמִיכָה טֶכְנִית עֶשְׂרִים וְאַרְבַּע שָׁעוֹת','tmikha tékhnit ‘esrim vé’arba’ chaot',1],
   ['financement','מִמּוּן','mimoun'],
-  ['leasing','לִיסִינְג','lissing'],
+  ['leasing','לִיסִינְג','lissing',3],
   ['logistique','לוֹגִיסְטִיקָה','logistika'],
   ['importateur officiel (IOR)','יְבוּאָן רִשְׁמִי','yévouane richmi',1],
   ['déploiement multi-sites','פְּרִישָׂה בְּכַמָּה אֲתָרִים','prissa békhama atarim',1],
@@ -224,14 +224,14 @@ FICHES.push(
   ['pare-feu','חוֹמַת אֵשׁ','h’omat èch']])}]},
 {id:'pro-marketing',cat:'Travail et argent',title:'Marketing, CMS et adresses clients',he:'שִׁיווּק, תֹּכֶן וּכְתוֹבוֹת',sections:[
  {t:'Marketing',items:mk([
-  ['marketing','שִׁיווּק','chivouk'],
-  ['campagne marketing','קַמְפַּיְין שִׁיווּקִי','kampayn chivouki'],
+  ['marketing','שִׁיווּק','chivouk',1],
+  ['campagne marketing','קַמְפַּיְין שִׁיווּקִי','kampayn chivouki',1],
   ['bannière','בָּאנֶר','banèr',1],
   ['bannière publicitaire','בָּאנֶר פַּרְסוֹמִי','banèr parsomi',1],
   ['publicité','פִּרְסוּם','pirsoum'],
   ['promotion, offre spéciale','מִבְצָע','mivtsa’'],
   ['newsletter','ניוּזְלֶטֶר','niouzlèter',1],
-  ['courriel promotionnel','דּוֹאַר שִׁיווּקִי','doar chivouki'],
+  ['courriel promotionnel','דּוֹאַר שִׁיווּקִי','doar chivouki',1],
   ['réseaux sociaux','רִשְׁתּוֹת חֶבְרָתִיּוֹת','richtot h’évratiyot'],
   ['public cible','קְהַל יַעַד','kéhal ya’ad'],
   ['prospect, client potentiel','לָקוֹחַ פּוֹטֶנְצְיָאלִי','lakoah’ potèntsyali',1],

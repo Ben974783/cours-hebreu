@@ -245,7 +245,7 @@ const lessonQs=id=>{const L=lessonById(id);
   const old=shuffle(due().filter(i=>ITEMS[i].src!==id)).slice(0,5).map(i=>Object.assign(mkQ(ITEMS[i]),{rev:true}));
   return mixType(shuffle(mine.concat(fills))).concat(old)};
 /* Mots difficiles : ratés au moins deux fois (compteur k, enregistré à chaque erreur) et pas encore consolidés */
-const hardIds=()=>knownIds().filter(id=>(S.items[id].k||0)>=2&&S.items[id].b<3).sort((a,b)=>(S.items[b].k||0)-(S.items[a].k||0));
+const hardIds=()=>knownIds().filter(id=>sure(id)&&(S.items[id].k||0)>=2&&S.items[id].b<3).sort((a,b)=>(S.items[b].k||0)-(S.items[a].k||0));
 let LASTERRS=[];
 function startHard(){const ids=hardIds().slice(0,15);if(!ids.length){toast('Aucun mot difficile pour le moment.');return}startQuiz(buildSession(ids,15),{kind:'hard',ref:'',label:'Mes mots difficiles'})}
 function startRedoErrs(){const ids=LASTERRS.filter(id=>ITEMS[id]);if(!ids.length)return;startQuiz(buildSession(ids,ids.length),{kind:'redo',ref:'',label:'Mes erreurs de la séance'})}
@@ -255,7 +255,7 @@ function startReview(free){
   else{ids=shuffle(knownIds()).slice(0,15);if(!ids.length)return}
   startQuiz(buildSession(ids,15),{kind:free?'free':'review',ref:'',label:free?'Entraînement libre':'Révision'})}
 function fMode(m,id){
-  const F=FICHES.find(x=>x.id===id);const ids=F.itemIds;const nm={qcm:'QCM',listen:'Écoute',pairs:'Paires',cards:'Cartes'}[m];
+  const F=FICHES.find(x=>x.id===id);const ids=m==='cards'?F.itemIds:F.itemIds.filter(sure);const nm={qcm:'QCM',listen:'Écoute',pairs:'Paires',cards:'Cartes'}[m];
   const ctx={kind:'fiche',ref:id,label:'Fiche « '+F.title+' » · '+nm};
   if(m==='qcm'||m==='listen'){const qs=shuffle(ids).slice(0,12).map(i=>{const q=mkQ(ITEMS[i]);if(m==='listen'&&q.t!=='order'&&q.t!=='match')q.t='listen';else if(m==='qcm'&&q.t==='listen')q.t='he2fr';return q});startQuiz(qs,ctx);return}
   if(m==='pairs'){const w=shuffle(ids.filter(i=>ITEMS[i].kind==='word'&&ITEMS[i].he.split(' ').length<3)).map(i=>ITEMS[i]);const g=[];for(let k=0;k+4<=w.length&&g.length<4;k+=5)g.push(mkMatch(w.slice(k,k+5)));startQuiz(g.length?g:[mkMatch(shuffle(ids).slice(0,5).map(i=>ITEMS[i]))],ctx);return}

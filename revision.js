@@ -23,12 +23,14 @@ function touch(id,ok){
   if(ok)n.b=Math.min(4,n.b+1);else{n.b=0;n.k=(n.k||0)+1}
   n.d=dueAt(n.b);save()}
 function seedItems(ids){ids.forEach(id=>{if(!S.items[id])S.items[id]={b:1,d:dueAt(1),seen:1}});save()}
+/* entrée dont l’hébreu ou le sens n’est pas confirmé (q:2 à confirmer, q:3 sans source) : lisible partout, jamais notée */
+const sure=id=>!!ITEMS[id]&&!ITEMS[id].nv;
 const knownIds=()=>Object.keys(S.items).filter(id=>ITEMS[id]);
-const due=()=>knownIds().filter(id=>S.items[id].d<=Date.now());
+const due=()=>knownIds().filter(id=>S.items[id].d<=Date.now()&&sure(id));
 const mastered=()=>knownIds().filter(id=>S.items[id].b>=3).length;
 function nextDue(){
   const now=Date.now();let best=null,n=0;
-  knownIds().forEach(id=>{const d=S.items[id].d;if(d>now){const k=startOfDay(d);if(best===null||k<best){best=k;n=1}else if(k===best)n++}});
+  knownIds().forEach(id=>{const d=S.items[id].d;if(d>now&&sure(id)){const k=startOfDay(d);if(best===null||k<best){best=k;n=1}else if(k===best)n++}});
   return best===null?null:{day:best,n}}
 function dayLabel(ms){
   const diff=Math.round((startOfDay(ms)-startOfDay(Date.now()))/DAY);
@@ -60,7 +62,7 @@ LESSONS.forEach(L=>{
   L.phrases.forEach((p,i)=>{const id=L.id+'-p'+i;reg(id,p[0],p[2],p[1],'phrase',L.id);L.itemIds.push(id)});
 });
 function fichesInit(){trFiches(FICHES.filter(F=>!F.itemIds));FICHES.forEach(F=>{if(F.itemIds)return;F.itemIds=[];F.sections.forEach((s,si)=>s.items.forEach((it,i)=>{
-  const id=F.id+'-'+si+'-'+i;const ph=it.he.split(' ').length>=3&&!/[–\/]/.test(it.he);reg(id,it.he,it.fr,it.tr,ph?'phrase':'word',F.id);if(it.q===2)ITEMS[id].doubt=1;F.itemIds.push(id)}))});}
+  const id=F.id+'-'+si+'-'+i;const ph=it.he.split(' ').length>=3&&!/[–\/]/.test(it.he);reg(id,it.he,it.fr,it.tr,ph?'phrase':'word',F.id);if(it.q){ITEMS[id].nv=it.q;if(it.q===2)ITEMS[id].doubt=1}F.itemIds.push(id)}))});}
 fichesInit();debInit();packStubs();
 /* contenu chargé à la demande : inscription dans le catalogue, puis remise à zéro des index calculés */
 function packReg(k){if(k==='fiches')fichesInit();else interInit(k)}

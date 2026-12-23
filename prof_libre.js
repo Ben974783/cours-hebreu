@@ -44,7 +44,7 @@ const pfCurOf=ty=>{const P=pfStore();return P.cur&&pfType(P.cur.l)===ty?P.cur:P.
 
 /* ---------- vocabulaire autorisé ---------- */
 /* série d'un thème : mots à revoir ou fragiles d'abord, puis la suite du thème, dans l'ordre */
-function pfSerie(L){const D=new Set((pfStore().dit||{})[L.id]||[]),T=L.itemIds.filter(i=>ITEMS[i].kind==='word'&&ITEMS[i].q!==2),R=T.filter(i=>!D.has(i)),w=R.length>=6?R:T,vus=w.filter(i=>S.items[i]).sort((a,b)=>S.items[a].b-S.items[b].b||S.items[a].d-S.items[b].d);
+function pfSerie(L){const D=new Set((pfStore().dit||{})[L.id]||[]),T=L.itemIds.filter(i=>ITEMS[i].kind==='word'&&sure(i)),R=T.filter(i=>!D.has(i)),w=R.length>=6?R:T,vus=w.filter(i=>S.items[i]).sort((a,b)=>S.items[a].b-S.items[b].b||S.items[a].d-S.items[b].d);
   const n=vus.length?Math.min(vus.length,14):0,o=vus.slice(0,n);for(const i of [...w.filter(i=>!S.items[i]),...vus.slice(n)]){if(o.length>=PF_VN)break;o.push(i)}return o}
 const pfMotFr=x=>x.he+' ('+pfTxt(x.fr)+')';
 /* mots connus : déjà vus dans l'application ; si tu débutes le suivi, les leçons précédentes du même niveau */
