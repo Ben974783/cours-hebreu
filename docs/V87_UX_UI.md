@@ -34,7 +34,7 @@ Interlocuteur, situation, niveau et état en tête ; barre du micro liée au vra
 
 ## Accessibilité
 
-Visée : WCAG 2.2 AA. Contrôle automatique (axe-core 4.10.2) sur 47 écrans, quatre largeurs (320, 393, 820, 1 440 px), clair et sombre : aucune anomalie, aucun débordement, aucune commande de moins de 44 px. Parcours au clavier contrôlé sur l'accueil.
+Visée : WCAG 2.2 AA. Contrôle automatique (axe-core 4.10.2) sur 43 écrans, quatre largeurs (320, 393, 820, 1 440 px), clair et sombre, soit 344 contrôles : aucune anomalie ; un débordement à 320 px dans Réglages, corrigé ; aucun débordement restant, aucune commande de moins de 44 px. Parcours au clavier contrôlé sur l'accueil.
 
 **Non fait :** essai avec VoiceOver, TalkBack ou NVDA ; essai par une personne malvoyante. Un contrôle automatique ne couvre qu'une partie des critères : je ne déclare donc pas l'application conforme.
 

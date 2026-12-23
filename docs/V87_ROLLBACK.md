@@ -2,10 +2,10 @@
 
 ## Repères
 
-| Étiquette | Version | Commit |
-|---|---|---|
-| `v84-reference` | 84 | `0ff8921` |
-| `v86-reference` | 86, en ligne au moment de la livraison | `90f1221` |
+| Version | Commit |
+|---|---|
+| 84 | `0ff8921` |
+| 86, en ligne au moment de la livraison | `90f1221` |
 
 La V87 est sur la branche `v87`. Tant qu'elle n'est pas fusionnée, il n'y a rien à annuler.
 
