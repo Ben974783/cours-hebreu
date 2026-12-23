@@ -1,6 +1,6 @@
 /* Tests unitaires : normalisation des réponses écrites (nikud, lettres finales, ponctuation, orthographe pleine). */
 const {chromium}=require('playwright');const URL=process.argv[2]||'http://localhost:8123/index.html';
-(async()=>{const b=await chromium.launch();const p=await b.newPage();await p.goto(URL);await p.waitForTimeout(800);
+(async()=>{const b=await chromium.launch();const p=await b.newPage();await p.goto(URL);await p.waitForTimeout(800);await p.evaluate(()=>packAll());
 const res=await p.evaluate(()=>{const T=[];const t=(nom,got,exp)=>T.push({nom,ok:got===exp,got});
  t('nikud ignoré',normT('שָׁלוֹם')===normT('שלום'),true);
  t('lettre finale au milieu tolérée',normT('שלומ')===normT('שָׁלוֹם'),true);

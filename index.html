@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="fr"><head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' https://generativelanguage.googleapis.com wss://generativelanguage.googleapis.com; worker-src 'self' blob:; media-src 'self' data: blob:; object-src 'none'; base-uri 'self'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' https://generativelanguage.googleapis.com wss://generativelanguage.googleapis.com; worker-src 'self' blob:; media-src 'self' data: blob:; object-src 'none'; base-uri 'self'; form-action 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -12,9 +12,10 @@
 <link rel="manifest" href="manifest.webmanifest">
 <title>Hébreu au quotidien</title>
 <meta name="claude:viewport-fit-sides" content="cover">
+<meta name="description" content="Application personnelle pour apprendre l’hébreu de tous les jours, en français.">
 <meta name="claude:search" content="Application personnelle pour réviser l'hébreu de tous les jours, en français : leçons courtes avec règle, dialogue et exercices façon Duolingo, révision espacée, série quotidienne et fiches de vocabulaire thématiques (aéroport, poste). Hébreu avec nikoud, phonétique et audio.">
-<link rel="stylesheet" href="style.css">
-<link rel="stylesheet" href="design.css">
+<link rel="stylesheet" href="style.css?v=85">
+<link rel="stylesheet" href="design.css?v=85">
 </head><body>
 <a class="skip" href="#app">Aller au contenu</a>
 <nav class="nav" id="nav" aria-label="Navigation principale"></nav>
@@ -22,57 +23,40 @@
 <div id="live" class="sr-only" aria-live="polite" role="status"></div>
 <div id="toast" class="toast" role="status" hidden></div>
 <dialog id="dlg" aria-labelledby="dlg-t"></dialog>
-<script src="data.js"></script>
-<script src="fiches1.js"></script>
-<script src="fiches2.js"></script>
-<script src="fiches3.js"></script>
-<script src="fiches_pro.js"></script>
-<script src="themes.js"></script>
-<script src="dico_conj.js"></script>
-<script src="dico.js"></script>
-<script src="verbes_gen.js"></script>
-<script src="pdfview.js"></script>
-<script src="debutant.js"></script>
-<script src="inter_data.js"></script>
-<script src="inter_data2.js"></script>
-<script src="inter_data3.js"></script>
-<script src="inter_data4.js"></script>
-<script src="inter_data5.js"></script>
-<script src="inter_data6.js"></script>
-<script src="inter_data7.js"></script>
-<script src="inter_data8.js"></script>
-<script src="inter_data9.js"></script>
-<script src="inter_data10.js"></script>
-<script src="inter_data11.js"></script>
-<script src="inter_data_end.js"></script>
-<script src="plus_data.js"></script>
-<script src="plus_data1.js"></script>
-<script src="plus_data2.js"></script>
-<script src="plus_data3.js"></script>
-<script src="plus_data4.js"></script>
-<script src="plus_data5.js"></script>
-<script src="plus_data6.js"></script>
-<script src="plus_data7.js"></script>
-<script src="plus_data8.js"></script>
-<script src="plus_data9.js"></script>
-<script src="plus_data10.js"></script>
-<script src="plus_data_end.js"></script>
-<script src="avance_data.js"></script>
-<script src="avance_data1.js"></script>
-<script src="avance_data2.js"></script>
-<script src="avance_data3.js"></script>
-<script src="avance_data4.js"></script>
-<script src="avance_data_end.js"></script>
-<script src="inter.js"></script>
-<script src="offline.js"></script>
-<script src="videos.js"></script>
-<script src="niveaux.js"></script>
-<script src="ateliers_data1.js"></script>
-<script src="ateliers_data2.js"></script>
-<script src="ateliers_data3.js"></script>
-<script src="ateliers.js"></script>
-<script src="ui.js"></script>
-<script src="prof.js"></script>
-<script src="app.js"></script>
-<script>if('serviceWorker'in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))</script>
+<script src="version.js?v=85"></script>
+<script src="data.js?v=85"></script>
+<script src="niveaux_meta.js?v=85"></script>
+<script src="packs.js?v=85"></script>
+<script src="themes.js?v=85"></script>
+<script src="dico_conj.js?v=85"></script>
+<script src="dico_plus.js?v=85"></script>
+<script src="dico.js?v=85"></script>
+<script src="verbes_gen.js?v=85"></script>
+<script src="pdfview.js?v=85"></script>
+<script src="debutant.js?v=85"></script>
+<script src="inter.js?v=85"></script>
+<script src="offline.js?v=85"></script>
+<script src="videos.js?v=85"></script>
+<script src="niveaux.js?v=85"></script>
+<script src="ateliers_data1.js?v=85"></script>
+<script src="ateliers_data2.js?v=85"></script>
+<script src="ateliers_data3.js?v=85"></script>
+<script src="ateliers.js?v=85"></script>
+<script src="ui.js?v=85"></script>
+<script src="scenes.js?v=85"></script>
+<script src="prof_scenes.js?v=85"></script>
+<script src="prof_ia.js?v=85"></script>
+<script src="prof_voix.js?v=85"></script>
+<script src="prof_ecrit.js?v=85"></script>
+<script src="prof.js?v=85"></script>
+<script src="phonetique.js?v=85"></script>
+<script src="pedago.js?v=85"></script>
+<script src="base.js?v=85"></script>
+<script src="audio.js?v=85"></script>
+<script src="revision.js?v=85"></script>
+<script src="questions.js?v=85"></script>
+<script src="exercices.js?v=85"></script>
+<script src="pages.js?v=85"></script>
+<script src="reglages.js?v=85"></script>
+<script src="app.js?v=85"></script>
 </body></html>

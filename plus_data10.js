@@ -30,7 +30,7 @@ INTERP.push(
   {s:'הֶחְלַטְנוּ לְהַפְתִּיעַ אוֹתוֹ וְלַעֲשׂוֹת לוֹ מְסִיבַּת ___.',a:'הַפְתָּעָה',o:['רְוָוחָה','אִיבּוּד','יוֹזְמָה'],fr:'Nous avons décidé de le surprendre en lui faisant une fête surprise.'},
   {s:'כּוּלָּם יָדְעוּ שֶׁזֶּה צָרִיךְ לְהִישָּׁמֵר בְּ___.',a:'סוֹד',o:['יוֹזְמָה','מִפְגָּשׁ','אִיבּוּד'],fr:'Tout le monde savait qu’il fallait garder le secret.'},
   {s:'אֲנַחְנוּ מַכִּירִים מִבֵּית הַסֵּפֶר ___.',a:'הַיְּסוֹדִי',o:['הַתִּיכוֹן','הַחֲטִיבָה','הַבֵּינַיִים'],fr:'Nous nous connaissons depuis l’école primaire.'}],
- trad:[['Demande-lui conseil, il connaît bien cette société.','תִּתְיַיעֵץ אִיתּוֹ, הוּא מַכִּיר אֶת הַחֶבְרָה הַזֹּאת הֵיטֵב.'],['Nous nous sommes rencontrés à l’école primaire.','הִתְכַּרַּנּוּ בְּבֵית הַסֵּפֶר הַיְּסוֹדִי.'],['Qu’est-ce que tu insinues ?','לְמָה אַתָּה רוֹמֵז?'],['Parfois, il faut savoir prendre des initiatives.','לִפְעָמִים צָרִיךְ לָדַעַת לָקַחַת יוֹזְמָה.'],['C’était dur d’obtenir le numéro mais je n’ai pas renoncé.','הָיָה קָשֶׁה לְהַשִּׂיג אֶת הַמִּסְפָּר אֲבָל לֹא וִיתַּרְתִּי.']],
+ trad:[['Demande-lui conseil, il connaît bien cette société.','תִּתְיַיעֵץ אִיתּוֹ, הוּא מַכִּיר אֶת הַחֶבְרָה הַזֹּאת הֵיטֵב.'],['Nous nous sommes rencontrés à l’école primaire.','הִכַּרְנוּ בְּבֵית הַסֵּפֶר הַיְּסוֹדִי.'],['Qu’est-ce que tu insinues ?','לְמָה אַתָּה רוֹמֵז?'],['Parfois, il faut savoir prendre des initiatives.','לִפְעָמִים צָרִיךְ לָדַעַת לָקַחַת יוֹזְמָה.'],['C’était dur d’obtenir le numéro mais je n’ai pas renoncé.','הָיָה קָשֶׁה לְהַשִּׂיג אֶת הַמִּסְפָּר אֲבָל לֹא וִיתַּרְתִּי.']],
  qs:[['מָה הֶחְלִיטוּ הַחֲבֵרִים לַעֲשׂוֹת לְחֵן?','Que décidèrent les amis de faire pour Hen ?'],['לָמָּה נָשְׁמוּ לִרְוָוחָה?','Pourquoi ont-ils soufflé de soulagement ?']]},
 
 {id:'ip48',n:48,title:'On est soulagés (2)',he:'נָשַׁמְנוּ לִרְוָוחָה (ב)',
@@ -43,7 +43,7 @@ INTERP.push(
   {s:'חֵן הָיָה מוּפְתָּע, ___ וְהָיָה נָבוֹךְ.',a:'הִסְמִיק',o:['הִזְהִיר','אִיבֵּד','שָׂנָא'],fr:'Hen était surpris, il a rougi et était embarrassé.'},
   {s:'הוּא ___ אוֹתָנוּ: "זֹאת הַפַּעַם הָאַחֲרוֹנָה".',a:'הִזְהִיר',o:['הִסְמִיק','הִזְדָּרֵז','אִיבֵּד'],fr:'Il nous a prévenus : « C’est la dernière fois ».'},
   {s:'___ הַיְּלָדִים שֶׁלִּי נֶחְמָדִים.',a:'אַרְבַּעַת',o:['אַרְבַּע','אַרְבָּעָה הַ','אַרְבָּעָה'],fr:'Mes quatre enfants sont gentils.'},
-  {s:'___ הַבָּנוֹת שֶׁלִּי בָּאוּנִיבֶרְסִיטָה.',a:'שָׁלוֹשׁ',o:['שְׁלוֹשֶׁת','שְׁלוֹשָׁה','שָׁלוֹשָׁה הַ'],fr:'Mes trois filles sont à l’université.'},
+  {s:'___ הַבָּנוֹת שֶׁלִּי בָּאוּנִיבֶרְסִיטָה.',a:'שָׁלוֹשׁ',o:['שְׁלוֹשֶׁת','שְׁלוֹשָׁה','שְׁלוֹשָׁה הַ'],fr:'Mes trois filles sont à l’université.'},
   {s:'___ הָאַחִים שֶׁלִּי בָּאִים לַמְּסִיבָּה.',a:'חֲמֵשֶׁת',o:['חָמֵשׁ','חֲמִישָּׁה','חָמֵשֶׁת'],fr:'Mes cinq frères viennent à la fête.'},
   {s:'___ הַתַּלְמִידִים שֶׁלִּי חוֹלִים.',a:'תִּשְׁעַת',o:['תֵּשַׁע','תִּשְׁעָה','תִּשְׁעַה'],fr:'Mes neuf élèves sont malades.'},
   {s:'לִיהִיא אִיבְּדָה אֶת ___ שֶׁל הַמִּסְעָדָה.',a:'הַכְּתוֹבֶת',o:['הַמֶּתַח','הַצִּיפִּיָּיה','הַרְוָוחָה'],fr:'Lihi a perdu l’adresse du restaurant.'}],

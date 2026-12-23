@@ -2,7 +2,7 @@
    Ne prouve pas le comportement du vrai service. Usage : node tests/prof.js [url] */
 const {chromium}=require('playwright');const URL=process.argv[2]||'http://localhost:8123/index.html',CAP=process.argv[3];
 let ko=0;const t=(n,ok,d)=>{if(!ok)ko++;console.log((ok?'OK   ':'ÉCHEC ')+n+(!ok&&d!==undefined?' · '+String(d).slice(0,400):''))};
-const PCM=Buffer.alloc(24000*2*.3).toString('base64'),KEY='CLE-DE-TEST-123';
+const PCM=Buffer.alloc(24000*2*.3).toString('base64'),KEY='CLE-DE-TEST-1234567890-abc';
 const ANN={eleve:{he:'אֲנִי רוֹצֶה שָׁלוֹשׁ תַּפּוּזִים',phon:'ani rotsé shalosh tapouzim'},prof:[{he:'אֲנִי רוֹצֶה שְׁלוֹשָׁה תַּפּוּזִים',phon:'ani rotsé shlosha tapouzim',fr:'Je veux trois oranges'}],corrections:[{faux:'shalosh',juste:'shlosha',juste_he:'שְׁלוֹשָׁה',phrase_he:'אֲנִי רוֹצֶה שְׁלוֹשָׁה תַּפּוּזִים',phrase_phon:'ani rotsé shlosha tapouzim',phrase_fr:'Je veux trois oranges',pourquoi:'« tapouz » est masculin'}],nouvelle_question:true,scene:'marche'};
 const BIL={mots:[{he:'שׁוּק',phon:'shouk',fr:'marché'}],phrases:[{he:'אֲנִי רוֹצֶה שְׁלוֹשָׁה תַּפּוּזִים',phon:'ani rotsé shlosha tapouzim',fr:'Je veux trois oranges'}]};
 (async()=>{const b=await chromium.launch({args:['--use-fake-ui-for-media-stream','--use-fake-device-for-media-stream','--autoplay-policy=no-user-gesture-required']});
@@ -19,7 +19,7 @@ for(const [w,h,n] of [[393,852,'iPhone'],[820,1180,'iPad'],[1280,800,'Ordinateur
   M.ann=/L’élève est/.test(q.postData())?q.postData():M.ann;const bil=/2 à 4 mots utiles/.test(q.postData());return r.fulfill({headers:H,json:{candidates:[{content:{parts:[{text:JSON.stringify(bil?BIL:ANN)}]}}]}})});
  const tour=async(u,q)=>{if(u)M.ws.send(JSON.stringify({serverContent:{inputTranscription:{text:u}}}));M.ws.send(Buffer.from(JSON.stringify({serverContent:{modelTurn:{parts:[{inlineData:{mimeType:'audio/pcm;rate=24000',data:PCM}}]}}})));M.ws.send(JSON.stringify({serverContent:{outputTranscription:{text:q}}}));await p.waitForTimeout(80);M.ws.send(JSON.stringify({serverContent:{turnComplete:true}}));await p.waitForTimeout(250)};
  const shot=async x=>{if(CAP)await p.screenshot({path:CAP+'/'+n+'-'+x+'.png'})},larg=()=>p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth);
- await p.goto(URL);await p.waitForTimeout(500);
+ await p.goto(URL);await p.waitForTimeout(500);await p.evaluate(()=>packAll());
  t(n+' · nouvel utilisateur : accueil complet',await p.isVisible('.hero-blue')&&await p.isVisible('.pf-hero'));
  await p.evaluate(()=>{LESSONS[0].itemIds.slice(0,6).forEach((i,k)=>S.items[i]={b:0,d:0,seen:1,k:k<2?3:0});S.prog.l19={sec:'dialog',seen:['dialog'],t:1};S.hist.push({kind:'lesson',ref:'l19',t:Date.now(),day:dayKey()});save();go('#/')});await p.waitForTimeout(300);
  t(n+' · homme et interlocuteur varié par défaut',await p.evaluate(()=>S.set.parG==='m'&&pfMe()==='m')&&await p.getAttribute('[data-pf-seg=profV][data-v=v]','aria-pressed')==='true');
@@ -36,7 +36,7 @@ for(const [w,h,n] of [[393,852,'iPhone'],[820,1180,'iPad'],[1280,800,'Ordinateur
  t(n+' · leçon 19 : quatre scènes de la maquette',(await p.$$eval('.pf-sb b',e=>e.map(x=>x.textContent).join()))==='Au marché,Au café,En famille,Au téléphone');await shot('scenes');
  t(n+' · toutes les leçons ont 4 scènes distinctes',await p.evaluate(()=>[...DEB,...LESSONS,...interAll().filter(l=>!l.soon)].every(l=>{const s=pfScenes(l);return s.length===4&&new Set(s).size===4&&s.every(x=>PF_SC[x]&&PF_SVG[x])})));
  await p.click('.pf-sc');await p.waitForTimeout(250);t(n+' · clé demandée la première fois',await p.isVisible('#pf-key'));await shot('cle');
- await p.fill('#pf-key','mauvaise');await p.click('[data-pf-form] button');await p.waitForTimeout(250);t(n+' · mauvaise clé refusée',/refusée/.test(await p.textContent('#pf-kst'))&&!(await p.evaluate(()=>localStorage.getItem('hebreu-gemini'))));
+ await p.fill('#pf-key','mauvaise-cle-de-plus-de-vingt');await p.click('[data-pf-form] button');await p.waitForTimeout(250);t(n+' · mauvaise clé refusée',/refusée/.test(await p.textContent('#pf-kst'))&&!(await p.evaluate(()=>localStorage.getItem('hebreu-gemini'))));
  await p.fill('#pf-key',KEY);await p.click('[data-pf-form] button');await p.waitForTimeout(300);
  t(n+' · modèles choisis',await p.evaluate(()=>{const g=pfCfg();return g.live==='gemini-3.8-live'&&g.txt==='gemini-3.5-flash-lite'}));t(n+' · clé jamais dans l’adresse des requêtes texte',M.rest.every(r=>!r[0].includes('CLE')));
  t(n+' · clé absente de la sauvegarde',await p.evaluate(k=>!JSON.stringify(S).includes(k),KEY));
@@ -64,7 +64,7 @@ for(const [w,h,n] of [[393,852,'iPhone'],[820,1180,'iPad'],[1280,800,'Ordinateur
  await p.click('.pf-top [data-pf-bilan]');await p.waitForTimeout(500);const bt=await p.textContent('#app');
  t(n+' · bilan : erreur, mot nouveau, 3 phrases',/shalosh/.test(bt)&&/shouk, marché/.test(bt)&&await p.locator('.pf-phr>div').count()===3,bt);t(n+' · bilan : erreur dédoublonnée',await p.locator('.pf-l').count()===1);t(n+' · pas de débordement (bilan)',await larg());await shot('bilan');
  t(n+' · séance comptée dans la journée',await p.evaluate(()=>sessionsToday())===jour0+1);t(n+' · erreur enregistrée',await p.evaluate(()=>S.prof.err.length===1));
- await p.reload();await p.waitForTimeout(500);t(n+' · erreurs conservées après rechargement',await p.evaluate(()=>S.prof.err.length===1&&S.prof.last.phr.length===3));
+ await p.reload();await p.waitForTimeout(500);await p.evaluate(()=>packAll());t(n+' · erreurs conservées après rechargement',await p.evaluate(()=>S.prof.err.length===1&&S.prof.last.phr.length===3));
  t(n+' · erreur dans la consigne suivante',await p.evaluate(()=>/shalosh/.test(pfPrompt({l:'l19',s:'cafe',q:0,lines:[]}))));
  t(n+' · consignes valides pour toutes les leçons',await p.evaluate(()=>[...DEB,...LESSONS,...interAll().filter(l=>!l.soon)].filter(l=>pfScenes(l).some(s=>/undefined|null|NaN|<[a-z]/.test(pfPrompt({l:l.id,s,q:0,lines:[]})))).map(l=>l.id).join())==='');
  t(n+' · fusion de sauvegarde sans doublon',await p.evaluate(()=>{const m=mergeProg(S,JSON.parse(JSON.stringify(S)));return m.prof.err.length===1&&normalise({items:{},prof:{err:'x',cur:{l:1}}}).prof.err.length===0}));

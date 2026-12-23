@@ -1,0 +1,427 @@
+=== donnees
+OK   aucune entrée supprimée (16161 en référence, 16162 actuelles)
+OK   171 leçons présentes · 171
+OK   aucune entrée vide
+OK   170 PDF présents · 170
+OK   chaque script de la page est dans le cache hors-ligne
+OK   même numéro de version partout (85) · 85,85,85,85,85,85,85,85,85,85,85,85,85,85,85,85,85,85,85,85,85,85,85,85,85,85,85,85,85,85,85,85,85,85,85,85,85,85,85
+OK   en-têtes des leçons à jour
+OK   chaque fichier du cache existe
+OK   aucune erreur JavaScript au chargement
+OK   aucune lettre finale au milieu d’un mot
+OK   aucun dagesh dans א ח ע (ni dans ה hors mappiq final)
+OK   jamais deux voyelles sur une même lettre
+tous les tests passent
+=== unit_reponses
+OK   nikud ignoré
+OK   lettre finale au milieu tolérée
+OK   ponctuation ignorée
+OK   maqaf = espace
+OK   marques bidi ignorées
+OK   plein : מאוחר pour מְאֻחָר
+OK   plein : שימוש pour שִׁמּוּשׁ
+OK   plein : תיק pour תִּיק (déjà plein)
+OK   plein : ספרייה pour סִפְרִיָּה
+OK   plein : תוכנית pour תָּכְנִית ? (qamats qatan non toléré)
+OK   refus : שר pour שִׁיר
+OK   refus : שיר pour שָׁר
+OK   refus : mot différent
+OK   refus : lettre en trop non mater
+OK   sens identique détecté
+OK   sens différent
+OK   note entre parenthèses ignorée
+tous les tests passent
+=== fonctions
+OK   iPhone · sauvegarde existante relue sans perte · {"b":4,"done":1,"streak":5,"fav":1}
+OK   iPhone · une erreur de QCM est expliquée (« Tu as choisi… »)
+OK   iPhone · bilan : défilement libre · {"w":"read","ov":"visible","h":"#/bilan"}
+OK   iPhone · bilan : bouton « Refaire ces mots maintenant »
+OK   iPhone · refaire les erreurs lance une séance
+OK   iPhone · saisie « מאוחר » acceptée pour « מְאֻחָר »
+OK   iPhone · saisie fausse refusée
+OK   iPhone · lien « Mes mots difficiles » sur Aujourd’hui
+OK   iPhone · séance « mots difficiles » lancée
+OK   iPhone · erreur comptée (k) et mot remis en boîte 0
+OK   iPhone · restauration annulable sans perte
+OK   iPhone · aucune erreur JavaScript
+OK   iPad · sauvegarde existante relue sans perte · {"b":4,"done":1,"streak":5,"fav":1}
+OK   iPad · une erreur de QCM est expliquée (« Tu as choisi… »)
+OK   iPad · bilan : défilement libre · {"w":"read","ov":"visible","h":"#/bilan"}
+OK   iPad · bilan : bouton « Refaire ces mots maintenant »
+OK   iPad · refaire les erreurs lance une séance
+OK   iPad · saisie « מאוחר » acceptée pour « מְאֻחָר »
+OK   iPad · saisie fausse refusée
+OK   iPad · lien « Mes mots difficiles » sur Aujourd’hui
+OK   iPad · séance « mots difficiles » lancée
+OK   iPad · erreur comptée (k) et mot remis en boîte 0
+OK   iPad · restauration annulable sans perte
+OK   iPad · aucune erreur JavaScript
+tous les tests passent
+=== interface
+OK   iPhone · onglets visibles · Accueil, Apprendre, Réviser, Mots
+OK   iPhone · réglages accessibles depuis la barre de titre
+OK   iPhone · Réviser : chiffres = données réelles · {"dd":[16,20,1],"due":20,"m":16,"cur":"Réviser"}
+OK   iPhone · Réviser : onglet actif
+OK   iPhone · révision en cartes lancée
+OK   iPhone · carte « Je connais » enregistrée
+OK   iPhone · parcours : carte d’avancement
+OK   iPhone · police classique (Frank Ruhl) disponible · "Frank Ruhl Libre", "Noto Serif Hebrew", "Times New Roman", serif
+OK   iPhone · aucune erreur JavaScript
+OK   iPad · onglets visibles · Accueil, Apprendre, Réviser, Mots
+OK   iPad · réglages accessibles depuis la barre de titre
+OK   iPad · Réviser : chiffres = données réelles · {"dd":[16,20,1],"due":20,"m":16,"cur":"Réviser"}
+OK   iPad · Réviser : onglet actif
+OK   iPad · révision en cartes lancée
+OK   iPad · carte « Je connais » enregistrée
+OK   iPad · parcours : carte d’avancement
+OK   iPad · police classique (Frank Ruhl) disponible · "Frank Ruhl Libre", "Noto Serif Hebrew", "Times New Roman", serif
+OK   iPad · aucune erreur JavaScript
+OK   Ordinateur · onglets visibles · Accueil, Apprendre, Réviser, Mots, Réglages
+OK   Ordinateur · Réviser : chiffres = données réelles · {"dd":[16,20,1],"due":20,"m":16,"cur":"Réviser"}
+OK   Ordinateur · Réviser : onglet actif
+OK   Ordinateur · révision en cartes lancée
+OK   Ordinateur · carte « Je connais » enregistrée
+OK   Ordinateur · parcours : carte d’avancement
+OK   Ordinateur · police classique (Frank Ruhl) disponible · "Frank Ruhl Libre", "Noto Serif Hebrew", "Times New Roman", serif
+OK   Ordinateur · aucune erreur JavaScript
+tous les tests passent
+=== prof
+OK   iPhone · nouvel utilisateur : accueil complet
+OK   iPhone · homme et interlocuteur varié par défaut
+OK   iPhone · ancien réglage « féminin » corrigé une seule fois
+OK   iPhone · chaque leçon propose des hommes et des femmes
+OK   iPhone · leçon l19 : À l’oral (4 scènes, avant la vidéo) et raccourci
+OK   iPhone · leçon d2 : À l’oral (4 scènes, avant la vidéo) et raccourci
+OK   iPhone · leçon i6 : À l’oral (4 scènes, avant la vidéo) et raccourci
+OK   iPhone · leçon ip3 : À l’oral (4 scènes, avant la vidéo) et raccourci
+OK   iPhone · leçon ia2 : À l’oral (4 scènes, avant la vidéo) et raccourci
+OK   iPhone · ancienne adresse redirigée
+OK   iPhone · plus de Claude ni ChatGPT (accueil)
+OK   iPhone · plus de Claude ni ChatGPT (scenes)
+OK   iPhone · plus de Claude ni ChatGPT (reviser)
+OK   iPhone · plus de Claude ni ChatGPT (reglages)
+OK   iPhone · plus de Claude ni ChatGPT (cours/l19)
+OK   iPhone · accueil : leçon en cours
+OK   iPhone · leçon 19 : quatre scènes de la maquette
+OK   iPhone · toutes les leçons ont 4 scènes distinctes
+OK   iPhone · clé demandée la première fois
+OK   iPhone · mauvaise clé refusée
+OK   iPhone · modèles choisis
+OK   iPhone · clé jamais dans l’adresse des requêtes texte
+OK   iPhone · clé absente de la sauvegarde
+OK   iPhone · connexion : modèle, voix, transcriptions
+OK   iPhone · consigne : leçon, genre, règles
+OK   iPhone · micro envoyé en PCM 16 kHz
+OK   iPhone · le prof commence, au masculin
+OK   iPhone · voix et prénom accordés
+OK   iPhone · bulles avec voyelles et phonétique
+OK   iPhone · annotation : genre des deux personnes transmis
+OK   iPhone · correction affichée
+OK   iPhone · tableau : bon mot surligné
+OK   iPhone · question 2 sur 8
+OK   iPhone · « Écouter un natif » masqué sans enregistrement
+OK   iPhone · pas de débordement (conversation)
+OK   iPhone · chiffre transcrit : aucune correction
+OK   iPhone · retour à « À toi de parler »
+OK   iPhone · Répéter rejoue le prof
+OK   iPhone · micro coupé : silence envoyé
+OK   iPhone · reconnexion avec reprise de session
+OK   iPhone · quitter l’écran coupe le micro
+OK   iPhone · accueil : reprise
+OK   iPhone · échanges conservés
+OK   iPhone · consigne de reprise
+OK   iPhone · bilan : erreur, mot nouveau, 3 phrases
+OK   iPhone · bilan : erreur dédoublonnée
+OK   iPhone · pas de débordement (bilan)
+OK   iPhone · séance comptée dans la journée
+OK   iPhone · erreur enregistrée
+OK   iPhone · erreurs conservées après rechargement
+OK   iPhone · erreur dans la consigne suivante
+OK   iPhone · consignes valides pour toutes les leçons
+OK   iPhone · fusion de sauvegarde sans doublon
+OK   iPhone · féminin transmis
+OK   iPhone · sans annotation : texte brut et compteur
+OK   iPhone · bilan de secours : 3 phrases de la leçon
+OK   iPhone · quota : message clair
+OK   iPhone · « C’est acquis » retire l’erreur
+OK   iPhone · « Je suis un homme » modifiable
+OK   iPhone · clé supprimée
+OK   iPhone · boutons de 44 px au moins, sans débordement
+OK   iPhone · aucune erreur JavaScript
+OK   iPad · nouvel utilisateur : accueil complet
+OK   iPad · homme et interlocuteur varié par défaut
+OK   iPad · ancien réglage « féminin » corrigé une seule fois
+OK   iPad · chaque leçon propose des hommes et des femmes
+OK   iPad · leçon l19 : À l’oral (4 scènes, avant la vidéo) et raccourci
+OK   iPad · leçon d2 : À l’oral (4 scènes, avant la vidéo) et raccourci
+OK   iPad · leçon i6 : À l’oral (4 scènes, avant la vidéo) et raccourci
+OK   iPad · leçon ip3 : À l’oral (4 scènes, avant la vidéo) et raccourci
+OK   iPad · leçon ia2 : À l’oral (4 scènes, avant la vidéo) et raccourci
+OK   iPad · ancienne adresse redirigée
+OK   iPad · plus de Claude ni ChatGPT (accueil)
+OK   iPad · plus de Claude ni ChatGPT (scenes)
+OK   iPad · plus de Claude ni ChatGPT (reviser)
+OK   iPad · plus de Claude ni ChatGPT (reglages)
+OK   iPad · plus de Claude ni ChatGPT (cours/l19)
+OK   iPad · accueil : leçon en cours
+OK   iPad · leçon 19 : quatre scènes de la maquette
+OK   iPad · toutes les leçons ont 4 scènes distinctes
+OK   iPad · clé demandée la première fois
+OK   iPad · mauvaise clé refusée
+OK   iPad · modèles choisis
+OK   iPad · clé jamais dans l’adresse des requêtes texte
+OK   iPad · clé absente de la sauvegarde
+OK   iPad · connexion : modèle, voix, transcriptions
+OK   iPad · consigne : leçon, genre, règles
+OK   iPad · micro envoyé en PCM 16 kHz
+OK   iPad · le prof commence, au masculin
+OK   iPad · voix et prénom accordés
+OK   iPad · bulles avec voyelles et phonétique
+OK   iPad · annotation : genre des deux personnes transmis
+OK   iPad · correction affichée
+OK   iPad · tableau : bon mot surligné
+OK   iPad · question 2 sur 8
+OK   iPad · « Écouter un natif » masqué sans enregistrement
+OK   iPad · pas de débordement (conversation)
+OK   iPad · chiffre transcrit : aucune correction
+OK   iPad · retour à « À toi de parler »
+OK   iPad · Répéter rejoue le prof
+OK   iPad · micro coupé : silence envoyé
+OK   iPad · reconnexion avec reprise de session
+OK   iPad · quitter l’écran coupe le micro
+OK   iPad · accueil : reprise
+OK   iPad · échanges conservés
+OK   iPad · consigne de reprise
+OK   iPad · bilan : erreur, mot nouveau, 3 phrases
+OK   iPad · bilan : erreur dédoublonnée
+OK   iPad · pas de débordement (bilan)
+OK   iPad · séance comptée dans la journée
+OK   iPad · erreur enregistrée
+OK   iPad · erreurs conservées après rechargement
+OK   iPad · erreur dans la consigne suivante
+OK   iPad · consignes valides pour toutes les leçons
+OK   iPad · fusion de sauvegarde sans doublon
+OK   iPad · féminin transmis
+OK   iPad · sans annotation : texte brut et compteur
+OK   iPad · bilan de secours : 3 phrases de la leçon
+OK   iPad · quota : message clair
+OK   iPad · « C’est acquis » retire l’erreur
+OK   iPad · « Je suis un homme » modifiable
+OK   iPad · clé supprimée
+OK   iPad · boutons de 44 px au moins, sans débordement
+OK   iPad · aucune erreur JavaScript
+OK   Ordinateur · nouvel utilisateur : accueil complet
+OK   Ordinateur · homme et interlocuteur varié par défaut
+OK   Ordinateur · ancien réglage « féminin » corrigé une seule fois
+OK   Ordinateur · chaque leçon propose des hommes et des femmes
+OK   Ordinateur · leçon l19 : À l’oral (4 scènes, avant la vidéo) et raccourci
+OK   Ordinateur · leçon d2 : À l’oral (4 scènes, avant la vidéo) et raccourci
+OK   Ordinateur · leçon i6 : À l’oral (4 scènes, avant la vidéo) et raccourci
+OK   Ordinateur · leçon ip3 : À l’oral (4 scènes, avant la vidéo) et raccourci
+OK   Ordinateur · leçon ia2 : À l’oral (4 scènes, avant la vidéo) et raccourci
+OK   Ordinateur · ancienne adresse redirigée
+OK   Ordinateur · plus de Claude ni ChatGPT (accueil)
+OK   Ordinateur · plus de Claude ni ChatGPT (scenes)
+OK   Ordinateur · plus de Claude ni ChatGPT (reviser)
+OK   Ordinateur · plus de Claude ni ChatGPT (reglages)
+OK   Ordinateur · plus de Claude ni ChatGPT (cours/l19)
+OK   Ordinateur · accueil : leçon en cours
+OK   Ordinateur · leçon 19 : quatre scènes de la maquette
+OK   Ordinateur · toutes les leçons ont 4 scènes distinctes
+OK   Ordinateur · clé demandée la première fois
+OK   Ordinateur · mauvaise clé refusée
+OK   Ordinateur · modèles choisis
+OK   Ordinateur · clé jamais dans l’adresse des requêtes texte
+OK   Ordinateur · clé absente de la sauvegarde
+OK   Ordinateur · connexion : modèle, voix, transcriptions
+OK   Ordinateur · consigne : leçon, genre, règles
+OK   Ordinateur · micro envoyé en PCM 16 kHz
+OK   Ordinateur · le prof commence, au masculin
+OK   Ordinateur · voix et prénom accordés
+OK   Ordinateur · bulles avec voyelles et phonétique
+OK   Ordinateur · annotation : genre des deux personnes transmis
+OK   Ordinateur · correction affichée
+OK   Ordinateur · tableau : bon mot surligné
+OK   Ordinateur · question 2 sur 8
+OK   Ordinateur · « Écouter un natif » masqué sans enregistrement
+OK   Ordinateur · pas de débordement (conversation)
+OK   Ordinateur · chiffre transcrit : aucune correction
+OK   Ordinateur · retour à « À toi de parler »
+OK   Ordinateur · Répéter rejoue le prof
+OK   Ordinateur · micro coupé : silence envoyé
+OK   Ordinateur · reconnexion avec reprise de session
+OK   Ordinateur · quitter l’écran coupe le micro
+OK   Ordinateur · accueil : reprise
+OK   Ordinateur · échanges conservés
+OK   Ordinateur · consigne de reprise
+OK   Ordinateur · bilan : erreur, mot nouveau, 3 phrases
+OK   Ordinateur · bilan : erreur dédoublonnée
+OK   Ordinateur · pas de débordement (bilan)
+OK   Ordinateur · séance comptée dans la journée
+OK   Ordinateur · erreur enregistrée
+OK   Ordinateur · erreurs conservées après rechargement
+OK   Ordinateur · erreur dans la consigne suivante
+OK   Ordinateur · consignes valides pour toutes les leçons
+OK   Ordinateur · fusion de sauvegarde sans doublon
+OK   Ordinateur · féminin transmis
+OK   Ordinateur · sans annotation : texte brut et compteur
+OK   Ordinateur · bilan de secours : 3 phrases de la leçon
+OK   Ordinateur · quota : message clair
+OK   Ordinateur · « C’est acquis » retire l’erreur
+OK   Ordinateur · « Je suis un homme » modifiable
+OK   Ordinateur · clé supprimée
+OK   Ordinateur · boutons de 44 px au moins, sans débordement
+OK   Ordinateur · aucune erreur JavaScript
+tous les tests passent
+=== v85
+OK   démarrage : aucun paquet de niveau ni de fiche chargé
+OK   en-têtes : 120 leçons connues sans leur contenu
+OK   ouvrir #/inter charge « inter » seulement à ce moment
+OK   ouvrir #/plus/ip7 charge « plus » seulement à ce moment
+OK   ouvrir #/avance/ia3 charge « avance » seulement à ce moment
+OK   fiches toujours pas chargées
+OK   Mots : tous les contenus présents (16 162 entrées)
+OK   aucune erreur JavaScript
+OK   mots à revoir de tous les niveaux comptés dès l’accueil
+OK   séance Intermédiaire en pause reprise après rechargement
+OK   message de mise en pause à jour
+OK   contenu introuvable : message clair et bouton « Réessayer »
+OK   le reste de l’application marche toujours
+OK   fusion : la séance en pause de la sauvegarde est gardée
+OK   fusion : la séance en pause de l’appareil est gardée
+OK   deux séances en pause : l’application demande laquelle garder
+OK   remplacement : on peut garder celle de l’appareil
+OK   remplacement annulé : rien ne change
+OK   une séance en pause valide n’est jamais écartée
+OK   import invalide refusé, progression intacte
+OK   import hostile : clés dangereuses, balises et types faux écartés
+OK   fichier trop gros refusé
+OK   export puis import : favoris, compétences et erreurs conservés
+OK   version affichée dans les réglages
+OK   aucune erreur JavaScript (sauvegardes)
+OK   erreurs classées par type
+OK   séances de 5, 10 et 15 minutes de longueur croissante
+OK   séance de 5 min lancée, sans mot en double
+OK   séance de 10 min lancée, sans mot en double
+OK   séance de 15 min lancée, sans mot en double
+OK   erreur : type enregistré, règle expliquée, mot remis en boîte 0
+OK   révision ciblée par type d’erreur
+OK   mot réussi : retiré de la liste du type
+OK   aide progressive : débutant avec tout, avancé sans voyelles, réglable
+OK   sans voyelles pendant la question, avec voyelles après la réponse
+OK   entraînement par compétence : mem
+OK   entraînement par compétence : lec
+OK   aucune erreur JavaScript (pédagogie)
+OK   quiz Débutant : une seule bonne réponse, aucune en double
+OK   quiz Faux débutant : une seule bonne réponse, aucune en double
+OK   quiz Intermédiaire : une seule bonne réponse, aucune en double
+OK   quiz Intermédiaire plus : une seule bonne réponse, aucune en double
+OK   quiz Avancé : une seule bonne réponse, aucune en double
+OK   phonétique : même convention partout, jamais une autre prononciation
+OK   variantes équivalentes à la recherche
+OK   ח, כ, ה distingués d’après l’hébreu
+OK   dictionnaire : « chalom »
+OK   dictionnaire : « khaver »
+OK   dictionnaire : « famille »
+OK   dictionnaire : « הלכתי »
+OK   dictionnaire : « משפחה »
+OK   filtre nouns
+OK   filtre adj
+OK   filtre expr
+OK   filtre verbs
+OK   filtre féminin
+OK   favori ajouté et retrouvé
+OK   fiche d’un mot : genre affiché
+OK   exemples : contiennent la forme, viennent du cours
+OK   genre et pluriel seulement depuis les sources
+OK   les 346 corrections du registre sont bien dans l’application
+OK   vocaguil : corrections demandées
+OK   aucune erreur JavaScript (dictionnaire)
+OK   mode écrit : clé demandée
+OK   clé mal formée refusée sans être envoyée
+OK   clé non gardée : jusqu’à la fermeture seulement
+OK   mode écrit : le prof commence, sans micro
+OK   consigne écrite : étapes de la scène, genre, pas de voix
+OK   correction affichée, marquée comme venant de l’IA
+OK   champ vidé après l’envoi
+OK   clavier hébreu utilisable
+OK   correction contradictoire écartée et signalée
+OK   échec du réseau : message gardé et bouton « Réessayer »
+OK   nouvel essai réussi
+OK   pas de débordement (écrit)
+OK   bilan écrit : réponses et oral comptés
+OK   erreurs du prof transformées en exercice
+OK   erreur répétée : reprise en premier
+OK   forme du cours reconnue, forme inconnue non validée
+OK   « Interrompre » actif quand le prof parle
+OK   interruption : silence immédiat, à toi de parler
+OK   la fin de la phrase coupée n’est pas jouée
+OK   phrase suivante jouée normalement
+OK   coupure : reprise de la même session
+OK   session perdue : nouvelle session avec les derniers échanges
+OK   hors connexion : le prof attend le réseau
+OK   réseau revenu : conversation reprise seule
+OK   après 5 essais : message clair, séance gardée
+OK   réglages de rythme transmis
+OK   clé absente de la sauvegarde
+OK   aucune erreur JavaScript (prof)
+tous les tests passent
+=== hors_ligne
+OK   première installation incomplète : rien n’est activé, pas de demi-cache
+OK   installation complète ensuite
+OK   hors ligne : accueil
+OK   hors ligne : #/debutant/d3
+OK   hors ligne : #/cours/l12
+OK   hors ligne : #/inter/i20
+OK   hors ligne : #/plus/ip33
+OK   hors ligne : #/avance/ia14
+OK   hors ligne : #/vocab
+OK   hors ligne : #/dico
+OK   hors ligne : #/scenes?l=ip4
+OK   mise à jour incomplète : ancien cache intact, nouveau supprimé
+OK   hors ligne après une mise à jour cassée : version 85 complète
+OK   mise à jour complète : nouveau cache seul, PDF conservés
+OK   nouvelle version affichée, progression conservée
+OK   retour à la version 85 : possible, progression conservée
+OK   aucune erreur JavaScript
+tous les tests passent
+=== qa_exercices
+{
+ "questions": 16162,
+ "fills": 950,
+ "bad": {
+  "doublon_option": {
+   "n": 0,
+   "ex": []
+  },
+  "homographe": {
+   "n": 0,
+   "ex": []
+  },
+  "meme_sens": {
+   "n": 0,
+   "ex": []
+  },
+  "match_ambigu": {
+   "n": 0,
+   "ex": []
+  },
+  "fill_doublon": {
+   "n": 0,
+   "ex": []
+  },
+  "sans_bonne_reponse": {
+   "n": 0,
+   "ex": []
+  }
+ }
+}
+erreurs JS 0 []
+=== parcours_pages
+pages 240 problèmes 0
+SUITE COMPLÈTE : OK
+écrans contrôlés 156
+débordements / clavier : aucun
+zones de moins de 44 px : aucune
+erreurs JS 0
+tous les tests passent

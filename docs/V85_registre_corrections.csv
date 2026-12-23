@@ -1,0 +1,347 @@
+﻿identifiant;type;hébreu avant;hébreu après;français avant;français après;phonétique avant;phonétique après;motif;source;statut
+l5-v1-3;modification;רוֹאוֹת;;voir · fém. plur.;;root;ro-ot;transcription;hébreu de l’entrée;aligné sur la source interne
+l5-p7;modification;אֲנִי עוֹבֵד לֹא בְּשַׁבָּת.;אֲנִי לֹא עוֹבֵד בְּשַׁבָּת.;Je ne travaille pas le Shabbat.;;ani oved lo be-Shabbat.;ani lo oved be-Shabbat.;ordre des mots : la négation לֹא précède le verbe;règle de grammaire : négation;règle de grammaire, sans page source
+l28-w20;modification;מוּקְדָּם;;tôt;;mouktam;moukdam;transcription alignée sur l’hébreu vocalisé;hébreu de l’entrée;aligné sur la source interne
+l29-w4;modification;אֲרוּחַת בֹּקֶר;;petit-déjeuner;;aroukhat bóker;arouhat bóker;transcription alignée sur l’hébreu vocalisé;hébreu de l’entrée;aligné sur la source interne
+l29-p2;modification;אֲרוּחַת בֹּקֶר טְעִימָה!;;Un bon petit-déjeuner !;;aroukhat bóker téima !;arouhat bóker téima !;transcription alignée sur l’hébreu vocalisé;hébreu de l’entrée;aligné sur la source interne
+l30-v2-2;modification;מַגִּיעִים;;arriver · masc. plur.;;maguim;magui-im;transcription;hébreu de l’entrée;aligné sur la source interne
+l30-p7;modification;הִיא מִתְעוֹרֶרֶת מוּקְדָּם.;;Elle se réveille tôt.;;hi mitorérét mouktam.;hi mitorérét moukdam.;transcription alignée sur l’hébreu vocalisé;hébreu de l’entrée;aligné sur la source interne
+l31-p5;modification;אַחֲרוֹן אַחֲרוֹן חָבִיב.;;Le dernier mais non le moindre.;;aharon haviv.;aharon aharon haviv.;transcription alignée sur l’hébreu vocalisé;hébreu de l’entrée;aligné sur la source interne
+l32-w2;modification;קוֹמָה;;étage;;kouma;koma;transcription alignée sur l’hébreu vocalisé;hébreu de l’entrée;aligné sur la source interne
+l32-w3;modification;קוֹמוֹת;;étages;;koumot;komot;transcription alignée sur l’hébreu vocalisé;hébreu de l’entrée;aligné sur la source interne
+l32-w24;modification;חֳדָשַׁיִם;חָדְשַׁיִם;deux mois;;hodashayim;;deux mois (חֳדָשִׁים = des mois);corpus vocalisé hebrew_diacritized (15 occurrences de la forme retenue);sourcé
+l32-p6;modification;הַחֶדֶר בַּקּוֹמָה הָעֲשִׂירִית.;;La chambre est au dixième étage.;;ha-héder ba-kouma ha-asirit.;ha-héder ba-koma ha-asirit.;transcription alignée sur l’hébreu vocalisé;hébreu de l’entrée;aligné sur la source interne
+l35-w18;modification;מִצְוִיָּן;מְצוּיָּן;super;;mitsouyan;metsouyan;"transcription alignée sur l’hébreu vocalisé ; excellent";"hébreu de l’entrée ; Pealim https://www.pealim.com/dict/6833-metzuyan/";"aligné sur la source interne ; sourcé"
+l35-v3-2;modification;מְבִיאִים;;apporter · masc. plur.;;mevaim;mevi-im;transcription;hébreu de l’entrée;aligné sur la source interne
+l35-v3-3;modification;מְבִיאוֹת;;apporter · fém. plur.;;mevaot;mevi-ot;transcription;hébreu de l’entrée;aligné sur la source interne
+l41-v3-2;modification;מַגִּיעִים;;arriver · masc. plur.;;maguim;magui-im;transcription;hébreu de l’entrée;aligné sur la source interne
+l50-p4;modification;הִיא אוֹהֶבֶת אֶת הַחֻצְאָה וְקוֹנָה אוֹתָהּ.;הִיא אוֹהֶבֶת אֶת הַחֲצָאִית וְקוֹנָה אוֹתָהּ.;Elle aime cette jupe et l’achète.;;hi ohévet et ha-hatsaa ve-kona otah.;hi ohévet et ha-hatsait ve-kona otah.;"transcription alignée sur l’hébreu vocalisé ; jupe : le mot écrit n’existe pas";"hébreu de l’entrée ; Pealim https://www.pealim.com/dict/5744-chatzait/";"aligné sur la source interne ; sourcé"
+aeroport-1-6;modification;זוֹ מַתָּנָה;;c'est un cadeau;;zou matana;zo matana;transcription;hébreu de l’entrée;aligné sur la source interne
+poste-0-1;modification;אִגְּרוֹת בְּרָכָה;;Les messages de félicitation;;igeret brakha;igrote brakha;transcription (pluriel);hébreu de l’entrée;aligné sur la source interne
+poste-1-4;modification;לִכְבוֹד;;À l'attention de;;lekhavod;likhvod;transcription;hébreu de l’entrée;aligné sur la source interne
+animaux-0-25;modification;תַּרְנְגוֹל;;coq;;tarnéguole;tarnegole;transcription alignée sur l’hébreu vocalisé;hébreu de l’entrée;aligné sur la source interne
+animaux-0-28;modification;תַּרְנְגוֹל הוֹדוּ;;dinde;;tarnéguole hodou;tarnegole hodou;transcription alignée sur l’hébreu vocalisé;hébreu de l’entrée;aligné sur la source interne
+animaux-0-35;modification;זְאֵב;;loup;;guoure;zéève;transcription alignée sur l’hébreu vocalisé;hébreu de l’entrée;aligné sur la source interne
+animaux-0-45;modification;תַּרְנְגֹלֶת;;poule;;tarnéguolète;tarnegolète;transcription alignée sur l’hébreu vocalisé;hébreu de l’entrée;aligné sur la source interne
+banque-0-7;modification;צֶ'ק, הַמְחָאָה;;chèque;;tshèke, ham'h'aa;tshèke, hamh'a'a;transcription alignée sur l’hébreu vocalisé;hébreu de l’entrée;aligné sur la source interne
+fourniture-0-13;modification;צִיּוּר, שִׁרְטוּט;צִיּוּר, שִׂרְטוּט;dessin;;tsiyoure, sirtoute;;dessin technique : sin;Pealim https://www.pealim.com/dict/8684-sirtut/;sourcé
+fourniture-0-26;modification;לוּחַ שִׁרְטוּט;לוּחַ שִׂרְטוּט;planche à dessin;;louah' sirtoute;;dessin technique : sin;Pealim https://www.pealim.com/dict/8684-sirtut/;sourcé
+legumesfh-0-54;modification;דּוֹבְדְּבָן;דֻּבְדְּבָן;cerise;;;;cerise;Pealim https://www.pealim.com/dict/6174-duvdevan/;sourcé
+legumesfh-0-114;modification;פֵּטֶל;פֶּטֶל;framboise;;;;framboise;corpus vocalisé hebrew_diacritized (5 occurrences de la forme retenue);sourcé
+legumesfh-0-136;modification;דּוֹבְדְּבָן חָמוּץ;דֻּבְדְּבָן חָמוּץ;griotte;;;;cerise;Pealim https://www.pealim.com/dict/6174-duvdevan/;sourcé
+legumesfh-0-168;modification;דּוֹבְדְּבָן חָמוּץ;דֻּבְדְּבָן חָמוּץ;marasque;;;;cerise;Pealim https://www.pealim.com/dict/6174-duvdevan/;sourcé
+legumesfh-0-175;modification;פֵּטֶל שָׁחוֹר;פֶּטֶל שָׁחוֹר;mûre;;;;framboise;corpus vocalisé hebrew_diacritized (5 occurrences de la forme retenue);sourcé
+maison-0-9;modification;חֲדַר מַדְרֵגוֹת;;cage d'escalier;;h'adare madréguote;h'adare madrégote;transcription alignée sur l’hébreu vocalisé;hébreu de l’entrée;aligné sur la source interne
+maison-0-13;modification;מִגְרַשׁ חֲנָיָה;;parking;;migu'rashe h'anaya;migrashe h'anaya;transcription alignée sur l’hébreu vocalisé;hébreu de l’entrée;aligné sur la source interne
+maison-0-14;modification;מַדְרֵגוֹת;;escalier;;madréguote;madrégote;transcription alignée sur l’hébreu vocalisé;hébreu de l’entrée;aligné sur la source interne
+maison-0-33;modification;חֲדַר מְגוּרִים;;salon;;... méguourime;h'adare mégourime;transcription alignée sur l’hébreu vocalisé;hébreu de l’entrée;aligné sur la source interne
+maison-0-35;modification;חֲדַר עֲבוֹדָה;;bureau;;--- âvoda;h'adare âvoda;transcription alignée sur l’hébreu vocalisé;hébreu de l’entrée;aligné sur la source interne
+maison-0-36;modification;חֲדַר שֵׁנָה;;chbre à coucher;;--- shèna;h'adare shèna;transcription alignée sur l’hébreu vocalisé;hébreu de l’entrée;aligné sur la source interne
+misparim-0-56;modification;אַחַד עָשָׂר אֶלֶף;;11 000;;ah'ate éssré élèfe;ah'ade assare élèfe;transcription alignée sur l’hébreu vocalisé;hébreu de l’entrée;aligné sur la source interne
+saisons-0-14;modification;מָחֳרָתַיִם;;après-demain;;mah'ortayime;moh'orotayime;transcription alignée sur l’hébreu vocalisé;hébreu de l’entrée;aligné sur la source interne
+souhaits-0-17;modification;בִּרְכוֹתַי;;mes .........;;birkotaye;birkhotaye;transcription alignée sur l’hébreu vocalisé;hébreu de l’entrée;aligné sur la source interne
+vocabureau-0-38;modification;מַקְרֵן שְׁקָפִים;;rétro projecteur;;makrène shékèfe;makrène shekafime;transcription alignée sur l’hébreu vocalisé;hébreu de l’entrée;aligné sur la source interne
+vocacorps-0-13;modification;וָרִיד;;veine;;veride;varide;transcription alignée sur l’hébreu vocalisé;hébreu de l’entrée;aligné sur la source interne
+vocacorps-0-39;modification;עָקֵב;;talon;;êkève;âkève;transcription alignée sur l’hébreu vocalisé;hébreu de l’entrée;aligné sur la source interne
+vocadaguime-0-7;modification;דָּג מְמֻלָּא;;poisson farci;;dague mémoulé;dague memoula;transcription alignée sur l’hébreu vocalisé;hébreu de l’entrée;aligné sur la source interne
+vocadelarue-0-55;modification;לְפַרְגֵּן;;être bon joueur;;lafarguène;lefarguène;transcription alignée sur l’hébreu vocalisé;hébreu de l’entrée;aligné sur la source interne
+vocahofesh-0-44;modification;מַגְלֵשַׁת מַיִם;;toboggan d'eau;;maglésète mayim;maglèshate mayim;transcription alignée sur l’hébreu vocalisé;hébreu de l’entrée;aligné sur la source interne
+vocahygiene-0-57;modification;קֶצֶף גִּלּוּחַ;;mousse à raser;;kétsève gilouah';kétsèf guilouah';transcription alignée sur l’hébreu vocalisé;hébreu de l’entrée;aligné sur la source interne
+vocahygiene-0-75;modification;שַׁמְפּוּ נֶגֶד קַשְׂקַשִּׂים;;shampoing antipelliculaire;;- néguède kasskassime;shampo néguède kasskassime;transcription alignée sur l’hébreu vocalisé;hébreu de l’entrée;aligné sur la source interne
+vocahygiene-0-76;modification;שַׁמְפּוּ לְשֵׂעָר צָבוּעַ;;shampoing cheveux colorés;;- léssé'are tsavou'a;shampo léssé'are tsavou'a;transcription alignée sur l’hébreu vocalisé;hébreu de l’entrée;aligné sur la source interne
+vocahygiene-0-77;modification;שַׁמְפּוּ לְשֵׂעָר שָׁמֵן;;shampoing cheveux gras;;- léssé'are shamène;shampo léssé'are shamène;transcription alignée sur l’hébreu vocalisé;hébreu de l’entrée;aligné sur la source interne
+vocahygiene-0-78;modification;שַׁמְפּוּ לְשֵׂעָר יָבֵשׁ;;shampoing cheveux secs;;- léssé'are yavèshe;shampo léssé'are yavèshe;transcription alignée sur l’hébreu vocalisé;hébreu de l’entrée;aligné sur la source interne
+vocahygiene-0-79;modification;מְיַבֵּשׁ שֵׂעָר;;sèche-cheveux;;mayavèshe sé'are;meyabèshe sé'are;transcription alignée sur l’hébreu vocalisé;hébreu de l’entrée;aligné sur la source interne
+vocahygiene-0-83;modification;מִזְוֶדֶת אִפּוּר;;trousse de maquillage;;mizevésète ipoure;mizvédète ipoure;transcription alignée sur l’hébreu vocalisé;hébreu de l’entrée;aligné sur la source interne
+vocahygiene-0-85;modification;לַכָּה שְׁקוּפָה;;vernis à ongles;vernis transparent;laque shakoufe;laka shekoufa;שָׁקוּף = transparent;règle de grammaire : sens littéral;règle de grammaire, sans page source
+vocainternet-0-1;modification;שְׁטְרוּדֶל;;arobase @;;sh'toudele;shtroudel;transcription alignée sur l’hébreu vocalisé;hébreu de l’entrée;aligné sur la source interne
+vocainternet-0-9;modification;בְּאֵיזֶה מָנוֹעַ חִפּוּשׂ;;dans quel moteur de recherche;;beeyzé menoâ h'ipousse;beeyzé manoâ h'ipousse;transcription alignée sur l’hébreu vocalisé;hébreu de l’entrée;aligné sur la source interne
+vocainternet-0-10;modification;אֲנִי מְעוֹנְיָן;אֲנִי מְעוּנְיָן;je voudrais;;ani méôunyane;;intéressé;corpus vocalisé hebrew_diacritized (20 occurrences de la forme retenue);sourcé
+vocajardin-0-43;modification;עָצִיץ;;pot de fleur;;âtsiste;âtsitse;transcription alignée sur l’hébreu vocalisé;hébreu de l’entrée;aligné sur la source interne
+vocalegumes-0-28;modification;פֶּטְרוֹזִילְיָה;;persil;;pétrossilia;pétrozilia;transcription alignée sur l’hébreu vocalisé;hébreu de l’entrée;aligné sur la source interne
+vocalegumes-0-29;modification;פּוֹל;;fève;;foule;pole;transcription alignée sur l’hébreu vocalisé;hébreu de l’entrée;aligné sur la source interne
+vocalegumes-0-30;modification;צְנוֹנִית;;radis;;tsnounite;tsnonite;transcription alignée sur l’hébreu vocalisé;hébreu de l’entrée;aligné sur la source interne
+vocamaladies-0-28;modification;דַּלֶּקֶת הַסִּמְפּוֹנוֹת;;bronchite;;dalèkète hassimefonote;dalèkète hassimponote;transcription alignée sur l’hébreu vocalisé;hébreu de l’entrée;aligné sur la source interne
+vocamaladies-0-51;modification;וִירוּס, נָגִיף;וִירוּס, נְגִיף;virus;;virousse, naguife;virousse, neguife;"transcription alignée sur l’hébreu vocalisé ; virus";"hébreu de l’entrée ; Pealim https://www.pealim.com/dict/7116-negif/";"aligné sur la source interne ; sourcé"
+vocamaladies-0-64;modification;יָרוֹד;;cataracte;;yarade;yarode;transcription alignée sur l’hébreu vocalisé;hébreu de l’entrée;aligné sur la source interne
+vocamaladies-0-69;modification;מִיגְרֶנָה;;migraine;;migraina;migrèna;transcription alignée sur l’hébreu vocalisé;hébreu de l’entrée;aligné sur la source interne
+vocamaladies-0-77;modification;מִרְסָה;מֻרְסָה;abcès;;moursa;;abcès;transcription d’origine du PDF (même fiche);aligné sur la source interne
+vocamaladies-0-81;modification;נְשִׁיכַת נָחָשׁ;;morsure de serpent;;neshikhate nakhase;neshikhate nah'ashe;transcription alignée sur l’hébreu vocalisé;hébreu de l’entrée;aligné sur la source interne
+vocamour-0-34;modification;הִיא צָדָה אֶת לִבּוֹ;;elle a conquis son coeur;;hi tsèda ète libo;hi tsada ète libo;transcription alignée sur l’hébreu vocalisé;hébreu de l’entrée;aligné sur la source interne
+vocaoiseaux-0-32;modification;דְּרוֹר / אֲנָקֹר;דְּרוֹר / אַנְקוֹר;passereau / moineau;;;;moineau;corpus vocalisé hebrew_diacritized (10 occurrences de la forme retenue);sourcé
+vocarofe-0-9;modification;אַתָּה מְחֻסָּן נֶגֶד טֶטָנוּס;;êtes vous vacciné contre le tétanos;;ata meh'oussane nèguède tètanos;ata meh'oussane nèguède tètanousse;transcription alignée sur l’hébreu vocalisé;hébreu de l’entrée;aligné sur la source interne
+vocarofe-0-11;modification;אֲנִי אַסְתְּמָתִי;;je suis asthmatique;;ani assemati;ani astmati;transcription alignée sur l’hébreu vocalisé;hébreu de l’entrée;aligné sur la source interne
+vocarofe-0-33;modification;אֲנִי שׁוֹלֵחַ אוֹתְךָ לִמְמֻחֶה;אֲנִי שׁוֹלֵחַ אוֹתְךָ לְמֻמְחֶה;je vous adresse à un spécialiste;;ani sholèah' otekha lemoumekhé;;spécialiste : מֻמְחֶה;corpus vocalisé hebrew_diacritized (7 occurrences de la forme retenue);sourcé
+vocaroute-0-5;modification;שׁוּלֵי הַכְּבִישׁ;;bas-côté;;souley hak'vishe;shouley hak'vishe;transcription alignée sur l’hébreu vocalisé;hébreu de l’entrée;aligné sur la source interne
+vocaroute-0-22;modification;מַחְלָף;;échangeur;;mèh'lafe;mah'lafe;transcription alignée sur l’hébreu vocalisé;hébreu de l’entrée;aligné sur la source interne
+vocaroute-0-55;modification;כְּבִישׁ דּוּ-מַסְלוּלִי;;rue à 2 voies;;k'visha dou masslouli;kvishe dou masslouli;transcription alignée sur l’hébreu vocalisé;hébreu de l’entrée;aligné sur la source interne
+vocatelephone-0-17;modification;לְקוּחוֹת עֶסְקִיִּים;לָקוֹחוֹת עֶסְקִיִּים;clients d'entreprises;;lekoh'ote îssekiime;lakoh'ote îsskiyime;"transcription alignée sur l’hébreu vocalisé ; clients";"hébreu de l’entrée ; Pealim https://www.pealim.com/dict/5582-lakoach/";"aligné sur la source interne ; sourcé"
+vocatelephone-0-18;modification;לְקוּחוֹת פְּרָטִיִּים;לָקוֹחוֹת פְּרָטִיִּים;clients particuliers;;lekoh'ote pratiime;lakoh'ote pratiyime;"transcription alignée sur l’hébreu vocalisé ; clients";"hébreu de l’entrée ; Pealim https://www.pealim.com/dict/5582-lakoach/";"aligné sur la source interne ; sourcé"
+vocatelephone-0-21;modification;צַרְכָן – צַרְכָנִים;;consommateur;;tsarkane, tsarkhanime;tsarkhane, tsarkhanime;transcription alignée sur l’hébreu vocalisé;hébreu de l’entrée;aligné sur la source interne
+vocatelephone-0-60;modification;שֵׁרוּת לְקוּחוֹת;שֵׁרוּת לָקוֹחוֹת;service clients;;shèroute lakoh'ote;;clients;Pealim https://www.pealim.com/dict/5582-lakoach/;sourcé
+vocayamim-0-11;modification;מָחֳרָתַיִם;;aprés-demain;;mah'aretayime;moh'orotayime;transcription alignée sur l’hébreu vocalisé;hébreu de l’entrée;aligné sur la source interne
+zmanime-0-12;modification;מָחֳרָתַיִם;;après-demain;;mah'rotayime;moh'orotayime;transcription alignée sur l’hébreu vocalisé;hébreu de l’entrée;aligné sur la source interne
+2lettres-0-85;modification;שָׁד;;sein;;shède;shade;transcription alignée sur l’hébreu vocalisé;hébreu de l’entrée;aligné sur la source interne
+alya-0-16;modification;מְכֹלָה;מְכוּלָה;container;;mèkhale;mekhoula;conteneur;Pealim https://www.pealim.com/dict/3748-mechula/;sourcé
+alya-0-18;modification;שְׁלִיחַ עֲלִיָּה;;délégué;;shaliah' âlya;shliah' âliya;transcription alignée sur l’hébreu vocalisé;hébreu de l’entrée;aligné sur la source interne
+alya-0-38;modification;רִשְׁיוֹן;רִשָּׁיוֹן;permis;;rishyone;rishayone;forme absolue;Pealim https://www.pealim.com/dict/4014-rishayon/;sourcé
+arrivee-1-6;modification;זוֹ מַתָּנָה;;c'est un cadeau;;zou matana;zo matana;transcription alignée sur l’hébreu vocalisé;hébreu de l’entrée;aligné sur la source interne
+bitouah-0-3;modification;בִּטּוּחַ צַד ג׳;;assurance au tiers;;tsade guimèle;bitouah' tsade guimèle;transcription alignée sur l’hébreu vocalisé;hébreu de l’entrée;aligné sur la source interne
+bitouah-0-4;modification;בִּטּוּחַ מַקִּיף;;assurance tous risques;;makife;bitouah' makife;transcription alignée sur l’hébreu vocalisé;hébreu de l’entrée;aligné sur la source interne
+bitouah-0-10;modification;רִשָּׁיוֹן רֶכֶב;רִשְׁיוֹן רֶכֶב;carte grise;;rishyone rekhève;;état construit;Pealim https://www.pealim.com/dict/4014-rishayon/;sourcé
+bitouah-0-27;modification;רִשָּׁיוֹן נְהִיגָה;רִשְׁיוֹן נְהִיגָה;permis conduire;;rishyone néhigua;;état construit;Pealim https://www.pealim.com/dict/4014-rishayon/;sourcé
+bitouah-0-41;modification;מְהִירוּת מֻפְרֶזֶת;;excès de vitesse;;moufrézète;mehiroute moufrézète;transcription alignée sur l’hébreu vocalisé;hébreu de l’entrée;aligné sur la source interne
+fetes-0-5;modification;יַיִן לְקִדּוּשׁ;;vin du kidouche;;yayine lakidoushe;yayine lekidoushe;transcription alignée sur l’hébreu vocalisé;hébreu de l’entrée;aligné sur la source interne
+fetes-1-54;modification;מְגִלַּת אֶסְתֵּר;;rouleau d'Esther;;meguilote esther;meguilate esther;transcription alignée sur l’hébreu vocalisé;hébreu de l’entrée;aligné sur la source interne
+habank-0-22;modification;חֶשְׁבּוֹן חִסָּכוֹן;;compte épargne;;h'issakhone h'eshbone;h'èshbone h'issakhone;transcription alignée sur l’hébreu vocalisé;hébreu de l’entrée;aligné sur la source interne
+habank-0-30;modification;גֵּרָעוֹן;;découvert;;guiraône;guéra'one;transcription alignée sur l’hébreu vocalisé;hébreu de l’entrée;aligné sur la source interne
+habank-1-8;modification;כַּמָּה עֲרָבִים אֲנִי צָרִיךְ?;כַּמָּה עֲרֵבִים אֲנִי צָרִיךְ?;de combien de garants ai-je besoin ?;;;;garants : עָרֵב, עֲרֵבִים (עֲרָבִים = Arabes);Pealim https://www.pealim.com/dict/4427-arev/ (même modèle);sourcé
+jerusalem-0-44;modification;הַר הֶרְצֶל;;Mont Herzl;;hare herzl;hare hèrtsèle;transcription alignée sur l’hébreu vocalisé;hébreu de l’entrée;aligné sur la source interne
+jerusalem-0-45;modification;הַר הַמּוֹרִיָּה;;Mont Moria;;hare moria;hare hamoriya;transcription alignée sur l’hébreu vocalisé;hébreu de l’entrée;aligné sur la source interne
+jerusalem-0-47;modification;מִסְגַּד אֶל־אַקְצָא;;Mosquée El Aqsa;;mizguade èle aksa;misgade èle aktsa;transcription alignée sur l’hébreu vocalisé;hébreu de l’entrée;aligné sur la source interne
+jerusalem-0-48;modification;בִּנְיְנֵי הָאֻמָּה;;Palais des nations;;binyané ha'ouma;binyeney ha'ouma;transcription alignée sur l’hébreu vocalisé;hébreu de l’entrée;aligné sur la source interne
+kalkala-0-19;modification;מָדַד הַמְּחִירִים לַצַּרְכָן;;indice des prix;;madade hameh'irime;madade hameh'irime latsarkhane;transcription alignée sur l’hébreu vocalisé;hébreu de l’entrée;aligné sur la source interne
+kalkala-0-20;modification;מָדַד בְּנִיָּה;;indice du bâtiment;;madade hab'nya;madade beniya;transcription alignée sur l’hébreu vocalisé;hébreu de l’entrée;aligné sur la source interne
+kalkala-0-29;modification;הַתּוֹצָר הַלְּאֻמִּי הַגּוֹלְמִי;;PNB;;htotsare haléoumi haguolmi;hatotsare haléoumi hagolmi;transcription alignée sur l’hébreu vocalisé;hébreu de l’entrée;aligné sur la source interne
+mekomote-0-47;modification;תַּחֲנַת מַגֵּן דָּוִד אָדֹם;;station de secours;;tah'anate mada;tah'anate maguène david adome;transcription alignée sur l’hébreu vocalisé;hébreu de l’entrée;aligné sur la source interne
+shote-0-12;modification;עַכְשָׁו / אַחֲרֵי כֵן;;maintenant / après;;âkhshave / ah'are kakhe;âkhshave / ah'arey khène;transcription alignée sur l’hébreu vocalisé;hébreu de l’entrée;aligné sur la source interne
+voca15shvat-0-32;modification;שְׁמוּרַת הַטֶּבַע;;réserve naturelle;;sh'mourate tévâ;shmourate hatévâ;transcription alignée sur l’hébreu vocalisé;hébreu de l’entrée;aligné sur la source interne
+vocabasket-0-13;modification;טַבַּעַת הַסַּל;;anneau, cercle;;tava'ate hasale;taba'ate hasale;transcription alignée sur l’hébreu vocalisé;hébreu de l’entrée;aligné sur la source interne
+vocacomment-0-3;modification;אָמְנָם;;cependant;certes, en effet;om'name;;« cependant » se dit אוּלָם / אֲבָל;Strong 551 https://biblehub.com/hebrew/551.htm;sourcé
+vocacomment-1-1;modification;כְּמוֹ כֵן;;aussi, de même;;k'mo kène;kemo khène;transcription alignée sur l’hébreu vocalisé;hébreu de l’entrée;aligné sur la source interne
+vocacomment-5-1;modification;כְּגוֹן;;par exemple;;keguone;kegone;transcription alignée sur l’hébreu vocalisé;hébreu de l’entrée;aligné sur la source interne
+vocacomment-13-6;modification;רִאשִׁית;רֵאשִׁית;premièrement;;réshite;;premièrement;corpus vocalisé hebrew_diacritized (134 occurrences de la forme retenue);sourcé
+vocaequitation-0-6;modification;סוּס מֶרוֹץ כָּרָכָּרוֹת;סוּס מֵרוֹץ כִּרְכָּרוֹת;ambleur sans harnais;;;;"attelages, sing. כִּרְכָּרָה ; course";"corpus vocalisé hebrew_diacritized (17 occurrences de la forme retenue) ; corpus vocalisé hebrew_diacritized (12 occurrences de la forme retenue)";sourcé
+vocaequitation-0-7;modification;מְקַמֵּר הָאוֹכֵף;מְקַמֵּר הָאֻכָּף;arcade;;;;selle;corpus vocalisé hebrew_diacritized (16 occurrences de la forme retenue);sourcé
+vocaequitation-0-8;modification;תֶּפֶס הָאוֹכֵף;תֶּפֶס הָאֻכָּף;arçon;;;;selle;corpus vocalisé hebrew_diacritized (16 occurrences de la forme retenue);sourcé
+vocaequitation-0-19;modification;רֶסֶן – רְתַמַת הָרֹאשׁ;רֶסֶן – רִתְמַת הָרֹאשׁ;bride;;;;harnais, état construit;corpus vocalisé hebrew_diacritized (5 occurrences de la forme retenue);sourcé
+vocaequitation-0-29;modification;סוּס מֶרוֹץ;סוּס מֵרוֹץ;cheval de courses;;;;course;corpus vocalisé hebrew_diacritized (12 occurrences de la forme retenue);sourcé
+vocaequitation-0-46;modification;מֶרוֹץ כָּרָכָּרוֹת;מֵרוֹץ כִּרְכָּרוֹת;course sans harnais/de chars;;;;"attelages, sing. כִּרְכָּרָה ; course";"corpus vocalisé hebrew_diacritized (17 occurrences de la forme retenue) ; corpus vocalisé hebrew_diacritized (12 occurrences de la forme retenue)";sourcé
+vocaequitation-0-48;modification;שְׂמִיכַת אוֹכֵף;שְׂמִיכַת אֻכָּף;couverture de selle;;;;selle;corpus vocalisé hebrew_diacritized (16 occurrences de la forme retenue);sourcé
+vocaequitation-0-61;modification;לְהַפִּיל אֶת הָרוֹכֵב מִן הָאוֹכֵף;לְהַפִּיל אֶת הָרוֹכֵב מִן הָאֻכָּף;désarçonner son cavalier;;;;selle;corpus vocalisé hebrew_diacritized (16 occurrences de la forme retenue);sourcé
+vocaequitation-0-63;modification;לְהַתִּיר רְתָמוֹת;לְהַתִּיר רִתְמוֹת;dessangler;;;;harnais (pluriel);corpus vocalisé hebrew_diacritized (2 occurrences de la forme retenue);sourcé
+vocaequitation-0-64;modification;לְהָסִיר אוֹכֵף;לְהָסִיר אֻכָּף;desseller;;;;selle;corpus vocalisé hebrew_diacritized (16 occurrences de la forme retenue);sourcé
+vocaequitation-0-99;modification;רְתָמָה;רִתְמָה;harnais;;;;harnais;corpus vocalisé hebrew_diacritized (5 occurrences de la forme retenue);sourcé
+vocaequitation-0-117;modification;רְפִידַת הָאוֹכֵף;רְפִידַת הָאֻכָּף;matelassure;;;;selle;corpus vocalisé hebrew_diacritized (16 occurrences de la forme retenue);sourcé
+vocaequitation-0-146;modification;מֶרוֹץ;מֵרוֹץ;parcours;;;;course;corpus vocalisé hebrew_diacritized (12 occurrences de la forme retenue);sourcé
+vocaequitation-0-148;modification;זִירַת מֶרוֹץ מִכְשׁוֹלִים;זִירַת מֵרוֹץ מִכְשׁוֹלִים;parcours d’obstacles;;;;course;corpus vocalisé hebrew_diacritized (12 occurrences de la forme retenue);sourcé
+vocaequitation-0-152;modification;שְׁקִילָה לְאַחַר הַמֶּרוֹץ;שְׁקִילָה לְאַחַר הַמֵּרוֹץ;pesée après l’épreuve;;;;course;corpus vocalisé hebrew_diacritized (12 occurrences de la forme retenue);sourcé
+vocaequitation-0-153;modification;שְׁקִילָה לִפְנֵי הַמֶּרוֹץ;שְׁקִילָה לִפְנֵי הַמֵּרוֹץ;pesée avant l’épreuve;;;;course;corpus vocalisé hebrew_diacritized (12 occurrences de la forme retenue);sourcé
+vocaequitation-0-178;modification;אוֹכֵף;אֻכָּף;selle;;;;selle;corpus vocalisé hebrew_diacritized (16 occurrences de la forme retenue);sourcé
+vocaequitation-0-179;modification;אוֹכֵף מִכְשׁוֹלִים;אֻכָּף מִכְשׁוֹלִים;selle d’obstacle;;;;selle;corpus vocalisé hebrew_diacritized (16 occurrences de la forme retenue);sourcé
+vocaequitation-0-183;modification;מֶרוֹץ מִכְשׁוֹלִים;מֵרוֹץ מִכְשׁוֹלִים;steeple et cross;;;;course;corpus vocalisé hebrew_diacritized (12 occurrences de la forme retenue);sourcé
+vocaequitation-0-184;modification;כָּרָכָּרַת מֶרוֹץ;כָּרָכָּרַת מֵרוֹץ;sulky;;;;course;corpus vocalisé hebrew_diacritized (12 occurrences de la forme retenue);sourcé
+vocaequitation-0-191;modification;אֲחוֹרֵי הָאוֹכֵף;אֲחוֹרֵי הָאֻכָּף;troussequin;;;;selle;corpus vocalisé hebrew_diacritized (16 occurrences de la forme retenue);sourcé
+vocaezrahoute-0-59;modification;רָשׁוּת מְחוֹקֶקֶת;;pouvoir législatif;;reshoute meh'okèkète;rashoute meh'okèkète;transcription alignée sur l’hébreu vocalisé;hébreu de l’entrée;aligné sur la source interne
+vocaezrahoute-0-60;modification;רָשׁוּת מְבַצַּעַת;;pouvoir exécutif;;reshoute mevatsa'ate;rashoute mevatsa'ate;transcription alignée sur l’hébreu vocalisé;hébreu de l’entrée;aligné sur la source interne
+vocaezrahoute-0-61;modification;רָשׁוּת שׁוֹפֶטֶת;;pouvoir judiciaire;;reshoute shofètète;rashoute shofètète;transcription alignée sur l’hébreu vocalisé;hébreu de l’entrée;aligné sur la source interne
+vocaffaires-0-18;modification;אָנוּ נִהְיֶה הַנְּצִיגִים הַבִּלְעָדִיִּים;;Nous aurons l'exclusivité;;anou niyé hanetsiguime habil'âdiim;anou nihyé hanetsiguime habil'âdiyime;transcription alignée sur l’hébreu vocalisé;hébreu de l’entrée;aligné sur la source interne
+vocaffaires-0-19;modification;מָה הֵם תְּנָאֵי הַתַּשְׁלוּם?;;Quelles sont les conditions de paiement ?;;ma hème tnaey hatsahloume;ma hème tnaey hatashloume;transcription alignée sur l’hébreu vocalisé;hébreu de l’entrée;aligné sur la source interne
+vocafoot-0-109;modification;מִשְׂחַק מֻקְדָּם – מוֹקְדָמוֹת;מִשְׂחַק מֻקְדָּם – מוּקְדָּמוֹת;jeu éliminatoire;;;;éliminatoires;corpus vocalisé hebrew_diacritized (3 occurrences de la forme retenue);sourcé
+vocagrades-0-0;modification;טוֹרַאי רִאשׁוֹן (טר״ש);טוּרַאי רִאשׁוֹן (טר״ש);Première classe;;Touraï rishone;;soldat;corpus vocalisé hebrew_diacritized (5 occurrences de la forme retenue);sourcé
+vocagrades-0-1;modification;רַב־טוֹרַאי (רב״ט);רַב־טוּרַאי (רב״ט);Caporal;;Rav Touraï;;soldat;corpus vocalisé hebrew_diacritized (5 occurrences de la forme retenue);sourcé
+vocaguil-0-0;modification;אֹרֶךְ הַחַיִּים;;longévité;;oreh' h'ayim;orekh hah'ayim;transcription alignée sur l’hébreu;hébreu de l’entrée;aligné sur la source interne
+vocaguil-0-3;modification;גִּיל הַזָּהָב / שְׁלִישִׁי;גִּיל הַזָּהָב / הַגִּיל הַשְּׁלִישִׁי;3ème âge;;guil hazahav / shlishi;guil hazahav / haguil hashlishi;accord de l’adjectif avec le nom déterminé;règle de grammaire : nom défini + adjectif défini;règle de grammaire, sans page source
+vocaguil-0-9;modification;גִּיל הָרַךְ;הַגִּיל הָרַךְ;petite enfance;;guil harakhe;haguil harakhe;accord de l’adjectif avec le nom déterminé;règle de grammaire : nom défini + adjectif défini;règle de grammaire, sans page source
+vocaguil-0-13;modification;טִפֵּשׁ עֶשְׂרֵה;;10 ans;l’âge bête, l’adolescence (familier, jeu de mots : « bête » + « -ze »);tipeshe essrè;;« 10 ans » était faux : jeu de mots familier sur טִפֵּשׁ (bête) et le suffixe -עֶשְׂרֵה (-ze, comme dans 13-19);"sens demandé par l’utilisateur ; composants : Pealim https://www.pealim.com/dict/7129-eser/, corpus (טיפש 62, עשרה 697)";à confirmer par un natif
+vocaguil-0-14;modification;יַלְדוּת;;jeunesse;enfance;yaldoute;;« jeunesse » se dit נְעוּרִים;Pealim https://www.pealim.com/dict/3643-yaldut/;sourcé
+vocaguil-0-16;modification;מַאֲרִיךְ יָמִים;;âge très avancé;qui vit longtemps (personne âgée);maarikh yamim;;participe : « qui prolonge ses jours », pas un nom d’âge;règle de grammaire : participe de האריך;règle de grammaire, sans page source
+vocaguil-0-17;modification;מְבֻגָּר;;personne âgée;adulte (aussi : âgé, plus poliment que « vieux »);mevouguare;;sens principal : adulte;Pealim https://www.pealim.com/dict/4133-mevugar/;sourcé
+vocaguil-0-25;ajout;;עֶשֶׂר שָׁנִים;;dix ans, dix années;;èssère shanime;entrée correcte pour « dix ans » (demande de l’utilisateur);Pealim https://www.pealim.com/dict/7129-eser/;sourcé
+vocahanouka-0-14;modification;מַתִּתְיָהוּ;;Mathatias;;matatyahou;matityahou;transcription alignée sur l’hébreu vocalisé;hébreu de l’entrée;aligné sur la source interne
+vocakessef1-0-165;modification;סוּגֵי תוֹצָרֶת;סוּגֵי תוֹצֶרֶת;gamme de produits;;;;produit de;corpus vocalisé hebrew_diacritized (5 occurrences de la forme retenue);sourcé
+vocakessef1-0-197;modification;לְמוֹטָב בִּלְבַד;לְמוּטָב בִּלְבַד;payable au bénéficiaire uniquement;;;;"bénéficiaire (מוֹטָב = mieux) ; bénéficiaire";corpus vocalisé hebrew_diacritized (9 occurrences de la forme retenue);sourcé
+vocakessef1-0-214;modification;תְּשׁוּאָה;תְּשׂוּאָה;produit;;;;rendement : sin, racine נשא (תְּשׁוּאוֹת = applaudissements);Pealim https://www.pealim.com/dict/4494-tsua/;sourcé
+vocalangues-0-14;modification;סְפָרַדִּית;;espagnol;;s'faradire;sefaradite;transcription alignée sur l’hébreu vocalisé;hébreu de l’entrée;aligné sur la source interne
+vocaoptique-0-46;modification;רֹחַק הַמּוֹקָד;רֹחַק הַמּוֹקֵד;distance focale;;;;foyer;corpus vocalisé hebrew_diacritized (29 occurrences de la forme retenue);sourcé
+vocaphoto-0-7;modification;אִזּוּן הַלָּבָן;;balance des blancs;;izoune halovène;izoune halavane;transcription alignée sur l’hébreu vocalisé;hébreu de l’entrée;aligné sur la source interne
+vocaphoto-0-35;modification;עֲדָשַׁת מַצְלֵמָה;;objectif;;âdèshète matslema;âdashate matslema;transcription alignée sur l’hébreu vocalisé;hébreu de l’entrée;aligné sur la source interne
+vocaphoto-0-46;modification;פּוֹזִיטִיב;;positif;;positive;pozitive;transcription alignée sur l’hébreu vocalisé;hébreu de l’entrée;aligné sur la source interne
+vocaphoto-0-50;modification;כִּוּוּנוּן;כִּוְנוּן;réglage;;kivenoune;;réglage;transcription d’origine du PDF (même fiche);aligné sur la source interne
+vocaphoto-0-54;modification;עֲדָשַׁת צִלּוּם מִמֶּרְחָק;;télé-objectif;;âdèshète tsiloume mimèreh'ake;âdashate tsiloume mimerh'ake;transcription alignée sur l’hébreu vocalisé;hébreu de l’entrée;aligné sur la source interne
+vocaphoto-0-57;modification;כַּוֶּנֶת;;viseur;;havènète;kavènète;transcription alignée sur l’hébreu vocalisé;hébreu de l’entrée;aligné sur la source interne
+vocapourim-0-8;modification;לְבוּשׁ מַלְכוּת;;habits royaux;;levoushe hamalkhoute;levoushe malkhoute;transcription alignée sur l’hébreu vocalisé;hébreu de l’entrée;aligné sur la source interne
+vocashavouote-0-13;modification;שְׁלוֹשֶׁת הָרְגָלִים;;3 fêtes de pelerinage;;sholshète haregualime;sheloshète haregalime;transcription alignée sur l’hébreu vocalisé;hébreu de l’entrée;aligné sur la source interne
+vocataasouka-0-15;modification;מַעַן, כְּתֹבֶת;;adresse;;ma'ane, bayite;ma'ane, ketovète;transcription alignée sur l’hébreu vocalisé;hébreu de l’entrée;aligné sur la source interne
+vocatayaroute-0-7;modification;בֵּית הַנִּבְחָרִים;;parlement;;bète hanivrarime;bète hanivh'arime;transcription alignée sur l’hébreu vocalisé;hébreu de l’entrée;aligné sur la source interne
+vocatayaroute-0-24;modification;יָרִיד;;foire;;yéride;yaride;transcription alignée sur l’hébreu vocalisé;hébreu de l’entrée;aligné sur la source interne
+vocatayaroute-0-40;modification;מֶרְכַּז הַיְרִידִים;;parc d'expositions;;merkaze yeridime;merkaze hayeridime;transcription alignée sur l’hébreu vocalisé;hébreu de l’entrée;aligné sur la source interne
+vocavions-0-37;modification;מְטוֹס לְמִשִּׂימוֹת חֲדִירָה;מְטוֹס לִמְשִׂימוֹת חֲדִירָה;chasseur d’intrusion;;;;mission : מְשִׂימָה;Pealim https://www.pealim.com/dict/3756-mesima/;sourcé
+vocavions-0-71;modification;מְטוֹס קְרָב רַב־מַשִּׂימָתִי;מְטוֹס קְרָב רַב־מְשִׂימָתִי;avion de chasse polyvalent;;;;mission : מְשִׂימָה;Pealim https://www.pealim.com/dict/3756-mesima/;sourcé
+vocavions-0-73;modification;מְטוֹס רַב־מַשִּׂימָתִי;מְטוֹס רַב־מְשִׂימָתִי;avion polyvalent;;;;mission : מְשִׂימָה;Pealim https://www.pealim.com/dict/3756-mesima/;sourcé
+armee-0-42;modification;תַּת־מַקְלֵעַ;;fusil mitrailleur;;tate miklâ;tate makléâ;transcription alignée sur l’hébreu vocalisé;hébreu de l’entrée;aligné sur la source interne
+armee-0-65;modification;אָחוֹר פְּנֵה!;;demi tour !;;ah'ora p'né;ah'ore pné;transcription alignée sur l’hébreu vocalisé;hébreu de l’entrée;aligné sur la source interne
+astronomie-0-1;modification;אַסְטְרוֹנָאוּט;;astronaute;;astra'onote;astrona'oute;transcription alignée sur l’hébreu vocalisé;hébreu de l’entrée;aligné sur la source interne
+basic-0-10;modification;הִנֵּה;;ici;;hèna;hiné;transcription alignée sur l’hébreu vocalisé;hébreu de l’entrée;aligné sur la source interne
+itone-0-44;modification;שְׁבוּעוֹן;;hebdomadaire;;shavou'one;shvou'one;transcription alignée sur l’hébreu vocalisé;hébreu de l’entrée;aligné sur la source interne
+kit4-0-25;modification;קוֹמְקוּם טִפִּין;קוּמְקוּם טִפִּין;machine à café;;;;bouilloire;Pealim https://www.pealim.com/dict/6814-kumkum/;sourcé
+kitsurvie-1-8;modification;מְרַק עוֹף;;Soupe de poulet;;marak off;merak of;transcription alignée sur l’hébreu vocalisé;hébreu de l’entrée;aligné sur la source interne
+kitsurvie-1-18;modification;מִיץ אֶשְׁכּוֹלִיּוֹת;;Jus de pamplemousse;;mits eshkolityot;mits eshkoliyot;transcription alignée sur l’hébreu vocalisé;hébreu de l’entrée;aligné sur la source interne
+kitsurvie-1-37;modification;בְּבַקָּשָׁה;;S’il vous plaît;;bevkasha;bevakasha;transcription alignée sur l’hébreu vocalisé;hébreu de l’entrée;aligné sur la source interne
+kitsurvie-4-12;modification;מִקְטוֹרָן;מִקְטוֹרֶן;Veste;;miktoren;;"transcription alignée sur l’hébreu vocalisé ; veste";"hébreu de l’entrée ; Pealim https://www.pealim.com/dict/4385-miktoren/";"aligné sur la source interne ; sourcé"
+kitsurvie-5-10;modification;בְּמֻזְמָן;בִּמְזֻמָּן;En liquide;;bimzumna;bimzuman;"transcription alignée sur l’hébreu vocalisé ; en espèces";"hébreu de l’entrée ; règle de grammaire : ב + chva → בִּ ; mot déjà juste ailleurs dans l’application";"aligné sur la source interne ; règle de grammaire, sans page source"
+kitsurvie-5-23;modification;סָגוּר בְּיוֹם רְבִיעִי אַחַר הַצָּהֳרַיִם;;Fermé le mercredi après-midi;;sagur beyom revi'i ahar hatsohoraim;sagour beyom revi'i ahar hatsohoraim;transcription alignée sur l’hébreu vocalisé;hébreu de l’entrée;aligné sur la source interne
+kitsurvie-5-24;modification;לִזְכּוֹת;לְזַכּוֹת;Créditer;;lezakot;;créditer = pi’el (לִזְכּוֹת = gagner);"Pealim https://www.pealim.com/dict/502-lizkot/ ; corpus vocalisé hebrew_diacritized (22 occurrences de la forme retenue)";sourcé
+kitsurvie-11-14;modification;אֵינֶנִּי רוֹצֶה;;Je ne veux pas;;eineni ritse;eineni rotse;transcription alignée sur l’hébreu vocalisé;hébreu de l’entrée;aligné sur la source interne
+mada-0-8;modification;אוֹטֶם בִּשְׁרִיר הַלֵּב;;infarctus du myocarde;;otem bsadir alev;otem bishrir halev;transcription alignée sur l’hébreu vocalisé;hébreu de l’entrée;aligné sur la source interne
+mada-1-1;modification;בַּצֶּקֶת רֵיאוֹת;;oedème pulmonaire;;batsakat reyot;batsekète reyot;transcription alignée sur l’hébreu vocalisé;hébreu de l’entrée;aligné sur la source interne
+mada-2-0;modification;גֻּלְגֹּלֶת;;Crâne;;golgolet;goulgolète;transcription alignée sur l’hébreu vocalisé;hébreu de l’entrée;aligné sur la source interne
+mada-4-2;modification;הִתְחַשְׁמְלוּת;;Electrocution;;it'hachmalout;hit'hachmelout;transcription alignée sur l’hébreu vocalisé;hébreu de l’entrée;aligné sur la source interne
+mada-5-0;modification;זַעֲזוּעַ מֹחַ;;commotion cérébrale;;zaazoa moa'h;zaazoua moa'h;transcription alignée sur l’hébreu vocalisé;hébreu de l’entrée;aligné sur la source interne
+mada-6-2;modification;חֲסָם עוֹרְקִים;;Garrot pour les artères > pour stopper une hémorragie;;hassam orakim;hassam orkim;transcription alignée sur l’hébreu vocalisé;hébreu de l’entrée;aligné sur la source interne
+mada-9-2;modification;כְּוִיָּה;;Brûlure;;Kavaya;keviya;transcription alignée sur l’hébreu vocalisé;hébreu de l’entrée;aligné sur la source interne
+mada-11-6;modification;מַנְגֶ'טָה;;Brassard pour la prise de pression;;Mandjita;mangeta;transcription alignée sur l’hébreu vocalisé;hébreu de l’entrée;aligné sur la source interne
+mada-13-3;modification;סֶקְשָׁן;;Succion;;secchen;section;transcription alignée sur l’hébreu vocalisé;hébreu de l’entrée;aligné sur la source interne
+mada-14-0;modification;עֲרֶכֶת עִירוּי;;kit de transfusion;;erkat irouye;erkat irouy;transcription alignée sur l’hébreu vocalisé;hébreu de l’entrée;aligné sur la source interne
+mada-15-0;modification;פַּד גָּזָה;;bande de gaze;;ped gaza;pad gaza;transcription alignée sur l’hébreu vocalisé;hébreu de l’entrée;aligné sur la source interne
+mada-15-3;modification;פִּרְכּוּסִים;;Crise de convulsion;;persou'him;pirkoussim;transcription alignée sur l’hébreu vocalisé;hébreu de l’entrée;aligné sur la source interne
+mada-19-2;modification;שֶׁבֶר בְּגַג הַגֻּלְגֹּלֶת;;fracture cranienne;;chéver bégag agolgolet;chéver bégag hagoulgolète;transcription alignée sur l’hébreu vocalisé;hébreu de l’entrée;aligné sur la source interne
+mada-19-3;modification;שֶׁבֶר בִּבְסִיס הַגֻּלְגֹּלֶת;;fracture des cervicales;fracture de la base du crâne;chéver bébassis agolgolet;chéver bébassis hagoulgolète;le mot désigne le crâne, pas les cervicales;règle de grammaire : sens littéral de בְּסִיס הַגֻּלְגֹּלֶת;règle de grammaire, sans page source
+memshala-0-40;modification;שַׂר לְעִנְיְנֵי דָּתוֹת;;ministre des cultes;;sare leinyaney datote;sare leînyeney datote;transcription alignée sur l’hébreu vocalisé;hébreu de l’entrée;aligné sur la source interne
+pguisha-0-13;modification;הָיָה עֶרֶב מְשֻׁגָּע;;C'était une soirée merveilleuse;;haya êrève méshaguéâ;haya êrève meshouga';transcription alignée sur l’hébreu vocalisé;hébreu de l’entrée;aligné sur la source interne
+sakana-0-17;modification;הַתַּכְשִׁיטִים;;mes bijoux;les bijoux;hatakh'shitime;;pas de possessif dans l’hébreu;règle de grammaire : sens littéral;règle de grammaire, sans page source
+tribunal-0-27;modification;מִסְדַּר זִהוּי;;identification;;miz'dare zihouye;misdare zihouye;transcription alignée sur l’hébreu vocalisé;hébreu de l’entrée;aligné sur la source interne
+tribunal-0-34;modification;נְסִבּוֹת מְקַלּוֹת;נְסִבּוֹת מְקִלּוֹת;circonstances atténuantes;;néssibote mekilote;;atténuantes (להקל);Pealim https://www.pealim.com/dict/1901-lehakel/;sourcé
+vocaauto-0-3;modification;כְּנָפַיִם;;ailes;;kanafe;knafayime;transcription alignée sur l’hébreu vocalisé;hébreu de l’entrée;aligné sur la source interne
+vocaauto-0-28;modification;רִשָּׁיוֹן רֶכֶב;רִשְׁיוֹן רֶכֶב;carte grise;;rishione rékhève;;état construit;Pealim https://www.pealim.com/dict/4014-rishayon/;sourcé
+vocaauto-0-32;modification;הַחְלָפַת הִלּוּכִים;;changement de vitesse;;hah'lafate hiloukhe;hah'lafate hiloukhime;transcription alignée sur l’hébreu vocalisé;hébreu de l’entrée;aligné sur la source interne
+vocaauto-0-59;modification;וִישֶׁר, מַגָּב;;essuie-glaces;;vishère, maguève;vishère, magave;transcription alignée sur l’hébreu vocalisé;hébreu de l’entrée;aligné sur la source interne
+vocaauto-0-69;modification;בֹּלֵם דִּיסְקָה;בֶּלֶם דִּיסְק;frein à disques;;balame diska;bèlème disk;frein : בֶּלֶם (בֹּלֵם = qui freine);Pealim https://www.pealim.com/dict/5488-belem/;sourcé
+vocaauto-0-70;modification;בֹּלֵם יָד;בֶּלֶם יָד;frein à main;;balame yade;bèlème yade;frein : בֶּלֶם;Pealim https://www.pealim.com/dict/5488-belem/;sourcé
+vocaauto-0-87;modification;רִשָּׁיוֹן נְהִיגָה;רִשְׁיוֹן נְהִיגָה;permis de conduire;;rishyone néhigua;;état construit;Pealim https://www.pealim.com/dict/4014-rishayon/;sourcé
+vocaauto-0-89;modification;פָּנְסֵי עֲרָפֶל;פָּנָסֵי עֲרָפֶל;phares antibrouillard;;panassey ârafèle;;"transcription alignée sur l’hébreu vocalisé ; phares, état construit";"hébreu de l’entrée ; Pealim https://www.pealim.com/dict/4586-panas/";"aligné sur la source interne ; sourcé"
+vocaauto-0-94;modification;מַשְׁאֶבֶת דֶּלֶק;מַשְׁאֵבַת דֶּלֶק;pompe à essence;;mashévate délèke;mash'évate délèke;"transcription alignée sur l’hébreu vocalisé ; pompe, état construit";"hébreu de l’entrée ; Pealim https://www.pealim.com/dict/7026-masheva/";"aligné sur la source interne ; sourcé"
+vocaauto-0-95;modification;מַשְׁאֶבֶת שֶׁמֶן;מַשְׁאֵבַת שֶׁמֶן;pompe à huile;;mashévate shémène;mash'évate shémène;"transcription alignée sur l’hébreu vocalisé ; pompe, état construit";"hébreu de l’entrée ; Pealim https://www.pealim.com/dict/7026-masheva/";"aligné sur la source interne ; sourcé"
+vocaauto-0-96;modification;מַשְׁאֶבֶת הַזְרָקַת דֶּלֶק;מַשְׁאֵבַת הַזְרָקַת דֶּלֶק;pompe à injection;;mashévate hazrakate délèke;mash'évate hazrakate délèke;"transcription alignée sur l’hébreu vocalisé ; pompe, état construit";"hébreu de l’entrée ; Pealim https://www.pealim.com/dict/7026-masheva/";"aligné sur la source interne ; sourcé"
+vocabank-0-8;modification;מוֹטָב;מוּטָב;bénéficiaire;;moutave;;bénéficiaire (מוֹטָב = mieux);corpus vocalisé hebrew_diacritized (9 occurrences de la forme retenue);sourcé
+vocabank-0-22;modification;מְנַהֵל חֶשְׁבּוֹנוֹת;;comptable;;ménahèle;menahèle h'èshbonote;transcription alignée sur l’hébreu vocalisé;hébreu de l’entrée;aligné sur la source interne
+vocabank-0-24;modification;חֶשְׁבּוֹן עוֹבֵר וָשָׁב;;compte courant;;ovère vashave;h'èshbone ovère vashave;transcription alignée sur l’hébreu vocalisé;hébreu de l’entrée;aligné sur la source interne
+vocabank-0-26;modification;חֶשְׁבּוֹן חִסָּכוֹן;;compte épargne;;h'issakhone;h'èshbone h'issakhone;transcription alignée sur l’hébreu vocalisé;hébreu de l’entrée;aligné sur la source interne
+vocabank-0-35;modification;לִזְכּוֹת;לְזַכּוֹת;créditer;;lezakote;;créditer = pi’el (לִזְכּוֹת = gagner);"Pealim https://www.pealim.com/dict/502-lizkot/ ; corpus vocalisé hebrew_diacritized (22 occurrences de la forme retenue)";sourcé
+vocabank-0-48;modification;גֵּרָעוֹן;;découvert;;guiraöne;guéra'one;transcription alignée sur l’hébreu vocalisé;hébreu de l’entrée;aligné sur la source interne
+vocabank-0-97;modification;פִּרְעוֹן;פֵּרָעוֹן;réglement dette;;pira'one;péra'one;forme absolue;corpus vocalisé hebrew_diacritized (8 occurrences de la forme retenue);sourcé
+vocabank-0-114;modification;זְמַן פִּרְעוֹן;זְמַן פֵּרָעוֹן;échéance;;z'mane péra'ône;;forme absolue;corpus vocalisé hebrew_diacritized (8 occurrences de la forme retenue);sourcé
+vocabank-1-8;modification;כַּמָּה עֲרָבִים צָרִיךְ?;כַּמָּה עֲרֵבִים צָרִיךְ?;de combien de garants ai-je besoin ?;;;;garants : עֲרֵבִים (עֲרָבִים = Arabes);Pealim https://www.pealim.com/dict/4427-arev/ (même modèle);sourcé
+vocabank-1-10;modification;אֲנִי רוֹצֶה לִמְשֹׁךְ כֶּסֶף מָזוּמָן;אֲנִי רוֹצֶה לִמְשֹׁךְ כֶּסֶף מְזוּמָּן;je veux retirer des espèces;;;;espèces;corpus vocalisé hebrew_diacritized (5 occurrences de la forme retenue);sourcé
+vocabidour-0-68;modification;לְבַצֵּעַ;;réaliser;;lavatse'a;levatsé'a;transcription alignée sur l’hébreu vocalisé;hébreu de l’entrée;aligné sur la source interne
+vocabilouye-0-2;modification;רְחִצָה אֲסוּרָה;רַחְצָה אֲסוּרָה;baignade interdite;;rah'atsa assourah;rah'tsa assoura;"transcription alignée sur l’hébreu vocalisé ; baignade";"hébreu de l’entrée ; Pealim https://www.pealim.com/dict/8452-rachtza/";"aligné sur la source interne ; sourcé"
+vocabilouye-0-3;modification;רְחִצָה מֻתֶּרֶת;רַחְצָה מֻתֶּרֶת;baignade autorisée;;rah'atsa moutèrète;rah'tsa moutèrète;"transcription alignée sur l’hébreu vocalisé ; baignade";"hébreu de l’entrée ; Pealim https://www.pealim.com/dict/8452-rachtza/";"aligné sur la source interne ; sourcé"
+vocabilouye-0-34;modification;יָרִיד;;foire;;yeride;yaride;transcription alignée sur l’hébreu vocalisé;hébreu de l’entrée;aligné sur la source interne
+vocabilouye-0-81;modification;תַּרְגוּם סִימֻלְטָנִי;תַּרְגּוּם סִימֻלְטָנִי;traduction simultanée;;tirguoume simoultani;targoume simoultani;"transcription alignée sur l’hébreu vocalisé ; traduction";"hébreu de l’entrée ; Pealim https://www.pealim.com/dict/4698-targum/";"aligné sur la source interne ; sourcé"
+vocacine-0-320;modification;וִידֵאוֹ טֵייפּ קַלֶּטוֹת;וִידֵאוֹ טֵייפּ קַלָּטוֹת;magnétoscope;;;;cassettes;Pealim https://www.pealim.com/dict/3298-kaletet/;sourcé
+vocacine-0-446;modification;מַסִּלּוֹת דּוֹלִי;מְסִלּוֹת דּוֹלִי;rails de travelling;;;;rails;corpus vocalisé hebrew_diacritized (9 occurrences de la forme retenue);sourcé
+vocacine-0-450;modification;הַפָּקַת סְרָטִים;הֲפָקַת סְרָטִים;réalisation;;;;production, état construit;Pealim https://www.pealim.com/dict/8794-hafaka/;sourcé
+vocacris-0-58;modification;הַפָּרוֹשׁ מְצַיֵּץ;הַפָּרוּשׁ מְצַיֵּץ;Le pinson ramage;;;;pinson;règle de grammaire : même mot déjà écrit פָּרוּשׁ dans vocaoiseaux;règle de grammaire, sans page source
+vocaelections-0-30;modification;מוֹסָדוֹת;;institutions;;mos'dote;mossadote;transcription alignée sur l’hébreu vocalisé;hébreu de l’entrée;aligné sur la source interne
+vocaelections-0-31;modification;מוּעֲמָדוּת;;candidature;;mo'âmadoute;mou'âmadoute;transcription alignée sur l’hébreu vocalisé;hébreu de l’entrée;aligné sur la source interne
+vocaelections-0-37;modification;מַעֲרֶכֶת הַבְּחִירוֹת;;les élections;;ma'ârékhète b'h'irote;ma'arèkhète hab'h'irote;transcription alignée sur l’hébreu vocalisé;hébreu de l’entrée;aligné sur la source interne
+vocaelections-0-38;modification;מַפַּת הַדְּרָכִים;;programme politique;;mapate drakhime;mapate hadrakhime;transcription alignée sur l’hébreu vocalisé;hébreu de l’entrée;aligné sur la source interne
+vocaelections2-0-175;modification;מַהֲפֵךְ;מַהְפָּךְ;renversement (politique);;;;renversement (מְהַפֵּךְ = qui retourne);corpus vocalisé hebrew_diacritized (2 occurrences de la forme retenue);sourcé
+vocaelections2-0-236;modification;נָשִׂיא מִיֹּעָד;נָשִׂיא מְיֹעָד;président désigné;;;;désigné;règle de grammaire : participe pou’al : מְ;règle de grammaire, sans page source
+vocaelections2-0-257;modification;עִקְרוֹנוֹת;עֶקְרוֹנוֹת;principes;;;;principes;Pealim https://www.pealim.com/dict/5069-ikaron/;sourcé
+vocaelections2-0-298;modification;שִׁבּוּשׁ אֲסֵפַּת בְּחִירוֹת;שִׁבּוּשׁ אֲסֵפַת בְּחִירוֹת;perturbation d’une réunion électorale;;;;réunion : pas de daguesh;Pealim https://www.pealim.com/dict/7110-asefa/;sourcé
+vocaelections2-0-302;modification;שַׂר מִיֹּעָד;שַׂר מְיֹעָד;ministre pressenti;;;;désigné;règle de grammaire : participe pou’al : מְ;règle de grammaire, sans page source
+vocafe-0-51;modification;עוּגוֹת שְׁמָרִים;;viennoiserie;;ôugate sh'marime;ôugote sh'marime;transcription alignée sur l’hébreu vocalisé;hébreu de l’entrée;aligné sur la source interne
+vocaformulaire-0-25;modification;מַס׳ הָרְחוֹב;;numéro (de la rue);;masse reh'ove;misspare hareh'ove;transcription alignée sur l’hébreu vocalisé;hébreu de l’entrée;aligné sur la source interne
+vocagenerik-0-5;modification;מַפִּיק מִשְׁנֶה;מֵפִיק מִשְׁנֶה;aide-producteur;;;;producteur (מַפִּיק est le point de הּ);Pealim https://www.pealim.com/dict/6734-mefik/;sourcé
+vocagenerik-0-19;modification;מַפִּיק רָאשִׁי;מֵפִיק רָאשִׁי;chef de production;;;;producteur (מַפִּיק est le point de הּ);Pealim https://www.pealim.com/dict/6734-mefik/;sourcé
+vocagenerik-0-45;modification;מַפִּיק סִרְטֵי תְּעוּדָה / דוֹקוּמֶנְטָרִיִּים;מֵפִיק סִרְטֵי תְּעוּדָה / דוֹקוּמֶנְטָרִיִּים;documentariste;;;;producteur (מַפִּיק est le point de הּ);Pealim https://www.pealim.com/dict/6734-mefik/;sourcé
+vocagenerik-0-73;modification;מַפִּיק שֻׁתָּף;מֵפִיק שֻׁתָּף;producteur associé;;;;producteur (מַפִּיק est le point de הּ);Pealim https://www.pealim.com/dict/6734-mefik/;sourcé
+vocagenerik-0-74;modification;מַפִּיק;מֵפִיק;producteur cinématographique;;;;producteur (מַפִּיק est le point de הּ);Pealim https://www.pealim.com/dict/6734-mefik/;sourcé
+vocagenerik-0-75;modification;מַפִּיק בַּפּוֹעַל;מֵפִיק בַּפּוֹעַל;producteur délégué, chargé de production;;;;producteur (מַפִּיק est le point de הּ);Pealim https://www.pealim.com/dict/6734-mefik/;sourcé
+vocagenerik-0-76;modification;מַפִּיק בַּפּוֹעַל;מֵפִיק בַּפּוֹעַל;producteur exécutif;;;;producteur (מַפִּיק est le point de הּ);Pealim https://www.pealim.com/dict/6734-mefik/;sourcé
+vocagenerik-0-79;modification;מַפִּיק / בַּמַּאי;מֵפִיק / בַּמַּאי;réalisateur cinématographique, metteur en scène de cinéma;;;;producteur (מַפִּיק est le point de הּ);Pealim https://www.pealim.com/dict/6734-mefik/;sourcé
+vocageo-0-26;modification;יַבֶּשֶׁת;;continent;;yavèshète;yabèshète;transcription alignée sur l’hébreu vocalisé;hébreu de l’entrée;aligné sur la source interne
+vocahashmal-0-40;modification;מֵדִיחַ כֵּלִים;;lave-vaisselle;;madiah' kélime;mediah' kélime;transcription alignée sur l’hébreu vocalisé;hébreu de l’entrée;aligné sur la source interne
+vocahashmal-0-50;modification;מַקְלֵט וִידֵאוֹ / חָזִי;מַקְלֵט וִידֵאוֹ / חֹזִי;magnétoscope;;maklète vidéo / h'ozi;;vidéo : חֹזִי;transcription d’origine du PDF (même fiche);aligné sur la source interne
+vocahashmal-0-69;modification;מַסְחֶטֶת פְּרִי הָדָר;;presse-citrons/presse-agrumes;;masseh'étate pri hadare;massh'étète pri hadare;transcription alignée sur l’hébreu vocalisé;hébreu de l’entrée;aligné sur la source interne
+vocajuridique-0-7;modification;זִכָּרוֹן דְּבָרִים;זִכְרוֹן דְּבָרִים;Avant-contrat;;Zikhrôn Devarim;;"transcription alignée sur l’hébreu vocalisé ; état construit";"hébreu de l’entrée ; Pealim https://www.pealim.com/dict/3578-zikaron/";"aligné sur la source interne ; sourcé"
+vocajuridique-0-34;modification;דִּינֵי הַמַּעֲמָד הָאֶזְרָחִי;;Droit Civil;;Mishpath Hama'amad HaEzra'hi;Dinei Hama'amad HaEzra'hi;transcription alignée sur l’hébreu vocalisé;hébreu de l’entrée;aligné sur la source interne
+vocajuridique-0-62;modification;הֶעָרַת אַזְהָרָה;;Mention marginale;;Hé'aroth Hazara;Hé'arath Azhara;transcription alignée sur l’hébreu vocalisé;hébreu de l’entrée;aligné sur la source interne
+vocajuridique-0-97;modification;בֵּית הַמִּשְׁפָּט לִתְבִיעוֹת קְטַנּוֹת;;Tribunal des Affaires mineures;;Beith Mishpath Letevioth Ktanoth;Beith Hamishpat Litevioth Ktanoth;transcription alignée sur l’hébreu vocalisé;hébreu de l’entrée;aligné sur la source interne
+vocajuridique-0-99;modification;בֵּית הַמִּשְׁפָּט הַשָּׁלוֹם;בֵּית מִשְׁפַּט הַשָּׁלוֹם;Tribunal de Paix;;Beith Mishpath Hashalom;Beith Mishpat Hashalom;un nom à l’état construit ne prend pas ה;règle de grammaire : état construit;règle de grammaire, sans page source
+vocajuridique-0-100;modification;בֵּית הַמִּשְׁפָּט לִתְעָבוּרָה;בֵּית הַמִּשְׁפָּט לְתַעֲבוּרָה;Tribunal de la Route;;Beith Mishpath Lata'avoura;Beith Hamishpat Leta'avoura;"transcription alignée sur l’hébreu vocalisé ; circulation";"hébreu de l’entrée ; Pealim https://www.pealim.com/dict/9056-taavura/";"aligné sur la source interne ; sourcé"
+vocajuridique-0-101;modification;בֵּית הַדִּין הָאֵזוֹרִי לַעֲבוֹדָה;;Tribunal régional du Travail (Prud'hommes);;Beith Mishpath La'avoda;Beith HaDîn Haezori La'avoda;transcription alignée sur l’hébreu vocalisé;hébreu de l’entrée;aligné sur la source interne
+vocajuridique-0-102;modification;בֵּית הַדִּין הַאַרְצִי לַעֲבוֹדָה;;Tribunal national du Travail;;Beith Mishpath Haartzi Laavoda;Beith HaDîn Haartzi La'avoda;transcription alignée sur l’hébreu vocalisé;hébreu de l’entrée;aligné sur la source interne
+vocajuridique-0-105;modification;בֵּית הַדִּין הָרַבָּנִי הָאֵזוֹרִי;;Tribunal Rabbinique Régional;;Beit HaDîn Harabani Hahartzi;Beit HaDîn Harabani Haezori;transcription alignée sur l’hébreu vocalisé;hébreu de l’entrée;aligné sur la source interne
+vocajuridique-0-106;modification;אַפּוֹטְרוֹפּוֹס הַכְּלָלִי;הָאַפּוֹטְרוֹפּוֹס הַכְּלָלִי;Tuteur d'État;;Apotropous Aklali;HaApotropous Haklali;accord en détermination;règle de grammaire : nom défini + adjectif défini;règle de grammaire, sans page source
+vocajustice-0-31;modification;טַעֲנַת הֵיעֲדֻרוּת מִמָּקוֹם מְסֻיָּם;טַעֲנַת הֵיעָדְרוּת מִמָּקוֹם מְסֻיָּם;alibi;;;;absence;corpus vocalisé hebrew_diacritized (7 occurrences de la forme retenue);sourcé
+vocajustice-0-170;modification;בִּלְשַׁכַּת הַשּׁוֹפֵט;בְּלִשְׁכַּת הַשּׁוֹפֵט;en chambre (in camera);;;;dans le bureau de;corpus vocalisé hebrew_diacritized (39 occurrences de la forme retenue);sourcé
+vocajustice-0-228;modification;צַו לְמִנִיעַת נֶזֶק עֲתִידִי;צַו לִמְנִיעַת נֶזֶק עֲתִידִי;injonction préventive (quia timet);;;;pour empêcher;corpus vocalisé hebrew_diacritized (21 occurrences de la forme retenue);sourcé
+vocajustice-0-265;modification;בְּסָפֵק לְטוֹבַת הַנָּאֱשָׁם;בְּסָפֵק לְטוֹבַת הַנֶּאֱשָׁם;le doute profite à l'accusé (in dubio pro reo);;;;l’accusé;corpus vocalisé hebrew_diacritized (12 occurrences de la forme retenue);sourcé
+vocajustice-0-285;modification;דִּין אֶרֶץ הַנָּאֱשָׁם;דִּין אֶרֶץ הַנֶּאֱשָׁם;loi du pays/de la patrie de l'accusé (lex patriae);;;;l’accusé;corpus vocalisé hebrew_diacritized (12 occurrences de la forme retenue);sourcé
+vocakessef2-0-32;modification;דִּיבִידֶנְד בְּמֻזְמָנִים;דִּיבִידֶנְד בִּמְזֻמָּנִים;dividende en espèces;;;;en espèces;règle de grammaire : ב + chva → בִּ;règle de grammaire, sans page source
+vocakessef2-0-67;modification;הַמְחָאָה לַמּוֹטָב בִּלְבַד;הַמְחָאָה לַמּוּטָב בִּלְבַד;payable au bénéficiaire uniquement;;;;bénéficiaire;corpus vocalisé hebrew_diacritized (9 occurrences de la forme retenue);sourcé
+vocakessef2-0-69;modification;הֲנָחָה לְמֻזְמָנִים;הֲנָחָה לִמְזֻמָּנִים;escompte au comptant/en numéraire;;;;au comptant;règle de grammaire : ל + chva → לִ;règle de grammaire, sans page source
+vocakessef2-0-113;modification;יוֹם הַפִּרְעוֹן;יוֹם הַפֵּרָעוֹן;jour de règlement;;;;remboursement, échéance;corpus vocalisé hebrew_diacritized (23 occurrences de la forme retenue);sourcé
+vocakessef2-0-253;modification;תְּשׁוּאָה;תְּשׂוּאָה;"produit ; rendement";;;;rendement : sin, racine נשא (תְּשׁוּאוֹת = applaudissements);Pealim https://www.pealim.com/dict/4494-tsua/;sourcé
+vocanessia-0-25;modification;חֶדֶר פְּרָטִי;;chambre individuelle;;h'adare prati;h'èdère prati;transcription alignée sur l’hébreu vocalisé;hébreu de l’entrée;aligné sur la source interne
+vocanessia-0-70;modification;נְכִים;נָכִים;handicapés;;nakhime;;handicapés;Pealim https://www.pealim.com/dict/5144-nache/;sourcé
+vocanessia-0-88;modification;רִשָּׁיוֹן נְהִיגָה בֵּינְלְאֻמִּי;רִשְׁיוֹן נְהִיגָה בֵּינְלְאֻמִּי;permis de conduire international;;rishyone nehigua bèneléoumi;;état construit;Pealim https://www.pealim.com/dict/4014-rishayon/;sourcé
+vocanessia-0-101;modification;מַעֲרֶכֶת כְּבִישִׁים;;réseau routier;;ma'arakhète k'vishime;ma'arèkhète k'vishime;transcription alignée sur l’hébreu vocalisé;hébreu de l’entrée;aligné sur la source interne
+vocanessia-0-128;modification;תֹּקֶף הַכַּרְטִיסִים;;validité des billets;;t'kéfoute hakartissime;tokèfe hakartissime;transcription alignée sur l’hébreu vocalisé;hébreu de l’entrée;aligné sur la source interne
+vocanessia-0-140;modification;קָרוֹן שֵׁנָה;;wagon-lit;;kerone shèna;karone shèna;transcription alignée sur l’hébreu vocalisé;hébreu de l’entrée;aligné sur la source interne
+vocanessia-0-141;modification;קָרוֹן מִסְעָדָה;;wagon-restaurant;;kerone miss'ada;karone miss'ada;transcription alignée sur l’hébreu vocalisé;hébreu de l’entrée;aligné sur la source interne
+vocanord-0-7;modification;אִיּוּם אָסְטְרָטֶגִּי;;menace stratégique;;iyoum estratégui;iyoum astratégui;transcription alignée sur l’hébreu vocalisé;hébreu de l’entrée;aligné sur la source interne
+vocanord-0-23;modification;גִּיּוּס הַמִּילּוּאִים;;mobilisation des réservistes;;guiyous milou’im;guiyous hamilou'im;transcription alignée sur l’hébreu vocalisé;hébreu de l’entrée;aligné sur la source interne
+vocanord-0-42;modification;הַתְקָפַת מָנַע;הַתְקָפַת מֶנַע;attaque préventive;;hatkafat ména;;préventif : מֶנַע (מָנַע = il a empêché);transcription d’origine du PDF (même fiche);aligné sur la source interne
+vocanord-0-50;modification;חִלּוּפֵי אֵשׁ כְּבֵדִים;;échanges de tirs nourris;;huloufé ech kvédim;hiloufé ech kvédim;transcription alignée sur l’hébreu vocalisé;hébreu de l’entrée;aligné sur la source interne
+vocanord-0-81;modification;לְהִתְקַל בְּמוֹקֵשׁ;לְהִתָּקֵל בְּמוֹקֵשׁ;heurter une mine;;lehitakel bemokech;;infinitif nif’al;Pealim https://www.pealim.com/dict/2390-lehitakel/;sourcé
+vocanord-0-84;modification;לְהַשִּׂיג אֶת הַמַּטָּרָה;;atteindre son objectif;;léhasig hamatara;léhasig ète hamatara;transcription alignée sur l’hébreu vocalisé;hébreu de l’entrée;aligné sur la source interne
+vocanord-0-85;modification;לְהָסִיר אֶת הָאִיּוּם;;écarter la menace;;léhasir ha iyoum;léhasir ète ha iyoum;transcription alignée sur l’hébreu vocalisé;hébreu de l’entrée;aligné sur la source interne
+vocanord-0-90;modification;לְהַרְחִיק אֶת הַחִזְבַּאלְלָה;;éloigner le Hizbollah;;léharhik hahizbollah;léharhik ète hahizbollah;transcription alignée sur l’hébreu vocalisé;hébreu de l’entrée;aligné sur la source interne
+vocanord-0-103;modification;לְכַתֵּר;;encercler;;lékater;lékhater;transcription alignée sur l’hébreu vocalisé;hébreu de l’entrée;aligné sur la source interne
+vocanord-0-110;modification;לְנַקּוֹת אֶת הַמּוֹצָבִים;לְנַקּוֹת אֶת הַמּוּצָבִים;nettoyer les bastions;;lénakot hamoutsavim;lénakot ète hamoutsavim;"transcription alignée sur l’hébreu vocalisé ; avant-postes";"hébreu de l’entrée ; transcription d’origine du PDF (même fiche)";aligné sur la source interne
+vocanord-0-115;modification;לִפְלֹשׁ;;envahir;;liflooch;liflosh;transcription alignée sur l’hébreu vocalisé;hébreu de l’entrée;aligné sur la source interne
+vocanord-0-116;modification;לְפַסְפֵּס אֶת הַמַּטָּרָה;;manquer la cible;;léfasfes hamatara;léfasfes ète hamatara;transcription alignée sur l’hébreu vocalisé;hébreu de l’entrée;aligné sur la source interne
+vocanord-0-127;modification;לִשְׁמֹר עַל הַיִּתְרוֹן;;maintenir l’avantage;;lichmor al hayitaron;lichmor al hayitron;transcription alignée sur l’hébreu vocalisé;hébreu de l’entrée;aligné sur la source interne
+vocanord-0-164;modification;נֶגֶד־טִילִים;;anti-missile;;négued missils;négued tilim;transcription alignée sur l’hébreu vocalisé;hébreu de l’entrée;aligné sur la source interne
+vocanord-0-201;modification;פְּצוּעַ קְרָב;;blessé de guerre;;patsou’a erav;ptsou’a krav;transcription alignée sur l’hébreu vocalisé;hébreu de l’entrée;aligné sur la source interne
+vocanord-0-205;modification;פְּצָצָה מֻנְחֵית לֵיזֶר;;bombe guidée au laser;;ptsatsa moun’hét laser;ptsatsa moun’hét leyzer;transcription alignée sur l’hébreu vocalisé;hébreu de l’entrée;aligné sur la source interne
+vocanord-0-213;modification;צְבִירַת נֶשֶׁק;;accumulation/stockage d’armements;;tsvira néchek;tsvirat néchek;transcription alignée sur l’hébreu vocalisé;hébreu de l’entrée;aligné sur la source interne
+vocanord-0-216;modification;צְרָכִים הוּמָנִיטָרִיִּים;;besoins humanitaires;;trakhim houmanitariyim;tsrakhim houmanitariyim;transcription alignée sur l’hébreu vocalisé;hébreu de l’entrée;aligné sur la source interne
+vocanord-0-228;modification;רָקֵטָה;;roquette;;rékéta;rakéta;transcription alignée sur l’hébreu vocalisé;hébreu de l’entrée;aligné sur la source interne
+vocanord-0-231;modification;שְׁבוּי מִלְחָמָה;;prisonnier de guerre;;chavouy milhama;chvouy milhama;transcription alignée sur l’hébreu vocalisé;hébreu de l’entrée;aligné sur la source interne
+vocapc-0-5;modification;כֶּבֶל;;câble;;kabel;kevel;transcription alignée sur l’hébreu vocalisé;hébreu de l’entrée;aligné sur la source interne
+vocapc-0-14;modification;מִקְלֶדֶת;;clavier;;maklédète;miklédète;transcription alignée sur l’hébreu vocalisé;hébreu de l’entrée;aligné sur la source interne
+vocaretrait-0-23;modification;לְפַנְצֵ'ר צְמִיגִים;;crever les pneus;;lepaneyshère tsmiguime;lefantshère tsmiguime;transcription alignée sur l’hébreu vocalisé;hébreu de l’entrée;aligné sur la source interne
+vocarhsn-0-14;modification;עֲקֵדַת יִצְחָק;;Sacrifice d'Isaac;;âkedate itsh'ak;âkédate itsh'ak;transcription alignée sur l’hébreu vocalisé;hébreu de l’entrée;aligné sur la source interne
+vocartes-0-55;modification;רֶצֶף מַלְכוּתִי;;suite royale;;restef malkhouti;rétsèf malkhouti;transcription alignée sur l’hébreu vocalisé;hébreu de l’entrée;aligné sur la source interne
+vocartes-0-60;modification;שְׁלִישִׁיָּה;;triple, tierce;;shlisiya;shlishiya;transcription alignée sur l’hébreu vocalisé;hébreu de l’entrée;aligné sur la source interne
+vocatarboute-0-4;modification;אָמָּן, אָמָּנִית;;artiste;;oumane, oumanite;omane, omanite;transcription alignée sur l’hébreu vocalisé;hébreu de l’entrée;aligné sur la source interne
+vocateva-0-41;modification;פִּסְגָּה – פִּסְגּוֹת;;sommet, cime;;pissegua, pssaguote;pissga, pssagote;transcription alignée sur l’hébreu vocalisé;hébreu de l’entrée;aligné sur la source interne
+vocatorote-0-10;modification;תּוֹרַת הַהֲגָיוֹן;תּוֹרַת הַהִגָּיוֹן;la logique;;;;logique;Pealim https://www.pealim.com/dict/3577-higayon/;sourcé
+vocatourdefrance-0-18;modification;הַתְקָפַּת הַמּוֹבִילִים;הַתְקָפַת הַמּוֹבִילִים;attaque en tête;;;;attaque : pas de daguesh;corpus vocalisé hebrew_diacritized (10 occurrences de la forme retenue);sourcé
+vocatourdefrance-0-94;modification;הַרְחָקָה לְצָמִיתוּת;הַרְחָקָה לִצְמִיתוּת;disqualification;;;;à perpétuité;corpus vocalisé hebrew_diacritized (14 occurrences de la forme retenue);sourcé
+vocatourdefrance-0-134;modification;תּוֹמְכוֹת הָאוֹכֶף;תּוֹמְכוֹת הָאֻכָּף;hauban;;;;selle;corpus vocalisé hebrew_diacritized (16 occurrences de la forme retenue);sourcé
+vocatourdefrance-0-155;modification;מֵרוֹץ מוֹקְדָּם;מֵרוֹץ מוּקְדָּם;manche de qualification;;;;préliminaire;corpus vocalisé hebrew_diacritized (64 occurrences de la forme retenue);sourcé
+vocatourdefrance-0-243;modification;אוֹכֶף;אֻכָּף;selle;;;;selle;corpus vocalisé hebrew_diacritized (16 occurrences de la forme retenue);sourcé
+vocatourdefrance-0-249;modification;סְפְּרִינְטֶר – מַאֲיץ;סְפְּרִינְטֶר – מֵאִיץ;"sprinter ; sprinteur ; coureur de vitesse";;;;qui accélère;Pealim https://www.pealim.com/dict/71-lehaitz/;sourcé
+vocavin-0-58;modification;שִׁכּוֹרוּת;שִׁכְרוּת;ivrognerie;;;;ivrognerie;corpus vocalisé hebrew_diacritized (9 occurrences de la forme retenue);sourcé
+pro-commandes-1-3;modification;מַעֲקָב מִשְׁלוֹחַ;מַעֲקַב מִשְׁלוֹחַ;suivi du colis;;ma’akav michlo’ah’;ma’akav michloah’;"transcription alignée sur l’hébreu vocalisé ; état construit";"hébreu de l’entrée ; règle de grammaire : état construit de מַעֲקָב";"aligné sur la source interne ; règle de grammaire, sans page source"
+pro-ecommerce-0-4;modification;עֲגָלַת קְנִיּוֹת;עֶגְלַת קְנִיּוֹת;panier;;agalat knioyot;;panier, état construit;corpus vocalisé hebrew_diacritized (28 occurrences de la forme retenue);sourcé
+pro-ecommerce-0-10;modification;מֵפִיץ;;distributeur;;moufits;mèfits;transcription alignée sur l’hébreu vocalisé;hébreu de l’entrée;aligné sur la source interne
+pro-souscription-0-1;modification;מְנוּי;מָנוּי;abonné;;ménoui;manouï;forme absolue (מְנוּי־ = état construit);Pealim https://www.pealim.com/dict/4015-manuy/;sourcé
+pro-souscription-0-2;modification;רִשְׁיוֹן;רִשָּׁיוֹן;licence;;richayone;;forme absolue;Pealim https://www.pealim.com/dict/4014-rishayon/;sourcé
+pro-souscription-1-8;modification;שָׁדְרוּג;שִׁדְרוּג;mise à niveau (upgrade);;chadrouj;chidroug;"transcription alignée sur l’hébreu vocalisé ; mise à niveau";"hébreu de l’entrée ; Pealim https://www.pealim.com/dict/2520-leshadreg/";"aligné sur la source interne ; sourcé"
+pro-exn-1-0;modification;מֵפִיץ בְּעֶרֶךְ מוּסָף;;distributeur à valeur ajoutée;;moufits béérèkh mousaf;mèfits béérèkh mousaf;transcription alignée sur l’hébreu vocalisé;hébreu de l’entrée;aligné sur la source interne
+pro-exn-2-2;modification;תְּמִיכָה טֶכְנִית עֲשָׂרִים וְאַרְבַּע שָׁעוֹת;תְּמִיכָה טֶכְנִית עֶשְׂרִים וְאַרְבַּע שָׁעוֹת;support technique 24h/24;;tmikha tékhnit ‘esrim vé’arba’ chaot;;vingt;corpus vocalisé hebrew_diacritized (554 occurrences de la forme retenue);sourcé
+pro-exn-2-6;modification;יְבוּאָן רִשְׁמִי;;importateur officiel (IOR);;yéboua’ane richmi;yévouane richmi;transcription alignée sur l’hébreu vocalisé;hébreu de l’entrée;aligné sur la source interne
+pro-exn-3-1;modification;הֲגִירָה;;migration;;aguira;haguira;transcription alignée sur l’hébreu vocalisé;hébreu de l’entrée;aligné sur la source interne
+pro-exn-3-6;modification;הִתְאוֹשְׁשׁוּת מֵאָסוֹן;;reprise après sinistre;;hitoochchout mèasone;hitochechout mèasone;transcription alignée sur l’hébreu vocalisé;hébreu de l’entrée;aligné sur la source interne
+pro-marketing-0-9;modification;קָהָל יַעַד;קְהַל יַעַד;public cible;;kahal ya’ad;kéhal ya’ad;"transcription alignée sur l’hébreu vocalisé ; état construit";"hébreu de l’entrée ; corpus vocalisé hebrew_diacritized (209 occurrences de la forme retenue)";"aligné sur la source interne ; sourcé"
+pro-marketing-0-14;modification;מַתְּג;מֻתָּג;marque;;mag’;moutag;"transcription alignée sur l’hébreu vocalisé ; marque";"hébreu de l’entrée ; Pealim https://www.pealim.com/dict/7414-mutag/";"aligné sur la source interne ; sourcé"
+pro-marketing-1-13;modification;תַּצְוּגָה מֻקְדֶּמֶת;תְּצוּגָה מֻקְדֶּמֶת;aperçu;;tatsguga moukdèmèt;tètsouga moukdèmèt;"transcription alignée sur l’hébreu vocalisé ; affichage";"hébreu de l’entrée ; Pealim https://www.pealim.com/dict/6536-tetzuga/";"aligné sur la source interne ; sourcé"
+d9-w6;modification;סַבָּא;;grand-père;;sava;saba;transcription alignée sur l’hébreu vocalisé;hébreu de l’entrée;aligné sur la source interne
+i50-p31;modification;אֲנִי צָרִיךְ לָפְנוֹת יָמִינָה.;אֲנִי צָרִיךְ לִפְנוֹת יָמִינָה.;Je dois tourner à droite.;;;;tourner;Pealim https://www.pealim.com/dict/1640-lifnot/;sourcé
+ip3-p1;modification;אֲנִי עָסוּק, אַפְשָׁר לְהַשְׁאִיר הוֹדָעָה.;אֲנִי עָסוּק, אֶפְשָׁר לְהַשְׁאִיר הוֹדָעָה.;Je suis occupé, on peut laisser un message.;;;;possible;corpus vocalisé hebrew_diacritized (736 occurrences de la forme retenue);sourcé
+ip31-t2;modification;הִיא תַּתְחִיל בְּשָׁמוֹנֶה וְתַּסְיֵּם בְּשֵׁשׁ עֶשְׂרֵה.;הִיא תַּתְחִיל בִּשְׁמוֹנֶה וּתְסַיֵּם בְּשֵׁשׁ עֶשְׂרֵה.;Elle commencera à 8h et finira à 18h.;Elle commencera à 8h et finira à 16h.;;;"et elle finira ; à huit heures";"règle de grammaire : ו + chva → וּ ; futur pi’el תְּסַיֵּם ; règle de grammaire : ב + chva → בִּ ; juste ailleurs dans l’application";règle de grammaire, sans page source
+ip34-t4;modification;אַתָּה תַּחְסַר לִי לְלֹא סָפֵק!;אַתָּה תֶּחְסַר לִי לְלֹא סָפֵק!;Tu vas sans nul doute me manquer !;;;;futur;corpus vocalisé hebrew_diacritized (27 occurrences de la forme retenue);sourcé
+ip47-t1;modification;הִתְכַּרַּנּוּ בְּבֵית הַסֵּפֶר הַיְּסוֹדִי.;הִכַּרְנוּ בְּבֵית הַסֵּפֶר הַיְּסוֹדִי.;Nous nous sommes rencontrés à l’école primaire.;;;;nous avons fait connaissance : le mot écrit n’existe pas;corpus vocalisé hebrew_diacritized (9 occurrences de la forme retenue);sourcé
+ia1-w16;modification;לְהִתְקַל בְּ-;לְהִתָּקֵל בְּ-;tomber sur, se heurter à;;;;infinitif nif’al;Pealim https://www.pealim.com/dict/2390-lehitakel/;sourcé
+ia4-t2;modification;לִפְעָמִים שִׁתּוּף פְּעוּלָה יָכוֹל לְהִפָּךְ לְחֲלוֹם בִּלָּהוֹת.;לִפְעָמִים שִׁתּוּף פְּעוּלָה יָכוֹל לַהֲפֹךְ לַחֲלוֹם בַּלָּהוֹת.;Parfois, une collaboration peut se transformer en mauvais rêve.;;;;devenir un cauchemar;corpus vocalisé hebrew_diacritized (66 / 12 / 14 occurrences de la forme retenue);sourcé
+ia6-w1;modification;אוּכְלוֹסִיָּיה;אוּכְלוּסִיָּיה;population;;;;population;Pealim https://www.pealim.com/dict/6124-uchlusiya/;sourcé
+ia6-t0;modification;הָאוּכְלוֹסִיָּה שֶׁל הַמְּדִינָה הַזֹּאת יָרְדָה בַּמֵּאָה הָאַחֲרוֹנָה.;הָאוּכְלוּסִיָּה שֶׁל הַמְּדִינָה הַזֹּאת יָרְדָה בַּמֵּאָה הָאַחֲרוֹנָה.;La population de ce pays a baissé durant le siècle dernier.;;;;population;Pealim https://www.pealim.com/dict/6124-uchlusiya/;sourcé
+ia6-t2;modification;רֹב הָאֶזְרָחִים מְדַבְּרִים עִבְרִית. אֲבָל חֲלָקָם מְדַבְּרִים עֲרָבִית.;רֹב הָאֶזְרָחִים מְדַבְּרִים עִבְרִית. אֲבָל חֶלְקָם מְדַבְּרִים עֲרָבִית.;La plupart des citoyens parlent l’hébreu. Mais certains parlent l’arabe.;;;;une partie d’entre eux;corpus vocalisé hebrew_diacritized (61 occurrences de la forme retenue);sourcé
+ia11-w7;modification;טַבַּעַת;;bague · טְבָעוֹת;bague · טַבָּעוֹת;;;bagues;Pealim https://www.pealim.com/dict/4842-tabaat/;sourcé
+ia15-w6;modification;לְאַוֵּרֵר;לְאַוְרֵר;aérer;;;;aérer;Pealim https://www.pealim.com/dict/73-leavrer/;sourcé

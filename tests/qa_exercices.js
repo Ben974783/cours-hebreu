@@ -4,7 +4,7 @@
 const {chromium}=require('playwright');
 const URL=process.argv[2]||'http://localhost:8123/index.html';
 (async()=>{const b=await chromium.launch();const p=await b.newPage();const errs=[];p.on('pageerror',e=>errs.push(e.message));
-await p.goto(URL);await p.waitForTimeout(900);
+await p.goto(URL);await p.waitForTimeout(900);await p.evaluate(()=>packAll());
 const r=await p.evaluate(()=>{
   const ids=allIds();const byHe={},byFr={};ids.forEach(i=>{const x=ITEMS[i];(byHe[x.he]=byHe[x.he]||[]).push(x);(byFr[x.fr]=byFr[x.fr]||[]).push(x)});const bad={doublon_option:[],homographe:[],meme_sens:[],match_ambigu:[],fill_doublon:[],sans_bonne_reponse:[]};
   const gp=fr=>String(fr||'').replace(/\([^)]*\)/g,' ').split(/[,;\/]| ou | – /).map(p=>normTxt(p).replace(/^(le|la|les|l|un|une|des|du|de|se|s|d)\s+/,'').trim()).filter(Boolean);
@@ -16,7 +16,7 @@ const r=await p.evaluate(()=>{
       const good=q.opts.filter(o=>o.ok).length;if(good!==1)bad.sans_bonne_reponse.push(id);
       if(q.vf)continue;
       const k=q.opts.map(o=>q.t==='fr2he'?normT(o.txt):normTxt(o.txt));if(new Set(k).size!==k.length)bad.doublon_option.push(id);
-      q.opts.filter(o=>!o.ok).forEach(o=>{const L=(q.t==='fr2he'?byHe[o.txt]:byFr[o.txt])||[];const x=L.find(y=>y.src===it.src)||L[0];if(!x)return;
+      q.opts.filter(o=>!o.ok).forEach(o=>{const L=(q.t==='fr2he'?byHe[o.txt]:byFr[o.txt])||[];/* o.he : l’hébreu réel de la proposition (deux entrées peuvent avoir la même traduction) */const x=L.find(y=>o.he&&y.he===o.he)||L.find(y=>y.src===it.src)||L[0];if(!x)return;
         if(normT(x.he)===normT(it.he))bad.homographe.push(id+' / '+x.id);
         else if(hasSense(x.fr,it.fr))bad.meme_sens.push(id+' / '+x.id)})}}
   // association : 400 tirages
