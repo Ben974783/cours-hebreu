@@ -1,10 +1,6 @@
 /* Le prof : moteur vocal (WebSocket Gemini Live), fin de tour, bilan. */
 /* ---------- moteur vocal ---------- */
-let PF_TID=0;/* identifiant stable de chaque échange, unique tant que l'application est ouverte */
-let PV=null;/* séance en cours : {c, st, ctx, ws, stream, log, …} */
 /* mesures sans contenu : délais et compteurs, gardés sur l'appareil (docs/V87_PROF_PERFORMANCES.md) */
-const PF_MKEY='hebreu-mesures',pfMes=()=>{try{const o=JSON.parse(localStorage.getItem(PF_MKEY)||'null');return o&&typeof o==='object'&&Array.isArray(o.l)?o:{l:[]}}catch(e){return{l:[]}}};
-const pfMed=a=>{if(!a||!a.length)return null;const b=a.slice().sort((x,y)=>x-y);return Math.round(b[b.length>>1])};
 function pfMesFin(v){if(!v.mes||!v.log.length||v.mes.ok)return;v.mes.ok=1;const m=v.mes,o=pfMes();o.l.push({t:v.t0,mod:v.cfg.live,n:v.users,s:Math.round(pfActif(v)/1000),rep:pfMed(m.rep),tr1:pfMed(m.tr1),tr:pfMed(m.tr),stt:pfMed(m.stt),re:m.re,ko:m.ko,req:m.req,tok:m.tok});o.l=o.l.slice(-30);try{localStorage.setItem(PF_MKEY,JSON.stringify(o))}catch(e){}}
 /* temps réellement passé en conversation, pauses exclues */
 const pfActif=v=>(v.act||0)+(v.closed||!v.t0?0:Math.min(36e5,Date.now()-v.t0));
@@ -127,11 +123,9 @@ function pfClose(v){if(v.t0&&!v.closed){v.act=pfActif(v);v.closed=1;pfMesFin(v)}
   try{v.node&&(v.node.port.onmessage=null,v.node.disconnect());v.mic&&v.mic.disconnect()}catch(e){}try{v.ctx&&v.ctx.close()}catch(e){}try{v.wl&&v.wl.release()}catch(e){}
   try{if(navigator.audioSession)navigator.audioSession.type='auto'}catch(e){}}
 /* PF_OLD : séance interrompue, dont les échanges restent disponibles pour le bilan */
-let PF_OLD=null;
 const pfJoin=v=>{if(PF_OLD&&PF_OLD.c===v.c){v.log=PF_OLD.log.concat(v.log);v.users+=PF_OLD.users;v.act=(v.act||0)+(PF_OLD.act||0);v.q=Promise.all([PF_OLD.q,v.q])}return v};
 /* pause : tout s'arrête, la séance reste reprenable. err : vraie erreur, affichée comme telle */
 function pfStop(msg){const v=PV;if(!v)return null;if(v.inT.trim()||v.outT.trim())pfTurn(v);PV=null;pfClose(v);PF_OLD=v.log.length?pfJoin(v):PF_OLD;PF_MSG=msg||'';return v}
-let PF_MSG='',PF_ETA='';
 function pfFail(m,pause){PF_ETA=pause?'pause':'err';pfStop(m);if(view&&view.prof){pfDraw();const e=document.getElementById('pf-msg');if(e)e.focus()}}
 async function pfBilan(){
   pfStop();const v=PF_OLD,c=pfStore().cur;if(!c)return go('#/scenes');if(!v||!v.log.length){toast('Parle d’abord un peu avec le prof : le bilan se fait à partir de tes phrases.');return}

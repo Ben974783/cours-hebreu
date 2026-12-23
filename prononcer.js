@@ -2,7 +2,7 @@
    - Aucun score : aucun moteur d'évaluation phonétique fiable n'est disponible ici.
    - L'enregistrement reste en mémoire vive. Il est effacé quand tu changes de phrase ou quittes l'écran. Il n'est envoyé à Google que si tu demandes un avis.
    - L'avis de Gemini est une estimation qualitative, présentée comme telle. */
-let PN=null;/* {l:[phrases], i, wav, rec:{stream,ctx}, avis} */
+/* PN : {l:[phrases], i, wav, avis} ; PN_REC : enregistrement en cours. Déclarés dans prof_scenes.js */
 const PN_CIBLE=[[/ח/,'ח','raclé, au fond de la gorge, plus fort que le « r » français'],[/ר/,'ר','comme le « r » français, un peu plus doux'],[/ע/,'ע','presque muet aujourd’hui : une petite attaque de voyelle'],[/צ|ץ/,'צ','« ts » en un seul son'],[/כ(?!\u05bc)|ך/,'כ','sans point : raclé, comme ח'],[/ה/,'ה','un souffle léger, souvent à peine audible']];
 function pnListe(){const f=i=>ITEMS[i]&&ITEMS[i].kind==='phrase'&&sure(i)&&ITEMS[i].he.split(' ').length<=6,L=parFind(parDefault()),a=(L&&L.itemIds||[]).filter(f),k=knownIds().filter(f),o=[...new Set([...a,...shuffle(k)])];
   return(o.length?o:LESSONS[0].itemIds.filter(f)).slice(0,20)}
@@ -19,7 +19,6 @@ function rPron(){if(!PN||!PN.l.every(i=>ITEMS[i]))PN={l:pnListe(),i:0,wav:null,a
   <div class="pf-2"><button type="button" class="btn pf-w" data-pn="prec" ${PN.i?'':'disabled'}>Précédente</button><button type="button" class="btn pf-dark" data-pn="suiv">${PN.i+1<PN.l.length?'Phrase suivante':'Recommencer'}</button></div>
   <p class="muted small">Rien n’est gardé : ton enregistrement s’efface à la phrase suivante.</p></div>`}
 const pnRe=()=>{if(location.hash==='#/prononcer'){const y=scrollY;$('#app').innerHTML=rPron();window.scrollTo(0,y)}};
-let PN_REC=null,PN_JOUE=null;
 const pnSt=t=>{const e=document.getElementById('pn-st');if(e)e.textContent=t};
 async function pnStart(b){if(PN_REC)return pnStop();stopSay();if(PN_JOUE)PN_JOUE.pause();if(!navigator.mediaDevices||!window.AudioWorkletNode)return pnSt('Ce navigateur ne donne pas accès au micro.');
   const r=PN_REC={buf:[],t:Date.now()};

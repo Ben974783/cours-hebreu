@@ -2,7 +2,6 @@
    Chargé avant base.js : aucune référence aux autres fichiers au chargement. Aucun de ces écrans n'affiche ni n'exporte la clé Gemini. */
 const lsG=k=>{try{return localStorage.getItem(k)}catch(e){return null}},lsJ=k=>{try{return JSON.parse(lsG(k)||'null')}catch(e){return null}};
 const quand=t=>{const d=new Date(t);return Number.isNaN(+d)?'date inconnue':d.toLocaleString('fr-FR',{day:'numeric',month:'long',year:'numeric',hour:'2-digit',minute:'2-digit'})};
-const poids=o=>o==null?'taille inconnue':!o?'0 Ko':o<1e6?Math.max(1,Math.round(o/1e3))+' Ko':o>=1e9?(o/1e9).toFixed(1).replace('.',',')+' Go':(o/1e6).toFixed(o<1e7?1:0).replace('.',',')+' Mo';
 
 /* ---------- contenu d'une progression ---------- */
 const resumeProg=s=>({mots:Object.keys(s.items||{}).length,lecons:Object.keys(s.done||{}).filter(k=>/^(l|d|i|ip|ia)\d+$/.test(k)).length,tests:Object.keys(s.done||{}).filter(k=>/test/.test(k)).length,favoris:(s.fav||[]).length+(s.favd||[]).length,serie:s.streak||0,jours:Object.keys(s.days||{}).length,pause:s.resume&&s.resume.ctx?1:0,erreurs:((s.ped&&s.ped.err)||[]).length+((s.prof&&s.prof.err)||[]).length});
@@ -121,8 +120,6 @@ async function dgRun(){DG=await diagnostic();const e=document.getElementById('dg
 const dgRapport=()=>JSON.stringify({application:'hebreu-quotidien',version:APP_V.n,date:new Date(DG.t).toISOString(),navigateur:navigator.userAgent.slice(0,200),ecran:innerWidth+'x'+innerHeight,controles:DG.L.map(([n,e,t])=>({nom:n,etat:DG_E[e][1],detail:t}))},null,1);
 
 /* ---------- sécurité et confidentialité ---------- */
-/* état réel du micro : au moins une piste audio ouverte par l'application */
-const microOuvert=()=>[PV&&PV.stream,PN_REC&&PN_REC.st].some(s=>s&&s.getTracks().some(t=>t.readyState==='live'));
 function rConf(){const g=pfCfg(),P=pfStore(),n=P.err.length+(P.last?1:0)+(P.cur?1:0)+Object.keys(P.gard||{}).length;
   return`<div class="stack"><div class="top"><a class="back" href="#/reglages">‹ Réglages</a><h1>Sécurité et confidentialité</h1></div>
   <section class="card stack"><h2>Micro</h2><p>${microOuvert()?'<b class="bad-t">● Ouvert en ce moment</b>':'<b class="good-t">Fermé</b>'}</p><p class="small">Il s’ouvre seulement quand tu touches « Commencer à parler » ou « M’enregistrer », et se ferme quand tu quittes l’écran, changes d’application ou verrouilles l’appareil.</p></section>

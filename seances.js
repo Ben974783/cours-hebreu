@@ -49,14 +49,16 @@ function seListe(obj,n){
   /* révision générale : mots, puis un renfort court dans la grammaire ou la conjugaison si elles sont fragiles */
   const ids=pedPick(n),old=ids.filter(i=>S.items[i]),neu=ids.filter(i=>!S.items[i]),o=old.slice();neu.forEach((x,i)=>o.splice(Math.min(o.length,3+i*3),0,x));
   const qs=o.map(id=>S.items[id]?pedQ(id):Object.assign(mkQ(ITEMS[id]),{neuf:1})).map(q=>{if(q.t==='listen'&&voiceState!=='ok')q.t='he2fr';return q});
-  if(pedState('gra')==='fra')seFills().slice(0,2).forEach((q,i)=>qs.splice(4+i*4,0,q));if(pedState('cjg')==='fra')cjQs(2).forEach((q,i)=>qs.splice(6+i*4,0,q));return qs}
+  if(pedState('gra')==='fra')seFills().slice(0,2).forEach((q,i)=>qs.splice(4+i*4,0,q));if(pedState('cjg')==='fra'&&PACK_OK.has('conj'))cjQs(2).forEach((q,i)=>qs.splice(6+i*4,0,q));return qs}
 /* questions retenues jusqu'à la durée voulue, d'après le temps moyen de chaque type */
 function seance(min,obj,seul){const n=Math.min(90,Math.round(min*60/9)),L=seListe(obj,seul?n*2:n).filter(q=>q&&(!seul||pedOb(q)===seul)),out=[],sig=new Set();let s=0;for(const q of L){const k=obj==='gen'&&q.item&&q.item.id?q.item.id:pedSig(q);if(sig.has(k))continue;const d=pedQs(q);if(out.length>=6&&s+d>min*60+15)break;sig.add(k);out.push(q);s+=d}return{qs:out,sec:s}}
-function startSeance(min,obj,seul){min=min||seMin();obj=obj||seObj();
+/* outils et contenus nécessaires à un objectif */
+const seNeed=o=>o==='conj'?['conj']:o==='pro'?['fiches']:o==='lec'?['ateliers']:o==='gen'&&pedState('cjg')==='fra'?['conj']:[];
+async function startSeance(min,obj,seul){min=min||seMin();obj=obj||seObj();try{await packLoad(seNeed(obj))}catch(e){toast('Contenu indisponible sans connexion pour le moment.');return}
   const vide={oral:'Aucune voix hébraïque sur cet appareil, ou pas encore de mot vu : l’écoute n’est pas possible pour l’instant.',conv:'Ouvre d’abord une leçon avec un dialogue.'}[obj]||'Il faut avoir vu quelques mots : commence par une leçon.';
   const X=seance(min,obj,seul);if(X.qs.length<4){toast(vide);if(!knownIds().length&&obj!=='oral')go('#/cours');return}
-  startQuiz(X.qs,{kind:'duree',ref:String(min),label:(obj==='gen'?'Séance de ':SE_OBJ[obj][0]+' · ')+min+' minutes',min,obj})}
-function startDuree(min){S.set.dur=min;save();startSeance(min)}
+  return startQuiz(X.qs,{kind:'duree',ref:String(min),label:(obj==='gen'?'Séance de ':SE_OBJ[obj][0]+' · ')+min+' minutes',min,obj})}
+function startDuree(min){S.set.dur=min;save();return startSeance(min)}
 /* s'entraîner depuis le tableau des compétences */
 function startComp(k){const o={mem:'voc',voc:'voc',lec:'lec',eco:'oral',ecr:'ecr',gra:'gram',cjg:'conj'}[k];if(o)startSeance(5,o,PED_OB[k]?k:null)}
 

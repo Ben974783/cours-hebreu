@@ -22,7 +22,8 @@ for(const [w,h,n] of [[393,852,'iPhone'],[820,1180,'iPad'],[1280,800,'Ordinateur
  await p.goto(URL);await p.waitForTimeout(500);await p.evaluate(()=>packAll());
  t(n+' · nouvel utilisateur : accueil complet',await p.isVisible('.hero-blue')&&await p.isVisible('.pf-hero'));
  await p.evaluate(()=>{LESSONS[0].itemIds.slice(0,6).forEach((i,k)=>S.items[i]={b:0,d:0,seen:1,k:k<2?3:0});S.prog.l19={sec:'dialog',seen:['dialog'],t:1};S.hist.push({kind:'lesson',ref:'l19',t:Date.now(),day:dayKey()});save();go('#/')});await p.waitForTimeout(300);
- t(n+' · homme et interlocuteur varié par défaut',await p.evaluate(()=>S.set.parG==='m'&&pfMe()==='m')&&await p.getAttribute('[data-pf-seg=profV][data-v=v]','aria-pressed')==='true');
+ /* V87 : le choix de l'interlocuteur est dans « Choisir une scène » et dans Réglages, plus sur l'accueil */
+ await p.evaluate(()=>go('#/scenes'));await p.waitForTimeout(250);t(n+' · homme et interlocuteur varié par défaut',await p.evaluate(()=>S.set.parG==='m'&&pfMe()==='m')&&await p.getAttribute('[data-pf-seg=profV][data-v=v]','aria-pressed')==='true');await p.evaluate(()=>go('#/'));await p.waitForTimeout(250);
  t(n+' · ancien réglage « féminin » corrigé une seule fois',await p.evaluate(()=>{const a=normalise({items:{},set:{parG:'f',profV:'f'}}),b=normalise({items:{},set:Object.assign({},a.set,{parG:'f'})});return a.set.parG==='m'&&a.set.profV==='v'&&b.set.parG==='f'}));
  t(n+' · chaque leçon propose des hommes et des femmes',await p.evaluate(()=>[...DEB,...LESSONS,...interAll().filter(l=>!l.soon)].every(l=>new Set(pfScenes(l).map(s=>pfWho(l.id,s).g)).size===2)));
  for(const [h,id] of [['cours/l19','l19'],['debutant/d2','d2'],['inter/i6','i6'],['plus/ip3','ip3'],['avance/ia2','ia2']]){await p.evaluate(h=>go('#/'+h),h);await p.waitForTimeout(200);

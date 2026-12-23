@@ -4,6 +4,15 @@
    - S.prof = {cur:{l,s,q,lines}, err:[…], last:{bilan}} ; S.set.parG (m/f), S.set.profV (interlocuteur : v = varié, f, m), S.set.profBI (peut être interrompu).
    Chargé avant app.js : aucune référence à app.js au chargement. */
 
+/* ---------- état partagé ----------
+   Déclaré ici, chargé au démarrage : le moteur (prof_ia, prof_voix, prof_ecrit, prononcer) n'arrive qu'à l'ouverture d'un écran qui en a besoin.
+   PV : séance orale en cours ; PW : séance écrite ; PF_OLD : séance interrompue, encore disponible pour le bilan ; PF_TID : identifiant de chaque échange. */
+let PV=null,PW=null,PF_OLD=null,PF_MSG='',PF_ETA='',PF_TID=0,PN=null,PN_REC=null,PN_JOUE=null;
+const PF_MKEY='hebreu-mesures',pfMes=()=>{try{const o=JSON.parse(localStorage.getItem(PF_MKEY)||'null');return o&&typeof o==='object'&&Array.isArray(o.l)?o:{l:[]}}catch(e){return{l:[]}}};
+const pfMed=a=>{if(!a||!a.length)return null;const b=a.slice().sort((x,y)=>x-y);return Math.round(b[b.length>>1])};
+
+/* état réel du micro : au moins une piste audio ouverte par l'application */
+const microOuvert=()=>[PV&&PV.stream,PN_REC&&PN_REC.st].some(s=>s&&s.getTracks().some(t=>t.readyState==='live'));
 /* ---------- leçon en cours et contenu de la leçon ---------- */
 const parLevel=id=>/^ia\d/.test(id)?'avance':/^ip\d/.test(id)?'interplus':/^i\d/.test(id)?'inter':/^d\d/.test(id)?'debutant':'faux';
 const parFind=id=>pfType(id)==='lecon'?lessonById(id)||debById(id)||interById(id):pfPseudo(id);

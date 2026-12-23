@@ -1,6 +1,6 @@
 /* Le prof : mode écrit, sans micro ni son. Même scène, mêmes consignes, mêmes corrections et même bilan que la conversation orale,
    mais par le modèle texte (une requête par message). La séance orale et la séance écrite d'une même scène partagent S.prof.cur. */
-let PW=null;/* {c, who, log, users, q, busy, err} */
+/* PW : {c, who, log, users, q, busy, err}, déclaré dans prof_scenes.js */
 const PW_FMT=()=>`
 
 Nous échangeons PAR ÉCRIT, dans une messagerie : écris, ne parle pas. L’élève peut écrire en hébreu (avec ou sans voyelles), en phonétique latine, ou en français s’il bloque.

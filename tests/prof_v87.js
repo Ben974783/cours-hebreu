@@ -12,7 +12,7 @@ const S1=x=>M.ws.at(-1).send(JSON.stringify(Object.assign({serverContent:x}))),S
 const ann=(u,q,o)=>Object.assign({prof:[{he:q,phon:'phon',fr:'traduction de '+q}],eleve:{he:u,phon:'x',fr:''},corrections:[],nouvelle_question:true},o||{});
 const tour=async(u,q,o)=>{M.ann=ann(u,q,o);if(u)S1({inputTranscription:{text:u}});S1({outputTranscription:{text:q}});S1({turnComplete:true});await w(150)};
 const txt=s=>p.textContent(s||'#app');
-await p.goto(URL);await w(400);
+await p.goto(URL);await w(400);/* le moteur du prof se charge à l'ouverture d'un écran ; ici, on appelle ses fonctions directement */await p.evaluate(()=>packLoad(['voix']));
 await p.evaluate(()=>{localStorage.setItem('hebreu-gemini',JSON.stringify({k:'CLE-DE-TEST-1234567890-abc',live:'gemini-3.8-live',txt:'a',txts:['a']}));LESSONS.filter(l=>l.n<19).forEach(L=>{S.done[L.id]=1;L.itemIds.forEach((i,k)=>S.items[i]={b:k%4,d:0,seen:1})});S.hist.push({kind:'lesson',ref:'l18',t:1,day:'2026-12-20',pct:80});S.ped=pedNorm({err:[{id:'l1-w5',t:'genre',ts:5,n:3}],vb:{'לרצות':[4,1,5]}});save()});
 /* ---- modes et situations ---- */
 const sit=await p.evaluate(()=>[...PF_QUO,...PF_TRA].map(s=>{const x=PF_SITU[s],q=pfPrompt({l:'libre',s,q:0,lines:[]});return[s,x.length===9&&x.every(y=>y),/MISE EN SITUATION/.test(q)&&/Objectif de l’élève/.test(q)&&/Structures à me faire employer/.test(q)&&/Pistes possibles/.test(q)&&!/undefined|null|\[object/.test(q),!!PF_SVG[PF_SC[s][3]]]}));

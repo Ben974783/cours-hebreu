@@ -29,7 +29,6 @@ function conjFut(c){
   return[c.f1,t3,t2f,c.f3,t3,sw(c.f3,'נ'),sw(c.f3p,'ת'),c.f3p]}
 
 /* index de recherche (construit au premier besoin) */
-let DICO=null;
 const VERB_FR=/^(se |s’|s'|)[a-zéèêàâîôûç]+(er|ir|re|oir|ire|dre|indre|ître|uire)\b/i;
 function dicoBuild(){
   if(DICO)return DICO;

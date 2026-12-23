@@ -55,7 +55,10 @@ function validateImport(o){
   if(o.streak!==undefined&&!Number.isFinite(o.streak))return'Sauvegarde invalide : la série est illisible.';
   if(o.days!==undefined&&(typeof o.days!=='object'||o.days===null))return'Sauvegarde invalide : l’historique est illisible.';
   return null}
+/* outils de sauvegarde chargés à la demande ; ils sont déjà en cache hors connexion */
+const centreOk=()=>packLoad(['centre']).then(()=>true,()=>{toast('Outil de sauvegarde indisponible : vérifie ta connexion, puis réessaie.');return false});
 async function doImport(file){
+  if(!await centreOk())return;
   const X=await litSauvegarde(file);if(X.err){toast(X.err+' Ta progression n’a pas changé.');return}
   const d=X.data,n=X.n;
   const nw={mots:Object.keys(n.items).length,lecons:LESSONS.filter(l=>n.done[l.id]).length};const cur=counts();
@@ -79,6 +82,7 @@ function bkGet(){try{return localStorage.getItem(BK)||''}catch(e){return''}}
 function bkInfo(){const t=bkGet();if(!t)return'Dernière sauvegarde : <b>aucune</b>.';const d=Math.floor((Date.now()-new Date(t))/864e5);return'Dernière sauvegarde : <b>'+(d<1?'aujourd’hui':d===1?'hier':'il y a '+d+' jours')+'</b>.'}
 function bkDue(){if(counts().mots<10&&!Object.keys(S.done).length)return false;const t=bkGet();if(!t)return(S.days&&Object.keys(S.days).length>=3);return(Date.now()-new Date(t))/864e5>=14&&(S.last||'')>t.slice(0,10)}
 async function doExport(){
+  if(!await centreOk())return;
   const name='hebreu-sauvegarde-'+dayKey()+'.json',txt=JSON.stringify(await faitSauvegarde(S),null,1);
   const file=typeof File==='function'?new File([txt],name,{type:'application/json'}):null;let done=false;
   if(file&&navigator.canShare&&navigator.canShare({files:[file]})){
@@ -102,6 +106,7 @@ function mergeProg(a,b){/* a = appareil, b = sauvegarde ; garde le meilleur des 
   n.fav.forEach(f=>{if(!o.fav.includes(f))o.fav.push(f)});
   return o}
 async function doReset(){
+  if(!await centreOk())return;
   const c=counts();
   const r=await ask({title:'Effacer ta progression ?',body:`<p>Seront effacés de cet appareil :</p><ul><li>${plural(c.mots,'mot vu','mots vus')} et leurs dates de révision</li><li>${plural(c.lecons,'leçon terminée','leçons terminées')} et ${plural(c.tests,'test réussi','tests réussis')}</li><li>ta série de ${plural(S.streak,'jour','jours')} et ton historique</li>${S.resume?'<li>la séance en pause</li>':''}</ul><p>Tes réglages d’affichage et d’audio sont conservés. <b>Pense à exporter une sauvegarde avant.</b></p>`,
     actions:[{v:'ok',l:'Effacer ma progression',danger:1,primary:1},{v:'no',l:'Annuler'}]});

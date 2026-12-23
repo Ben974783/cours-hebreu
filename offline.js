@@ -1,4 +1,5 @@
 /* Hors-ligne : état du cache et téléchargement des PDF des leçons. Chargé avant app.js. */
+const poids=o=>o==null?'taille inconnue':!o?'0 Ko':o<1e6?Math.max(1,Math.round(o/1e3))+' Ko':o>=1e9?(o/1e9).toFixed(1).replace('.',',')+' Go':(o/1e6).toFixed(o<1e7?1:0).replace('.',',')+' Mo';
 const OFF={busy:false,done:0,total:0,err:0};
 const offUrls=()=>Object.values(PDFS);
 async function offState(){

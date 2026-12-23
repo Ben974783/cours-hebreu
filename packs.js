@@ -7,9 +7,15 @@ const PACK_FILES={
   fiches:['fiches1.js','fiches2.js','fiches3.js','fiches_pro.js','pro_data.js'],
   inter:['inter_data.js','inter_data2.js','inter_data3.js','inter_data4.js','inter_data5.js','inter_data6.js','inter_data7.js','inter_data8.js','inter_data9.js','inter_data10.js','inter_data11.js','inter_data_end.js'],
   plus:['plus_data.js','plus_data1.js','plus_data2.js','plus_data3.js','plus_data4.js','plus_data5.js','plus_data6.js','plus_data7.js','plus_data8.js','plus_data9.js','plus_data10.js','plus_data_end.js'],
-  avance:['avance_data.js','avance_data1.js','avance_data2.js','avance_data3.js','avance_data4.js','avance_data_end.js']};
+  avance:['avance_data.js','avance_data1.js','avance_data2.js','avance_data3.js','avance_data4.js','avance_data_end.js'],
+  /* outils : du code et des données qu'aucun écran d'accueil n'utilise (V87) */
+  ateliers:['ateliers_data1.js','ateliers_data2.js','ateliers_data3.js'],
+  conj:['dico_conj.js','dico_plus.js','dico.js','verbes_gen.js','conjug.js'],
+  voix:['prof_ia.js','prof_voix.js','prof_ecrit.js','prononcer.js'],
+  centre:['centre.js']};
 if(typeof module!=='undefined')module.exports={FILES:PACK_FILES};
-const PACK_ALL=Object.keys(PACK_FILES),PACK_OK=new Set(),PACK_WAIT={};
+/* PACK_ALL : contenus (mots et leçons) ; PACK_OUT : outils */
+const PACK_OUT=['ateliers','conj','voix','centre'],PACK_ALL=Object.keys(PACK_FILES).filter(k=>!PACK_OUT.includes(k)),PACK_OK=new Set(),PACK_WAIT={};
 const packArr=k=>k==='inter'?INTER:k==='plus'?INTERP:k==='avance'?INTERA:null;
 /* en-têtes provisoires : mêmes identifiants, numéros et titres que les leçons complètes */
 function packStubs(){PACK_ALL.forEach(k=>{const a=packArr(k);if(a)NIV_META[k].forEach(([id,n,title,he,sub,soon])=>a.push(Object.assign({id,n,title,he,stub:1,itemIds:[],text:[],words:[],phrases:[],fills:[],qs:[],trad:[]},k==='inter'?{}:{lv:k},sub?{sub}:{},soon?{soon:true}:{})))})}
@@ -21,23 +27,28 @@ function packLoad(list){return Promise.all([].concat(list).map(k=>{
   if(PACK_OK.has(k))return null;
   return PACK_WAIT[k]||(PACK_WAIT[k]=(async()=>{const a=packArr(k);if(a)a.length=0;
     await Promise.all(PACK_FILES[k].map(packScript));
-    packReg(k);PACK_OK.add(k);packReset()})())}))}
-const packAll=()=>packLoad(PACK_ALL);
+    if(!PACK_OUT.includes(k)){packReg(k);packReset()}PACK_OK.add(k)})().catch(e=>{delete PACK_WAIT[k];throw e}))}))}
+const packAll=()=>packLoad(PACK_ALL.concat(PACK_OUT));
+let DICO=null;/* index du dictionnaire, refait quand un contenu arrive */
 const packMissing=l=>l.filter(k=>!PACK_OK.has(k));
 /* paquets nécessaires à la progression enregistrée : sans eux, des mots à revoir ou la séance en pause manqueraient */
 function packsOfState(){const s=new Set(),add=id=>{const k=packOf(id);if(k)s.add(k)};
   Object.keys(S.items).forEach(add);
-  const r=S.resume;if(r&&r.ctx){const q=x=>{if(!x)return;if(typeof x.item==='string')add(x.item);(x.items||[]).forEach(i=>typeof i==='string'&&add(i))};(r.qs||[]).concat(r.redo||[]).forEach(q);if(r.ctx.kind==='int')add(r.ctx.ref)}
-  return[...s]}
+  const r=S.resume;if(r&&r.ctx){const q=x=>{if(!x)return;if(typeof x.item==='string')add(x.item);(x.items||[]).forEach(i=>typeof i==='string'&&add(i))};(r.qs||[]).concat(r.redo||[]).forEach(q);if(r.ctx.kind==='int')add(r.ctx.ref);if((r.qs||[]).some(x=>x&&x.cj))s.add('conj')}
+  if(GELE)return['centre'];return[...s]}
 /* paquets nécessaires à une adresse */
 function packsOfRoute(h){const{p,q}=parse(h),lv=id=>{if(/^[tf]-/.test(id||''))return PACK_ALL;if(id==='libre')return[];const k=id&&packOf(id);return k&&k!=='fiches'?[k]:[]};
   switch(p[0]){
     case'inter':case'plus':case'avance':return[p[0]];
-    case'vocab':case'dico':case'atelier':case'ateliers':return PACK_ALL;
-    case'pro':return['fiches'];case'seance':return S.set.obj==='pro'?['fiches']:[];
+    case'dico':return PACK_ALL.concat('conj');case'atelier':return PACK_ALL.concat('conj','ateliers');
+    case'vocab':case'ateliers':return PACK_ALL;
+    case'cours':return p[1]&&p[1]!=='faux'?['conj']:[];case'conjuguer':return['conj'];
+    case'sauvegardes':case'telechargements':case'confidentialite':return['centre'];case'diagnostic':return['centre','voix'];
+    case'cle':case'erreurs':case'prononcer':return['voix'];
+    case'pro':return['fiches'];case'seance':return seNeed(seObj());
     case'':case'libre':return lv((pfCurOf('lecon')||{}).l);
-    case'scenes':case'prof':case'ecrire':return lv(q.get('l')||(pfCurOf('lecon')||{}).l);
-    case'bilan-prof':return lv(((S.prof&&S.prof.last)||{}).l);
+    case'scenes':return lv(q.get('l')||(pfCurOf('lecon')||{}).l);case'prof':case'ecrire':return['voix'].concat(lv(q.get('l')||(pfCurOf('lecon')||{}).l));
+    case'bilan-prof':return['voix'].concat(lv(((S.prof&&S.prof.last)||{}).l));
     default:return[]}}
 const packsFor=h=>packMissing([...new Set([...packsOfState(),...packsOfRoute(h)])]);
 /* écran d'attente, et message si un fichier manque (première utilisation hors connexion) */

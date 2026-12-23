@@ -3,7 +3,7 @@
 const {chromium}=require('playwright'),fs=require('fs'),path=require('path');const URL=process.argv[2]||'http://localhost:8123/index.html';
 let ko=0,nb=0;const t=(n,ok,d)=>{nb++;if(!ok)ko++;console.log((ok?'OK   ':'ÉCHEC ')+n+(!ok&&d!==undefined?' · '+JSON.stringify(d).slice(0,600):''))};
 (async()=>{const b=await chromium.launch();
-const neuf=async(o={})=>{const c=await b.newContext(Object.assign({viewport:{width:393,height:852},serviceWorkers:'block'},o)),p=await c.newPage();p.errs=[];p.on('pageerror',e=>p.errs.push(e.message));await p.goto(URL);await p.waitForTimeout(400);return p};
+const neuf=async(o={})=>{const c=await b.newContext(Object.assign({viewport:{width:393,height:852},serviceWorkers:'block'},o)),p=await c.newPage();p.errs=[];p.on('pageerror',e=>p.errs.push(e.message));await p.goto(URL);await p.waitForTimeout(400);await p.evaluate(()=>packLoad(['conj','voix']));return p};
 const E=(p,f,a)=>p.evaluate(f,a);
 /* ---- débutant sans historique ---- */
 {const p=await neuf();
@@ -77,5 +77,5 @@ const E=(p,f,a)=>p.evaluate(f,a);
  t('fusion de deux appareils : rien de perdu',await E(p,()=>{const a=pedNorm({ob:{voc:[1,1]},ot:{voc:5},vb:{'ללמד':[1,0,5]}}),b=pedNorm({ob:{voc:[0],gra:[1]},ot:{voc:9,gra:2},vb:{'לדבר':[0,2,3]}}),m=pedMerge(a,b);return m.ob.voc.join()==='0'&&m.ob.gra.join()==='1'&&Object.keys(m.vb).length===2}));await p.context().close()}
 /* ---- hors ligne, sans Gemini ---- */
 {const c=await b.newContext({viewport:{width:393,height:852}}),p=await c.newPage();await p.goto(URL);await p.waitForTimeout(600);await p.evaluate(()=>navigator.serviceWorker.ready);await p.waitForTimeout(3500);await c.setOffline(true);await p.reload();await p.waitForTimeout(600);
- t('hors ligne et sans clé Gemini : séance, conjugaison, professionnel',await E(p,async()=>{LESSONS.slice(0,8).forEach(L=>{S.done[L.id]=1;L.itemIds.forEach(id=>S.items[id]={b:1,d:0,seen:1})});await packLoad(['fiches']);return!pfCfg()&&seance(5,'gen').qs.length>5&&seance(5,'conj').qs.length>5&&seance(5,'pro').qs.length>5}));await c.close()}
+ t('hors ligne et sans clé Gemini : séance, conjugaison, professionnel',await E(p,async()=>{LESSONS.slice(0,8).forEach(L=>{S.done[L.id]=1;L.itemIds.forEach(id=>S.items[id]={b:1,d:0,seen:1})});await packLoad(['fiches','conj']);return!pfCfg()&&seance(5,'gen').qs.length>5&&seance(5,'conj').qs.length>5&&seance(5,'pro').qs.length>5}));await c.close()}
 await b.close();console.log(nb+' contrôles · '+(ko?ko+' ÉCHEC(S)':'TOUT EST BON'));process.exit(ko?1:0)})().catch(e=>{console.log('ÉCHEC exécution',e);process.exit(1)});
