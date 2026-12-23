@@ -20,7 +20,7 @@ const plural=(n,a,b)=>n+' '+(n>1?b:a);
  hist   : 40 dernières séances terminées (ajouté : bilan du jour)                            */
 const KEY='hebreu-quotidien-v1';
 const DEFAULT_SET={nik:true,tr:true,rate:0.8,size:'m',hefont:'sans',theme:'auto',autoq:false,saym:'nik',saymV:2};
-const fresh=()=>({items:{},done:{},streak:0,last:'',days:{},set:Object.assign({},DEFAULT_SET),prog:{},resume:null,hist:[],placement:null,fav:[],ver:2});
+const fresh=()=>({items:{},done:{},streak:0,last:'',days:{},set:Object.assign({},DEFAULT_SET),prog:{},resume:null,hist:[],placement:null,fav:[],prof:null,ver:2});
 let S=fresh(),storageOK=true,storageCorrupt=false;
 function normalise(p){
   const o=fresh();if(!p||typeof p!=='object')return o;
@@ -35,6 +35,7 @@ function normalise(p){
   if(p.resume&&typeof p.resume==='object')o.resume=p.resume;
   if(Array.isArray(p.hist))o.hist=p.hist.slice(-40);
   if(Array.isArray(p.fav))o.fav=p.fav.filter(x=>typeof x==='string').slice(0,200);
+  o.prof=pfNorm(p.prof);
   if(p.placement&&typeof p.placement==='object'&&Number.isFinite(p.placement.mod))o.placement={level:'faux',mod:p.placement.mod,t:p.placement.t||0};
   return o}
 try{const r=localStorage.getItem(KEY);
@@ -498,7 +499,7 @@ const ICON={mic:'<rect x="9" y="3.5" width="6" height="11" rx="3"/><path d="M5.5
 const svgI=(k,c)=>`<svg class="ic ${c||''}" viewBox="0 0 24 24" aria-hidden="true">${ICON[k]}</svg>`;
 function renderNav(){const t=[['today','#/','Accueil'],['course','#/cours','Apprendre'],['rev','#/reviser','Réviser'],['vocab','#/vocab','Mots'],['set','#/reglages','Réglages']];
   $('#nav').innerHTML='<span class="brand" aria-hidden="true"><span class="he" lang="he">א</span>Hébreu au quotidien</span>'+t.map(x=>`<a href="${x[1]}" class="nv-${x[0]}" ${view&&view.tab===x[0]?'aria-current="page"':''}><svg viewBox="0 0 24 24" aria-hidden="true">${ICON[x[0]]}</svg><span>${x[2]}</span></a>`).join('');
-  $('#nav').hidden=!!Q||!!(view&&view.pdf)}
+  $('#nav').hidden=!!Q||!!(view&&(view.pdf||view.prof))}
 
 /* ========== ROUTEUR (adresses #/… compatibles GitHub Pages et rechargement direct) ==========
  #/ · #/cours · #/cours/l5 · #/cours/l5/dialog · #/cours/l5/chat · #/vocab · #/vocab/mots · #/vocab/f/aeroport · #/reglages · #/quiz */
@@ -525,6 +526,8 @@ function route0(){
   if(p[0]==='dico'){const vk=p[1]==='v'&&p[2]?decodeURIComponent(p[2]):null;view={tab:'vocab',sub:'dico'};$('#app').dataset.w=vk?'read':'wide';renderNav();
     $('#app').innerHTML=vk?rDicoVerb(vk):rDico();window.scrollTo(0,0);const t=$('#app h1');if(t){t.tabIndex=-1;t.focus({preventScroll:true})}if(!vk)dicoMount();return}
   if(p[0]==='parler'){view={tab:'rev'};$('#app').dataset.w='read';renderNav();$('#app').innerHTML=rParler(q.get('l'));window.scrollTo(0,0);const t=$('#app h1');if(t){t.tabIndex=-1;t.focus({preventScroll:true})}return}
+  if(p[0]==='scenes'||p[0]==='prof'||p[0]==='bilan'||p[0]==='erreurs'){view={tab:'today',prof:p[0]==='prof'};$('#app').dataset.w='read';renderNav();$('#app').innerHTML=p[0]==='scenes'?rScenes(q.get('l')):p[0]==='prof'?rProf(q.get('l'),q.get('s')):p[0]==='bilan'?rBilan():rErreurs();
+    if(view.prof)pfDraw();window.scrollTo(0,0);const t=$('#app h1');if(t){t.tabIndex=-1;t.focus({preventScroll:true})}return}
   if(p[0]==='sons'){view={tab:'set'};$('#app').dataset.w='read';renderNav();$('#app').innerHTML=rSons();window.scrollTo(0,0);const t=$('#app h1');if(t){t.tabIndex=-1;t.focus({preventScroll:true})}return}
   if(p[0]==='pdf'){const n=+p[1];view={tab:'course',pdf:n};$('#app').dataset.w='pdf';renderNav();$('#app').innerHTML=rPdf(n);window.scrollTo(0,0);pdfMount(n);return}
   if(p[0]==='cours'){v={tab:'course'};if(p[1]==='faux')v.faux=true;
@@ -635,8 +638,8 @@ function rToday(){
   if(fresh0)sec+=`<a class="linkbtn" href="#/niveaux/test">Trouver mon niveau</a> · <label class="linkbtn filebtn">Déjà une sauvegarde ? Restaurer<input type="file" id="imp" accept="application/json,.json" hidden></label>`;
   else if(bkDue())sec+=`<a class="sline" href="#/reglages"><span>Sauvegarder ma progression</span><b>${bkGet()?'Dernière il y a plus de 2 semaines':'Jamais sauvegardée'}</b><span class="chev" aria-hidden="true">›</span></a>`;
   return`<header class="appbar home"><div class="ab-row"><p class="ab-brand">Hébreu au quotidien</p><a class="ab-set" href="#/reglages" aria-label="Réglages">${svgI('set')}</a></div></header>
-  <div class="home stack">${warn}<div class="greet"><h1>Bonjour</h1><p class="muted">${n?'<span class="pill good">✓ Objectif du jour atteint</span> Tu peux t’arrêter là, la suite est facultative.':'Continue ton apprentissage de l’hébreu à ton rythme.'}</p></div>
-  ${hero}${rev}${parCard()}${progCard}${sec?`<div class="tsec">${sec}</div>`:''}</div>`}
+  <div class="home stack">${warn}<div class="greet"><h1><span>Shalom !</span> <span class="he pf-sh" lang="he" dir="rtl" aria-hidden="true">${esc(H('שָׁלוֹם'))}</span></h1><p class="muted">${n?'<span class="pill good">✓ Objectif du jour atteint</span> Tu peux t’arrêter là, la suite est facultative.':'Continue ton apprentissage de l’hébreu à ton rythme.'}</p></div>
+  ${fresh0?hero+pfHome():pfHome()+hero}${rev}${progCard}${sec?`<div class="tsec">${sec}</div>`:''}</div>`}
 
 /* ========== COURS ========== */
 const openMods=new Set();
@@ -855,6 +858,7 @@ function mergeProg(a,b){/* a = appareil, b = sauvegarde ; garde le meilleur des 
   for(const[k,v]of Object.entries(n.prog)){const c=o.prog[k];if(!c||((v.seen||[]).length>(c.seen||[]).length))o.prog[k]=v}
   const seen=new Set(o.hist.map(h=>JSON.stringify(h)));n.hist.forEach(h=>{if(!seen.has(JSON.stringify(h)))o.hist.push(h)});o.hist=o.hist.sort((x,y)=>(x.day||'')<(y.day||'')?-1:1).slice(-40);
   if(!o.placement&&n.placement)o.placement=n.placement;
+  o.prof=pfMerge(o.prof,n.prof);
   n.fav.forEach(f=>{if(!o.fav.includes(f))o.fav.push(f)});
   return o}
 async function doReset(){
