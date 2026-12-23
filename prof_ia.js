@@ -15,7 +15,8 @@ function pfPrompt(c,ecrit){
   `La séance compte ${PF_Q} questions. Change de situation toutes les 4 questions ; la suivante sera : ${PF_SC[seq[1]][2]}.`,'','Comment me parler :',
   P.speak,'- Pose une seule question à la fois, puis attends ma réponse, même si je suis lent. Une ou deux phrases courtes au maximum, sans liste.','- '+P.tense,
   '- Si je fais une erreur, redis ma phrase correctement, explique l’erreur en une phrase en français, puis fais-moi '+(ecrit?'la réécrire':'répéter')+'.','- Une seule correction à la fois : la plus importante. Ne reviens jamais sur une correction déjà faite en disant le contraire ; si tu t’es trompé, dis-le clairement.','- Si je t’interromps, arrête-toi et réponds à ce que je viens de dire.',...PF_RULES,
-  ...(ecrit?[]:['- L’application écrit déjà tes phrases en hébreu et en phonétique : ne lis jamais la phonétique et n’épelle pas.']),
+  '- LANGUES : seulement l’hébreu, et le français pour expliquer. Aucune autre langue, jamais. Je ne parle que hébreu (avec un accent français) et français : si tu crois entendre une autre langue, c’est de l’hébreu mal prononcé ; demande-moi de répéter, en hébreu.',
+  ...(ecrit?[]:['- Je cherche mes mots. Si j’hésite (« euh… »), si je me tais ou si ma phrase n’est pas finie, attends : ne réponds pas à ma place et ne repose pas la question. Si tu entends des gens parler autour de moi sans s’adresser à toi, n’y réponds pas.','- L’application écrit déjà tes phrases en hébreu et en phonétique : ne lis jamais la phonétique et n’épelle pas.']),
   '- Ne fais pas de bilan : l’application l’affiche. Après ma réponse à la dernière question, félicite-moi en une phrase et dis-moi de toucher « Bilan ».',
   ...(P.words?['','Mots de ma leçon à me faire utiliser : '+P.words]:[]),...(ph.length?['','Phrases de ma leçon, dont tu peux t’inspirer (adapte le genre) : '+ph.join(' / ')]:[]),...(P.hard?['','Mots que je rate souvent, à replacer : '+P.hard]:[]),
   ...(e.length?['','Mes erreurs des séances précédentes, à me faire retravailler dans la conversation : '+e.join(' ; ')+'.']:[]),
@@ -34,24 +35,58 @@ async function pfModels(key){
   const j=await pfFetch('models?pageSize=1000',key),l=(j.models||[]).map(m=>({n:String(m.name||'').replace(/^models\//,''),a:m.supportedGenerationMethods||[]}));
   const live=l.filter(m=>m.a.includes('bidiGenerateContent')&&!/translate|extended|thinking/.test(m.n)).map(m=>m.n),txt=l.filter(m=>m.a.includes('generateContent')&&/flash/.test(m.n)&&!/live|image|tts|audio|robot|computer/.test(m.n)).map(m=>m.n);
   const pick=(a,p)=>p.find(x=>a.includes(x))||a[0];
-  const o={live:pick(live,['gemini-3.8-live','gemini-3.1-flash-live-preview','gemini-2.5-flash-native-audio-preview-12-2025']),txt:pick(txt,['gemini-3.5-flash-lite','gemini-3.1-flash-lite','gemini-3.8-flash','gemini-3.6-flash'])};
+  const pref=['gemini-3.5-flash-lite','gemini-3.1-flash-lite','gemini-3.8-flash','gemini-3.6-flash'],txts=[...pref.filter(x=>txt.includes(x)),...txt.filter(x=>!pref.includes(x)&&!/preview|exp|latest/.test(x))].slice(0,5);
+  const o={txts,live:pick(live,['gemini-3.8-live','gemini-3.1-flash-live-preview','gemini-2.5-flash-native-audio-preview-12-2025']),txt:pick(txt,['gemini-3.5-flash-lite','gemini-3.1-flash-lite','gemini-3.8-flash','gemini-3.6-flash'])};
   if(!o.live)throw pfErr('Cette clé ne donne accès à aucun modèle vocal Gemini.');return o}
 async function pfJson(sys,txt){
   const g=pfCfg();if(!g||!g.txt)throw pfErr('Aucun modèle texte.');
   const j=await pfFetch('models/'+encodeURIComponent(g.txt)+':generateContent',g.k,{systemInstruction:{parts:[{text:sys}]},contents:[{role:'user',parts:[{text:txt}]}],generationConfig:{responseMimeType:'application/json',temperature:.2}});
   const p=((j.candidates||[])[0]||{}).content;const s=(p&&p.parts||[]).filter(x=>!x.thought).map(x=>x.text||'').join('').replace(/^\s*```(?:json)?|```\s*$/g,'');return JSON.parse(s)}
+/* ---------- traduction au fil de l'eau ----------
+   La réponse arrive en continu : chaque phrase du prof s'affiche dès que sa traduction est complète, sans attendre la fin.
+   Si un modèle est saturé, lent ou absent, on passe tout de suite au suivant (chacun a sa propre limite gratuite). */
+const PF_REPOS={};let PF_SOBRE=true;
+const pfB64u=u=>{let s='';for(let i=0;i<u.length;i+=8192)s+=String.fromCharCode.apply(null,u.subarray(i,i+8192));return btoa(s)};
+async function pfFlux(mod,key,sys,parts,on){
+  const ac=new AbortController();let to=setTimeout(()=>ac.abort(),7000);
+  try{const r=await fetch(PF_API+'models/'+encodeURIComponent(mod)+':streamGenerateContent?alt=sse',{method:'POST',signal:ac.signal,referrerPolicy:'strict-origin',headers:{'x-goog-api-key':key,'Content-Type':'application/json'},
+      body:JSON.stringify({systemInstruction:{parts:[{text:sys}]},contents:[{role:'user',parts}],generationConfig:Object.assign({responseMimeType:'application/json',temperature:.2},PF_SOBRE?{thinkingConfig:{thinkingLevel:'minimal'}}:{})})});
+    if(!r.ok)throw pfErr('Gemini '+r.status,{status:r.status});
+    const rd=r.body.getReader(),dec=new TextDecoder();let buf='',txt='';
+    const ligne=l=>{if(!/^data:/.test(l))return;let j;try{j=JSON.parse(l.slice(5))}catch(e){return}const c=((j.candidates||[])[0]||{}).content;(c&&c.parts||[]).forEach(p=>{if(!p.thought&&p.text)txt+=p.text});on(txt)};
+    for(;;){const{done,value}=await rd.read();if(done)break;clearTimeout(to);to=setTimeout(()=>ac.abort(),7000);buf+=dec.decode(value,{stream:true});const L=buf.split(/\r?\n/);buf=L.pop();L.forEach(ligne)}
+    ligne(buf);return JSON.parse(txt.replace(/^\s*```(?:json)?|```\s*$/g,''))
+  }finally{clearTimeout(to)}}
+async function pfAnnot(sys,parts,on){
+  const g=pfCfg();if(!g||!g.txt)throw pfErr('Aucun modèle texte.');const l=[...new Set([g.txt,...(Array.isArray(g.txts)?g.txts:[])])];let err=null;
+  for(const m of l){if(Date.now()<(PF_REPOS[m]||0))continue;
+    for(let k=0;k<2;k++){try{return await pfFlux(m,g.k,sys,parts,on)}catch(e){err=e;if(e.status===400&&PF_SOBRE){PF_SOBRE=false;continue}
+      if(e.status===401||e.status===403)throw e;PF_REPOS[m]=Date.now()+(e.status===404?864e5:e.status===429?3e4:5e3);break}}}
+  throw err||pfErr('Limite gratuite de Gemini atteinte.',{status:429})}
+/* phrases du prof déjà complètes dans une réponse JSON encore en cours d'arrivée */
+function pfPart(t){const i=t.search(/"prof"\s*:\s*\[/);if(i<0)return[];const out=[];let k=t.indexOf('[',i)+1,d=0,s=false,a=0;
+  for(;k<t.length;k++){const c=t[k];if(s){if(c==='\\')k++;else if(c==='"')s=false;continue}if(c==='"')s=true;else if(c==='{'){if(!d++)a=k}else if(c==='}'){if(!--d)try{out.push(JSON.parse(t.slice(a,k+1)))}catch(e){}}else if(c===']'&&!d)break}
+  return pfPh(out)}
+const pfPh=l=>(Array.isArray(l)?l:[]).slice(0,8).map(f=>({he:pfS(f&&f.he),phon:pfS(f&&f.phon),fr:pfS(f&&f.fr)})).filter(f=>/[א-ת]/.test(f.he)||f.fr);
+/* ---------- français et hébreu seulement ----------
+   La transcription automatique prend parfois l'hébreu d'un francophone pour du coréen, du japonais, du hindi ou du portugais. */
+const PF_ETR=/(?![\p{Script=Latin}\p{Script=Hebrew}])\p{L}/u,PF_LAT=/[ãõñáíóúìòßąćęłńśźżğışřěůžčøåðþ]/i;
+const pfEtr=t=>PF_ETR.test(t||'')||PF_LAT.test(t||'');
+const pfNet=t=>{const s=String(t||'').replace(/(?![\p{Script=Latin}\p{Script=Hebrew}\p{Script=Inherited}])[\p{L}\p{M}]+/gu,'').replace(/\s+/g,' ').trim();return/[\p{L}\d]/u.test(s)?s:''};
 const PF_ANN=w=>`Tu annotes une leçon orale d’hébreu moderne pour un francophone. Tu reçois la transcription automatique d’un échange : la réponse de l’élève, puis la réplique du professeur. L’élève est ${pfMe()==='f'?'UNE FEMME':'UN HOMME'} ; le professeur, ${w.n}, est ${w.g==='f'?'UNE FEMME':'UN HOMME'}. Réponds uniquement en JSON :
-{"eleve":{"he":"…","phon":"…"},"prof":[{"he":"…","phon":"…","fr":"…"}],"corrections":[{"faux":"…","juste":"…","juste_he":"…","phrase_he":"…","phrase_phon":"…","phrase_fr":"…","pourquoi":"…"}],"nouvelle_question":true,"scene":"…"}
+{"prof":[{"he":"…","phon":"…","fr":"…"}],"eleve":{"he":"…","phon":"…","fr":"…"},"corrections":[{"faux":"…","juste":"…","juste_he":"…","phrase_he":"…","phrase_phon":"…","phrase_fr":"…","pourquoi":"…"}],"nouvelle_question":true,"scene":"…"}
 Règles :
+- Garde cet ordre : "prof" en premier.
+- N’écris qu’en hébreu et en français (phonétique en lettres latines). Jamais d’autre langue ni d’autre alphabet.
 - "he" : hébreu avec toutes les voyelles (nikoud). "phon" : phonétique latine à la française (kama tapouzim ata rotsé). "fr" : traduction française courte.
 - Genre : la transcription n’a pas de voyelles, et des mots comme לך, שלך, שלומך, אותך s’écrivent pareil aux deux genres. Quand le professeur parle à l’élève, vocalise et translittère comme pour ${PF_G[pfMe()]}. Quand l’élève parle au professeur, comme pour ${PF_G[w.g]}, sauf si la transcription montre clairement l’autre genre. Au présent, רוצה dit par l’élève se lit ${pfMe()==='f'?'רוֹצָה (rotsa)':'רוֹצֶה (rotsé)'}.
 - "prof" : une entrée par phrase dite en hébreu ; une phrase dite en français a "he" et "phon" vides et le texte dans "fr".
-- "eleve" : ce que l’élève a dit, sans le corriger. Laisse "he" vide s’il n’a rien dit ou a parlé français.
+- "eleve" : ce que l’élève a dit, sans le corriger. Il ne parle QUE hébreu ou français. Si la transcription est dans une autre langue ou un autre alphabet, c’est une erreur de la machine : retrouve l’hébreu d’après l’enregistrement s’il est joint, sinon d’après les sons et la réplique du professeur. S’il a parlé français, "he" et "phon" vides, et ses mots dans "fr". Si tu n’es pas sûr, laisse les trois champs vides : ne devine pas.
 - "corrections" : seulement les vraies erreurs que le professeur corrige dans sa réplique ; sinon []. "faux" et "juste" : le ou les mots en phonétique ; "juste_he" : le mot juste en hébreu ; "phrase_…" : la phrase entière corrigée ; "pourquoi" : la règle en français, 12 mots au maximum. Si la réponse de l’élève contient un chiffre écrit (« 3 »), aucune correction.
 - "nouvelle_question" : true si le professeur pose une nouvelle question, false s’il fait répéter ou reformule la même.
 - "scene" : la situation en cours, parmi : ${Object.keys(PF_SC).join(', ')}.
 N’invente rien qui ne soit pas dans la transcription.`;
-const pfS=(x,n)=>pfTxt(x).slice(0,n||220);
+const pfS=(x,n)=>pfNet(pfTxt(x)).slice(0,n||220);
 const pfCorr=c=>c&&c.faux&&c.juste&&pfPlain(c.faux+c.juste)+c.faux!==pfPlain(c.juste+c.faux)+c.juste?{faux:pfS(c.faux,80),juste:pfS(c.juste,80),juste_he:pfS(c.juste_he,80),phrase_he:pfS(c.phrase_he),phrase_phon:pfS(c.phrase_phon),phrase_fr:pfS(c.phrase_fr),pourquoi:pfS(c.pourquoi,160)}:null;
 
 /* ---------- vérifier une correction ----------

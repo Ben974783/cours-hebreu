@@ -365,3 +365,5 @@ input[type="search"]:focus,#q:focus{border-color:var(--accent);outline:3px solid
 .btn.small,.fchip,.pill-btn{min-height:44px}
 .num.done{background:#137A47!important;color:#fff!important}
 .tile dt .t-ic{display:block;margin-bottom:6px}
+/* V86 : conversation plus lisible */
+.pf-raw{font-size:calc(1.32rem*var(--he-scale));line-height:1.6}.pf-fr{font-size:1.02rem;line-height:1.45;color:var(--fg)}.pf-att{color:var(--muted);font-size:.95rem}.pf-flou{font-style:italic}.pf-b.me small{font-size:.84rem}
