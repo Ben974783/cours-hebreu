@@ -1,0 +1,45 @@
+/* Chargement à la demande des contenus lourds (niveaux Intermédiaire, Intermédiaire plus, Avancé et fiches de vocabulaire).
+   - Au démarrage, l'application ne charge que les niveaux Débutant et Faux débutant, plus les paquets dont ta progression a besoin
+     (mots à revoir, séance en pause) : les nombres affichés restent donc exacts.
+   - Les autres paquets arrivent quand un écran en a besoin ; hors connexion, ils viennent du cache (sw.js les met tous en cache à l'installation).
+   - Les identifiants, l'ordre des fichiers et les adresses #/… sont inchangés. */
+const PACK_FILES={
+  fiches:['fiches1.js','fiches2.js','fiches3.js','fiches_pro.js'],
+  inter:['inter_data.js','inter_data2.js','inter_data3.js','inter_data4.js','inter_data5.js','inter_data6.js','inter_data7.js','inter_data8.js','inter_data9.js','inter_data10.js','inter_data11.js','inter_data_end.js'],
+  plus:['plus_data.js','plus_data1.js','plus_data2.js','plus_data3.js','plus_data4.js','plus_data5.js','plus_data6.js','plus_data7.js','plus_data8.js','plus_data9.js','plus_data10.js','plus_data_end.js'],
+  avance:['avance_data.js','avance_data1.js','avance_data2.js','avance_data3.js','avance_data4.js','avance_data_end.js']};
+if(typeof module!=='undefined')module.exports={FILES:PACK_FILES};
+const PACK_ALL=Object.keys(PACK_FILES),PACK_OK=new Set(),PACK_WAIT={};
+const packArr=k=>k==='inter'?INTER:k==='plus'?INTERP:k==='avance'?INTERA:null;
+/* en-têtes provisoires : mêmes identifiants, numéros et titres que les leçons complètes */
+function packStubs(){PACK_ALL.forEach(k=>{const a=packArr(k);if(a)NIV_META[k].forEach(([id,n,title,he,sub,soon])=>a.push(Object.assign({id,n,title,he,stub:1,itemIds:[],text:[],words:[],phrases:[],fills:[],qs:[],trad:[]},k==='inter'?{}:{lv:k},sub?{sub}:{},soon?{soon:true}:{})))})}
+/* paquet d'un mot, d'une phrase ou d'une leçon, d'après son identifiant ; null : contenu de base, toujours là */
+const packOf=id=>{id=String(id||'');return/^ia\d/.test(id)?'avance':/^ip\d/.test(id)?'plus':/^i\d/.test(id)?'inter':/^(l|d)\d+(-|$)/.test(id)||FICHES_BASE.has(id.replace(/-\d+-\d+$/,''))?null:'fiches'};
+const FICHES_BASE=new Set(typeof FICHES!=='undefined'?FICHES.map(f=>f.id):[]);
+function packScript(f){return new Promise((ok,ko)=>{const s=document.createElement('script');s.src=f+'?v='+APP_V.n;s.async=false;s.onload=ok;s.onerror=()=>ko(new Error(f));document.head.appendChild(s)})}
+function packLoad(list){return Promise.all([].concat(list).map(k=>{
+  if(PACK_OK.has(k))return null;
+  return PACK_WAIT[k]||(PACK_WAIT[k]=(async()=>{const a=packArr(k);if(a)a.length=0;
+    await Promise.all(PACK_FILES[k].map(packScript));
+    packReg(k);PACK_OK.add(k);packReset()})())}))}
+const packAll=()=>packLoad(PACK_ALL);
+const packMissing=l=>l.filter(k=>!PACK_OK.has(k));
+/* paquets nécessaires à la progression enregistrée : sans eux, des mots à revoir ou la séance en pause manqueraient */
+function packsOfState(){const s=new Set(),add=id=>{const k=packOf(id);if(k)s.add(k)};
+  Object.keys(S.items).forEach(add);
+  const r=S.resume;if(r&&r.ctx){const q=x=>{if(!x)return;if(typeof x.item==='string')add(x.item);(x.items||[]).forEach(i=>typeof i==='string'&&add(i))};(r.qs||[]).concat(r.redo||[]).forEach(q);if(r.ctx.kind==='int')add(r.ctx.ref)}
+  return[...s]}
+/* paquets nécessaires à une adresse */
+function packsOfRoute(h){const{p,q}=parse(h),lv=id=>{const k=id&&packOf(id);return k&&k!=='fiches'?[k]:[]};
+  switch(p[0]){
+    case'inter':case'plus':case'avance':return[p[0]];
+    case'vocab':case'dico':case'atelier':case'ateliers':return PACK_ALL;
+    case'scenes':case'prof':case'ecrire':return lv(q.get('l')||((S.prof&&S.prof.cur)||{}).l);
+    case'bilan-prof':return lv(((S.prof&&S.prof.last)||{}).l);
+    default:return[]}}
+const packsFor=h=>packMissing([...new Set([...packsOfState(),...packsOfRoute(h)])]);
+/* écran d'attente, et message si un fichier manque (première utilisation hors connexion) */
+function packWait(h,list){const a=document.getElementById('app');a.dataset.w='read';a.setAttribute('aria-busy','true');
+  const t=setTimeout(()=>{if(a.getAttribute('aria-busy'))a.innerHTML='<div class="pk-wait" role="status"><span class="pk-spin" aria-hidden="true"></span>Chargement du contenu…</div>'},150);
+  packLoad(list).then(()=>{clearTimeout(t);a.removeAttribute('aria-busy');if((location.hash||'#/')===h||!location.hash)route()},()=>{clearTimeout(t);a.removeAttribute('aria-busy');
+    a.innerHTML='<div class="card stack" role="alert"><h1>Contenu indisponible</h1><p>Un fichier de l’application n’a pas pu être chargé. Ta progression est intacte. Vérifie ta connexion, puis réessaie.</p><button class="btn" data-act="reload">Réessayer</button></div>'})}

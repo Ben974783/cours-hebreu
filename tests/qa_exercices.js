@@ -4,7 +4,7 @@
 const {chromium}=require('playwright');
 const URL=process.argv[2]||'http://localhost:8123/index.html';
 (async()=>{const b=await chromium.launch();const p=await b.newPage();const errs=[];p.on('pageerror',e=>errs.push(e.message));
-await p.goto(URL);await p.waitForTimeout(900);
+await p.goto(URL);await p.waitForTimeout(900);await p.evaluate(()=>packAll());
 const r=await p.evaluate(()=>{
   const ids=allIds();const byHe={},byFr={};ids.forEach(i=>{const x=ITEMS[i];(byHe[x.he]=byHe[x.he]||[]).push(x);(byFr[x.fr]=byFr[x.fr]||[]).push(x)});const bad={doublon_option:[],homographe:[],meme_sens:[],match_ambigu:[],fill_doublon:[],sans_bonne_reponse:[]};
   const gp=fr=>String(fr||'').replace(/\([^)]*\)/g,' ').split(/[,;\/]| ou | – /).map(p=>normTxt(p).replace(/^(le|la|les|l|un|une|des|du|de|se|s|d)\s+/,'').trim()).filter(Boolean);

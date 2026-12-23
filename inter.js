@@ -12,7 +12,7 @@ const interLvName=L=>L&&L.lv==='avance'?'Avancé':L&&L.lv==='plus'?'Intermédiai
 const interPdfN=L=>(L.lv==='avance'?300:L.lv==='plus'?200:100)+L.n;
 
 /* mots, phrases et familles de racines : catalogue (révision espacée, « Mes mots ») */
-function interInit(){interAll().forEach(L=>{L.itemIds=[];
+function interInit(k){packArr(k).forEach(L=>{L.itemIds=[];
   (L.words||[]).forEach((w,i)=>{const id=L.id+'-w'+i;reg(id,w[0],w[1],'','word',L.id);L.itemIds.push(id)});
   (L.phrases||[]).forEach((w,i)=>{const id=L.id+'-p'+i;reg(id,w[0],w[1],'','phrase',L.id);L.itemIds.push(id)});
   (L.trad||[]).forEach((w,i)=>{const id=L.id+'-t'+i;reg(id,w[1],w[0],'','phrase',L.id);L.itemIds.push(id)});

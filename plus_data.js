@@ -1,5 +1,4 @@
 /* Niveau Intermédiaire plus : modules (5 leçons chacun). Les leçons sont dans plus_data1.js, plus_data2.js… */
-const INTERP=[];
 const PLUS_MODULES=[
  {n:1,t:'Leçons 1 à 5',sub:'Pa’al au futur, n’oublie pas, être au futur',lessons:['ip1','ip2','ip3','ip4','ip5']},
  {n:2,t:'Leçons 6 à 10',sub:'Être et avoir au futur, quand je serai grand, révision, irréguliers',lessons:['ip6','ip7','ip8','ip9','ip10']},

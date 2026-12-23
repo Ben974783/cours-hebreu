@@ -1,6 +1,6 @@
 /* ========== DICTIONNAIRE : verbes (présent, passé, futur) et noms ==========
    Chargé avant app.js : n'utilise les fonctions d'app.js (strip, nrm, heHtml, trHtml, spk, esc…) qu'au moment des appels. */
-const DQ={q:'',t:'all',more:50};
+const DQ={q:'',t:'all',g:'',more:50};
 const dkey=s=>strip(String(s)).replace(/[\s־-]/g,'');
 const PR_PRES=[['הוּא · אֲנִי · אַתָּה','masc. sing.'],['הִיא · אֲנִי · אַתְּ','fém. sing.'],['הֵם · אֲנַחְנוּ · אַתֶּם','masc. plur.'],['הֵן · אֲנַחְנוּ · אַתֶּן','fém. plur.']];
 const PR_PAST=[['אֲנִי','ani','je'],['אַתָּה','ata','tu (m.)'],['אַתְּ','at','tu (f.)'],['הוּא','hou','il'],['הִיא','hi','elle'],['אֲנַחְנוּ','anakhnou','nous'],['אַתֶּם','atem','vous (m.)'],['אַתֶּן','aten','vous (f.)'],['הֵם / הֵן','hem / hen','ils / elles']];
@@ -53,22 +53,28 @@ function dicoBuild(){
   FICHES.forEach(F=>F.sections.forEach(s=>s.items.forEach(it=>{
     if(it.he.trim().split(/\s+/).length>2||/[–\/]/.test(it.he))return;
     addN(it.he,it.tr,it.fr,{fiche:F.id,ft:F.title,doubt:it.q===2})})));
-  const prep=e=>{e.nh=nrm(e.he);e.nf=nrm(e.fr);e.nt=nrm(e.tr||'')};
+  /* mots des niveaux Intermédiaire à Avancé */
+  interAll().forEach(L=>(L.words||[]).forEach(w=>{if(w[0].trim().split(/\s+/).length>2||/[–\/]/.test(w[0]))return;
+    addN(w[0],'',w[1],{xhref:'#/'+interRoute(L)+'/'+L.id,xl:interLvName(L)+' · leçon '+L.n})}));
+  const prep=e=>{e.nh=nrm(e.he);e.nf=nrm(e.fr);e.nt=nrm(e.tr||'');e.np=trKey(e.tr)};
   verbs.forEach(e=>{prep(e);e.forms=[];
     if(e.c){const lab=['présent','passé','futur'];
       (e.pres||[]).forEach((f,i)=>e.forms.push({nh:nrm(f[0]),h:f[0],l:'présent'}));
       conjPast(e.c).forEach(f=>e.forms.push({nh:nrm(f[0]),h:f[0],l:'passé'}));
       conjFut(e.c).forEach(f=>e.forms.push({nh:nrm(f[0]),h:f[0],l:'futur'}))}
     else (e.pres||[]).forEach(f=>e.forms.push({nh:nrm(f[0]),h:f[0],l:'présent'}))});
-  nouns.forEach(prep);
-  verbs.sort((a,b)=>a.nf.localeCompare(b.nf,'fr'));nouns.sort((a,b)=>a.nf.localeCompare(b.nf,'fr'));
-  DICO={verbs,nouns,vmap:vk};return DICO}
+  const nmap=new Map();nouns.forEach(e=>{prep(e);dicoInfo(e);e.k=e.nh+'|'+e.nf;nmap.set(e.k,e)});
+  
+  DICO={verbs,nouns,vmap:vk,nmap};return DICO}
 
+/* ordre alphabétique, nombres à la fin */
+const DCOL=new Intl.Collator('fr'),dicoAZ=(a,b)=>(/^\d/.test(a.nf)-/^\d/.test(b.nf))||DCOL.compare(a.nf,b.nf);
 function dicoSearch(){
-  const D=dicoBuild(),q=nrm(DQ.q),he=/[א-ת]/.test(DQ.q);
-  const pool=[];if(DQ.t!=='nouns')D.verbs.forEach(e=>pool.push(Object.assign(e,{kind:'v'})));
+  const D=dicoBuild(),q=nrm(DQ.q),qp=trKey(DQ.q),he=/[א-ת]/.test(DQ.q);
+  const pool=[];if(DQ.t==='all'||DQ.t==='verbs'||DQ.t==='fav')D.verbs.forEach(e=>pool.push(Object.assign(e,{kind:'v'})));
   if(DQ.t!=='verbs')D.nouns.forEach(e=>pool.push(Object.assign(e,{kind:'n'})));
-  if(!q){return{list:pool.slice().sort((a,b)=>a.nf.localeCompare(b.nf,'fr')),total:pool.length}}
+  const F=DICO_F[DQ.t]||(()=>true);for(let i=pool.length;i--;)if(!F(pool[i])||(DQ.g&&pool[i].g!==DQ.g))pool.splice(i,1);
+  if(!q){return{list:pool.sort(dicoAZ),total:pool.length}}
   const out=[];
   pool.forEach(e=>{let s=99,form=null;
     if(he){
@@ -77,30 +83,63 @@ function dicoSearch(){
     }else{
       const w=' '+e.nf+' ';
       if(e.nf===q)s=0;else if(e.nf.startsWith(q+' ')||e.nf.startsWith(q))s=1;else if(w.includes(' '+q))s=2;else if(e.nf.includes(q))s=4;
-      else if(e.nt&&(e.nt===q||e.nt.split(' ').includes(q)))s=3;else if(e.nt&&e.nt.includes(q)&&q.length>=3)s=5}
+      else if(e.nt&&(e.nt===q||e.nt.split(' ').includes(q)))s=3;else if(e.nt&&e.nt.includes(q)&&q.length>=3)s=5;
+      if(s>3&&e.np&&qp.length>=3){if(e.np===qp||e.np.split(' ').includes(qp))s=3;else if(e.np.startsWith(qp)&&s>4)s=5}}
     if(s<99)out.push({e,s,form})});
   out.sort((a,b)=>a.s-b.s||(a.e.kind==='v'?-1:1)-(b.e.kind==='v'?-1:1)||a.e.nf.length-b.e.nf.length);
   return{list:out.map(o=>Object.assign(Object.create(o.e),{foundForm:o.form})),total:out.length}}
 
+/* catégorie, genre, pluriel : seulement depuis dico_plus.js (sources publiques) ou quand le cours l'écrit lui-même : « (masc.) », « (fém.) » */
+const DICO_G={m:'masculin',f:'féminin'};
+function dicoInfo(e){
+  const d=DPLUS[e.he.trim().replace(/\.$/,'').normalize('NFC')],m=/\((masc|fém)[^)]*\)/.exec(e.fr);
+  if(d){const[c,p,s]=d.split('|');e.c=c[0]==='n'?'nom':'adjectif';e.g=c[1];e.nb=c[2];if(p){e.pl=p;e.pls=s}}
+  else{if(/\s/.test(e.he.trim()))e.c='expression';if(m)e.g=m[1]==='masc'?'m':'f'}}
+const DICO_F={nouns:e=>e.c==='nom',adj:e=>e.c==='adjectif',expr:e=>e.c==='expression',fav:e=>dicoIsFav(e)};
+const dicoKey=e=>(e.kind==='v'||e.forms?'v:':'n:')+e.k;
+const dicoIsFav=e=>(S.favd||[]).includes(dicoKey(e));
+const dicoStar=e=>{const on=dicoIsFav(e);return`<button type="button" class="dr-fav" data-dfav="${esc(dicoKey(e))}" aria-pressed="${on}" aria-label="${on?'Retirer':'Ajouter'} « ${esc(e.fr)} » ${on?'des':'aux'} favoris">${on?'★':'☆'}</button>`};
+const dicoTags=e=>{const l=[];if(e.kind==='v'||e.forms)l.push('verbe');else{if(e.c)l.push(e.c);if(e.g)l.push(DICO_G[e.g]);if(e.nb==='p')l.push('pluriel')}return l.map(x=>`<span class="dr-tag">${x}</span>`).join('')};
+const dicoHref=e=>e.kind==='v'||e.forms?'#/dico/v/'+encodeURIComponent(e.k):'#/dico/m/'+encodeURIComponent(e.k);
 function dicoRow(e){
   const found=e.foundForm?`<span class="dr-found">forme trouvée : ${heHtml(e.foundForm.h)} (${e.foundForm.l})</span>`:'';
-  if(e.kind==='v')return`<a class="dr" href="#/dico/v/${encodeURIComponent(e.k)}"><div class="dr-he">${heHtml(e.he)}</div><div class="dr-b"><b>${esc(e.fr)}</b>${e.tr?trHtml(e.tr):''}${found}</div><span class="pill">verbe</span></a>`;
-  return`<div class="dr"><div class="dr-he">${heHtml(e.he)}</div><div class="dr-b"><b>${esc(e.fr)}</b>${e.tr?trHtml(e.tr):''}${e.fiche?`<a class="dr-src" href="#/vocab/f/${e.fiche}">Fiche « ${esc(e.ft)} »</a>`:`<a class="dr-src" href="#/cours/${e.lesson}">Leçon ${e.n}</a>`}${e.doubt?'<span class="dr-src">à vérifier</span>':''}</div>${spk(e.he)}</div>`}
+  return`<div class="dr"><a class="dr-l" href="${dicoHref(e)}"><span class="dr-b"><b>${esc(e.fr)}</b>${e.tr?trHtml(e.tr):''}${found}<span class="dr-tags">${dicoTags(e)}${e.doubt?'<span class="dr-tag warn">à vérifier</span>':''}</span></span><span class="dr-he">${heHtml(e.he)}</span></a><span class="dr-x">${dicoStar(e)}${spk(e.he)}</span></div>`}
+
+/* exemples : uniquement des phrases du cours et des fiches qui contiennent exactement cette forme (préfixe collé accepté) */
+const dicoTok=w=>w.normalize('NFC').replace(/^([א-ת][\u05c1\u05c2]?[\u05b0-\u05bb]?)\u05bc/,'$1');
+function dicoEx(list,max=4){
+  const set=new Set(list.filter(Boolean).map(w=>dicoTok(w.trim().replace(/[.,!?…:;]+$/,'')))),multi=[...set].filter(x=>/\s/.test(x)),out=[],vu=new Set();
+  for(const id in ITEMS){const it=ITEMS[id];if(it.kind!=='phrase'||it.he.length>90)continue;const k=strip(it.he);if(vu.has(k))continue;
+    const ok=multi.length&&multi.some(m=>it.he.normalize('NFC').includes(m))||it.he.split(/[\s\u05be,.!?:;"()«»–…]+/).some(w=>{if(!w)return false;const t=dicoTok(w);if(set.has(t))return true;const p=/^[ובלמכהש][\u05b0-\u05bc]*/.exec(w.normalize('NFC'));return!!p&&t.length>p[0].length+2&&set.has(dicoTok(w.normalize('NFC').slice(p[0].length)))});
+    if(ok){vu.add(k);out.push(it)}}
+  return out.sort((a,b)=>a.he.length-b.he.length).slice(0,max)}
+const dicoExHtml=l=>l.length?`<section class="card" aria-labelledby="dx-t"><h2 id="dx-t">Dans tes leçons</h2>${l.map(it=>`<div class="d-line"><div class="grow">${heHtml(it.he)}${trHtml(it.tr)}<div class="fr">${esc(it.fr)}</div><small class="muted">${esc(srcLabel(it))}</small></div>${spk(it.he)}</div>`).join('')}</section>`:`<p class="muted small">Aucune phrase du cours ne contient encore cette forme.</p>`;
+function rDicoMot(key){
+  const D=dicoBuild(),e=D.nmap.get(key);if(!e)return`<div class="top"><a class="back" href="#/dico">‹ Dictionnaire</a><h1>Mot introuvable</h1></div>`;
+  const row=(t,v)=>v?`<div><dt>${t}</dt><dd>${v}</dd></div>`:'';
+  const src=e.xhref?`<a href="${e.xhref}">${esc(e.xl)}</a>`:e.fiche?`<a href="#/vocab/f/${e.fiche}">Fiche « ${esc(e.ft)} »</a>`:`<a href="#/cours/${e.lesson}">Leçon ${e.n}</a>`;
+  return`<div class="top"><a class="back" href="#/dico">‹ Dictionnaire</a><h1>${esc(e.fr)}</h1></div><div class="stack">
+  <section class="card cj-head dm"><div class="cj-inf">${heHtml(e.he)}<span class="dr-x">${dicoStar(e)}${spk(e.he)}</span></div>${e.tr?`<div>${trHtml(e.tr)}</div>`:''}
+  <dl class="dm-dl">${row('Catégorie',e.c)}${row('Genre',e.g&&DICO_G[e.g])}${row('Nombre',e.nb==='p'?'pluriel':'')}${row('Pluriel',e.pl?`${heHtml(e.pl)} ${spk(e.pl)}`:'')}${row('Vu dans',src)}</dl>
+  ${e.doubt?'<p class="muted small">Écriture à vérifier.</p>':''}${DPLUS[e.he.trim().replace(/\.$/,'').normalize('NFC')]?`<p class="muted small">Genre et catégorie : corpus Universal Dependencies.${e.pls==='w'?' Pluriel : Wiktionnaire (UniMorph).':e.pls==='a'?' Pluriel : forme de ton cours.':''}</p>`:e.c==='expression'||e.g?'':'<p class="muted small">Genre et pluriel : pas encore confirmés par une source, donc non affichés.</p>'}</section>
+  ${dicoExHtml(dicoEx([e.he,e.pl]))}</div>`}
 
 function dicoRes(){
   const r=dicoSearch(),shown=r.list.slice(0,DQ.more);
-  const head=DQ.q?`${r.total} résultat${r.total>1?'s':''}`:`${r.total} entrées`;
+  const head=DQ.q?`${r.total} résultat${r.total>1?'s':''}`:`${r.total} entrées`,flt=(DQ.t==='nouns'||DQ.t==='adj'||DQ.g)?' · mots dont la catégorie ou le genre est confirmé':'';
+  if(!r.total&&!DQ.q)return`<p class="muted dr-n" role="status">${DQ.t==='fav'?'Aucun favori. Touche ☆ à côté d’un mot pour le garder ici.':'Aucune entrée avec ces filtres.'}</p>`;
   if(!r.total)return`<p class="muted dr-n" role="status">Aucun résultat pour « ${esc(DQ.q)} ». Essaie une autre orthographe, ou le mot sans voyelles en hébreu.</p>`;
-  return`<p class="muted small dr-n" role="status">${head}</p><div class="dr-list">${shown.map(dicoRow).join('')}</div>${r.total>shown.length?`<button class="btn ghost" data-dmore="1">Afficher plus (${r.total-shown.length})</button>`:''}`}
+  return`<p class="muted small dr-n" role="status">${head}${flt}</p><div class="dr-list">${shown.map(dicoRow).join('')}</div>${r.total>shown.length?`<button class="btn ghost" data-dmore="1">Afficher plus (${r.total-shown.length})</button>`:''}`}
 function dicoDraw(){const el=document.getElementById('dres');if(el)el.innerHTML=dicoRes()}
 
 function rDico(){
   const D=dicoBuild();
   const tab=(k,l)=>`<button class="tab" role="tab" aria-selected="${DQ.t===k}" data-dtab="${k}">${l}</button>`;
   return`<div class="top"><h1>Mots</h1></div>${vocabTabs('dico')}
-  <p class="muted lead">${D.verbs.length} verbes et ${D.nouns.length} noms et mots. Cherche en français ou en hébreu, avec ou sans voyelles. Une forme conjuguée retrouve aussi son verbe.</p>
+  <p class="muted lead">${D.verbs.length} verbes et ${D.nouns.length} mots et expressions. Cherche en français, en hébreu (avec ou sans voyelles) ou en phonétique. Une forme conjuguée retrouve aussi son verbe.</p>
   <div class="dsearch"><input id="dq" type="search" inputmode="search" enterkeyhint="search" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="Chercher : manger, אוכל, הלכתי…" aria-label="Chercher un mot en français ou en hébreu" value="${esc(DQ.q)}"></div>
-  <div class="tabs" role="tablist" aria-label="Type de mot">${tab('all','Tout')}${tab('verbs','Verbes')}${tab('nouns','Noms et mots')}</div>
+  <div class="tabs" role="tablist" aria-label="Type de mot">${tab('all','Tout')}${tab('verbs','Verbes')}${tab('nouns','Noms')}${tab('adj','Adjectifs')}${tab('expr','Expressions')}${tab('fav','★ Favoris')}</div>
+  <div class="dg" role="group" aria-label="Genre">${[['','Tous genres'],['m','Masculin'],['f','Féminin']].map(([k,l])=>`<button type="button" class="fchip" data-dg="${k}" aria-pressed="${DQ.g===k}">${l}</button>`).join('')}</div>
   <div id="dres">${dicoRes()}</div>`}
 
 function cjRows(rows,pr){
@@ -109,7 +148,7 @@ function rDicoVerb(key){
   const D=dicoBuild(),e=D.vmap.get(key);
   if(!e)return`<div class="top"><a class="back" href="#/dico">‹ Dictionnaire</a><h1>Verbe introuvable</h1></div>`;
   let h=`<div class="top"><a class="back" href="#/dico">‹ Dictionnaire</a><h1>${esc(e.fr)}</h1></div>
-  <div class="card cj-head"><div class="cj-inf">${heHtml(e.he)}${spk(e.he)}</div>${e.tr?`<div>${trHtml(e.tr)}</div>`:''}<p class="muted small">${e.xlv?`Vu dans ${e.xhref?`la <a href="${e.xhref}">leçon ${e.xn}</a>`:`la leçon ${e.xn}`} du niveau ${({inter:'Intermédiaire',plus:'Intermédiaire plus',avance:'Avancé'})[e.xlv]}.`:e.lesson?`Vu dans la <a href="#/cours/${e.lesson}">leçon ${e.n}</a>.`:`Vu dans la fiche <a href="#/vocab/f/${e.fiche}">« ${esc(e.ft)} »</a>.`}${e.doubt?' Écriture à vérifier.':''}</p></div>`;
+  <div class="card cj-head"><div class="cj-inf">${heHtml(e.he)}<span class="dr-x">${dicoStar(e)}${spk(e.he)}</span></div>${e.tr?`<div>${trHtml(e.tr)}</div>`:''}<p class="muted small">${e.xlv?`Vu dans ${e.xhref?`la <a href="${e.xhref}">leçon ${e.xn}</a>`:`la leçon ${e.xn}`} du niveau ${({inter:'Intermédiaire',plus:'Intermédiaire plus',avance:'Avancé'})[e.xlv]}.`:e.lesson?`Vu dans la <a href="#/cours/${e.lesson}">leçon ${e.n}</a>.`:`Vu dans la fiche <a href="#/vocab/f/${e.fiche}">« ${esc(e.ft)} »</a>.`}${e.doubt?' Écriture à vérifier.':''}</p></div>`;
   if(e.pres){
     h+=`<section class="card cj" aria-labelledby="cj-p"><h2 id="cj-p">Présent</h2><p class="muted small">Le présent a 4 formes : le verbe s’accorde en genre et en nombre.</p>`+
       (e.pres.length===4?vGrid(e.pres,'Présent de '+e.fr):'')+`</section>`}
@@ -119,7 +158,7 @@ function rDicoVerb(key){
     <p class="muted small">Conjugaison construite par l’application d’après les modèles réguliers de ce type de verbe : à confirmer auprès de ton professeur ou de ton manuel en cas de doute.</p>`}
   else if(e.pres)h+=`<p class="muted">Le passé et le futur de ce verbe ne sont pas disponibles dans l’application.</p>`;
   else h+=`<div class="card"><p class="muted">Ce verbe vient d’une fiche de vocabulaire : seul l’infinitif est disponible pour l’instant, sans conjugaison.</p></div>`;
-  return h}
+  return h+dicoExHtml(dicoEx([e.he].concat(e.forms.map(f=>f.h))))}
 
 const dicoLink=v=>{const k=dkey(v.inf);return CJ()[k]?`<a class="dr-more" href="#/dico/v/${encodeURIComponent(k)}">Passé et futur de ce verbe ›</a>`:''};
 
@@ -127,6 +166,8 @@ function dicoMount(){
   const i=document.getElementById('dq');if(!i)return;
   let tm=null;i.addEventListener('input',()=>{clearTimeout(tm);tm=setTimeout(()=>{DQ.q=i.value;DQ.more=50;dicoDraw()},120)})}
 document.addEventListener('click',e=>{
-  const t=e.target.closest&&e.target.closest('[data-dtab],[data-dmore]');if(!t)return;
+  const t=e.target.closest&&e.target.closest('[data-dtab],[data-dmore],[data-dfav],[data-dg]');if(!t)return;
+  if(t.dataset.dfav){const k=t.dataset.dfav,i=S.favd.indexOf(k);if(i<0){S.favd.push(k);toast('Ajouté aux favoris.')}else{S.favd.splice(i,1);toast('Retiré des favoris.')}save();const on=i<0;t.setAttribute('aria-pressed',on);t.textContent=on?'★':'☆';t.setAttribute('aria-label',on?'Retirer des favoris':'Ajouter aux favoris');return}
+  if(t.dataset.dg!==undefined){DQ.g=t.dataset.dg;DQ.more=50;document.querySelectorAll('[data-dg]').forEach(b=>b.setAttribute('aria-pressed',b===t));dicoDraw();return}
   if(t.dataset.dtab){DQ.t=t.dataset.dtab;DQ.more=50;document.querySelectorAll('[data-dtab]').forEach(b=>b.setAttribute('aria-selected',b===t));dicoDraw()}
   if(t.dataset.dmore){DQ.more+=50;dicoDraw()}});

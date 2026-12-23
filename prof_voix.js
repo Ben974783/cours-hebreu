@@ -1,0 +1,109 @@
+/* Le prof : moteur vocal (WebSocket Gemini Live), fin de tour, bilan. */
+/* ---------- moteur vocal ---------- */
+let PV=null;/* séance en cours : {c, st, ctx, ws, stream, log, …} */
+const PF_ST={co:'Connexion…',ec:'À toi de parler',pa:'Le prof parle…',re:'Reconnexion…',mu:'Micro coupé',ho:'Hors connexion : j’attends le réseau…'};
+const pfB64=buf=>{const u=new Uint8Array(buf);let s='';for(let i=0;i<u.length;i+=8192)s+=String.fromCharCode.apply(null,u.subarray(i,i+8192));return btoa(s)};
+function pfState(st){if(!PV)return;PV.st=st;const e=document.getElementById('pf-st');if(e){e.textContent=PF_ST[PV.mute&&st==='ec'?'mu':st]||'';e.parentElement.dataset.st=PV.mute&&st==='ec'?'mu':st}const i=document.querySelector('[data-pf-int]');if(i)i.disabled=st!=='pa'}
+/* couper la parole au prof : le son s'arrête tout de suite, la fin de sa phrase est ignorée et le micro s'ouvre */
+function pfInt(){const v=PV;if(!v||v.st!=='pa')return;v.skip=true;pfHush(v)}
+/* appelé directement par le toucher : l'iPhone n'autorise le son et le micro qu'à ce moment */
+async function pfStart(){
+  const cfg=pfCfg(),c=pfStore().cur;if(!cfg||!c||PV)return;stopSay();
+  const v=PV={c,cfg,who:pfWho(c.l,c.s),log:[],inT:'',outT:'',src:new Set(),at:0,turn:[],last:[],q:Promise.resolve(),users:0,t0:Date.now(),handle:null,tries:0,st:'co'};
+  try{if(navigator.audioSession)navigator.audioSession.type='play-and-record'}catch(e){}
+  try{v.ctx=new(window.AudioContext||window.webkitAudioContext)();v.ctx.resume().catch(()=>{})}catch(e){return pfFail('Ce navigateur ne permet pas la conversation vocale.')}
+  pfDraw();pfState('co');
+  try{
+    if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia||!v.ctx.audioWorklet)throw pfErr('Ce navigateur ne donne pas accès au micro.');
+    const st=await navigator.mediaDevices.getUserMedia({audio:{channelCount:1,echoCancellation:true,noiseSuppression:true,autoGainControl:true}});
+    if(PV!==v){st.getTracks().forEach(t=>t.stop());return}
+    v.stream=st;await v.ctx.audioWorklet.addModule('prof-micro.js');if(PV!==v)return;
+    v.mic=v.ctx.createMediaStreamSource(st);v.node=new AudioWorkletNode(v.ctx,'micro',{numberOfInputs:1,numberOfOutputs:0});v.mic.connect(v.node);
+    v.node.port.onmessage=e=>pfMic(v,e.data);
+    st.getAudioTracks()[0].onended=()=>{if(PV===v)pfFail('Le micro s’est arrêté. Touche « Reprendre ».')};
+  }catch(e){if(PV===v)pfFail(/NotAllowed|Security/.test(e.name)?'Le micro est bloqué. Autorise-le pour ce site dans les réglages du navigateur (iPhone : Réglages › Apps › Safari › Micro), puis réessaie.':/NotFound/.test(e.name)?'Aucun micro trouvé sur cet appareil.':e.message||'Le micro n’a pas démarré.');return}
+  try{if(navigator.wakeLock)v.wl=await navigator.wakeLock.request('screen')}catch(e){}
+  if(PV===v)pfConnect(v)}
+function pfMic(v,d){if(PV!==v)return;const m=document.getElementById('pf-lvl');const parle=v.st==='pa'||v.ctx.currentTime<v.at+.25,off=v.mute||(parle&&!S.set.profBI);
+  if(m)m.style.transform='scaleX('+(off?0:Math.min(1,d.niv*2.500).toFixed(2))+')';
+  if(!v.ok||!v.ws||v.ws.readyState!==1)return;
+  v.ws.send(JSON.stringify({realtimeInput:{audio:{data:pfB64(off?new ArrayBuffer(d.b.byteLength):d.b),mimeType:'audio/pcm;rate=16000'}}}))}
+function pfConnect(v){
+  v.ok=false;let ws;try{ws=new WebSocket(PF_WS+'?key='+encodeURIComponent(v.cfg.k))}catch(e){return pfFail('Connexion à Gemini impossible.')}
+  v.ws=ws;ws.binaryType='arraybuffer';const to=setTimeout(()=>{if(PV===v&&v.ws===ws&&!v.ok){v.ws=null;try{ws.close()}catch(e){}if(v.begun)return pfRetry(v,'');pfFail('Gemini ne répond pas. Vérifie ta connexion et réessaie.')}},15000);
+  ws.onopen=()=>ws.send(JSON.stringify({setup:{model:'models/'+v.cfg.live,
+    generationConfig:{responseModalities:['AUDIO'],speechConfig:{voiceConfig:{prebuiltVoiceConfig:{voiceName:v.who.g==='m'?'Puck':'Kore'}}}},
+    systemInstruction:{parts:[{text:v.sys||(v.sys=pfPrompt(v.c))}]},inputAudioTranscription:{},outputAudioTranscription:{},
+    realtimeInputConfig:{automaticActivityDetection:{silenceDurationMs:({c:800,l:2200})[S.set.profP]||1300,prefixPaddingMs:200}},
+    contextWindowCompression:{slidingWindow:{}},sessionResumption:v.handle?{handle:v.handle}:{}}}));
+  ws.onmessage=e=>{if(PV!==v||v.ws!==ws)return;let m;try{m=JSON.parse(typeof e.data==='string'?e.data:new TextDecoder().decode(e.data))}catch(x){return}pfMsg(v,m,to)};
+  ws.onclose=e=>{clearTimeout(to);if(PV!==v||v.ws!==ws)return;v.ws=null;const r=e.reason||'';
+    if(/api key/i.test(r))return pfFail('Clé refusée par Gemini. Vérifie-la dans les réglages de la voix.');
+    if(/quota|exhaust|rate limit|billing/i.test(r))return pfFail('Limite gratuite de Gemini atteinte pour le moment. Réessaie plus tard.');
+    if(v.begun||v.handle)return pfRetry(v,r);
+    pfFail('La conversation s’est coupée'+(r?' ('+r.slice(0,140)+')':'')+'. Touche « Reprendre ».')}}
+/* reconnexion : 5 essais de plus en plus espacés ; sans réseau, on attend son retour (2 minutes au plus).
+   Après 2 échecs avec la session d'origine, on en ouvre une nouvelle, à partir des derniers échanges enregistrés. */
+function pfRetry(v,r){if(PV!==v)return;
+  if(v.inT.trim()||v.outT.trim())pfTurn(v);
+  if(navigator.onLine===false){pfState('ho');const fin=()=>{clearTimeout(t);window.removeEventListener('online',on)},on=()=>{fin();if(PV===v)pfRetry(v,'')},t=setTimeout(()=>{fin();if(PV===v)pfFail('Toujours pas de réseau. Touche « Reprendre » quand il revient : la séance est gardée.')},12e4);window.addEventListener('online',on);return}
+  if(v.tries>=5)return pfFail('La conversation s’est coupée'+(r?' ('+r.slice(0,140)+')':'')+'. Touche « Reprendre » : la séance est gardée.');
+  v.tries++;if(v.tries>2||!v.handle){v.handle=null;v.begun=false;v.sys=null}
+  pfState('re');setTimeout(()=>{if(PV===v)pfConnect(v)},Math.min(8000,400*2**v.tries))}
+function pfMsg(v,m,to){
+  if(m.setupComplete){clearTimeout(to);v.ok=true;pfState('ec');
+    if(!v.begun){v.begun=true;v.ws.send(JSON.stringify({realtimeInput:{text:(v.c.q?'Reprends la conversation : pose-moi la question suivante en hébreu.':'Commence : salue-moi en hébreu, dis ton prénom et pose ta première question.')+(pfMe()==='m'?' Je suis un homme : אַתָּה, au masculin.':' Je suis une femme : אַתְּ, au féminin.')}}))}return}
+  if(m.sessionResumptionUpdate&&m.sessionResumptionUpdate.resumable&&m.sessionResumptionUpdate.newHandle)v.handle=m.sessionResumptionUpdate.newHandle;
+  if(m.goAway)v.away=true;
+  const s=m.serverContent;if(s){
+    if(s.inputTranscription&&s.inputTranscription.text){if(!v.inT)v.live=null;v.inT+=s.inputTranscription.text;pfLive()}
+    if(s.outputTranscription&&s.outputTranscription.text){v.outT+=s.outputTranscription.text;pfLive()}
+    if(s.modelTurn)(s.modelTurn.parts||[]).forEach(p=>{const d=p.inlineData;if(d&&d.data&&/audio/.test(d.mimeType||'audio')){v.tries=0;if(!v.skip)pfPlay(v,d.data,+((/rate=(\d+)/.exec(d.mimeType||'')||[])[1]||24000))}});
+    if(s.interrupted){v.skip=false;pfHush(v);pfTurn(v)}else if(s.turnComplete){v.skip=false;pfTurn(v)}}
+  if(v.away&&!v.src.size&&v.st!=='pa'){v.away=false;if(v.handle){const w=v.ws;v.ws=null;try{w.close()}catch(e){}pfState('re');pfConnect(v)}}}
+function pfBuf(v,b64,rate){const s=atob(b64),n=s.length>>1,b=v.ctx.createBuffer(1,Math.max(1,n),rate),c=b.getChannelData(0);for(let i=0;i<n;i++){let x=s.charCodeAt(2*i)|s.charCodeAt(2*i+1)<<8;if(x>32767)x-=65536;c[i]=x/32768}return b}
+function pfSched(v,b){const n=v.ctx.createBufferSource();n.buffer=b;n.connect(v.ctx.destination);v.at=Math.max(v.at,v.ctx.currentTime+.06);n.start(v.at);v.at+=b.duration;v.src.add(n);if(v.st!=='pa')pfState('pa');
+  n.onended=()=>{v.src.delete(n);if(PV===v&&!v.src.size)setTimeout(()=>{if(PV===v&&!v.src.size&&v.st==='pa')pfState('ec')},200)}}
+function pfPlay(v,d,r){const b=pfBuf(v,d,r);v.turn.push(b);pfSched(v,b)}
+function pfHush(v){v.src.forEach(n=>{n.onended=null;try{n.stop()}catch(e){}});v.src.clear();v.at=0;if(v.st==='pa')pfState('ec')}
+/* fin d'un tour du prof : bulles provisoires tout de suite, puis version avec voyelles et phonétique */
+function pfTurn(v){
+  const u=v.inT.trim(),p=v.outT.trim();v.inT=v.outT='';if(v.turn.length){v.last=v.turn;v.turn=[]}if(!u&&!p){pfLive();return}
+  const x={u:u?{w:'e',raw:u}:null,p:p?{w:'p',raw:p}:null,co:[]};if(u)v.users++;v.log.push(x);pfLog();
+  v.q=v.q.then(()=>pfAnnotate(v,x,u,p))}
+async function pfAnnotate(v,x,u,p){
+  let a=null;if(Date.now()>(v.pause||0)){try{a=await pfJson(PF_ANN(v.who),`Élève : ${u||'(rien)'}\nProfesseur : ${p||'(rien)'}`)}catch(e){if(e.status===429)v.pause=Date.now()+6e4;x.brut=true}}else x.brut=true;
+  if(a&&typeof a==='object'){
+    if(x.u&&a.eleve&&a.eleve.he){x.u.he=pfS(a.eleve.he);x.u.phon=pfS(a.eleve.phon)}
+    if(x.p&&Array.isArray(a.prof)&&a.prof.length)x.p.ph=a.prof.slice(0,8).map(f=>({he:pfS(f&&f.he),phon:pfS(f&&f.phon),fr:pfS(f&&f.fr)})).filter(f=>f.he||f.fr);
+    /* un chiffre dans la transcription : le mot prononcé est inconnu, donc aucune correction */
+    if(!/\d/.test(u)&&u&&Array.isArray(a.corrections)){x.co=pfCohere(a.corrections.map(pfCorr).filter(Boolean).slice(0,3),v.log.filter(y=>y!==x))}
+    if(PF_SC[a.scene]&&pfScenes(parFind(v.c.l)).includes(a.scene))v.scene=a.scene}
+  if(p&&v.c.q<PF_Q&&(a&&typeof a.nouvelle_question==='boolean'?a.nouvelle_question:/[?؟]/.test(p)))v.c.q++;
+  if(v.c.q>=PF_Q&&u&&v.q8)v.fini=true;if(v.c.q>=PF_Q)v.q8=true;
+  v.c.lines=v.log.flatMap(y=>[y.u,y.p]).filter(Boolean).slice(-6).map(y=>({w:y.w,raw:y.raw.slice(0,200),he:y.he||(y.ph&&y.ph.map(f=>f.he||f.fr).join(' ').slice(0,200))||''}));save();
+  if(PV===v||PF_OLD===v){pfLog();pfHead()}}
+function pfClose(v){try{if(v.ws){v.ws.onclose=null;v.ws.close()}}catch(e){}v.ws=null;pfHush(v);try{v.stream&&v.stream.getTracks().forEach(t=>{t.onended=null;t.stop()})}catch(e){}
+  try{v.node&&(v.node.port.onmessage=null,v.node.disconnect());v.mic&&v.mic.disconnect()}catch(e){}try{v.ctx&&v.ctx.close()}catch(e){}try{v.wl&&v.wl.release()}catch(e){}
+  try{if(navigator.audioSession)navigator.audioSession.type='auto'}catch(e){}}
+/* PF_OLD : séance interrompue, dont les échanges restent disponibles pour le bilan */
+let PF_OLD=null;
+const pfJoin=v=>{if(PF_OLD&&PF_OLD.c===v.c){v.log=PF_OLD.log.concat(v.log);v.users+=PF_OLD.users;v.q=Promise.all([PF_OLD.q,v.q])}return v};
+function pfStop(msg){const v=PV;if(!v)return null;if(v.inT.trim()||v.outT.trim())pfTurn(v);PV=null;pfClose(v);PF_OLD=v.log.length?pfJoin(v):PF_OLD;PF_MSG=msg||'';return v}
+let PF_MSG='';
+function pfFail(m){pfStop(m);if(view&&view.prof){pfDraw();const e=document.getElementById('pf-msg');if(e)e.focus()}}
+async function pfBilan(){
+  pfStop();const v=PF_OLD,c=pfStore().cur;if(!c)return go('#/scenes');if(!v||!v.log.length){toast('Parle d’abord un peu avec le prof : le bilan se fait à partir de tes phrases.');return}
+  PF_OLD=null;const R={l:c.l,s:c.s,t:Date.now(),n:v.users,q:c.q,d:Math.max(1,Math.round((Date.now()-(v.t0||Date.now()))/6e4)),err:[],mots:[],phr:[],wait:true};pfStore().last=R;S.prof.cur=null;save();go('#/bilan-prof');
+  await v.q;const seen=new Set();R.err=v.log.flatMap(x=>x.co).filter(e=>{const k=e.faux+'|'+e.juste;return seen.has(k)?false:seen.add(k)}).slice(0,12);
+  const L=parFind(c.l),txt=v.log.map(x=>(x.u?'Élève : '+x.u.raw+'\n':'')+(x.p?'Professeur : '+x.p.raw:'')).join('\n').slice(-9000);
+  try{const a=await pfJson(`Voici la transcription d’une séance orale d’hébreu moderne (élève ${S.set.parG==='f'?'femme':'homme'}, francophone). Réponds uniquement en JSON : {"mots":[{"he":"…","phon":"…","fr":"…"}],"phrases":[{"he":"…","phon":"…","fr":"…"}]}. "mots" : 2 à 4 mots utiles que le professeur a employés et que l’élève n’a pas dits lui-même. "phrases" : exactement 3 phrases courtes et correctes à redire, dites dans la séance, en commençant par celles où l’élève s’est trompé, sous leur forme corrigée. Hébreu avec toutes les voyelles, phonétique latine à la française. N’ajoute rien d’étranger à la séance.`,txt+(R.err.length?'\n\nErreurs : '+R.err.map(e=>e.faux+' → '+e.juste+' : '+e.phrase_he).join(' ; '):''));
+    const f=(l,n)=>(Array.isArray(l)?l:[]).filter(x=>x&&/[א-ת]/.test(x.he||'')).slice(0,n).map(x=>({he:pfS(x.he),phon:pfS(x.phon),fr:pfS(x.fr)}));R.mots=f(a.mots,4);R.phr=f(a.phrases,3)}catch(e){R.part=true}
+  /* complément : phrases corrigées, puis phrases de la leçon (données de l'application) */
+  const add=(he,phon,fr)=>{if(R.phr.length<3&&he&&!R.phr.some(p=>pfPlain(p.he)===pfPlain(he)))R.phr.push({he,phon:phon||'',fr:fr||''})};
+  R.err.forEach(e=>add(e.phrase_he,e.phrase_phon,e.phrase_fr));if(R.phr.length<3)(L.phrases||[]).forEach(p=>{if(Array.isArray(p))add(p[0],p[1],p[2])});
+  if(!R.phr.length)(L.itemIds||[]).map(i=>ITEMS[i]).filter(x=>x&&x.kind==='phrase').forEach(x=>add(x.he,x.tr,x.fr));
+  delete R.wait;const E=pfStore().err;R.err.forEach(e=>{const i=E.findIndex(o=>o.faux===e.faux&&o.juste===e.juste);const n=i>=0?(E[i].n||1)+1:1;if(i>=0)E.splice(i,1);E.push(Object.assign({l:c.l,t:R.t,n},e))});S.prof=pfNorm(S.prof);S.prof.last=R;
+  const O=ped().or;O.n+=v.users;O.co+=R.err.length;
+  if(v.users>=3)recordSession({kind:'prof',ref:c.l});save();if((location.hash||'')==='#/bilan-prof')route()}
+/* une conversation d'au moins 3 réponses compte comme une séance du jour */

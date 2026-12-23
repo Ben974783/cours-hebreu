@@ -5,9 +5,9 @@ let ko=0;const t=(nom,ok,det)=>{if(!ok)ko++;console.log((ok?'OK   ':'ÉCHEC ')+n
 for(const vp of [{width:393,height:852,n:'iPhone'},{width:820,height:1180,n:'iPad'}]){
 const ctx=await b.newContext({viewport:{width:vp.width,height:vp.height},hasTouch:vp.width<500});const p=await ctx.newPage();const errs=[];p.on('pageerror',e=>errs.push(e.message));
 /* 1. une progression enregistrée par la version en production est relue telle quelle */
-await p.goto(URL);await p.waitForTimeout(500);
+await p.goto(URL);await p.waitForTimeout(500);await p.evaluate(()=>packAll());
 const old={items:{'l1-w0':{b:2,d:Date.now()-1000,seen:1},'l1-w1':{b:4,d:Date.now()+9e8,seen:1}},done:{l1:1},streak:5,last:'2026-12-19',days:{'2026-12-19':3},set:{size:'m'},hist:[],fav:['l1-w0']};
-await p.evaluate(o=>{localStorage.setItem('hebreu-quotidien-v1',JSON.stringify(o))},old);await p.reload();await p.waitForTimeout(600);
+await p.evaluate(o=>{localStorage.setItem('hebreu-quotidien-v1',JSON.stringify(o))},old);await p.reload();await p.waitForTimeout(600);await p.evaluate(()=>packAll());
 const kept=await p.evaluate(()=>({b:S.items['l1-w1'].b,done:S.done.l1,streak:S.streak,fav:S.fav.length}));
 t(vp.n+' · sauvegarde existante relue sans perte',kept.b===4&&kept.done===1&&kept.streak===5&&kept.fav===1,JSON.stringify(kept));
 /* 2. réponse fausse : explication de l’erreur */
