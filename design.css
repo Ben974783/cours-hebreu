@@ -248,13 +248,11 @@ input[type="search"]:focus,#q:focus{border-color:var(--accent);outline:3px solid
 .dlg .d-line .he{display:block;text-align:right;line-height:1.75}
 .dlg .d-line>.sp{flex:0 0 100%;max-width:none;background:none;color:var(--accent);text-align:right;padding:0;font-weight:750;font-size:.9rem;border-radius:0}
 .card.read.dlg{padding:6px 14px}
-/* Parler avec Claude */
+/* Parler avec le prof */
 .par-card{color:var(--fg);text-decoration:none}.par-card .chev{color:var(--muted);font-size:1.4rem}
 .par-f{display:flex;flex-direction:column;gap:6px;font-weight:650}
 .par-f select{width:100%;min-width:0;max-width:100%;min-height:48px;font-size:1rem}
 .par-steps{margin:0;padding-inline-start:22px;display:flex;flex-direction:column;gap:8px}
-#par-msg{width:100%;box-sizing:border-box;margin-top:12px;padding:12px;font:inherit;font-size:1rem;line-height:1.5;color:var(--fg);background:var(--bg);border:1.5px solid var(--line);border-radius:var(--r-ctl);unicode-bidi:plaintext}
-.parler{max-width:640px}
 .par-f select{appearance:none;-webkit-appearance:none;color:var(--fg);border:1.5px solid var(--line);border-radius:var(--r-ctl);padding:10px 38px 10px 14px;font-family:inherit;text-overflow:ellipsis;background:var(--bg) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%237C8DA5' stroke-width='2.5' stroke-linecap='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") right 12px center/18px no-repeat}
 
 /* ---------- le prof : accueil, scènes, conversation, bilan (maquettes de décembre 2026) ---------- */
@@ -291,3 +289,8 @@ input[type="search"]:focus,#q:focus{border-color:var(--accent);outline:3px solid
 #pf-key{width:100%;min-height:50px;font-size:1rem;color:var(--fg);background:var(--bg);border:1.5px solid var(--line);border-radius:var(--r-ctl);padding:10px 14px}
 @media (min-width:760px){.pf-list{grid-template-columns:1fr 1fr}.pf-hero .pf-art{height:200px}}
 @media (min-width:900px){#app:has(.pf-dock){min-height:0}}
+.pf-seg.n3{grid-template-columns:repeat(3,1fr)}.pf-seg button{padding:4px 6px}.pf-sb small{color:var(--fg);font-size:.9rem;font-weight:500}
+.pf-tt{flex:1;min-width:0}.pf-tt p{margin:0;color:var(--muted);font-size:.92rem}
+.pf-tiles{display:grid;grid-template-columns:1fr 1fr;gap:10px}.pf-tiles a{background:var(--bg);color:var(--fg);text-decoration:none;border-radius:16px;overflow:hidden;display:flex;flex-direction:column;padding-bottom:10px;min-width:0}.pf-tiles .pf-art{height:84px}.pf-tiles b{padding:8px 12px 0;font-weight:600}.pf-tiles small{padding:0 12px;color:var(--muted);font-size:.88rem}
+.pf-lgo{display:flex;align-items:center;gap:12px;min-height:48px;padding:8px 16px;margin:0 0 14px;border-radius:var(--r-ctl);background:var(--soft);color:var(--fg);font-weight:600;text-decoration:none}.pf-lgo .ic{color:var(--accent)}.pf-lgo span:not(.chev){flex:1}
+@media (min-width:760px){.pf-tiles{grid-template-columns:repeat(4,1fr)}}

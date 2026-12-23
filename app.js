@@ -5,7 +5,7 @@ const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(M
 const strip=s=>s.replace(/[֑-ׇ]/g,'');
 const dayKey=(d=new Date())=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
 const DAY=864e5;
-let view=null,Q=null,SAMPLE=null,C=null;
+let view=null,Q=null;
 const plural=(n,a,b)=>n+' '+(n>1?b:a);
 
 /* ========== PERSISTANCE ==========
@@ -19,7 +19,7 @@ const plural=(n,a,b)=>n+' '+(n>1?b:a);
  resume : séance de quiz en cours (ajouté : reprise de l'exercice)
  hist   : 40 dernières séances terminées (ajouté : bilan du jour)                            */
 const KEY='hebreu-quotidien-v1';
-const DEFAULT_SET={nik:true,tr:true,rate:0.8,size:'m',hefont:'sans',theme:'auto',autoq:false,saym:'nik',saymV:2};
+const DEFAULT_SET={nik:true,tr:true,rate:0.8,size:'m',hefont:'sans',theme:'auto',autoq:false,saym:'nik',saymV:2,parG:'m',profV:'v',profVer:2};
 const fresh=()=>({items:{},done:{},streak:0,last:'',days:{},set:Object.assign({},DEFAULT_SET),prog:{},resume:null,hist:[],placement:null,fav:[],prof:null,ver:2});
 let S=fresh(),storageOK=true,storageCorrupt=false;
 function normalise(p){
@@ -36,6 +36,8 @@ function normalise(p){
   if(Array.isArray(p.hist))o.hist=p.hist.slice(-40);
   if(Array.isArray(p.fav))o.fav=p.fav.filter(x=>typeof x==='string').slice(0,200);
   o.prof=pfNorm(p.prof);
+  /* v84 : on parle à l’utilisateur au masculin (réglage « Je suis »), interlocuteur varié */
+  if(!(p.set&&p.set.profVer===2)){o.set.parG='m';o.set.profV='v';o.set.profVer=2}
   if(p.placement&&typeof p.placement==='object'&&Number.isFinite(p.placement.mod))o.placement={level:'faux',mod:p.placement.mod,t:p.placement.t||0};
   return o}
 try{const r=localStorage.getItem(KEY);
@@ -472,6 +474,7 @@ function finishQ(){
   else if(c.kind==='lesson'&&pct<70)h+=`<a class="btn" href="#/cours/${c.ref}">Relire la leçon</a><a class="btn ghost" href="#/">Retour à Aujourd’hui</a>`;
   else if(nd>0&&c.kind!=='review')h+=`<button class="btn" data-act="review">Réviser mes mots (${plural(Math.min(15,nd),'mot','mots')})</button><a class="btn ghost" href="#/">Retour à Aujourd’hui</a>`;
   else{const nl=nextLesson();h+=c.kind==='review'&&!nd?`<a class="btn" href="#/">Retour à Aujourd’hui</a>`:(nl&&c.kind==='lesson'?`<a class="btn" href="#/cours/${nl.id}">Leçon suivante : ${nl.n} · ${esc(nl.title)}</a><a class="btn ghost" href="#/">Retour à Aujourd’hui</a>`:`<a class="btn" href="#/">Retour à Aujourd’hui</a>`)}
+  if(/^(lesson|deb|int)$/.test(c.kind)&&pct>=70)h+=`<a class="btn ghost" href="#/scenes?l=${c.ref}">Parler de cette leçon avec le prof</a>`;
   h+=`</div></div>`;
   $('#app').dataset.w='read';$('#app').innerHTML=h;curHash='#/bilan';if(location.hash!=='#/bilan')history.replaceState(null,'','#/bilan');renderNav();window.scrollTo(0,0);
   const b=$('#bilan-h');if(b)b.focus({preventScroll:true});announce('Séance terminée. '+pct+' pour cent.')}
@@ -483,13 +486,13 @@ function ask({title,body,actions}){return new Promise(res=>{
   const d=$('#dlg');d.innerHTML=`<form method="dialog" class="dlg-in"><h2 id="dlg-t">${esc(title)}</h2><div class="dlg-b">${body}</div><div class="dlg-a">${actions.map(a=>`<button class="btn ${a.primary?'':'ghost'} ${a.danger?'danger':''}" value="${a.v}">${esc(a.l)}</button>`).join('')}</div></form>`;
   d.setAttribute('aria-labelledby','dlg-t');d.onclose=()=>res(d.returnValue||'no');d.returnValue='';
   try{d.showModal()}catch(e){res('no')}})}
-const SECS=[['goal','Objectif'],['rule','Grammaire'],['dialog','Le texte'],['words','Vocabulaire'],['verbs','Verbes à retenir'],['use','Phrases utiles'],['train','S’entraîner'],['res','Ressources']];
+const SECS=[['goal','Objectif'],['rule','Grammaire'],['dialog','Le texte'],['words','Vocabulaire'],['verbs','Verbes à retenir'],['use','Phrases utiles'],['train','S’entraîner'],['oral','À l’oral'],['res','Ressources']];
 const DEF_SEC='goal';
 const OBJ={l1:'dire qui je suis et où j’habite',l2:'désigner une chose (ceci, cela) et dire ce que je fais'};
 const TEST_PDF={1:3,2:6,4:13,8:25,12:47,13:49};  /* vérifié : au moins la moitié des phrases du test figurent dans ce PDF */
 const lessonById=id=>LESSONS.find(l=>l.id===id);
 const nextLesson=()=>placementNext()||LESSONS.find(l=>!S.done[l.id]);
-const lessonSecs=L=>SECS.filter(t=>t[0]==='goal'||t[0]==='res'||t[0]==='rule'||t[0]==='use'||(t[0]==='dialog'&&L.dialogue.length)||(t[0]==='words'&&L.words.length)||(t[0]==='verbs'&&L.verbs.length)||t[0]==='train');
+const lessonSecs=L=>SECS.filter(t=>t[0]==='goal'||t[0]==='res'||t[0]==='rule'||t[0]==='use'||(t[0]==='dialog'&&L.dialogue.length)||(t[0]==='words'&&L.words.length)||(t[0]==='verbs'&&L.verbs.length)||t[0]==='train'||t[0]==='oral');
 const lessonStatus=id=>S.done[id]?'done':((S.prog[id]&&S.prog[id].seen&&S.prog[id].seen.length)||(S.resume&&S.resume.ctx&&S.resume.ctx.ref===id)?'doing':isSkipped(id)?'skip':'todo');
 const STATUS_LBL={done:'Terminée',doing:'En cours',todo:'À faire',skip:'Passée après le test'};
 const lessonInProgress=()=>LESSONS.find(l=>lessonStatus(l.id)==='doing');
@@ -502,7 +505,7 @@ function renderNav(){const t=[['today','#/','Accueil'],['course','#/cours','Appr
   $('#nav').hidden=!!Q||!!(view&&(view.pdf||view.prof))}
 
 /* ========== ROUTEUR (adresses #/… compatibles GitHub Pages et rechargement direct) ==========
- #/ · #/cours · #/cours/l5 · #/cours/l5/dialog · #/cours/l5/chat · #/vocab · #/vocab/mots · #/vocab/f/aeroport · #/reglages · #/quiz */
+ #/ · #/cours · #/cours/l5 · #/cours/l5/dialog · #/vocab · #/vocab/mots · #/vocab/f/aeroport · #/reglages · #/quiz */
 let curHash=null,retId=null;
 function parse(h){const [path,qs]=h.replace(/^#\/?/,'').split('?');const p=path.split('/').filter(Boolean);return{p,q:new URLSearchParams(qs||'')}}
 function go(h){if((location.hash||'#/')===h){route();return}location.hash=h;route()}
@@ -525,30 +528,29 @@ function route0(){
   if(p[0]==='debutant'){const L=p[1]&&debById(p[1]);view={tab:'course',deb:p[1]||'list'};$('#app').dataset.w=L?'lesson':'wide';renderNav();$('#app').innerHTML=L?rDeb(p[1]):rDebutant();if(!L)mdLayout();window.scrollTo(0,0);const t=$('#app h1');if(t){t.tabIndex=-1;t.focus({preventScroll:true})}return}
   if(p[0]==='dico'){const vk=p[1]==='v'&&p[2]?decodeURIComponent(p[2]):null;view={tab:'vocab',sub:'dico'};$('#app').dataset.w=vk?'read':'wide';renderNav();
     $('#app').innerHTML=vk?rDicoVerb(vk):rDico();window.scrollTo(0,0);const t=$('#app h1');if(t){t.tabIndex=-1;t.focus({preventScroll:true})}if(!vk)dicoMount();return}
-  if(p[0]==='parler'){view={tab:'rev'};$('#app').dataset.w='read';renderNav();$('#app').innerHTML=rParler(q.get('l'));window.scrollTo(0,0);const t=$('#app h1');if(t){t.tabIndex=-1;t.focus({preventScroll:true})}return}
-  if(p[0]==='scenes'||p[0]==='prof'||p[0]==='bilan'||p[0]==='erreurs'){view={tab:'today',prof:p[0]==='prof'};$('#app').dataset.w='read';renderNav();$('#app').innerHTML=p[0]==='scenes'?rScenes(q.get('l')):p[0]==='prof'?rProf(q.get('l'),q.get('s')):p[0]==='bilan'?rBilan():rErreurs();
+  if(p[0]==='parler'){history.replaceState(null,'',h.replace('#/parler','#/scenes'));return route0()}
+  if(p[0]==='scenes'||p[0]==='prof'||p[0]==='bilan-prof'||p[0]==='erreurs'){view={tab:'today',prof:p[0]==='prof'};$('#app').dataset.w='read';renderNav();$('#app').innerHTML=p[0]==='scenes'?rScenes(q.get('l')):p[0]==='prof'?rProf(q.get('l'),q.get('s')):p[0]==='bilan-prof'?rBilan():rErreurs();
     if(view.prof)pfDraw();window.scrollTo(0,0);const t=$('#app h1');if(t){t.tabIndex=-1;t.focus({preventScroll:true})}return}
   if(p[0]==='sons'){view={tab:'set'};$('#app').dataset.w='read';renderNav();$('#app').innerHTML=rSons();window.scrollTo(0,0);const t=$('#app h1');if(t){t.tabIndex=-1;t.focus({preventScroll:true})}return}
   if(p[0]==='pdf'){const n=+p[1];view={tab:'course',pdf:n};$('#app').dataset.w='pdf';renderNav();$('#app').innerHTML=rPdf(n);window.scrollTo(0,0);pdfMount(n);return}
   if(p[0]==='cours'){v={tab:'course'};if(p[1]==='faux')v.faux=true;
-    if(p[1]&&lessonById(p[1])){v.lesson=p[1];v.ltab=SECS.some(s=>s[0]===p[2])?p[2]:(p[2]==='chat'?null:(S.prog[p[1]]&&S.prog[p[1]].sec)||DEF_SEC);v.lexp=SECS.some(s=>s[0]===p[2]);if(p[2]==='chat'){if(C&&C.id===p[1])v.chat=p[1];else{history.replaceState(null,'','#/cours/'+p[1])}}}}
+    if(p[1]&&lessonById(p[1])){v.lesson=p[1];v.ltab=SECS.some(s=>s[0]===p[2])?p[2]:((S.prog[p[1]]&&S.prog[p[1]].sec)||DEF_SEC);v.lexp=SECS.some(s=>s[0]===p[2]);if(p[2]==='chat')history.replaceState(null,'','#/cours/'+p[1])}}
   else if(p[0]==='vocab'){v={tab:'vocab'};if(p[1]==='t'&&themeById(p[2]))v.theme=p[2];else if(p[1]==='f'&&FICHES.find(f=>f.id===p[2]))v.fiche=p[2];else if(p[1]==='pdf'){v.sub='pdf'}else if(p[1]==='mots'){v.sub='mots';if(q.get('f')){memo.filter=q.get('f');history.replaceState(null,'','#/vocab/mots')}}}
   else if(p[0]==='reglages')v={tab:'set'};
   else if(p[0]==='reviser')v={tab:'rev'};
-  view=v;renderNav();$('#app').dataset.w=v.lesson&&!v.chat?'lesson':(v.fiche||v.theme||v.chat)?'read':'wide';
+  view=v;renderNav();$('#app').dataset.w=v.lesson?'lesson':(v.fiche||v.theme)?'read':'wide';
   if(v.tab==='today')html=rToday();
-  else if(v.tab==='course')html=v.chat?rChat():v.lesson?rLesson(v.lesson,v.ltab||DEF_SEC):v.faux?rCourse():rLevels();
+  else if(v.tab==='course')html=v.lesson?rLesson(v.lesson,v.ltab||DEF_SEC):v.faux?rCourse():rLevels();
   else if(v.tab==='vocab')html=v.theme?rTheme(v.theme):v.fiche?rFiche(v.fiche):rVocab(v.sub);
   else if(v.tab==='rev')html=rReviser();
   else html=rSettings();
   $('#app').innerHTML=html;
-  if(v.chat){chatDraw()}
   if(v.tab==='course'&&!v.lesson)mdLayout(retId);
   if(v.tab==='course'&&!v.lesson&&retId){const e=document.querySelector(`[data-lid="${retId}"]`);if(e){const d=e.closest('details');if(d)d.open=true;e.scrollIntoView({block:'center'});e.focus({preventScroll:true})}retId=null}
   else{window.scrollTo(0,0);const t=$('#app h1');if(t){t.tabIndex=-1;t.focus({preventScroll:true})}}
   if(v.tab==='vocab'&&v.sub==='mots')drawWords();if(v.tab==='vocab'&&!v.sub&&!v.fiche&&!v.theme)drawThemes();
   if(v.tab==='set')refreshVoiceStatus();
-  if(v.lesson&&!v.chat)lessonMount(v.lesson,v.ltab||DEF_SEC,v.lexp);
+  if(v.lesson)lessonMount(v.lesson,v.ltab||DEF_SEC,v.lexp);
   pdfRestore()}
 window.addEventListener('hashchange',()=>{if((location.hash||'#/')!==curHash)route()});
 /* Cours sur iPad : modules à gauche, leçons à droite (retour à la liste compacte si l'écran est étroit) */
@@ -689,6 +691,7 @@ function rLesson(id,tab){
       ${vGrid(v.f,'Présent de '+v.fr)}${dicoLink(v)}</div>`).join(''));
     if(k==='use')h+=sec(k,'Phrases utiles',`<p class="muted small">Des phrases que tu diras vraiment, construites avec la grammaire de la leçon.</p><div class="card read">`+L.phrases.map(p=>`<div class="d-line"><div class="grow">${heHtml(p[0])}${S.set.tr?`<div class="tr">${esc(p[1])}</div>`:''}<div class="fr">${esc(p[2])}</div></div>${spk(p[0])}</div>`).join('')+`</div>`);
     if(k==='train')h+=sec(k,'S’entraîner',`<div class="stack"><button class="btn" data-act="practice" data-id="${id}">S’entraîner · leçon ${L.n}</button><p class="muted small">Un quiz court réutilise les mots, les phrases et les verbes de cette leçon.</p></div>`);
+    if(k==='oral')h+=sec(k,'À l’oral',`<div class="card stack">${pfTiles(id)}</div>`);
     if(k==='res')h+=sec(k,'Ressources',`<div class="card stack res-card">
       ${pdfUrl(L.n)?`<a class="btn ghost" href="#/pdf/${L.n}" data-pid="lesson-pdf">📄 Lire le PDF original de la leçon</a><p class="muted small">Le PDF s’ouvre dans l’application ; « Fermer » te ramène ici, au même endroit.</p>`:'<p class="muted small">Pas de PDF pour cette leçon.</p>'}</div>`)});
   h+=vidCard(id,L.title);
@@ -803,6 +806,7 @@ function rSettings(){
   <div class="switch"><span>Tester la voix</span><button class="spk wide" data-say="שָׁלוֹם, מָה שְׁלוֹמְךָ? אֲנִי לוֹמֵד עִבְרִית בְּתֵל אָבִיב." aria-pressed="false">${SPK}<span class="spk-t">Écouter</span></button></div>
   <details class="help"><summary>Obtenir une voix plus naturelle</summary>${IS_IOS?`<ol class="steps"><li>Réglages › Accessibilité › Contenu énoncé › Voix › Hébreu.</li><li>Télécharge la version « Améliorée » ou « Premium » si elle est proposée.</li><li>Reviens ici, ferme et rouvre la page, puis choisis-la dans « Voix ».</li></ol>`:`<p class="muted small" style="margin-top:8px">Les voix viennent de ton appareil. Dans les réglages de synthèse vocale de ton système, installe une voix hébraïque, puis recharge cette page. Les noms de menus varient selon l’appareil.</p>`}</details></section>
   <div id="off-slot"></div>
+  <section class="card" aria-labelledby="g-prof"><h2 id="g-prof">Le prof (conversation)</h2><div class="stack pf-set">${pfG()}${pfSettings()}</div></section>
   <section class="card" aria-labelledby="g3"><h2 id="g3">Sauvegarde et autres appareils</h2>
   <p class="small">Ta progression est enregistrée <b>sur cet appareil seulement</b>. Si tu supprimes l’icône ou vides les données du site, elle disparaît. Pour la garder ou la retrouver sur ton iPhone, ton iPad et ton Mac : enregistre une sauvegarde dans <b>Fichiers › iCloud Drive</b>, puis restaure-la sur l’autre appareil.</p>
   <p class="muted small">Actuellement : ${plural(c.mots,'mot vu','mots vus')}, ${plural(c.lecons,'leçon terminée','leçons terminées')}, ${plural(c.tests,'test réussi','tests réussis')}, série de ${plural(S.streak,'jour','jours')}${S.resume?', 1 séance en pause':''}.</p>
@@ -867,59 +871,6 @@ async function doReset(){
     actions:[{v:'ok',l:'Effacer ma progression',danger:1,primary:1},{v:'no',l:'Annuler'}]});
   if(r!=='ok')return;const set=S.set;S=fresh();S.set=set;save();toast('Progression effacée.');go('#/')}
 const applySettings=()=>{const r=document.documentElement;r.dataset.size=S.set.size||'m';r.dataset.hefont=S.set.hefont==='serif'?'serif':'sans';const t=S.set.theme;if(t==='light'||t==='dark')r.dataset.theme=t;else r.removeAttribute('data-theme')};
-/* ========== CONVERSATION AVEC CLAUDE ========== */
-function lessonBrief(L){
-  const plain=L.rule.replace(/<[^>]+>/g,' ').replace(/\s+/g,' ').trim();
-  const w=L.words.slice(0,30).map(x=>x[0]+' = '+x[2]).join(' ; ');
-  const v=L.verbs.map(x=>x.inf+' ('+x.fr+')').join(' ; ');
-  const p=L.phrases.map(x=>x[0]+' = '+x[2]).join(' ; ');
-  return 'Leçon '+L.n+' « '+L.title+' ». Règle : '+plain+'\nMots : '+w+'\nVerbes : '+v+'\nPhrases utiles : '+p}
-const chatRules=L=>`Tu es un tuteur d’hébreu bienveillant pour Benjamin, francophone, niveau « faux débutant ». Il vient d’étudier la leçon suivante :
-${lessonBrief(L)}
-
-Mène une courte conversation d’environ 6 échanges pour vérifier que la leçon est bien assimilée. Consignes :
-- Pose UNE seule question à la fois, en hébreu simple avec nikoud, suivie de sa traduction française entre parenthèses. Situations de la vie quotidienne, utiles pour se débrouiller.
-- Il peut répondre en hébreu (avec ou sans nikoud, éventuellement en translittération) ou en français. Ne sois pas pointilleux sur le nikoud.
-- Après chaque réponse : dis si c’est juste, corrige gentiment en une ou deux lignes (forme correcte avec nikoud + rappel de la règle de la leçon), puis enchaîne avec la question suivante.
-- Reste sur le vocabulaire et les règles de la leçon (ou des précédentes). Réponses courtes (6 lignes maximum), texte brut, sans markdown ni tableau.
-- Après 6 questions environ, conclus par un bilan : ce qui est acquis, au plus 2 points à revoir, une note sur 10. Commence ce dernier message par [BILAN].
-Commence maintenant : une salutation courte en français, puis la première question.`;
-function startChat(id){
-  if(!SAMPLE){toast('La conversation fonctionne uniquement dans Claude (page ouverte via claude.ai).');return}
-  const L=LESSONS.find(x=>x.id===id);
-  C={id,L,turns:[{role:'user',content:chatRules(L)}],shown:[],busy:false,done:false,ctl:null};
-  go('#/cours/'+id+'/chat');chatCall()}
-function rChat(){
-  return `<div class="top"><button class="back" data-act="chatback">‹ Leçon</button><h1>Conversation avec Claude</h1></div><p class="muted">Leçon ${C.L.n} · ${esc(C.L.title)}</p>
-  <div class="msgs" id="msgs" aria-live="polite"></div>
-  <div id="cbar"><div class="cin"><input class="hin" id="cin" dir="auto" autocomplete="off" autocorrect="off" spellcheck="false" placeholder="Ta réponse…" aria-label="Ta réponse"><button class="btn" data-act="csend" id="csend">Envoyer</button></div>
-  <div class="row" style="margin-top:8px"><button type="button" class="kbt" data-act="kbtoggle">⌨ Clavier hébreu</button></div>${kbHtml()}</div>`}
-function chatDraw(){
-  const m=$('#msgs');if(!m||!C)return;
-  m.innerHTML=C.shown.map(x=>`<div class="bub ${x.r==='a'?'a':'u'}">${esc(x.c).split('\n').map(l=>`<span class="ln" dir="auto">${l||'&nbsp;'}</span>`).join('')}</div>`).join('');
-  window.scrollTo(0,document.body.scrollHeight)}
-async function chatCall(){
-  if(!C||C.busy)return;C.busy=true;C.ctl=new AbortController();
-  const me=C;C.shown.push({r:'a',c:'…'});chatDraw();const bar=$('#csend');if(bar)bar.disabled=true;
-  try{
-    const r=await SAMPLE(C.turns,{cache:false,signal:C.ctl.signal,modelTier:'default',onText:({text})=>{if(C!==me)return;me.shown[me.shown.length-1].c=text.replace('[BILAN]','').trim();chatDraw()}});
-    if(C!==me)return;
-    const txt=r.text;me.turns.push({role:'assistant',content:txt});
-    me.shown[me.shown.length-1].c=txt.replace('[BILAN]','').trim();
-    if(txt.includes('[BILAN]')){me.done=true;S.done['chat'+me.id]=1;save();const cb=$('#cbar');if(cb)cb.innerHTML='<button class="btn" data-act="chatback">Terminer</button>'}
-  }catch(e){
-    if(C!==me)return;
-    const code=e&&e.code;me.shown.pop();
-    if(e&&e.text){me.shown.push({r:'a',c:e.text+' …(interrompu)'})}
-    const msg=code==='not_granted'||code==='sampling_disabled'?'Claude n’est pas autorisé pour cette page.':code==='rate_limited'?'Trop de messages, réessaie dans un moment.':code==='cancelled'?'':'Problème de connexion avec Claude. Réessaie.';
-    if(msg)toast(msg);
-  }finally{if(C===me){me.busy=false;chatDraw();const b2=$('#csend');if(b2)b2.disabled=false}}}
-function chatSend(){
-  if(!C||C.busy||C.done)return;const i=$('#cin');const v=i.value.trim();if(!v)return;
-  i.value='';C.turns.push({role:'user',content:v});C.shown.push({r:'u',c:v});chatDraw();chatCall()}
-document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target&&e.target.id==='cin')chatSend()});
-
-
 /* ========== SÉANCES ========== */
 const lessonQs=id=>{const L=lessonById(id);
   const mine=buildSession(L.itemIds,14);
@@ -990,9 +941,6 @@ document.addEventListener('click',async e=>{
     case'check':orderCheck();break;
     case'tcheck':typeCheck();break;
     case'kbtoggle':kbToggle();break;
-    case'chat':startChat(b.dataset.id);break;
-    case'chatback':{if(C&&C.ctl)C.ctl.abort();const id=C&&C.id;C=null;go(id?'#/cours/'+id:'#/cours');break}
-    case'csend':chatSend();break;
     case'next':nextQ();break;
     case'noaudio':{if(!Q||Q.locked)break;Q.noAudio=true;Q.qs.forEach((q,i)=>{if(i>=Q.i&&q.t==='listen')q.t='he2fr'});Q.redo.forEach(q=>{if(q.t==='listen')q.t='he2fr'});persist();renderQ();toast('Les exercices d’écoute sont remplacés pour ce test');break}
     case'quit':{

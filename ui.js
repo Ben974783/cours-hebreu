@@ -5,6 +5,7 @@
 const TOP_HASH=/^#\/(cours|niveaux|ateliers|reviser|vocab|vocab\/mots|vocab\/pdf|dico|reglages)?$/;
 function decorate(){
   const app=document.getElementById('app');if(!app||app.dataset.w==='quiz')return;
+  pfLessonTop();
   const h=(location.hash||'#/').split('?')[0];
   if(TOP_HASH.test(h)&&h!=='#/'){
     const top=app.querySelector(':scope>.top,:scope>.page-top');
