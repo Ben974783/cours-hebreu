@@ -2,6 +2,7 @@
    Chaque ligne : [infinitif, 3ᵉ m. sing. passé, 3ᵉ f. sing. passé, radical passé (je/tu/nous/vous), 3ᵉ pl. passé,
                    futur « je », futur « il », futur « ils », réduire]
    Chaque forme s'écrit « hébreu|phonétique ». Les autres personnes sont construites par dico.js à partir de ces formes.
+   10ᵉ case facultative : radical propre à « vous » au passé (יְכָלְתֶּם).
    réduire = 1 : verbe simple (paal) dont la 1ʳᵉ voyelle s'allège à « vous » (כְּתַבְתֶּם). */
 const CONJ_RAW=[
 ['לִלְמֹד','לָמַד|lamad','לָמְדָה|lamda','לָמַדְ|lamad','לָמְדוּ|lamdou','אֶלְמַד|elmad','יִלְמַד|yilmad','יִלְמְדוּ|yilmedou',1],
@@ -29,7 +30,7 @@ const CONJ_RAW=[
 ['לֶאֱהוֹב','אָהַב|ahav','אָהֲבָה|ahava','אָהַבְ|ahav','אָהֲבוּ|ahavou','אֹהַב|ohav','יֹאהַב|yohav','יֹאהֲבוּ|yohavou',1],
 ['לְסַפֵּר','סִפֵּר|siper','סִפְּרָה|sipra','סִפַּרְ|sipar','סִפְּרוּ|siprou','אֲסַפֵּר|asaper','יְסַפֵּר|yesaper','יְסַפְּרוּ|yesaprou'],
 ['לִפְתֹּחַ','פָּתַח|patah','פָּתְחָה|patha','פָּתַחְ|patah','פָּתְחוּ|pathou','אֶפְתַּח|eftah','יִפְתַּח|yiftah','יִפְתְּחוּ|yiftehou',1],
-['יָכוֹל','יָכֹל|yakhol','יָכְלָה|yakhla','יָכֹלְ|yakhol','יָכְלוּ|yakhlou','אוּכַל|oukhal','יוּכַל|youkhal','יוּכְלוּ|youkhlou'],
+['יָכוֹל','יָכֹל|yakhol','יָכְלָה|yakhla','יָכֹלְ|yakhol','יָכְלוּ|yakhlou','אוּכַל|oukhal','יוּכַל|youkhal','יוּכְלוּ|youkhlou',0,'יְכָלְ|yekhol'],
 ['לִקְנוֹת','קָנָה|kana','קָנְתָה|kanta','קָנִי|kani','קָנוּ|kanou','אֶקְנֶה|ekné','יִקְנֶה|yikné','יִקְנוּ|yiknou',1],
 ['לִפְגֹּשׁ','פָּגַשׁ|pagash','פָּגְשָׁה|pagsha','פָּגַשְׁ|pagash','פָּגְשׁוּ|pagshou','אֶפְגֹּשׁ|efgosh','יִפְגֹּשׁ|yifgosh','יִפְגְּשׁוּ|yifgeshou',1],
 ['לַחֲזוֹר','חָזַר|hazar','חָזְרָה|hazra','חָזַרְ|hazar','חָזְרוּ|hazrou','אֶחֱזֹר|ehezor','יַחֲזֹר|yahazor','יַחַזְרוּ|yahazrou',1],
@@ -78,7 +79,7 @@ const CONJ_RAW=[
 ['לְהִתְקַשֵּׁר','הִתְקַשֵּׁר|hitkasher','הִתְקַשְּׁרָה|hitkashra','הִתְקַשַּׁרְ|hitkashar','הִתְקַשְּׁרוּ|hitkashrou','אֶתְקַשֵּׁר|etkasher','יִתְקַשֵּׁר|yitkasher','יִתְקַשְּׁרוּ|yitkashrou'],
 ['לְהִצְטַעֵר','הִצְטַעֵר|hitstaer','הִצְטַעֲרָה|hitstaara','הִצְטַעַרְ|hitstaar','הִצְטַעֲרוּ|hitstaarou','אֶצְטַעֵר|etstaer','יִצְטַעֵר|yitstaer','יִצְטַעֲרוּ|yitstaarou'],
 ['לִשְׂמוֹחַ','שָׂמַח|samah','שָׂמְחָה|samha','שָׂמַחְ|samah','שָׂמְחוּ|samhou','אֶשְׂמַח|esmah','יִשְׂמַח|yismah','יִשְׂמְחוּ|yismehou',1],
-['לַחֲגֹּג','חָגַג|hagag','חָגְגָה|hagga','חָגַגְ|hagag','חָגְגוּ|haggou','אֶחְגֹּג|ehgog','יַחְגֹּג|yahgog','יַחְגְּגוּ|yahgegou',1],
+['לַחְגֹּג','חָגַג|hagag','חָגְגָה|hagga','חָגַגְ|hagag','חָגְגוּ|haggou','אֶחְגֹּג|ehgog','יַחְגֹּג|yahgog','יַחְגְּגוּ|yahgegou',1],
 ['לְהַכִּיר','הִכִּיר|hikir','הִכִּירָה|hikira','הִכַּרְ|hikar','הִכִּירוּ|hikirou','אַכִּיר|akir','יַכִּיר|yakir','יַכִּירוּ|yakirou'],
 ['לְפַטְפֵּט','פִּטְפֵּט|pitpet','פִּטְפְּטָה|pitpeta','פִּטְפַּטְ|pitpat','פִּטְפְּטוּ|pitpetou','אֲפַטְפֵּט|afatpet','יְפַטְפֵּט|yefatpet','יְפַטְפְּטוּ|yefatpetou'],
 ['לְהַחְלִיט','הֶחְלִיט|hehlit','הֶחְלִיטָה|hehlita','הֶחְלַטְ|hehlat','הֶחְלִיטוּ|hehlitou','אַחְלִיט|ahlit','יַחְלִיט|yahlit','יַחְלִיטוּ|yahlitou'],

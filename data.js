@@ -732,7 +732,7 @@ const LESSONS=[
  ['','הֵן אוֹהֲבוֹת לָשִׁיר, לְטַיֵּל וְלָלֶכֶת לְמוּזֵיאוֹן יַחַד.','hen ohavot lashir, letayél ve-lalékhet le-muzéon yahad.','Elles aiment chanter, se promener et aller au musée ensemble.']],
  words:[['גִּבְעָתַיִם','Givatayim','Givatayim (ville)'],['תּוֹשָׁב','toshav','habitant'],['תּוֹשֶׁבֶת','toshévet','habitante'],['תּוֹשָׁבִים','toshavim','habitants'],['מוּזֵיאוֹן','muzéon','musée'],['כְּמוֹ','kmo','comme'],['רָחוֹק','rahok','loin'],['קָרוֹב','karov','proche'],['חֲבֵרָה','havéra','amie'],['אָחוֹת','ahot','sœur']],
  verbs:[
- {inf:'לַחֲגֹּג',itr:'lahagog',fr:'fêter',f:[['חוֹגֵג','hogég'],['חוֹגֶגֶת','hogéget'],['חוֹגְגִים','hogguim'],['חוֹגְגוֹת','hogguot']]},
+ {inf:'לַחְגֹּג',itr:'lahgog',fr:'fêter',f:[['חוֹגֵג','hogég'],['חוֹגֶגֶת','hogéget'],['חוֹגְגִים','hogguim'],['חוֹגְגוֹת','hogguot']]},
  {inf:'לָשִׁיר',itr:'lashir',fr:'chanter',f:[['שָׁר','shar'],['שָׁרָה','shara'],['שָׁרִים','sharim'],['שָׁרוֹת','sharot']]},
  {inf:'לְהַכִּיר',itr:'lehakir',fr:'connaître',f:[['מַכִּיר','makir'],['מַכִּירָה','makira'],['מַכִּירִים','makirim'],['מַכִּירוֹת','makirot']]},
  {inf:'לְפַטְפֵּט',itr:'lefatpét',fr:'papoter',f:[['מְפַטְפֵּט','mefatpét'],['מְפַטְפֶּטֶת','mefatpétet'],['מְפַטְפְּטִים','mefatpetim'],['מְפַטְפְּטוֹת','mefatpetot']]}],
