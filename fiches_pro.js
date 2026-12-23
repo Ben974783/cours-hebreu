@@ -109,7 +109,7 @@ FICHES.push(
   ['demande d’assistance (ticket)','פְּנִיָּיה','pniya',1]])}]},
 {id:'pro-souscription',cat:'Travail et argent',title:'Souscription et licences',he:'מְנוּיִים וְרִשְׁיוֹנוֹת',sections:[
  {t:'Abonnement',items:mk([
-  ['abonnement, souscription','מָנוּי','manoui'],
+  ['abonnement, souscription','מִנּוּי','minoui'],
   ['abonné','מָנוּי','manouï'],
   ['licence','רִשָּׁיוֹן','richayone'],
   ['nombre de licences','כַּמּוּת רִשְׁיוֹנוֹת','kamout richyonot'],
@@ -129,7 +129,7 @@ FICHES.push(
   ['renouvellement','חִידּוּשׁ','h’idouch'],
   ['renouveler','לְחַדֵּשׁ','léh’adèch'],
   ['renouvellement automatique','חִידּוּשׁ אוֹטוֹמָטִי','h’idouch otomati'],
-  ['résiliation de l’abonnement','בִּיטּוּל מָנוּי','bitoul manoui'],
+  ['résiliation de l’abonnement','בִּיטּוּל מִנּוּי','bitoul minoui'],
   ['mise à niveau (upgrade)','שִׁדְרוּג','chidroug'],
   ['logiciel','תּוֹכְנָה','tokhna'],
   ['cloud','עָנָן','anane'],
@@ -160,7 +160,7 @@ FICHES.push(
   ['Le paiement est en retard de trente jours.','הַתַּשְׁלוּם בְּאִחוּר שֶׁל שְׁלוֹשִׁים יוֹם.','hatachloum béih’our chèl chlochim yom'],
   ['Je n’arrive pas à me connecter.','אֲנִי לֹא מַצְלִיחַ לְהִתְחַבֵּר.','ani lo matsli’ah’ léhitah’abèr'],
   ['Pouvez-vous réinitialiser mon mot de passe ?','אֶפְשָׁר לְאַפֵּס לִי אֶת הַסִּיסְמָה?','èfchar léapès li ète hasisma'],
-  ['L’abonnement expire le mois prochain.','הַמָּנוּי פּוֹקֵעַ בַּחוֹדֶשׁ הַבָּא.','hamanoui pokè’a bah’odèch haba'],
+  ['L’abonnement expire le mois prochain.','הַמִּנּוּי פּוֹקֵעַ בַּחוֹדֶשׁ הַבָּא.','hamanoui pokè’a bah’odèch haba'],
   ['Je voudrais renouveler la licence.','אֲנִי רוֹצֶה לְחַדֵּשׁ אֶת הָרִשָּׁיוֹן.','ani rotsé léh’adèch ète harichayone'],
   ['Pouvez-vous m’envoyer la facture ?','אֶפְשָׁר לִשְׁלוֹחַ לִי אֶת הַחֶשְׁבּוֹנִית?','èfchar lichlo’ah’ li ète hah’èchbonit']])}]},
 {id:'pro-exn',cat:'Travail et argent',title:'Distribution et services (Exclusive Networks)',he:'הַפָּצָה וְשֵׁירוּתִים',sections:[
