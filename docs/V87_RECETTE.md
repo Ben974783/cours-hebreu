@@ -2,7 +2,9 @@
 
 ## Suites automatiques
 
-`sh tests/run_all.sh` : **réussie**, aucun échec. Chromium 158, 23 décembre 2026.
+`sh tests/run_all.sh` : **réussie** : 691 contrôles, plus l'examen des exercices et de 240 pages, aucun échec. Chromium 158, 23 décembre 2026.
+
+La même suite et l'accessibilité passent aussi sur GitHub à chaque envoi sur une branche (`.github/workflows/tests.yml`). Au premier passage, les repères visuels ont échoué à cause des polices du système de GitHub ; la tolérance en hauteur y est plus large (60 px au lieu de 12).
 
 | Suite | Objet | Nature |
 |---|---|---|
