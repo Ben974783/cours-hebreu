@@ -15,7 +15,7 @@ INTERP.push(
   {s:'אֲנִי ___ לְזֶה כְּמוֹ אֲוִויר לִנְשִׁימָה.',a:'זָקוּק',o:['מוּכְרָח','חַיָּיב','רָגוּעַ'],fr:'J’ai besoin de cela comme d’air pour respirer.'},
   {s:'אֲנִי אֶתְקַשֵּׁר אֵלֶיךָ ___ שֶׁאַחְלִיט.',a:'בָּרֶגַע',o:['בִּזְכוּת','בְּעֵרֶךְ','בְּעַצְמִי'],fr:'Je t’appellerai à l’instant où je déciderai.'},
   {s:'אֲנִי מְאַחֵל לְךָ שֶׁ___.',a:'תַּצְלִיחַ',o:['אַצְלִיחַ','יַצְלִיחוּ','נַצְלִיחַ'],fr:'Je te souhaite de réussir.'}],
- trad:[['Nous n’allons pas trop le charger, il a déjà assez de travail.','לֹא נַעֲמִיס עָלָיו יוֹתֵר מִדַּי, יֵשׁ לוֹ כְּבָר מַסְפִּיק עֲבוֹדָה.'],['À l’instant où il prendra la décision, sa vie changera.','בָּרֶגַע שֶׁיַּחְלִיט, הַחַיִּים שֶׁלּוֹ יִשְׁתַּנּוּ.'],['Elle commencera à 8h et finira à 18h.','הִיא תַּתְחִיל בְּשָׁמוֹנֶה וְתַּסְיֵּם בְּשֵׁשׁ עֶשְׂרֵה.'],['Si vous continuez, vous arriverez à parler hébreu comme des Israéliens.','אִם תַּמְשִׁיכוּ, תַּצְלִיחוּ לְדַבֵּר עִבְרִית כְּמוֹ יִשְׂרְאֵלִים.']],
+ trad:[['Nous n’allons pas trop le charger, il a déjà assez de travail.','לֹא נַעֲמִיס עָלָיו יוֹתֵר מִדַּי, יֵשׁ לוֹ כְּבָר מַסְפִּיק עֲבוֹדָה.'],['À l’instant où il prendra la décision, sa vie changera.','בָּרֶגַע שֶׁיַּחְלִיט, הַחַיִּים שֶׁלּוֹ יִשְׁתַּנּוּ.'],['Elle commencera à 8h et finira à 16h.','הִיא תַּתְחִיל בִּשְׁמוֹנֶה וּתְסַיֵּם בְּשֵׁשׁ עֶשְׂרֵה.'],['Si vous continuez, vous arriverez à parler hébreu comme des Israéliens.','אִם תַּמְשִׁיכוּ, תַּצְלִיחוּ לְדַבֵּר עִבְרִית כְּמוֹ יִשְׂרְאֵלִים.']],
  qs:[['מָה שָׂגִיא מְבַקֵּשׁ מִשָּׁרוֹן?','Que demande Sagi à Sharon ?'],['לָמָּה קָשֶׁה לוֹ בַּעֲבוֹדָה?','Pourquoi est-ce dur pour lui au travail ?']]},
 
 {id:'ip32',n:32,title:'À moi-même',he:'לְעַצְמִי',
@@ -65,7 +65,7 @@ INTERP.push(
   {s:'יֵשׁ לִי חוּלְשָׁה ___ שׁוֹקוֹלָד.',a:'לְ',o:['עַל','אֶת','מִ'],fr:'J’ai un faible pour le chocolat.'},
   {s:'לֹא ___ לִי לִלְמוֹד בְּיוֹם שֵׁנִי.',a:'נוֹחַ',o:['נִמְאַס','מַדְהִים','מוּבְטָל'],fr:'Ce n’est pas pratique pour moi d’avoir cours le lundi.'},
   {s:'___ לִי! אֲנִי לֹא רוֹצָה לִהְיוֹת בַּבַּיִת כָּל הַיּוֹם.',a:'נִמְאַס',o:['נוֹחַ','מַדְהִים','מְעוּלֶּה'],fr:'J’en ai marre ! Je ne veux pas être à la maison toute la journée.'}],
- trad:[['Arrêtez de vous plaindre tout le temps !','תַּפְסִיקוּ לְהִתְלוֹנֵן כָּל הַזְּמַן!'],['Fais attention, tu vas casser le verre !','תִּזָּהֵר, אַתָּה תִּשְׁבּוֹר אֶת הַכּוֹס!'],['Dans la plupart de mes recettes, je mets du sel.','בְּרוֹב הַמַּתְכּוֹנִים שֶׁלִּי אֲנִי שָׂם מֶלַח.'],['On en a marre ! On ne veut plus rester à la maison !','נִמְאַס לָנוּ! אָנוּ לֹא רוֹצִים יוֹתֵר לְהִישָּׁאֵר בַּבַּיִת!'],['Tu vas sans nul doute me manquer !','אַתָּה תַּחְסַר לִי לְלֹא סָפֵק!']],
+ trad:[['Arrêtez de vous plaindre tout le temps !','תַּפְסִיקוּ לְהִתְלוֹנֵן כָּל הַזְּמַן!'],['Fais attention, tu vas casser le verre !','תִּזָּהֵר, אַתָּה תִּשְׁבּוֹר אֶת הַכּוֹס!'],['Dans la plupart de mes recettes, je mets du sel.','בְּרוֹב הַמַּתְכּוֹנִים שֶׁלִּי אֲנִי שָׂם מֶלַח.'],['On en a marre ! On ne veut plus rester à la maison !','נִמְאַס לָנוּ! אָנוּ לֹא רוֹצִים יוֹתֵר לְהִישָּׁאֵר בַּבַּיִת!'],['Tu vas sans nul doute me manquer !','אַתָּה תֶּחְסַר לִי לְלֹא סָפֵק!']],
  qs:[['מָה טַלִּי תַּתְחִיל לַעֲשׂוֹת מָחָר?','Que commencera Tali demain ?'],['לָמָּה הִיא בַּבַּיִת?','Pourquoi est-elle à la maison ?']]},
 
 {id:'ip35',n:35,title:'Pou’al : le passif du Pi’el',he:'פּוּעַל',

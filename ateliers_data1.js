@@ -35,7 +35,7 @@ const ORAL=[
   ['Quel autre produit achète-t-elle ?',['Des bananes','Des tomates','Du pain','Du fromage'],1,'Elle prend un kilo de tomates (עַגְבָנִיּוֹת).','קִילוֹ עַגְבָנִיּוֹת'],
   ['Veut-elle autre chose ?',['Oui, des bananes','Oui, du lait','Non, c’est tout','On ne sait pas'],2,'Elle répond « non, merci, c’est tout ».','זֶה הַכֹּל']]},
 {id:'o4',lv:'inter',t:'Un rendez-vous chez le médecin',lines:[
- ['La secrétaire','מֵרְפָּאַת הַשָּׁרוֹן, שָׁלוֹם.','Clinique du Sharon, bonjour.'],
+ ['La secrétaire','מִרְפְּאַת הַשָּׁרוֹן, שָׁלוֹם.','Clinique du Sharon, bonjour.'],
  ['Yossi','שָׁלוֹם, אֲנִי רוֹצֶה לִקְבֹּעַ תּוֹר לָרוֹפֵא.','Bonjour, je voudrais prendre rendez-vous chez le médecin.'],
  ['La secrétaire','מָתַי נוֹחַ לְךָ?','Quand cela vous arrange-t-il ?'],
  ['Yossi','אֶפְשָׁר בְּיוֹם שֵׁנִי בַּבֹּקֶר?','Est-ce possible lundi matin ?'],
@@ -55,7 +55,7 @@ const ORAL=[
   ['De quel quai part le train pour Haïfa ?',['Quai 1','Quai 3','Quai 5','Quai 10'],1,'רָצִיף שְׁלוֹשָׁה : quai trois.','הִיא תֵּצֵא מֵרָצִיף שְׁלוֹשָׁה'],
   ['Que doivent faire les voyageurs pour Netanya ?',['Attendre ici','Aller au quai 5','Prendre un bus','Rentrer chez eux'],1,'Ils vont au quai cinq (רָצִיף חָמֵשׁ).','לַעֲבֹר לְרָצִיף חָמֵשׁ']]},
 {id:'o6',lv:'inter',t:'Réserver une table',lines:[
- ['Le serveur','שָׁלוֹם, מִסְעֲדַת הַיָּם.','Bonjour, restaurant de la mer.'],
+ ['Le serveur','שָׁלוֹם, מִסְעֶדֶת הַיָּם.','Bonjour, restaurant de la mer.'],
  ['Noa','שָׁלוֹם, אֲנִי רוֹצָה לְהַזְמִין שֻׁלְחָן לְשִׁשָּׁה אֲנָשִׁים.','Bonjour, je voudrais réserver une table pour six personnes.'],
  ['Le serveur','לְאֵיזֶה יוֹם?','Pour quel jour ?'],
  ['Noa','לְיוֹם שִׁשִּׁי בָּעֶרֶב, בְּשָׁעָה שֶׁבַע.','Pour vendredi soir, à sept heures.'],
@@ -91,7 +91,7 @@ const ORAL=[
 {id:'o9',lv:'avance',t:'Radio : travailler à la maison',lines:[
  ['La présentatrice','בֹּקֶר טוֹב וּבְרוּכִים הַבָּאִים. הַיּוֹם נְדַבֵּר עַל עֲבוֹדָה מֵהַבַּיִת.','Bonjour et bienvenue. Aujourd’hui, nous parlons du travail à domicile.'],
  ['L’expert','בַּשָּׁנִים הָאַחֲרוֹנוֹת הַרְבֵּה חֶבְרוֹת עוֹבְרוֹת לְמוֹדֶל מְשֻׁלָּב: שְׁנֵי יָמִים בַּמִּשְׂרָד וּשְׁלוֹשָׁה יָמִים בַּבַּיִת.','Ces dernières années, beaucoup d’entreprises passent à un modèle hybride : deux jours au bureau et trois jours à la maison.'],
- ['La présentatrice','מָהֵם הַיְּתְרוֹנוֹת הַגְּדוֹלִים?','Quels sont les grands avantages ?'],
+ ['La présentatrice','מָהֵם הַיִּתְרוֹנוֹת הַגְּדוֹלִים?','Quels sont les grands avantages ?'],
  ['L’expert','הָעוֹבְדִים חוֹסְכִים זְמַן נְסִיעָה, וְהַפְּרוֹדוּקְטִיבִיּוּת בְּדֶרֶךְ כְּלָל עוֹלָה. אֲבָל יֵשׁ גַּם חֶסְרוֹן: קָשֶׁה לִשְׁמֹר עַל קֶשֶׁר אִישִׁי עִם הַצֶּוֶת.','Les employés gagnent du temps de trajet et la productivité augmente en général. Mais il y a un inconvénient : il est difficile de garder un lien personnel avec l’équipe.'],
  ['La présentatrice','וּמָה אַתָּה מַמְלִיץ לַמְּנַהֲלִים?','Et que recommandez-vous aux managers ?'],
  ['L’expert','לִקְבֹּעַ יָמִים קְבוּעִים שֶׁבָּהֶם כֻּלָּם נִפְגָּשִׁים בַּמִּשְׂרָד.','De fixer des jours réguliers où tout le monde se retrouve au bureau.']],
