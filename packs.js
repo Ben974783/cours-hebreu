@@ -30,11 +30,12 @@ function packsOfState(){const s=new Set(),add=id=>{const k=packOf(id);if(k)s.add
   const r=S.resume;if(r&&r.ctx){const q=x=>{if(!x)return;if(typeof x.item==='string')add(x.item);(x.items||[]).forEach(i=>typeof i==='string'&&add(i))};(r.qs||[]).concat(r.redo||[]).forEach(q);if(r.ctx.kind==='int')add(r.ctx.ref)}
   return[...s]}
 /* paquets nécessaires à une adresse */
-function packsOfRoute(h){const{p,q}=parse(h),lv=id=>{const k=id&&packOf(id);return k&&k!=='fiches'?[k]:[]};
+function packsOfRoute(h){const{p,q}=parse(h),lv=id=>{if(/^[tf]-/.test(id||''))return PACK_ALL;if(id==='libre')return[];const k=id&&packOf(id);return k&&k!=='fiches'?[k]:[]};
   switch(p[0]){
     case'inter':case'plus':case'avance':return[p[0]];
     case'vocab':case'dico':case'atelier':case'ateliers':return PACK_ALL;
-    case'scenes':case'prof':case'ecrire':return lv(q.get('l')||((S.prof&&S.prof.cur)||{}).l);
+    case'':case'libre':return lv((pfCurOf('lecon')||{}).l);
+    case'scenes':case'prof':case'ecrire':return lv(q.get('l')||(pfCurOf('lecon')||{}).l);
     case'bilan-prof':return lv(((S.prof&&S.prof.last)||{}).l);
     default:return[]}}
 const packsFor=h=>packMissing([...new Set([...packsOfState(),...packsOfRoute(h)])]);

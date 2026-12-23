@@ -2,25 +2,25 @@
 /* ---------- consigne du prof ---------- */
 /* erreurs à retravailler : les plus répétées d'abord, puis les plus récentes */
 const pfErrTop=n=>pfStore().err.slice().sort((a,b)=>((b.n||1)-(a.n||1))||((b.t||0)-(a.t||0))).slice(0,n);
-function pfErrLines(n){return pfErrTop(n).map(e=>`« ${pfTxt(e.faux)} » au lieu de « ${pfTxt(e.juste)} »${e.phrase_he?' ('+pfTxt(e.phrase_he)+')':''}${e.pourquoi?' : '+pfTxt(e.pourquoi):''}`)}
+function pfErrLines(n,c){const ty=c&&pfType(c.l),ok=e=>!ty||ty==='libre'||(ty==='voc'?e.l===c.l:pfType(e.l||'')==='lecon');return pfErrTop(60).filter(ok).slice(0,n).map(e=>`« ${pfTxt(e.faux)} » au lieu de « ${pfTxt(e.juste)} »${e.phrase_he?' ('+pfTxt(e.phrase_he)+')':''}${e.pourquoi?' : '+pfTxt(e.pourquoi):''}`)}
 const PF_RULES=['- Si la transcription de ma réponse montre un chiffre (« 3 »), demande-moi de redire le mot avant de corriger.','- Ne corrige que les vraies erreurs : pas les variantes correctes, ni une transcription douteuse.','- Après deux blocages sur la même question, traduis-la en français et passe à une autre.'];
 function pfPrompt(c,ecrit){
-  const L=parFind(c.l),P=parParts(L),sc=pfScenes(L),i=Math.max(0,sc.indexOf(c.s)),ord=[...sc.slice(i),...sc.slice(0,i)],e=pfErrLines(8),w=pfWho(c.l,c.s),me=pfMe(),ph=(Array.isArray(L.phrases)?L.phrases:[]).filter(Array.isArray).slice(0,6).map(x=>pfTxt(x[0])).filter(x=>/[א-ת]/.test(x));
-  const base=Math.floor(c.q/4),seq=ord.slice(base%4).concat(ord.slice(0,base%4));
+  const L=parFind(c.l),P=parParts(L),sc=pfScenes(L),i=Math.max(0,sc.indexOf(c.s)),ord=[...sc.slice(i),...sc.slice(0,i)],e=pfErrLines(8,c),libre=L.kind==='libre',w=pfWho(c.l,c.s),me=pfMe(),ph=(Array.isArray(L.phrases)?L.phrases:[]).filter(Array.isArray).slice(0,6).map(x=>pfTxt(x[0])).filter(x=>/[א-ת]/.test(x));
+  const base=Math.floor(c.q/4),seq=L.kind?[c.s,c.s]:ord.slice(base%4).concat(ord.slice(0,base%4));
   return[`Tu es mon professeur particulier d’hébreu moderne, et tu joues ${w.n}, ${w.g==='m'?'un Israélien':'une Israélienne'} de langue maternelle hébraïque : c’est avec ${w.g==='m'?'lui':'elle'} que je parle. ${ecrit?'Écris un hébreu courant et naturel.':'Parle avec un accent israélien naturel, '+(S.set.profR==='n'?'à un débit normal, comme dans la vraie vie.':'à un débit lent et clair, avec une courte pause entre les phrases.')}`,
   `IMPORTANT, le genre. JE SUIS ${me==='m'?'UN HOMME':'UNE FEMME'}. Adresse-toi toujours à moi comme à ${PF_G[me]}. N’utilise jamais ${me==='m'?'le féminin':'le masculin'} pour me parler, ni en hébreu ni en français. Les phrases que tu me fais dire à la première personne sont au ${me==='m'?'masculin (אֲנִי רוֹצֶה, ani rotsé)':'féminin (אֲנִי רוֹצָה, ani rotsa)'}.`,
   `Toi, ${w.n}, tu es ${w.g==='m'?'un homme : parle de toi au masculin':'une femme : parle de toi au féminin'}. Je dois donc m’adresser à toi comme à ${PF_G[w.g]}. Si je me trompe de genre en te parlant, corrige-moi : c’est une vraie erreur.`,
-  `Mon niveau : ${P.level}.`,`Situation de départ : ${PF_SC[seq[0]][2]}${L.id==='l19'?' ('+PF_SC19[seq[0]].toLowerCase()+')':''}.`,
+  `Mon niveau : ${P.level}.`,...(libre?pfLibre(c):L.kind?['Forme de la séance : '+PF_SC[c.s][2]+'.',`La séance compte ${PF_Q} questions.`]:[`Situation de départ : ${PF_SC[seq[0]][2]}${L.id==='l19'?' ('+PF_SC19[seq[0]].toLowerCase()+')':''}.`,
   `Étapes de cette situation, dans l’ordre, une question par étape : ${PF_ET[seq[0]].map((x,i)=>(i+1)+') '+x).join(' ; ')}. Situation suivante : ${PF_ET[seq[1]].map((x,i)=>(i+1)+') '+x).join(' ; ')}. Rebondis sur ma réponse avant de passer à l’étape suivante, reste dans le rôle et ne contredis pas ce qui a déjà été dit.`,
-  `La séance compte ${PF_Q} questions. Change de situation toutes les 4 questions ; la suivante sera : ${PF_SC[seq[1]][2]}.`,'','Comment me parler :',
-  P.speak,'- Pose une seule question à la fois, puis attends ma réponse, même si je suis lent. Une ou deux phrases courtes au maximum, sans liste.','- '+P.tense,
-  '- Si je fais une erreur, redis ma phrase correctement, explique l’erreur en une phrase en français, puis fais-moi '+(ecrit?'la réécrire':'répéter')+'.','- Une seule correction à la fois : la plus importante. Ne reviens jamais sur une correction déjà faite en disant le contraire ; si tu t’es trompé, dis-le clairement.','- Si je t’interromps, arrête-toi et réponds à ce que je viens de dire.',...PF_RULES,
+  `La séance compte ${PF_Q} questions. Change de situation toutes les 4 questions ; la suivante sera : ${PF_SC[seq[1]][2]}.`]),...(libre?[]:['',...pfCadre(c,L)]),'','Comment me parler :',
+  ...(libre?[]:[P.speak,'- Pose une seule question à la fois, puis attends ma réponse, même si je suis lent. Une ou deux phrases courtes au maximum, sans liste.','- '+P.tense]),
+  ...(libre?[]:['- Si je fais une erreur, redis ma phrase correctement, explique l’erreur en une phrase en français, puis fais-moi '+(ecrit?'la réécrire':'répéter')+'.']),'- Une seule correction à la fois : la plus importante. Ne reviens jamais sur une correction déjà faite en disant le contraire ; si tu t’es trompé, dis-le clairement.','- Si je t’interromps, arrête-toi et réponds à ce que je viens de dire.',...PF_RULES,
   '- LANGUES : seulement l’hébreu, et le français pour expliquer. Aucune autre langue, jamais. Je ne parle que hébreu (avec un accent français) et français : si tu crois entendre une autre langue, c’est de l’hébreu mal prononcé ; demande-moi de répéter, en hébreu.',
   ...(ecrit?[]:['- Je cherche mes mots. Si j’hésite (« euh… »), si je me tais ou si ma phrase n’est pas finie, attends : ne réponds pas à ma place et ne repose pas la question. Si tu entends des gens parler autour de moi sans s’adresser à toi, n’y réponds pas.','- L’application écrit déjà tes phrases en hébreu et en phonétique : ne lis jamais la phonétique et n’épelle pas.']),
-  '- Ne fais pas de bilan : l’application l’affiche. Après ma réponse à la dernière question, félicite-moi en une phrase et dis-moi de toucher « Bilan ».',
-  ...(P.words?['','Mots de ma leçon à me faire utiliser : '+P.words]:[]),...(ph.length?['','Phrases de ma leçon, dont tu peux t’inspirer (adapte le genre) : '+ph.join(' / ')]:[]),...(P.hard?['','Mots que je rate souvent, à replacer : '+P.hard]:[]),
+  ...(libre?[]:['- Ne fais pas de bilan : l’application l’affiche. Après ma réponse à la dernière question, félicite-moi en une phrase et dis-moi de toucher « Bilan ».']),
+  ...(ph.length?['','Phrases de ma leçon, dont tu peux t’inspirer (adapte le genre) : '+ph.join(' / ')]:[]),...(P.hard&&!L.kind?['','Mots que je rate souvent, à replacer : '+P.hard]:[]),
   ...(e.length?['','Mes erreurs des séances précédentes, à me faire retravailler dans la conversation : '+e.join(' ; ')+'.']:[]),
-  ...(c.q&&c.lines&&c.lines.length?['',`Nous reprenons une séance commencée : ${c.q} question(s) déjà posée(s) sur ${PF_Q}. Derniers échanges : `+c.lines.map(x=>(x.w==='p'?'toi : ':'moi : ')+pfTxt(x.he||x.raw)).join(' / ')]:[])].join('\n')}
+  ...(c.q&&c.lines&&c.lines.length?['',`Nous reprenons une séance commencée : ${c.q} question(s) déjà posée(s)${libre?'':' sur '+PF_Q}. Derniers échanges : `+c.lines.map(x=>(x.w==='p'?'toi : ':'moi : ')+pfTxt(x.he||x.raw)).join(' / ')]:[])].join('\n')}
 
 /* ---------- accès au modèle texte ---------- */
 const pfErr=(m,o)=>Object.assign(new Error(m),o||{});
@@ -73,7 +73,7 @@ const pfPh=l=>(Array.isArray(l)?l:[]).slice(0,8).map(f=>({he:pfS(f&&f.he),phon:p
 const PF_ETR=/(?![\p{Script=Latin}\p{Script=Hebrew}])\p{L}/u,PF_LAT=/[ãõñáíóúìòßąćęłńśźżğışřěůžčøåðþ]/i;
 const pfEtr=t=>PF_ETR.test(t||'')||PF_LAT.test(t||'');
 const pfNet=t=>{const s=String(t||'').replace(/(?![\p{Script=Latin}\p{Script=Hebrew}\p{Script=Inherited}])[\p{L}\p{M}]+/gu,'').replace(/\s+/g,' ').trim();return/[\p{L}\d]/u.test(s)?s:''};
-const PF_ANN=w=>`Tu annotes une leçon orale d’hébreu moderne pour un francophone. Tu reçois la transcription automatique d’un échange : la réponse de l’élève, puis la réplique du professeur. L’élève est ${pfMe()==='f'?'UNE FEMME':'UN HOMME'} ; le professeur, ${w.n}, est ${w.g==='f'?'UNE FEMME':'UN HOMME'}. Réponds uniquement en JSON :
+const PF_ANN=(w,sc)=>`Tu annotes une leçon orale d’hébreu moderne pour un francophone. Tu reçois la transcription automatique d’un échange : la réponse de l’élève, puis la réplique du professeur. L’élève est ${pfMe()==='f'?'UNE FEMME':'UN HOMME'} ; le professeur, ${w.n}, est ${w.g==='f'?'UNE FEMME':'UN HOMME'}. Réponds uniquement en JSON :
 {"prof":[{"he":"…","phon":"…","fr":"…"}],"eleve":{"he":"…","phon":"…","fr":"…"},"corrections":[{"faux":"…","juste":"…","juste_he":"…","phrase_he":"…","phrase_phon":"…","phrase_fr":"…","pourquoi":"…"}],"nouvelle_question":true,"scene":"…"}
 Règles :
 - Garde cet ordre : "prof" en premier.
@@ -84,7 +84,7 @@ Règles :
 - "eleve" : ce que l’élève a dit, sans le corriger. Il ne parle QUE hébreu ou français. Si la transcription est dans une autre langue ou un autre alphabet, c’est une erreur de la machine : retrouve l’hébreu d’après l’enregistrement s’il est joint, sinon d’après les sons et la réplique du professeur. S’il a parlé français, "he" et "phon" vides, et ses mots dans "fr". Si tu n’es pas sûr, laisse les trois champs vides : ne devine pas.
 - "corrections" : seulement les vraies erreurs que le professeur corrige dans sa réplique ; sinon []. "faux" et "juste" : le ou les mots en phonétique ; "juste_he" : le mot juste en hébreu ; "phrase_…" : la phrase entière corrigée ; "pourquoi" : la règle en français, 12 mots au maximum. Si la réponse de l’élève contient un chiffre écrit (« 3 »), aucune correction.
 - "nouvelle_question" : true si le professeur pose une nouvelle question, false s’il fait répéter ou reformule la même.
-- "scene" : la situation en cours, parmi : ${Object.keys(PF_SC).join(', ')}.
+- "scene" : la situation en cours, parmi : ${(sc||PF_ROT).join(', ')}.
 N’invente rien qui ne soit pas dans la transcription.`;
 const pfS=(x,n)=>pfNet(pfTxt(x)).slice(0,n||220);
 const pfCorr=c=>c&&c.faux&&c.juste&&pfPlain(c.faux+c.juste)+c.faux!==pfPlain(c.juste+c.faux)+c.juste?{faux:pfS(c.faux,80),juste:pfS(c.juste,80),juste_he:pfS(c.juste_he,80),phrase_he:pfS(c.phrase_he),phrase_phon:pfS(c.phrase_phon),phrase_fr:pfS(c.phrase_fr),pourquoi:pfS(c.pourquoi,160)}:null;

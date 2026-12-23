@@ -58,7 +58,7 @@ function rToday(){
     <dl class="pc-stats"><div><dt>leçons terminées</dt><dd>${st.done}</dd></div><div><dt>mots vus</dt><dd>${kn}</dd></div><div><dt>ton niveau</dt><dd class="pc-lv">${esc(L.name)}</dd></div></dl></a>`;
   /* trois activités : apprendre, réviser, parler */
   const act=(href,ic,t,s,on)=>`<a class="act${on?' on':''}" href="${href}"><span class="act-ic">${svgI(ic)}</span><span class="act-t"><b>${t}</b><small>${s}</small></span></a>`;
-  const acts=`<nav class="acts" aria-label="Activités">${act('#/cours','course','Apprendre',fresh0?'5 niveaux, à ton rythme':`${esc(L.name)} · ${st.done} / ${st.total}`)}${act('#/reviser','rev','Réviser',d?plural(d,'mot','mots')+' à revoir':kn?'À jour ✓':'Après ta première leçon',d>0)}${act('#/scenes','mic','Parler','Avec le prof, à l’oral ou par écrit')}</nav>`;
+  const acts=`<nav class="acts" aria-label="Activités">${act('#/cours','course','Apprendre',fresh0?'5 niveaux, à ton rythme':`${esc(L.name)} · ${st.done} / ${st.total}`)}${act('#/reviser','rev','Réviser',d?plural(d,'mot','mots')+' à revoir':kn?'À jour ✓':'Après ta première leçon',d>0)}${act('#/libre','mic','Parler','Discussion libre, sur tout')}</nav>`;
   if(kn)sec+=`<button class="linkbtn" data-act="free">Entraînement libre</button>${hn>=3?` · <button class="linkbtn" data-act="hard">Mes mots difficiles (${hn})</button>`:''}`;
   if(fresh0)sec+=`<a class="linkbtn" href="#/niveaux/test">Trouver mon niveau</a> · <label class="linkbtn filebtn">Déjà une sauvegarde ? Restaurer<input type="file" id="imp" accept="application/json,.json" hidden></label>`;
   else if(bkDue())sec+=`<a class="sline" href="#/reglages"><span>Sauvegarder ma progression</span><b>${bkGet()?'Dernière il y a plus de 2 semaines':'Jamais sauvegardée'}</b><span class="chev" aria-hidden="true">›</span></a>`;
@@ -183,7 +183,7 @@ function rPdfLib(){
 function rFiche(id){
   const F=FICHES.find(x=>x.id===id);
   let h=`<div class="top"><a class="back" href="#/vocab">‹ Vocabulaire</a><h1>${esc(F.title)}</h1></div>
-  <div class="stack">${F.gen?`<details class="note-gen"><summary>À propos de cette fiche</summary><p>Fiche tirée du lexique « français / hébreu ». L’hébreu avec voyelles a été reconstitué à partir du français et de la transcription, puis recoupé avec le PDF. Les mots marqués « à vérifier » sont moins sûrs.</p></details>`:''}<div class="card stack"><h2>Réviser cette fiche</h2>
+  <div class="stack">${F.gen?`<details class="note-gen"><summary>À propos de cette fiche</summary><p>Fiche tirée du lexique « français / hébreu ». L’hébreu avec voyelles a été reconstitué à partir du français et de la transcription, puis recoupé avec le PDF. Les mots marqués « à vérifier » sont moins sûrs.</p></details>`:''}${pfVocCard('f-'+id)}<div class="card stack"><h2>Réviser cette fiche</h2>
   <div class="opts two"><button class="btn" data-fmode="qcm" data-id="${id}">QCM</button><button class="btn" data-fmode="cards" data-id="${id}">Cartes</button><button class="btn" data-fmode="listen" data-id="${id}">Écoute</button><button class="btn" data-fmode="pairs" data-id="${id}">Paires</button></div></div>`;
   F.sections.forEach(s=>{h+=`<div class="card"><div class="sec-t" style="padding-top:0"><h3>${esc(s.t)}</h3>${s.tr&&S.set.tr?`<span class="tr">${esc(s.tr)}</span>`:''}</div>`+s.items.map(i=>`<div class="wrow"><div class="grow"><b>${esc(i.fr)}</b>${i.q===2?' <span class="pill doubt" title="Hébreu moins sûr">à vérifier</span>':''}<br>${trHtml(i.tr)}</div>${heHtml(i.he)}${spk(i.he)}</div>`).join('')+`</div>`});
   return h+`</div>`}

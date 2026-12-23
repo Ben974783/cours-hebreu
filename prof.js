@@ -3,25 +3,28 @@
 const pfSeg=(id,t,k,cur,o)=>`<div class="pf-g"><h2 id="${id}">${t}</h2><div class="pf-seg n${o.length}" role="group" aria-labelledby="${id}">${o.map(([v,l])=>`<button type="button" data-pf-seg="${k}" data-v="${v}" aria-pressed="${cur===v}">${l}</button>`).join('')}</div></div>`;
 const pfG=()=>pfSeg('pf-gt','Je parle avec','profV',S.set.profV==='f'||S.set.profV==='m'?S.set.profV:'v',[['v','Les deux'],['f','Une femme'],['m','Un homme']]);
 const pfAvec=(l,s)=>{const w=pfWho(l,s);return`Avec ${w.n}, ${w.g==='f'?'une femme':'un homme'}`};
-function pfCurDef(){const c=pfStore().cur;if(c&&parFind(c.l))return c;const L=parFind(parDefault())||LESSONS[0];return{l:L.id,s:pfScenes(L)[0],q:0,lines:[],neuf:1}}
-const pfLname=L=>`Leçon ${L.n}, ${esc(pfTxt(L.title))}`;
+function pfCurDef(){const c=pfCurOf('lecon');if(c&&parFind(c.l))return c;const L=parFind(parDefault())||LESSONS[0];return{l:L.id,s:pfScenes(L)[0],q:0,lines:[],neuf:1}}
+const pfLname=L=>L.kind?esc(pfTxt(L.title)):`Leçon ${L.n}, ${esc(pfTxt(L.title))}`;
 /* bloc de l'accueil : scène en cours, points à retravailler, réglage, autre scène */
 function pfHome(){
   const c=pfCurDef(),L=parFind(c.l),er=pfStore().err.slice().reverse(),it=er.slice(0,2).map(e=>[e.phrase_he||e.juste_he,e.phrase_phon||e.juste,e.phrase_fr||e.pourquoi]).filter(x=>x[0]);
   hardIds().map(i=>ITEMS[i]).filter(Boolean).forEach(x=>{if(it.length<2)it.push([x.he,x.tr,x.fr])});
-  return`<section class="pf-hero" aria-labelledby="pf-ht">${pfArt(c.s,true,pfWho(c.l,c.s).g)}<div class="pf-hb"><div><h2 id="pf-ht">${PF_SC[c.s][0]}</h2><p>${pfLname(L)}.${c.q?` Question ${c.q} sur ${PF_Q}`:' '+pfAvec(L.id,c.s)}</p></div><a class="btn" href="#/prof?l=${c.l}&s=${c.s}">${c.q?'Reprendre':'Parler avec le prof'}</a></div></section>
+  return`<section class="pf-hero" aria-labelledby="pf-ht">${pfArt(c.s,true,pfWho(c.l,c.s).g)}<div class="pf-hb"><div><p class="pf-ey">Ta leçon à l’oral</p><h2 id="pf-ht">${PF_SC[c.s][0]}</h2><p>${pfLname(L)}.${c.q?` Question ${c.q} sur ${PF_Q}`:' '+pfAvec(L.id,c.s)}</p></div><a class="btn" href="#/prof?l=${c.l}&s=${c.s}">${c.q?'Reprendre':'Parler avec le prof'}</a></div></section>
   ${it.length?`<section aria-labelledby="pf-rt" class="pf-re"><div class="pf-rh"><h2 id="pf-rt">À retravailler</h2>${er.length?`<a href="#/erreurs">Mes erreurs (${er.length})</a>`:''}</div><div class="pf-2">${it.map(x=>`<div class="pf-err">${pfHe(x[0])}${x[1]&&S.set.tr?`<span>${esc(x[1])}</span>`:''}<small>${esc(x[2]||'')}</small></div>`).join('')}</div></section>`:''}
-  ${pfG()}<a class="btn pf-dark" href="#/scenes?l=${c.l}">Choisir une autre scène</a>`}
+  ${pfG()}<a class="btn pf-dark" href="#/scenes?l=${c.l}">Choisir une autre scène</a>${pfLibreHome()}`}
 function pfAll(id){return(/^ia\d/.test(id)?INTERA:/^ip\d/.test(id)?INTERP:/^i\d/.test(id)?INTER:/^d\d/.test(id)?DEB:LESSONS).filter(x=>!x.soon)}
 /* parler ou écrire : le choix est gardé */
 const pfHref=(l,s)=>`#/${S.set.profM==='e'?'ecrire':'prof'}?l=${l}&s=${s}`;
 const pfMode=()=>pfSeg('pf-mo','Mode','profM',S.set.profM==='e'?'e':'v',[['v','Parler'],['e','Écrire']]);
 function rScenes(l){
-  const c=pfStore().cur,L=(l&&parFind(l))||parFind(pfCurDef().l),A=pfAll(L.id),i=A.findIndex(x=>x.id===L.id),nav=(x,t,d)=>x?`<a class="pf-ar" href="#/scenes?l=${x.id}" aria-label="Leçon ${x.n}">${d}</a>`:'<span class="pf-ar" aria-hidden="true"></span>';
+  const L=(l&&l!=='libre'&&parFind(l))||parFind(pfCurDef().l);
+  if(L.kind)return`<div class="pf stack"><div class="top"><a class="back" href="${L.back}" aria-label="Retour au vocabulaire">‹</a><h1>${esc(L.title)}, à l’oral</h1></div><p class="muted">Le prof travaille avec toi une série de ${PF_VN} mots au plus : d’abord ceux que tu as déjà vus, puis la suite. Pas d’autre mot nouveau.</p>${pfMode()}<div class="pf-list">${PF_VOC.map(s=>pfCarte(L.id,s)).join('')}</div>${pfG()}<details class="card"><summary>Mon genre, rythme, interruption et clé Gemini</summary><div class="stack pf-set">${pfSettings()}</div></details></div>`;
+  const A=pfAll(L.id),i=A.findIndex(x=>x.id===L.id),nav=(x,t,d)=>x?`<a class="pf-ar" href="#/scenes?l=${x.id}" aria-label="Leçon ${x.n}">${d}</a>`:'<span class="pf-ar" aria-hidden="true"></span>';
   const ch=d=>`<svg aria-hidden="true" width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.500" stroke-linecap="round" stroke-linejoin="round"><path d="${d}"/></svg>`;
   return`<div class="pf stack"><div class="pf-lt">${nav(A[i-1],'',ch('M12 4l-6 6 6 6'))}<div><p>${esc(levelById(parLevel(L.id)).name)} · Leçon ${L.n}</p><h1>${esc(pfTxt(L.title))}</h1></div>${nav(A[i+1],'',ch('M8 4l6 6-6 6'))}</div>
-  ${pfMode()}
-  <div class="pf-list">${pfScenes(L).map(s=>{const on=c&&c.l===L.id&&c.s===s&&c.q;return`<a class="pf-sc${on?' on':''}" href="${pfHref(L.id,s)}">${pfArt(s,false,pfWho(L.id,s).g)}<span class="pf-sb"><b>${PF_SC[s][0]}</b><span>${esc(pfDesc(L,s))}</span><small>${pfAvec(L.id,s)}</small>${on?`<em>En cours, ${c.q} sur ${PF_Q}</em>`:''}</span></a>`}).join('')}</div>
+  <p class="muted">Le prof s’en tient aux mots de cette leçon et à ceux que tu as déjà vus.</p>${pfMode()}
+  <div class="pf-list">${pfScenes(L).map(s=>pfCarte(L.id,s)).join('')}</div>
+  <a class="btn ghost" href="#/libre">Parler d’autre chose : discussion libre</a>
   ${pfG()}<details class="card"><summary>Mon genre, rythme, interruption et clé Gemini</summary><div class="stack pf-set">${pfSettings()}</div></details></div>`}
 function pfSettings(){const g=pfCfg();return`${pfSeg('pf-me','Je suis','parG',pfMe(),[['m','Un homme'],['f','Une femme']])}<p class="muted small">Le prof te parle toujours à ce genre.</p>
   ${pfSeg('pf-ry','Débit du prof','profR',S.set.profR==='n'?'n':'l',[['l','Lent'],['n','Normal']])}${pfSeg('pf-pa','Il attend ma réponse','profP',S.set.profP||'n',[['c','Peu'],['n','Normal'],['l','Longtemps']])}
@@ -34,19 +37,19 @@ function pfKeyForm(){return`<section class="card stack"><h2>Une clé Gemini, une
   <p class="muted small">La clé reste sur cet appareil. Elle n’est ni publiée, ni incluse dans ta sauvegarde. Pendant une conversation, ta voix et le texte sont envoyés à Google : ne parle de rien de confidentiel.</p></section>`}
 function rProf(l,s){
   const P=pfStore(),L=(l&&parFind(l))||parFind(pfCurDef().l);s=PF_SC[s]&&pfScenes(L).includes(s)?s:pfScenes(L)[0];
-  if(!P.cur||P.cur.l!==L.id||P.cur.s!==s){if(PV)pfStop();P.cur={l:L.id,s,q:0,lines:[]};PF_OLD=null;PF_MSG='';save()}
+  pfOuvre(L.id,s);
   return'<div class="pf pf-conv" id="pf-c"></div>'}
 function pfDraw(){
   const r=document.getElementById('pf-c'),c=pfStore().cur;if(!r||!c)return;const L=parFind(c.l),on=!!PV,sc=(PV&&PV.scene)||c.s,old=PF_OLD&&PF_OLD.c===c;
-  r.innerHTML=`<div class="pf-top"><a class="back" href="#/scenes?l=${c.l}" aria-label="Retour aux scènes">‹</a><div class="pf-tt"><h1 id="pf-h">${PF_SC[sc][0]}</h1><p>${pfAvec(c.l,c.s)}</p></div><button type="button" class="pf-bil" data-pf-bilan ${on||old?'':'disabled'}>Bilan</button></div><div id="pf-bar"></div>
+  r.innerHTML=`<div class="pf-top"><a class="back" href="${pfRet(c.l)}" aria-label="Retour aux scènes">‹</a><div class="pf-tt"><h1 id="pf-h">${esc(sc===c.s?pfTitre(c):PF_SC[sc][0])}</h1><p>${pfAvec(c.l,c.s)}</p></div><button type="button" class="pf-bil" data-pf-bilan ${on||old?'':'disabled'}>Bilan</button></div><div id="pf-bar"></div>
   <div id="pf-artw">${pfArt(sc,true,pfWho(c.l,c.s).g)}</div>
   ${!pfCfg()?pfKeyForm():`<div id="pf-log" class="pf-log"></div>
   ${on?`<div class="pf-dock"><div class="pf-mic"><span class="pf-dot" aria-hidden="true"></span><span id="pf-st" role="status"></span><span class="pf-lv" aria-hidden="true"><i id="pf-lvl"></i></span></div><div class="pf-2"><button type="button" class="btn pf-w" data-pf-mute aria-pressed="${!!PV.mute}">${PV.mute?'Rouvrir le micro':'Couper le micro'}</button><button type="button" class="btn pf-dark" data-pf-rep>Répéter</button><button type="button" class="btn pf-w" data-pf-int disabled>Interrompre</button></div><button type="button" class="btn pf-w" data-pf-nat hidden>Écouter un natif</button></div>`
-  :`<div class="pf-go stack">${PF_MSG?`<p id="pf-msg" class="pf-err" role="alert" tabindex="-1">${esc(PF_MSG)}</p>`:''}<p>${pfLname(L)}. ${esc(pfDesc(L,c.s))}.</p><button type="button" class="btn" data-pf-start>${c.q||old?'Reprendre':'Commencer à parler'}</button>${c.q?'<button type="button" class="btn ghost" data-pf-zero>Recommencer depuis le début</button>':''}<p class="muted small">Le prof parle, puis c’est à toi : prends ton temps. Touche « J’ai fini » pour qu’il réponde tout de suite. Dis « je ne sais pas » si tu bloques. Il faut une connexion internet.</p><a class="btn ghost" href="#/ecrire?l=${c.l}&s=${c.s}">Écrire plutôt que parler</a></div>`}`}`;
+  :`<div class="pf-go stack">${PF_MSG?`<p id="pf-msg" class="pf-err" role="alert" tabindex="-1">${esc(PF_MSG)}</p>`:''}<p>${L.kind==='libre'?'Discussion libre : '+esc(pfTitre(c)):pfLname(L)+'. '+esc(pfDesc(L,c.s))}.</p><button type="button" class="btn" data-pf-start>${c.q||old?'Reprendre':'Commencer à parler'}</button>${c.q?'<button type="button" class="btn ghost" data-pf-zero>Recommencer depuis le début</button>':''}<p class="muted small">Le prof parle, puis c’est à toi : prends ton temps. Touche « J’ai fini » pour qu’il réponde tout de suite. Dis « je ne sais pas » si tu bloques. Il faut une connexion internet.</p><a class="btn ghost" href="#/ecrire?l=${c.l}&s=${c.s}">Écrire plutôt que parler</a></div>`}`}`;
   pfHead();pfLog();if(on)pfState(PV.st)}
 function pfHead(){const c=PV?PV.c:pfStore().cur,b=document.getElementById('pf-bar');if(!b||!c)return;
-  b.innerHTML=`<div class="pf-bar" role="img" aria-label="Question ${c.q} sur ${PF_Q}">${Array.from({length:PF_Q},(_,i)=>`<i class="${i<c.q?'on':''}"></i>`).join('')}</div>`;
-  const s=(PV&&PV.scene)||c.s,h=document.getElementById('pf-h');if(h&&h.textContent!==PF_SC[s][0]){h.textContent=PF_SC[s][0];document.getElementById('pf-artw').innerHTML=pfArt(s,true,pfWho(c.l,c.s).g)}}
+  b.innerHTML=pfType(c.l)==='libre'?'':`<div class="pf-bar" role="img" aria-label="Question ${c.q} sur ${PF_Q}">${Array.from({length:PF_Q},(_,i)=>`<i class="${i<c.q?'on':''}"></i>`).join('')}</div>`;
+  const s=(PV&&PV.scene)||c.s,h=document.getElementById('pf-h');if(h&&s!==c.s&&h.textContent!==PF_SC[s][0]){h.textContent=PF_SC[s][0];document.getElementById('pf-artw').innerHTML=pfArt(s,true,pfWho(c.l,c.s).g)}}
 /* masculin / féminin : paires de la leçon, avec le bon mot surligné */
 const PF_NUM={un:1,une:1,deux:2,trois:3,quatre:4,cinq:5,six:6,sept:7,huit:8,neuf:9,dix:10};
 function pfPairs(L){const m={};(L.words||[]).forEach(w=>{if(!Array.isArray(w))return;const g=/^(.*?)\s*\((masc|fém)/.exec(w[2]||'');if(!g)return;let k=g[1].trim();if(k==='une')k='un';(m[k]=m[k]||{})[g[2]==='masc'?'m':'f']=w[0]});
@@ -70,11 +73,12 @@ function rBilan(){
   const L=parFind(R.l)||LESSONS[0],sc=pfScenes(L),nx=sc[(sc.indexOf(R.s)+1)%sc.length];
   return`<div class="pf stack"><h1>Bilan de séance</h1>${R.wait?'<p class="card" role="status">Je prépare ton bilan…</p>':`
   ${R.n?`<p class="pf-res">${plural(R.n,'réponse','réponses')} · ${plural(R.q||0,'question','questions')} · ${R.d} min</p>`:''}
+  ${R.emp&&R.emp.t?`<section class="pf-sec"><h2>Mots travaillés</h2><p class="card">Tu as dit ${R.emp.n} des ${R.emp.t} mots${L.kind?' de la série':' de la leçon'}.${R.emp.r.some(i=>ITEMS[i])?'<br><span class="muted">À replacer la prochaine fois : </span>'+R.emp.r.filter(i=>ITEMS[i]).map(i=>pfHe(ITEMS[i].he)+' '+esc(pfTxt(ITEMS[i].fr))).join(', ')+'.':''}</p></section>`:''}
   <section class="pf-sec"><h2>Mes erreurs</h2>${R.err.length?R.err.map(e=>`<div class="pf-err pf-l"><p><s>${esc(e.faux)}</s> <strong>${esc(e.juste)}</strong></p>${e.phrase_he?pfHe(e.phrase_he):''}${e.pourquoi?`<small>${esc(e.pourquoi)}</small>`:''}${pfVerifTxt(e)}</div>`).join('')+(pfRedoList(R.err).length?'<button type="button" class="btn" data-pf-redo="last">Refaire ces phrases</button>':''):'<p class="card">Aucune erreur relevée dans cette séance.</p>'}</section>
   ${R.mots.length?`<section class="pf-sec"><h2>Mots nouveaux</h2><div class="pf-2">${R.mots.map(m=>`<div class="pf-new">${pfHe(m.he)}<span>${esc([m.phon,m.fr].filter(Boolean).join(', '))}</span></div>`).join('')}</div></section>`:''}
   ${R.phr.length?`<section class="pf-sec"><h2>${R.phr.length===3?'Trois phrases':'Phrases'} à redire</h2><div class="pf-phr">${R.phr.map((p,i)=>`<div><button type="button" class="spk pf-pl" data-say="${esc(p.he)}" aria-pressed="false" aria-label="Écouter la phrase ${i+1}"><svg aria-hidden="true" width="16" height="18" viewBox="0 0 16 18" fill="currentColor"><path d="M2 1l13 8-13 8z"/></svg></button><div>${pfHe(p.he)}${pfTr(p.phon)}<span class="pf-fr">${esc(p.fr)}</span></div></div>`).join('')}</div></section>`:''}
   <p class="muted small">${R.part?'Gemini n’a pas pu compléter ce bilan : les phrases viennent de tes corrections et de ta leçon. ':'Contenu proposé par l’IA, non vérifié. '}Écoute avec la voix de ton appareil. Tes erreurs seront reprises à la prochaine séance.</p>`}
-  <div class="pf-2"><a class="btn pf-w" href="#/">Terminer</a><a class="btn pf-dark" href="${pfHref(L.id,nx)}">Scène suivante</a></div></div>`}
+  <div class="pf-2"><a class="btn pf-w" href="#/">Terminer</a><a class="btn pf-dark" href="${L.kind==='libre'?'#/libre':pfHref(L.id,nx)}">${L.kind==='libre'?'Autre sujet':L.kind?'Continuer ces mots':'Scène suivante'}</a></div></div>`}
 /* exercice à partir des phrases corrigées : remettre en ordre, ou écrire si la phrase est courte */
 const pfRedoList=l=>l.filter(e=>!e.dout&&/[א-ת]/.test(e.phrase_he||'')&&e.phrase_fr);
 function pfRedo(l){const L=pfRedoList(l).slice(0,10);if(!L.length){toast('Aucune phrase à refaire.');return}
@@ -82,7 +86,7 @@ function pfRedo(l){const L=pfRedoList(l).slice(0,10);if(!L.length){toast('Aucune
 function rErreurs(){const E=pfStore().err;return`<div class="pf stack"><div class="top"><a class="back" href="#/" aria-label="Retour à l’accueil">‹</a><h1>Mes erreurs</h1></div><p class="muted">Le prof reprend à chaque séance les 8 plus fréquentes, puis les plus récentes. Retire celles que tu maîtrises.</p>${pfRedoList(E).length?'<button type="button" class="btn" data-pf-redo="all">M’entraîner sur ces phrases</button><p class="muted small">Phrases corrigées par l’IA, non validées.</p>':''}${E.length?E.map((e,i)=>`<div class="pf-err pf-l"><p><s>${esc(e.faux)}</s> <strong>${esc(e.juste)}</strong></p>${e.phrase_he?pfHe(e.phrase_he):''}<small>${esc(e.pourquoi||'')}${e.n>1?' · vue '+e.n+' fois':''}</small>${pfVerifTxt(e)}<button type="button" class="btn small pf-w" data-pf-ok="${i}">C’est acquis</button></div>`).reverse().join(''):'<p class="card">Aucune erreur à retravailler.</p>'}</div>`}
 
 /* dans les leçons : section « À l'oral » (avant la vidéo) et raccourci en tête */
-const pfTiles=id=>{const L=parFind(id);return`<div class="pf-tiles">${pfScenes(L).map(s=>`<a href="#/prof?l=${id}&s=${s}">${pfArt(s,true,pfWho(id,s).g)}<b>${PF_SC[s][0]}</b><small>${pfAvec(id,s)}</small></a>`).join('')}</div><p class="muted small">Le prof utilise les mots et les phrases de cette leçon, puis te donne un bilan. Connexion internet nécessaire.</p>`};
+const pfTiles=id=>{const L=parFind(id);return`<div class="pf-tiles">${pfScenes(L).map(s=>`<a href="#/prof?l=${id}&s=${s}">${pfArt(s,true,pfWho(id,s).g)}<b>${PF_SC[s][0]}</b><small>${pfAvec(id,s)}</small></a>`).join('')}</div><p class="muted small">Le prof s’en tient aux mots de cette leçon et à ceux que tu as déjà vus, puis te donne un bilan. Connexion internet nécessaire.</p>`};
 const pfLesson=id=>`<section class="card stack pf-les"><h2>À l’oral</h2>${pfTiles(id)}</section>`;
 function pfLessonTop(){const m=/^#\/(?:cours|debutant|inter|plus|avance)\/([a-z]+\d+)(?:\/|$)/.exec((location.hash||'').split('?')[0]),L=m&&parFind(m[1]),t=document.querySelector('#app>.top');
   if(L&&!L.soon&&t&&!document.querySelector('.pf-lgo'))t.insertAdjacentHTML('afterend',`<a class="pf-lgo" href="#/scenes?l=${L.id}">${svgI('mic')}<span>Parler de cette leçon avec le prof</span><span class="chev" aria-hidden="true">›</span></a>`)}

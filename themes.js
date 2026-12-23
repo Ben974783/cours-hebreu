@@ -94,6 +94,7 @@ ${ESSENTIAL[id]?`<section class="card stack ess" aria-labelledby="ess-t"><h2 id=
   <section class="card stack thero"><div class="trow"><span class="te big" aria-hidden="true">${T.e}</span><div class="grow"><b>${n} mots</b> · ${k} déjà vus<div class="tbar" style="--p:${Math.round(100*k/n)}%"><i></i></div></div>${starsHtml(themeStars(T))}</div>
   <p class="muted small">Joue pour apprendre : chaque réponse t’aide à retenir le mot.</p>
   <div class="opts two"><button class="btn" data-tmode="qcm" data-id="${id}">⚡ Défi rapide</button><button class="btn" data-tmode="cards" data-id="${id}">🃏 Cartes</button><button class="btn" data-tmode="pairs" data-id="${id}">🔗 Paires</button><button class="btn" data-tmode="listen" data-id="${id}">🎧 Écoute</button></div></section>
+  ${pfVocCard('t-'+id)}
   <section class="stack"><h2>Tous les mots</h2><p class="muted small">Liste complète ci-dessous, et autres modes de pratique au-dessus.</p>`;
   T.blocks.forEach((b,bi)=>{h+=`<details class="card tblock" data-tb="${id}:${bi}" ${T.blocks.length===1?'open':''}><summary><b>${esc(b.title)}</b><span class="muted small"> · ${b.n} mots</span></summary><div class="tbody"></div></details>`});
   return h+`</section></div>`}

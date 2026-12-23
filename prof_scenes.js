@@ -6,21 +6,21 @@
 
 /* ---------- leçon en cours et contenu de la leçon ---------- */
 const parLevel=id=>/^ia\d/.test(id)?'avance':/^ip\d/.test(id)?'interplus':/^i\d/.test(id)?'inter':/^d\d/.test(id)?'debutant':'faux';
-const parFind=id=>lessonById(id)||debById(id)||interById(id);
+const parFind=id=>pfType(id)==='lecon'?lessonById(id)||debById(id)||interById(id):pfPseudo(id);
 function parDefault(){
   const lv=levelNow();
   if(!lv)return(knownIds().length?nextLesson()||LESSONS[0]:DEB[0]).id;
   if(lv==='faux'){const h=(S.hist||[]).slice().reverse().find(e=>e.kind==='lesson'&&lessonById(e.ref));return(lessonInProgress()||(h&&lessonById(h.ref))||nextLesson()||LESSONS[0]).id}
-  const h=(S.hist||[]).slice().reverse().find(e=>e.ref&&parFind(e.ref)&&parLevel(e.ref)===lv);if(h)return h.ref;
+  const h=(S.hist||[]).slice().reverse().find(e=>e.ref&&pfType(e.ref)==='lecon'&&parFind(e.ref)&&parLevel(e.ref)===lv);if(h)return h.ref;
   const r=levelResume(lv),id=r&&r.href.split('/').pop();return id&&parFind(id)?id:LESSONS[0].id}
 /* éléments de la consigne tirés de la leçon et de la progression */
 function parParts(L){
-  const lv=parLevel(L.id),fem=S.set.parG==='f',w=x=>x.he+' ('+x.fr+')',clean=t=>String(t).replace(/<[^>]+>/g,'');
+  const D=L.kind?parFind(parDefault()):L,lv=parLevel(D.id),fem=S.set.parG==='f',w=x=>x.he+' ('+x.fr+')',clean=t=>String(t).replace(/<[^>]+>/g,'');
   const words=(L.itemIds||[]).map(i=>ITEMS[i]).filter(x=>x&&x.kind==='word'&&!/racine/.test(x.fr)).slice(0,12);
   const hard=hardIds().map(i=>ITEMS[i]).filter(x=>x&&x.kind!=='phrase').slice(0,8);
-  return{fem,who:`Je suis francophone et je suis ${fem?'une femme : parle-moi au féminin':'un homme : parle-moi au masculin'}.`,level:`${levelById(lv).name}, leçon ${L.n} « ${clean(L.title)} »`,
+  return{fem,who:`Je suis francophone et je suis ${fem?'une femme : parle-moi au féminin':'un homme : parle-moi au masculin'}.`,level:`${levelById(lv).name}, leçon ${D.n} « ${clean(D.title)} »`,
   speak:lv==='debutant'?'- Explique en français et fais-moi dire des mots et des phrases très courtes en hébreu.':'- Parle en hébreu simple et courant, avec des phrases courtes.',
-  tense:lv==='debutant'||(lv==='faux'&&L.n<45)?'Utilise seulement le présent : je n’ai pas encore étudié le passé ni le futur.':lv==='faux'||lv==='inter'?'Utilise le présent et le passé : je n’ai pas encore étudié le futur.':'Tu peux utiliser le présent, le passé et le futur.',
+  tense:lv==='debutant'||(lv==='faux'&&D.n<45)?'Utilise seulement le présent : je n’ai pas encore étudié le passé ni le futur.':lv==='faux'||lv==='inter'?'Utilise le présent et le passé : je n’ai pas encore étudié le futur.':'Tu peux utiliser le présent, le passé et le futur.',
   words:words.map(w).join(', ')+(words.length?'.':''),hard:hard.map(w).join(', ')+(hard.length?'.':'')}}
 const parCard=(id)=>`<a class="rev-card par-card" href="#/scenes${id?'?l='+id:''}"><span class="rc-ic">${svgI('mic')}</span><span class="grow"><b>Parler avec le prof</b><br><span class="muted small">${id?'Pratiquer cette leçon à l’oral':'Avec le prof, à ton niveau'}</span></span><span class="chev" aria-hidden="true">›</span></a>`;
 
@@ -48,6 +48,7 @@ const PF_SC19={marche:'Acheter des fruits au nombre',cafe:'Commander pour toute 
 const PF_ROT=['rencontre','cafe','famille','marche','maison','telephone','voyage','travail'],PF_Q=8;
 const pfTxt=t=>String(t==null?'':t).replace(/<[^>]+>/g,'').replace(/&nbsp;/g,' ').trim();
 function pfScenes(L){
+  if(L.kind)return L.kind==='libre'?PF_LIB:PF_VOC;
   if(L.id==='l19')return['marche','cafe','famille','telephone'];
   const t=pfTxt(L.title+' '+(L.sub||'')).toLowerCase(),o=[],add=(...a)=>a.forEach(x=>{if(!o.includes(x))o.push(x)});
   if(/restaurant|café|manger|affam|assoiff/.test(t))add('cafe');
@@ -59,8 +60,8 @@ function pfScenes(L){
   if(/malade|maison|appartement/.test(t))add('maison');
   const n=(L.n||1)%PF_ROT.length;for(let i=0;o.length<4&&i<8;i++)add(PF_ROT[(n+i)%8]);
   return o.slice(0,4)}
-const pfDesc=(L,s)=>L.id==='l19'&&PF_SC19[s]||PF_SC[s][1];
-const pfArt=(s,wide,g)=>{const[bg,b]=PF_SVG[s](g||'f');
+const pfDesc=(L,s)=>s==='d-perso'?(pfCurOf('libre')||{}).sujet||'Un sujet choisi par toi':L.id==='l19'&&PF_SC19[s]||PF_SC[s][1];
+const pfArt=(s,wide,g)=>{const[bg,b]=PF_SVG[PF_SVG[s]?s:PF_SC[s][3]](g||'f');
   return`<svg class="${wide?'pf-art':'pf-thumb'}" aria-hidden="true" viewBox="${wide?'-110 0 350 150':'0 0 130 150'}" preserveAspectRatio="xMidYMid slice" style="background:${bg}">${b}</svg>`};
 
 /* ---------- état et données enregistrées ---------- */
@@ -74,10 +75,14 @@ const pfCfgTemp=()=>{try{return!!sessionStorage.getItem(PF_KEY)}catch(e){return 
 function pfCfgSet(o,garder){try{localStorage.removeItem(PF_KEY);sessionStorage.removeItem(PF_KEY);if(o)(garder?localStorage:sessionStorage).setItem(PF_KEY,JSON.stringify(o))}catch(e){toast('Ce navigateur refuse d’enregistrer la clé.')}}
 const pfStore=()=>{if(!S.prof||typeof S.prof!=='object')S.prof=pfNorm(null);return S.prof};
 function pfNorm(p){p=p&&typeof p==='object'?p:{};const arr=x=>Array.isArray(x)?x.filter(e=>e&&typeof e==='object'):[];
-  const c=p.cur&&typeof p.cur==='object'&&typeof p.cur.l==='string'&&PF_SC[p.cur.s]?{l:p.cur.l,s:p.cur.s,q:Math.max(0,Math.min(PF_Q,+p.cur.q||0)),lines:arr(p.cur.lines).slice(-6)}:null;
-  return{cur:c,err:arr(p.err).filter(e=>typeof e.faux==='string'&&typeof e.juste==='string').slice(-60),last:p.last&&typeof p.last==='object'?p.last:null}}
+  const un=x=>{if(!x||typeof x!=='object'||typeof x.l!=='string'||!/^[\w-]{1,80}$/.test(x.l)||typeof x.s!=='string'||!Object.hasOwn(PF_SC,x.s))return null;
+    const o={l:x.l,s:x.s,q:Math.max(0,Math.min(PF_Q,+x.q||0)),lines:arr(x.lines).slice(-12)};if(typeof x.sujet==='string')o.sujet=pfTxt(x.sujet).slice(0,120);if(Array.isArray(x.w))o.w=x.w.filter(i=>typeof i==='string'&&/^[\w-]{1,80}$/.test(i)).slice(0,PF_VN);return o};
+  const c=un(p.cur),gard={};['lecon','voc','libre'].forEach(k=>{const g=un(p.gard&&p.gard[k]);if(g&&pfType(g.l)===k)gard[k]=g});
+  /* mots déjà dits à l'oral, par thème : la série suivante passe aux autres */
+  const dit={};if(p.dit&&typeof p.dit==='object')Object.keys(p.dit).slice(-60).forEach(k=>{if(/^[tf]-[\w-]{1,78}$/.test(k)&&Array.isArray(p.dit[k]))dit[k]=p.dit[k].filter(i=>typeof i==='string'&&/^[\w-]{1,80}$/.test(i)).slice(-400)});
+  return{cur:c,gard,dit,err:arr(p.err).filter(e=>typeof e.faux==='string'&&typeof e.juste==='string').slice(-60),last:p.last&&typeof p.last==='object'?p.last:null}}
 function pfMerge(a,b){a=pfNorm(a);b=pfNorm(b);const k=e=>pfPlain(e.juste_he||e.phrase_he)+'|'+e.faux,s=new Set(a.err.map(k));b.err.forEach(e=>{if(!s.has(k(e)))a.err.push(e)});
-  a.err.sort((x,y)=>(x.t||0)-(y.t||0));if(!a.cur)a.cur=b.cur;if(!a.last||(b.last&&b.last.t>a.last.t))a.last=b.last||a.last;return pfNorm(a)}
+  a.err.sort((x,y)=>(x.t||0)-(y.t||0));Object.keys(b.dit).forEach(k=>{a.dit[k]=[...new Set([...(a.dit[k]||[]),...b.dit[k]])]});if(!a.cur)a.cur=b.cur;Object.keys(b.gard).forEach(k=>{if(!a.gard[k])a.gard[k]=b.gard[k]});if(!a.last||(b.last&&b.last.t>a.last.t))a.last=b.last||a.last;return pfNorm(a)}
 const pfHe=(t,c)=>`<span class="he ${c||''}" lang="he" dir="rtl">${esc(H(t||''))}</span>`;
 
 /* ---------- avec qui je parle ---------- */

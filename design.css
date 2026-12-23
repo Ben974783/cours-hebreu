@@ -367,3 +367,6 @@ input[type="search"]:focus,#q:focus{border-color:var(--accent);outline:3px solid
 .tile dt .t-ic{display:block;margin-bottom:6px}
 /* V86 : conversation plus lisible */
 .pf-raw{font-size:calc(1.32rem*var(--he-scale));line-height:1.6}.pf-fr{font-size:1.02rem;line-height:1.45;color:var(--fg)}.pf-att{color:var(--muted);font-size:.95rem}.pf-flou{font-style:italic}.pf-b.me small{font-size:.84rem}
+/* V87 : discussion libre et vocabulaire à l'oral */
+.pf-ey{color:var(--accent)!important;font-weight:600;font-size:.9rem;margin:0}.pf-lib .pf-art{height:120px}.pf-in{flex:1;min-width:0;min-height:50px;font:inherit;color:var(--fg);background:var(--bg);border:1.5px solid var(--line);border-radius:var(--r-ctl);padding:10px 14px}
+.pf-hb .btn+.btn{margin-top:8px}.pf-sec .card .he{display:inline;font-size:1.25em}

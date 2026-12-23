@@ -12,12 +12,12 @@ Réponds uniquement en JSON :
 - "nouvelle_question" : true si tu poses une nouvelle question, false si tu fais reformuler.`;
 function rEcrire(l,s){
   const P=pfStore(),L=(l&&parFind(l))||parFind(pfCurDef().l);s=PF_SC[s]&&pfScenes(L).includes(s)?s:pfScenes(L)[0];
-  if(!P.cur||P.cur.l!==L.id||P.cur.s!==s){P.cur={l:L.id,s,q:0,lines:[]};PF_OLD=null;save()}
+  pfOuvre(L.id,s);
   if(!PW||PW.c!==P.cur)PW={c:P.cur,who:pfWho(L.id,s),log:PF_OLD&&PF_OLD.c===P.cur?PF_OLD.log:[],users:PF_OLD&&PF_OLD.c===P.cur?PF_OLD.users:0,q:Promise.resolve(),busy:false,err:'',t0:Date.now()};
   return'<div class="pf pf-conv pw" id="pw-c"></div>'}
 function pwDraw(){
   const r=document.getElementById('pw-c');if(!r||!PW)return;const c=PW.c,L=parFind(c.l),g=pfCfg();
-  r.innerHTML=`<div class="pf-top"><a class="back" href="#/scenes?l=${c.l}" aria-label="Retour aux scènes">‹</a><div class="pf-tt"><h1>${PF_SC[c.s][0]}</h1><p>${pfAvec(c.l,c.s)}, par écrit</p></div><button type="button" class="pf-bil" data-pw-bilan ${PW.log.length?'':'disabled'}>Bilan</button></div><div id="pf-bar"></div>
+  r.innerHTML=`<div class="pf-top"><a class="back" href="${pfRet(c.l)}" aria-label="Retour aux scènes">‹</a><div class="pf-tt"><h1>${esc(pfTitre(c))}</h1><p>${pfAvec(c.l,c.s)}, par écrit</p></div><button type="button" class="pf-bil" data-pw-bilan ${PW.log.length?'':'disabled'}>Bilan</button></div><div id="pf-bar"></div>
   <div id="pf-artw">${pfArt(c.s,true,PW.who.g)}</div>
   ${!g?pfKeyForm():!g.txt?'<p class="card">Cette clé ne donne pas accès à un modèle texte Gemini : le mode écrit n’est pas disponible.</p>':`<div id="pw-log" class="pf-log" aria-live="polite"></div>
   <form class="pw-f" data-pw-form><label class="sr-only" for="pw-in">Ton message</label><div class="pw-r"><input class="hin" id="pw-in" dir="auto" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="send" placeholder="כתוב כאן…"><button class="btn" id="pw-go">Envoyer</button></div>
@@ -34,8 +34,8 @@ async function pwSend(txt){
     const ph=(Array.isArray(a&&a.prof)?a.prof:[]).slice(0,6).map(f=>({he:pfS(f&&f.he),phon:pfS(f&&f.phon),fr:pfS(f&&f.fr)})).filter(f=>f.he||f.fr);if(!ph.length)throw pfErr('Réponse illisible.');
     const x={u:txt?{w:'e',raw:txt.slice(0,500)}:null,p:{w:'p',raw:ph.map(f=>f.he||f.fr).join(' '),ph},co:txt&&Array.isArray(a.corrections)?pfCohere(a.corrections.map(pfCorr).filter(Boolean).slice(0,3),w.log):[]};
     if(x.u&&a.eleve&&/[א-ת]/.test(a.eleve.he||'')){x.u.he=pfS(a.eleve.he);x.u.phon=pfS(a.eleve.phon)}
-    w.log.push(x);if(txt)w.users++;const fin=w.c.q>=PF_Q&&!!txt;if(a.nouvelle_question!==false&&w.c.q<PF_Q)w.c.q++;if(fin)w.fini=true;
-    w.c.lines=w.log.flatMap(y=>[y.u,y.p]).filter(Boolean).slice(-6).map(y=>({w:y.w,raw:y.raw.slice(0,200),he:y.he||y.raw.slice(0,200)}));PF_OLD=w;save()
+    w.log.push(x);if(txt)w.users++;const fin=w.c.q>=PF_Q&&!!txt;if(a.nouvelle_question!==false&&w.c.q<pfMaxQ(w.c))w.c.q++;if(fin)w.fini=true;
+    w.c.lines=w.log.flatMap(y=>[y.u,y.p]).filter(Boolean).slice(pfType(w.c.l)==='libre'?-12:-6).map(y=>({w:y.w,raw:y.raw.slice(0,200),he:y.he||y.raw.slice(0,200)}));PF_OLD=w;save()
   }catch(e){w.err=e instanceof SyntaxError?'Réponse illisible.':e.message||'Le prof n’a pas répondu.'}
   w.busy=false;if(PW!==w)return;pfHead();pwLog();const i=document.getElementById('pw-in');if(i){if(!w.err&&i.value===txt)i.value='';if(matchMedia('(pointer:fine)').matches)i.focus({preventScroll:true})}}
 document.addEventListener('submit',e=>{if(!e.target.closest('[data-pw-form]'))return;e.preventDefault();const t=document.getElementById('pw-in').value.trim();if(t)pwSend(t)});
