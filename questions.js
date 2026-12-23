@@ -4,18 +4,22 @@ const normTxt=t=>String(t||'').toLowerCase().normalize('NFD').replace(/[\u0300-\
 const glossParts=fr=>String(fr||'').replace(/\([^)]*\)/g,' ').split(/[,;\/]| ou | – /).map(p=>normTxt(p).replace(/^(le|la|les|l|un|une|des|du|de|se|s|d)\s+/,'').trim()).filter(Boolean);
 const sameSense=(a,b)=>{const A=new Set(glossParts(a));return glossParts(b).some(p=>A.has(p))};
 /* Un distracteur n’est jamais une autre bonne réponse : ni même sens, ni même mot hébreu (homographe, même son), ni même texte */
+/* mots par leçon ou fiche, et mots sans formes de verbe : calculés une fois, refaits quand un contenu arrive */
+let _PS=null;function parSrc(){const n=ITN;if(!_PS||_PS.n!==n){const m=new Map(),mots=[];for(const id in ITEMS){const x=ITEMS[id];let l=m.get(x.src);if(!l)m.set(x.src,l=[]);l.push(x);if(x.kind!=='verb')mots.push(x)}_PS={n,m,mots}}return _PS}
+/* 200 mots au hasard suffisent pour trouver trois propositions ; on ne mélange plus tout le vocabulaire à chaque question */
+const tire=a=>{if(a.length<=200)return shuffle(a);const o=[],s=new Set();while(o.length<200){const i=Math.floor(Math.random()*a.length);if(!s.has(i)){s.add(i);o.push(a[i])}}return o};
 function distract(item,pool,field,n=3){
   const seen=new Set([normTxt(item.fr)]),seenH=new Set([normT(item.he)]);const out=[];
-  for(const x of shuffle(pool)){if(x.nv)continue;const k=normTxt(x.fr),h=normT(x.he);
+  for(const x of tire(pool)){if(x.nv)continue;const k=normTxt(x.fr),h=normT(x.he);
     if(x.id===item.id||seen.has(k)||seenH.has(h)||out.some(y=>sameSense(y.fr,x.fr))||sameSense(x.fr,item.fr))continue;
     seen.add(k);seenH.add(h);out.push(x);if(out.length===n)break}
   return out}
 function poolFor(item){
-  let p=allIds().filter(id=>ITEMS[id].src===item.src).map(id=>ITEMS[id]);
+  let p=parSrc().m.get(item.src)||[];
   if(item.kind==='verb')p=p.filter(x=>x.kind==='verb'&&x.fr.split(' · ')[0]===item.fr.split(' · ')[0]);
   else p=p.filter(x=>x.kind!=='verb');
   {const q=p.filter(x=>(x.kind==='phrase')===(item.kind==='phrase'));if(q.length>=4)p=q}
-  if(distract(item,p,'fr').length<3)p=allIds().map(id=>ITEMS[id]).filter(x=>x.kind!=='verb');
+  if(distract(item,p,'fr').length<3)p=parSrc().mots;
   return p}
 function mkQ(item){
   const pool=poolFor(item);const toks=item.he.split(' ');

@@ -98,7 +98,7 @@ const pfCorr=c=>c&&c.faux&&c.juste&&pfPlain(c.faux+c.juste)+c.faux!==pfPlain(c.j
    L'application ne peut pas juger la grammaire de l'IA. Elle peut seulement dire si la forme proposée existe, vocalisée à l'identique,
    dans le cours : « forme présente dans ton cours ». Tout le reste est affiché « non validé ». */
 let PF_IDX=null,PF_IDXN=0;
-function pfIdx(){const n=Object.keys(ITEMS).length;if(PF_IDX&&PF_IDXN===n)return PF_IDX;PF_IDXN=n;PF_IDX=new Map();
+function pfIdx(){const n=ITN;if(PF_IDX&&PF_IDXN===n)return PF_IDX;PF_IDXN=n;PF_IDX=new Map();
   for(const id in ITEMS)ITEMS[id].he.normalize('NFC').split(/[\s\u05be,.!?:;"()«»–…\/]+/).forEach(w=>{if(w&&/[\u05b0-\u05bb]/.test(w)&&!PF_IDX.has(w))PF_IDX.set(w,id)});return PF_IDX}
 function pfVerif(c){const w=String(c.juste_he||'').normalize('NFC').split(/[\s\u05be,.!?:;"()«»–…\/]+/).filter(Boolean);if(!w.length)return null;const X=pfIdx(),ids=w.map(x=>X.get(x));return ids.every(Boolean)?ITEMS[ids[0]]:null}
 const pfVerifTxt=c=>{const it=pfVerif(c);return it?`<small class="pf-v ok">Forme présente dans ton cours (${esc(srcLabel(it))}). Correction proposée par l’IA.</small>`:'<small class="pf-v">Correction de l’IA, non validée.</small>'};

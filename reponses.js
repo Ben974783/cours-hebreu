@@ -12,7 +12,7 @@ function voyDe(w){const L=[];for(const c of String(w).normalize('NFD')){if(/[א-
 /* premier désaccord entre deux mots de mêmes consonnes ; seules les voyelles écrites par l'élève comptent (qamats : « a » ou « o ») */
 function voyDiff(you,t){const a=voyDe(you),b=voyDe(t);if(a.length!==b.length)return false;return a.some((x,i)=>x.v&&b[i].v&&x.v!==b[i].v&&!(/[ao]/.test(x.v)&&/[ao]/.test(b[i].v)&&(/\u05b8/.test(you)||/\u05b8/.test(t))))}
 /* paires masculin / féminin sûres : présent des verbes du cours, pronoms, mots marqués (masc.) / (fém.) */
-let _GP=null;function genPairs(){const n=Object.keys(ITEMS).length;if(_GP&&_GP.n===n)return _GP.m;const m=new Map(),add=(a,b)=>{const x=normT(a),y=normT(b);if(x&&y&&x!==y){m.set(x,y);m.set(y,x)}};
+let _GP=null;function genPairs(){const n=ITN;if(_GP&&_GP.n===n)return _GP.m;const m=new Map(),add=(a,b)=>{const x=normT(a),y=normT(b);if(x&&y&&x!==y){m.set(x,y);m.set(y,x)}};
   LESSONS.forEach(l=>(l.verbs||[]).forEach(v=>{if(v.f&&v.f.length===4){add(v.f[0][0],v.f[1][0]);add(v.f[2][0],v.f[3][0])}}));add('אתה','את');add('אתם','אתן');add('לומד','לומדת');
   const g={};Object.values(ITEMS).forEach(x=>{if(x.nv||x.kind==='phrase')return;const r=/^(.*?)\s*\((masc|fém)\.\)$/.exec(x.fr||'');if(r&&!/^(il|elle|ils|elles|ce|c’est)/.test(r[1])){const k=r[1]+'|'+x.src;(g[k]=g[k]||{})[r[2]]=x.he}});Object.values(g).forEach(x=>{if(x.masc&&x['fém']&&!/\s/.test(x.masc+x['fém']))add(x.masc,x['fém'])});
   _GP={n,m};return m}

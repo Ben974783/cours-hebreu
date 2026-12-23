@@ -73,7 +73,7 @@ function pedType(q,fb){
   if(q.f)return'nc';
   return q.t==='listen'?'ecoute':it&&it.kind==='phrase'?(q.t==='fr2he'?'trad':'compr'):'sens'}
 /* mot du contenu écrit avec ces consonnes */
-let _PM=null;const pedMot=w=>{const n=Object.keys(ITEMS).length;if(!_PM||_PM.n!==n){const m=new Map();Object.values(ITEMS).forEach(x=>{if(x.kind!=='phrase'&&!x.nv){const k=normT(x.he);if(!m.has(k))m.set(k,x)}});_PM={n,m}}return _PM.m.get(w)};
+let _PM=null;const pedMot=w=>{const n=ITN;if(!_PM||_PM.n!==n){const m=new Map();Object.values(ITEMS).forEach(x=>{if(x.kind!=='phrase'&&!x.nv){const k=normT(x.he);if(!m.has(k))m.set(k,x)}});_PM={n,m}}return _PM.m.get(w)};
 function cjErrT(q,you){const v=cjVerbs().find(x=>x.k===q.cj.k),u=normT(you||'').split(' ').pop();if(!v)return'conj';const f=v[q.cj.t]&&v[q.cj.t].find(x=>normT(x)===u);if(f)return cjErr(q,f);const k=[...v.p,...v.a,...v.f,v.he].some(x=>normT(x)===u);return k?'conj':levN(u,normT(q.f.a))<=1?'ortho':'conj'}
 const pedSkill=q=>q.t==='listen'?'eco':q.t==='fr2he'||q.t==='type'||q.t==='match'||q.t==='order'?'mem':'lec';
 /* compétence observée par une question : une seule, la plus directement testée */

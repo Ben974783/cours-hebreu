@@ -412,3 +412,5 @@ input[type="search"]:focus,#q:focus{border-color:var(--accent);outline:3px solid
 @media (min-width:1000px){.pro-l,.se-g{grid-template-columns:1fr 1fr}}
 details.card:not(.mod):not(.lv-others):not(.help):not(.prog-d)>summary{display:flex;align-items:center;gap:8px;cursor:pointer;font-weight:600;list-style:none}details.card:not(.mod):not(.lv-others):not(.help):not(.prog-d)>summary::-webkit-details-marker{display:none}
 details.card:not(.mod):not(.lv-others):not(.help):not(.prog-d)>summary::after{content:"›";margin-inline-start:auto;color:var(--muted);font-size:1.4rem;transition:transform var(--t-fast)}details.card[open]:not(.mod):not(.lv-others):not(.help):not(.prog-d)>summary::after{transform:rotate(90deg)}
+/* premier affichage : un bloc neutre, puis un message si les scripts n'arrivent pas */
+.sk{height:172px;border-radius:var(--r-card);background:var(--soft)}.sk-m{opacity:0;animation:sk-m .01s linear 12s forwards}@keyframes sk-m{to{opacity:1}}

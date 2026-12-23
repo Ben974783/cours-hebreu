@@ -89,6 +89,8 @@ function dicoSearch(){
       else if(e.nt&&(e.nt===q||e.nt.split(' ').includes(q)))s=3;else if(e.nt&&e.nt.includes(q)&&q.length>=3)s=5;
       if(s>3&&e.np&&qp.length>=3){if(e.np===qp||e.np.split(' ').includes(qp))s=3;else if(e.np.startsWith(qp)&&s>4)s=5}}
     if(s<99)out.push({e,s,form})});
+  /* rien trouvé en lettres latines : les formes conjuguées, d'après leur phonétique (medaber, dibarti) */
+  if(!out.length&&!he&&qp.length>=3)pool.forEach(e=>{if(e.kind!=='v'||!e.pres)return;if(!e.fp)e.fp=[...e.pres.map(f=>[f,'présent']),...(e.c?conjPast(e.c).map(f=>[f,'passé']).concat(conjFut(e.c).map(f=>[f,'futur'])):[])].map(([f,l])=>({p:trKey(f[1]),h:f[0],l}));const f=e.fp.find(x=>x.p===qp);if(f)out.push({e,s:3,form:f})});
   out.sort((a,b)=>a.s-b.s||(a.e.kind==='v'?-1:1)-(b.e.kind==='v'?-1:1)||a.e.nf.length-b.e.nf.length);
   return{list:out.map(o=>Object.assign(Object.create(o.e),{foundForm:o.form})),total:out.length}}
 
@@ -120,7 +122,7 @@ const dicoExHtml=l=>l.length?`<section class="card" aria-labelledby="dx-t"><h2 i
 /* autres mots écrits avec les mêmes lettres */
 const dicoHom=e=>e.hom?`<section class="card" aria-labelledby="dh-t"><h2 id="dh-t">S’écrit avec les mêmes lettres</h2><p class="muted small">Sans les voyelles, seul le contexte les distingue.</p><div class="dr-list">${e.hom.map(x=>`<a class="dr-l" href="${dicoHref(x)}"><span class="dr-b"><b>${esc(x.fr)}</b>${x.tr?trHtml(x.tr):''}${dicoTok(x.he)===dicoTok(e.he)?'<span class="dr-tags"><span class="dr-tag">même mot, autre traduction</span></span>':''}</span><span class="dr-he">${heHtml(x.he)}</span></a>`).join('')}</div></section>`:'';
 /* entrée du cours correspondant à une fiche : même hébreu et même traduction */
-let _DI=null;function dicoItem(e){const n=Object.keys(ITEMS).length;if(!_DI||_DI.n!==n){const m=new Map();for(const i in ITEMS){const x=ITEMS[i];if(x.kind==='verb')continue;const k=x.he.trim()+'|'+x.fr,o=m.get(k);if(!o||(!S.items[o]&&S.items[i]))m.set(k,i)}_DI={n,m}}return _DI.m.get(e.he.trim()+'|'+e.fr)||null}
+let _DI=null;function dicoItem(e){const n=ITN;if(!_DI||_DI.n!==n){const m=new Map();for(const i in ITEMS){const x=ITEMS[i];if(x.kind==='verb')continue;const k=x.he.trim()+'|'+x.fr,o=m.get(k);if(!o||(!S.items[o]&&S.items[i]))m.set(k,i)}_DI={n,m}}return _DI.m.get(e.he.trim()+'|'+e.fr)||null}
 function dicoRev(e){const id=dicoItem(e);if(!id)return'';if(!sure(id))return'<p class="muted small">Ce mot n’est pas proposé en révision : son écriture ou son sens reste à confirmer.</p>';const x=S.items[id];
   return x?`<div class="card row dv"><span class="grow"><b>Dans tes révisions</b><br><span class="muted small">${x.d<=Date.now()?'À revoir maintenant':'Prochaine fois : '+dayLabel(x.d)}</span></span>${x.aj&&!x.b?`<button type="button" class="btn small ghost" data-drev="${id}">Retirer</button>`:etatPill(pedEtat(id))}</div>`:`<button type="button" class="btn" data-drev="${id}">Ajouter à mes révisions</button>`}
 function rDicoMot(key){

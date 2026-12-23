@@ -1,0 +1,42 @@
+# Contrôles automatiques à chaque envoi et à chaque demande de fusion. Ne publie rien.
+name: Tests
+on:
+  push:
+    branches-ignore: [main]
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Navigateur et axe-core (hors du dépôt)
+        run: |
+          mkdir -p "$RUNNER_TEMP/outils" && cd "$RUNNER_TEMP/outils"
+          npm init -y >/dev/null
+          npm install --no-audit --no-fund playwright@1.63.0 axe-core@4.10.2
+          npx playwright install --with-deps chromium
+      - name: Numéro de version et liste des fichiers à jour
+        run: |
+          node outils/liste.js && node outils/meta.js --check
+          git diff --exit-code -- index.html sw.js niveaux_meta.js
+      - name: Aucune clé dans le dépôt
+        run: |
+          ! git grep -nE 'AIza[0-9A-Za-z_-]{35}' -- . ':!tests'
+      - name: Suite complète
+        env:
+          NODE_PATH: ${{ runner.temp }}/outils/node_modules
+        run: sh tests/run_all.sh
+      - name: Accessibilité
+        env:
+          NODE_PATH: ${{ runner.temp }}/outils/node_modules
+          AXE: ${{ runner.temp }}/outils/node_modules/axe-core/axe.min.js
+        run: |
+          python3 -m http.server 8123 >/dev/null 2>&1 &
+          sleep 1
+          node tests/accessibilite.js

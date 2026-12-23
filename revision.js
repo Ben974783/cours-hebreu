@@ -62,7 +62,8 @@ function recordSession(entry){
   S.hist.push(Object.assign({t:Date.now(),day:today},entry));S.hist=S.hist.slice(-40)}
 /* ========== ITEMS ========== */
 const ITEMS={};trLessons();
-function reg(id,he,fr,tr,kind,src){ITEMS[id]={id,he,fr,tr:tr||'',kind,src}}
+let ITN=0;/* change à chaque inscription : les index calculés savent s'ils sont à jour sans recompter 16 000 mots */
+function reg(id,he,fr,tr,kind,src){ITN++;ITEMS[id]={id,he,fr,tr:tr||'',kind,src}}
 LESSONS.forEach(L=>{
   L.itemIds=[];
   L.words.forEach((w,i)=>{const id=L.id+'-w'+i;reg(id,w[0],w[2],w[1],'word',L.id);L.itemIds.push(id)});
