@@ -16,7 +16,7 @@ const r=await p.evaluate(()=>{
       const good=q.opts.filter(o=>o.ok).length;if(good!==1)bad.sans_bonne_reponse.push(id);
       if(q.vf)continue;
       const k=q.opts.map(o=>q.t==='fr2he'?normT(o.txt):normTxt(o.txt));if(new Set(k).size!==k.length)bad.doublon_option.push(id);
-      q.opts.filter(o=>!o.ok).forEach(o=>{const L=(q.t==='fr2he'?byHe[o.txt]:byFr[o.txt])||[];const x=L.find(y=>y.src===it.src)||L[0];if(!x)return;
+      q.opts.filter(o=>!o.ok).forEach(o=>{const L=(q.t==='fr2he'?byHe[o.txt]:byFr[o.txt])||[];/* o.he : l’hébreu réel de la proposition (deux entrées peuvent avoir la même traduction) */const x=L.find(y=>o.he&&y.he===o.he)||L.find(y=>y.src===it.src)||L[0];if(!x)return;
         if(normT(x.he)===normT(it.he))bad.homographe.push(id+' / '+x.id);
         else if(hasSense(x.fr,it.fr))bad.meme_sens.push(id+' / '+x.id)})}}
   // association : 400 tirages

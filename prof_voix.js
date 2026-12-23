@@ -30,7 +30,7 @@ function pfMic(v,d){if(PV!==v)return;const m=document.getElementById('pf-lvl');c
   v.ws.send(JSON.stringify({realtimeInput:{audio:{data:pfB64(off?new ArrayBuffer(d.b.byteLength):d.b),mimeType:'audio/pcm;rate=16000'}}}))}
 function pfConnect(v){
   v.ok=false;let ws;try{ws=new WebSocket(PF_WS+'?key='+encodeURIComponent(v.cfg.k))}catch(e){return pfFail('Connexion à Gemini impossible.')}
-  v.ws=ws;ws.binaryType='arraybuffer';const to=setTimeout(()=>{if(PV===v&&v.ws===ws&&!v.ok){v.ws=null;try{ws.close()}catch(e){}if(v.begun)return pfRetry(v,'');pfFail('Gemini ne répond pas. Vérifie ta connexion et réessaie.')}},15000);
+  v.ws=ws;ws.binaryType='arraybuffer';const to=setTimeout(()=>{if(PV===v&&v.ws===ws&&!v.ok){v.ws=null;try{ws.close()}catch(e){}if(v.vu)return pfRetry(v,'');pfFail('Gemini ne répond pas. Vérifie ta connexion et réessaie.')}},15000);
   ws.onopen=()=>ws.send(JSON.stringify({setup:{model:'models/'+v.cfg.live,
     generationConfig:{responseModalities:['AUDIO'],speechConfig:{voiceConfig:{prebuiltVoiceConfig:{voiceName:v.who.g==='m'?'Puck':'Kore'}}}},
     systemInstruction:{parts:[{text:v.sys||(v.sys=pfPrompt(v.c))}]},inputAudioTranscription:{},outputAudioTranscription:{},
@@ -40,7 +40,7 @@ function pfConnect(v){
   ws.onclose=e=>{clearTimeout(to);if(PV!==v||v.ws!==ws)return;v.ws=null;const r=e.reason||'';
     if(/api key/i.test(r))return pfFail('Clé refusée par Gemini. Vérifie-la dans les réglages de la voix.');
     if(/quota|exhaust|rate limit|billing/i.test(r))return pfFail('Limite gratuite de Gemini atteinte pour le moment. Réessaie plus tard.');
-    if(v.begun||v.handle)return pfRetry(v,r);
+    if(v.vu)return pfRetry(v,r);
     pfFail('La conversation s’est coupée'+(r?' ('+r.slice(0,140)+')':'')+'. Touche « Reprendre ».')}}
 /* reconnexion : 5 essais de plus en plus espacés ; sans réseau, on attend son retour (2 minutes au plus).
    Après 2 échecs avec la session d'origine, on en ouvre une nouvelle, à partir des derniers échanges enregistrés. */
@@ -51,7 +51,7 @@ function pfRetry(v,r){if(PV!==v)return;
   v.tries++;if(v.tries>2||!v.handle){v.handle=null;v.begun=false;v.sys=null}
   pfState('re');setTimeout(()=>{if(PV===v)pfConnect(v)},Math.min(8000,400*2**v.tries))}
 function pfMsg(v,m,to){
-  if(m.setupComplete){clearTimeout(to);v.ok=true;pfState('ec');
+  if(m.setupComplete){clearTimeout(to);v.ok=v.vu=true;pfState('ec');
     if(!v.begun){v.begun=true;v.ws.send(JSON.stringify({realtimeInput:{text:(v.c.q?'Reprends la conversation : pose-moi la question suivante en hébreu.':'Commence : salue-moi en hébreu, dis ton prénom et pose ta première question.')+(pfMe()==='m'?' Je suis un homme : אַתָּה, au masculin.':' Je suis une femme : אַתְּ, au féminin.')}}))}return}
   if(m.sessionResumptionUpdate&&m.sessionResumptionUpdate.resumable&&m.sessionResumptionUpdate.newHandle)v.handle=m.sessionResumptionUpdate.newHandle;
   if(m.goAway)v.away=true;

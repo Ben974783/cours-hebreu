@@ -157,7 +157,7 @@ document.addEventListener('click',async e=>{
     case'clearq':memo.q='';{const i=$('#q');if(i){i.value='';i.focus()}}drawWords();drawThemes();break;
     case'duree':startDuree(+b.dataset.min);break;
     case'cible':startCible(b.dataset.t);break;
-    case'comp':startComp(b.dataset.k);break;
+    case'comp':startComp(b.dataset.ck);break;
     case'export':doExport();break;
     case'reload':location.reload();break;
     case'reset':doReset();break}

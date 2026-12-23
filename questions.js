@@ -14,7 +14,7 @@ function poolFor(item){
   let p=allIds().filter(id=>ITEMS[id].src===item.src).map(id=>ITEMS[id]);
   if(item.kind==='verb')p=p.filter(x=>x.kind==='verb'&&x.fr.split(' · ')[0]===item.fr.split(' · ')[0]);
   else p=p.filter(x=>x.kind!=='verb');
-  if(/^i\d+$/.test(item.src)){const q=p.filter(x=>(x.kind==='phrase')===(item.kind==='phrase'));if(q.length>=4)p=q}
+  {const q=p.filter(x=>(x.kind==='phrase')===(item.kind==='phrase'));if(q.length>=4)p=q}
   if(distract(item,p,'fr').length<3)p=allIds().map(id=>ITEMS[id]).filter(x=>x.kind!=='verb');
   return p}
 function mkQ(item){
