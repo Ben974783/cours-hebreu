@@ -47,7 +47,7 @@ function renderQ(){
     else return finishQ()}
   const q=Q.qs[Q.i];if(!(Q.fb&&Q.fb.i===Q.i)){Q.fb=null;Q.locked=false}Q.sel=[];Q.t0=Date.now();AIDE=Q.fb?null:q.aide||null;
   let h=qHeader()+'<div class="q-wrap">';
-  const rev=q.rev?'<span class="pill">Mot à revoir d’une autre leçon</span>':q.neuf?'<span class="pill">Mot nouveau</span>':q.aide?`<span class="pill">${q.aide.nik===false?'Sans voyelles':'Sans phonétique'}</span>`:'';
+  const rev=q.redone?'<span class="pill">↻ Nouvel essai</span>':q.rev?'<span class="pill">Mot à revoir d’une autre leçon</span>':q.neuf?'<span class="pill">Mot nouveau</span>':q.aide?`<span class="pill">${q.aide.nik===false?'Sans voyelles':'Sans phonétique'}</span>`:'';
   if(q.t==='lire'){
     h+=`<div class="q-card">${rev}<div class="q-label">${esc(q.lab)}</div>${q.big?`<div class="he bigq" lang="he" dir="rtl">${esc(H(q.big))}</div>`:''}${q.pass?`<div class="atpass" lang="he" dir="rtl">${brk(esc(H(q.pass)))}</div>`:''}${q.say?`<div>${spk(q.say)}</div>`:''}</div>
     <div class="opts" role="group" aria-label="Propositions">${q.opts.map((o,i)=>`<button class="opt ${q.optHe?'he':''}" data-opt="${i}" ${q.optHe?'lang="he" dir="rtl"':''}>${esc(o.txt)}</button>`).join('')}</div>`}

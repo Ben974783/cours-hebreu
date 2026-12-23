@@ -11,7 +11,7 @@ function pfHome(){
   hardIds().map(i=>ITEMS[i]).filter(Boolean).forEach(x=>{if(it.length<2)it.push([x.he,x.tr,x.fr])});
   return`<section class="pf-hero" aria-labelledby="pf-ht">${pfArt(c.s,true,pfWho(c.l,c.s).g)}<div class="pf-hb"><div><p class="pf-ey">Ta leçon à l’oral</p><h2 id="pf-ht">${PF_SC[c.s][0]}</h2><p>${pfLname(L)}.${c.q?` Question ${c.q} sur ${PF_Q}`:' '+pfAvec(L.id,c.s)}</p></div><a class="btn" href="#/prof?l=${c.l}&s=${c.s}">${c.q?'Reprendre':'Parler avec le prof'}</a></div></section>
   ${it.length?`<section aria-labelledby="pf-rt" class="pf-re"><div class="pf-rh"><h2 id="pf-rt">À retravailler</h2>${er.length?`<a href="#/erreurs">Mes erreurs (${er.length})</a>`:''}</div><div class="pf-2">${it.map(x=>`<div class="pf-err">${pfHe(x[0])}${x[1]&&S.set.tr?`<span>${esc(x[1])}</span>`:''}<small>${esc(x[2]||'')}</small></div>`).join('')}</div></section>`:''}
-  ${pfG()}<a class="btn pf-dark" href="#/scenes?l=${c.l}">Choisir une autre scène</a>${pfLibreHome()}`}
+  <a class="btn ghost" href="#/scenes?l=${c.l}">Choisir une autre scène</a>${pfLibreHome()}`}
 function pfAll(id){return(/^ia\d/.test(id)?INTERA:/^ip\d/.test(id)?INTERP:/^i\d/.test(id)?INTER:/^d\d/.test(id)?DEB:LESSONS).filter(x=>!x.soon)}
 /* parler ou écrire : le choix est gardé */
 const pfHref=(l,s)=>`#/${S.set.profM==='e'?'ecrire':'prof'}?l=${l}&s=${s}`;

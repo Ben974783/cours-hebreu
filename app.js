@@ -186,6 +186,9 @@ document.addEventListener('change',e=>{const t=e.target;
   if(t.id==='s-voice'){S.set.voice=t.value;pickVoice();save();say('שָׁלוֹם, אֲנִי לוֹמֵד עִבְרִית.')}
   if(t.id==='imp'&&t.files[0]){doImport(t.files[0]);t.value=''}});
 
+/* clavier d'ordinateur : 1 à 6 choisissent une réponse (l'ordre affiché) */
+document.addEventListener('keydown',e=>{if(!Q||Q.locked||e.ctrlKey||e.metaKey||e.altKey||!/^[1-6]$/.test(e.key)||/^(INPUT|SELECT|TEXTAREA)$/.test(e.target.tagName)||document.querySelector('dialog[open]'))return;const b=document.querySelectorAll('.opts .opt')[+e.key-1];if(b){e.preventDefault();b.click()}});
+
 /* ========== DÉMARRAGE ========== */
 applySettings();
 if('serviceWorker'in navigator){addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));

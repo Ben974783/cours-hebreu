@@ -27,6 +27,7 @@ function progressBlock(kn){
   <dt>Objectif du jour</dt><dd>Terminer une séance jusqu’au bilan : leçon, test, révision ou fiche.</dd>
   <dt>Révision</dt><dd>Un mot réussi revient 1 jour, puis 3, 7 et 21 jours plus tard ; s’il est encore réussi sans la phonétique, 45, 90, puis 180 jours plus tard. Une erreur le remet à revoir tout de suite. Un jour manqué ne fait rien perdre.</dd>
   <dt>Palier d’un mot</dt><dd>« En cours » ou « Consolidé » (réussi plusieurs fois de suite). Il se voit dans Vocabulaire › Mes mots, séparément de l’échéance « À revoir ».</dd></dl></details></section>`}
+/* ordre de l'accueil (V87) : reprendre, réviser, séance adaptée, apprendre, parler, progression, outils. Un seul bouton plein : la carte bleue. */
 /* carte principale compacte : repère hébreu intégré, titre, une ligne de contexte, un bouton */
 function tCard(o){
   return`<section class="tcard ${o.cls||''}" aria-labelledby="tc-t"><span class="tc-he he" lang="he" dir="rtl" aria-hidden="true">${esc(H(o.he||''))}</span>
@@ -57,12 +58,14 @@ function rToday(){
   /* trois activités : apprendre, réviser, parler */
   const act=(href,ic,t,s,on)=>`<a class="act${on?' on':''}" href="${href}"><span class="act-ic">${svgI(ic)}</span><span class="act-t"><b>${t}</b><small>${s}</small></span></a>`;
   const acts=`<nav class="acts" aria-label="Activités">${act('#/cours','course','Apprendre',fresh0?'5 niveaux, à ton rythme':`${esc(L.name)} · ${st.done} / ${st.total}`)}${act('#/reviser','rev','Réviser',d?plural(d,'mot','mots')+' à revoir':kn?'À jour ✓':'Après ta première leçon',d>0)}${act('#/libre','mic','Parler','Discussion libre, sur tout')}</nav>`;
+  /* outils complémentaires : en dernier, une ligne chacun */
+  const outils=`<section class="card home-o" aria-labelledby="ho-t"><h2 id="ho-t">Outils</h2><div class="ho-l">${[['dico','vocab','Dictionnaire'],['conjuguer','course','Conjuguer'],['prononcer','mic','Prononcer'],['pro','target','Hébreu pro'],['ateliers','book','Ateliers'],['competences','chart','Compétences']].map(x=>`<a href="#/${x[0]}"><span class="act-ic">${svgI(x[1])}</span>${x[2]}</a>`).join('')}</div></section>`;
   if(kn)sec+=`<button class="linkbtn" data-act="free">Entraînement libre</button>${hn>=3?` · <button class="linkbtn" data-act="hard">Mes mots difficiles (${hn})</button>`:''}`;
   if(fresh0)sec+=`<a class="linkbtn" href="#/niveaux/test">Trouver mon niveau</a> · <label class="linkbtn filebtn">Déjà une sauvegarde ? Restaurer<input type="file" id="imp" accept="application/json,.json" hidden></label>`;
   else if(bkDue())sec+=`<a class="sline" href="#/sauvegardes"><span>Sauvegarder ma progression</span><b>${bkGet()?'Dernière il y a plus de 2 semaines':'Jamais sauvegardée'}</b><span class="chev" aria-hidden="true">›</span></a>`;
   return`<header class="appbar home"><div class="ab-row"><p class="ab-brand">Hébreu au quotidien</p><a class="ab-set" href="#/reglages" aria-label="Réglages">${svgI('set')}</a></div></header>
   <div class="home stack">${warn}<div class="greet"><h1><span>Shalom !</span> <span class="he pf-sh" lang="he" dir="rtl" aria-hidden="true">${esc(H('שָׁלוֹם'))}</span></h1><p class="muted">${n?'<span class="pill good">✓ Objectif du jour atteint</span> Tu peux t’arrêter là, la suite est facultative.':'Continue ton apprentissage de l’hébreu à ton rythme.'}</p></div>
-  <div class="h-a">${hero}${acts}${rev}${kn?pedDurees():''}${progCard}</div><div class="h-b">${pfHome()}</div>${sec?`<div class="tsec">${sec}</div>`:''}</div>`}
+  <div class="h-a">${hero}${rev}${kn?pedDurees():''}${acts}</div><div class="h-b">${pfHome()}</div><div class="h-c">${progCard}${outils}</div>${sec?`<div class="tsec">${sec}</div>`:''}</div>`}
 
 /* ========== COURS ========== */
 const openMods=new Set();

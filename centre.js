@@ -2,7 +2,7 @@
    Chargé avant base.js : aucune référence aux autres fichiers au chargement. Aucun de ces écrans n'affiche ni n'exporte la clé Gemini. */
 const lsG=k=>{try{return localStorage.getItem(k)}catch(e){return null}},lsJ=k=>{try{return JSON.parse(lsG(k)||'null')}catch(e){return null}};
 const quand=t=>{const d=new Date(t);return Number.isNaN(+d)?'date inconnue':d.toLocaleString('fr-FR',{day:'numeric',month:'long',year:'numeric',hour:'2-digit',minute:'2-digit'})};
-const poids=o=>o==null?'taille inconnue':o<1e6?Math.max(1,Math.round(o/1e3))+' Ko':(o/1e6).toFixed(o<1e7?1:0).replace('.',',')+' Mo';
+const poids=o=>o==null?'taille inconnue':!o?'0 Ko':o<1e6?Math.max(1,Math.round(o/1e3))+' Ko':o>=1e9?(o/1e9).toFixed(1).replace('.',',')+' Go':(o/1e6).toFixed(o<1e7?1:0).replace('.',',')+' Mo';
 
 /* ---------- contenu d'une progression ---------- */
 const resumeProg=s=>({mots:Object.keys(s.items||{}).length,lecons:Object.keys(s.done||{}).filter(k=>/^(l|d|i|ip|ia)\d+$/.test(k)).length,tests:Object.keys(s.done||{}).filter(k=>/test/.test(k)).length,favoris:(s.fav||[]).length+(s.favd||[]).length,serie:s.streak||0,jours:Object.keys(s.days||{}).length,pause:s.resume&&s.resume.ctx?1:0,erreurs:((s.ped&&s.ped.err)||[]).length+((s.prof&&s.prof.err)||[]).length});
