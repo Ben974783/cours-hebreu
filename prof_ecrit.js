@@ -18,7 +18,7 @@ function rEcrire(l,s){
 function pwDraw(){
   const r=document.getElementById('pw-c');if(!r||!PW)return;const c=PW.c,L=parFind(c.l),g=pfCfg();
   r.innerHTML=`<div class="pf-top"><a class="back" href="${pfRet(c.l)}" aria-label="Retour aux scènes">‹</a><div class="pf-tt"><h1>${esc(pfTitre(c))}</h1><p>${pfAvec(c.l,c.s)}, par écrit</p></div><button type="button" class="pf-bil" data-pw-bilan ${PW.log.length?'':'disabled'}>Bilan</button></div><div id="pf-bar"></div>
-  <div id="pf-artw">${pfArt(c.s,true,PW.who.g)}</div>
+  <div id="pf-artw">${pfArt(c.s,true,PW.who.g)}</div>${pfHors()}
   ${!g?pfKeyForm():!g.txt?'<p class="card">Cette clé ne donne pas accès à un modèle texte Gemini : le mode écrit n’est pas disponible.</p>':`<div id="pw-log" class="pf-log" aria-live="polite"></div>
   <form class="pw-f" data-pw-form><label class="sr-only" for="pw-in">Ton message</label><div class="pw-r"><input class="hin" id="pw-in" dir="auto" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="send" placeholder="כתוב כאן…"><button class="btn" id="pw-go">Envoyer</button></div>
   <div class="row"><button type="button" class="kbt" data-act="kbtoggle">⌨ Clavier hébreu</button><button type="button" class="kbt" data-pw-aide>Je bloque</button><a class="kbt" href="#/prof?l=${c.l}&s=${c.s}">Parler</a></div>${kbHtml()}</form>`}`;

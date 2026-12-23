@@ -36,8 +36,6 @@ function rToday(){
   const fresh0=!kn&&!Object.keys(S.done).length&&!S.resume&&!Object.keys(S.prog).length;
   const nd=nextDue(),hn=hardIds().length;
   let warn='',hero='',sec='';
-  if(!storageOK)warn+=`<div class="card2 warn-box" role="alert"><b>Sauvegarde impossible.</b> Ce navigateur refuse d’enregistrer ta progression (navigation privée ?). Elle sera perdue à la fermeture.</div>`;
-  if(storageCorrupt)warn+=`<div class="card2 warn-box" role="alert"><b>Données illisibles.</b> Ta sauvegarde précédente était corrompue ; elle a été mise de côté et l’application repart de zéro.</div>`;
   const heroCard=(t,sub,btn,he,extra)=>`<section class="hero-blue" aria-labelledby="hb-t"><div class="hb-row"><span class="hb-ic">${svgI('book')}</span><div class="grow"><h2 id="hb-t">${esc(t)}</h2><p class="hb-sub">${esc(sub)}</p></div>${he?`<span class="hb-he he" lang="he" dir="rtl" aria-hidden="true">${esc(H(he))}</span>`:''}</div>${btn}${extra||''}</section>`;
   const lvNow=levelNow(),rs=lvNow&&lvNow!=='faux'?levelResume(lvNow):null;
   if(ri){const c=ri.ctx;const r=S.resume;const wd=r&&r.qs&&r.qs.map(q=>typeof q.item==='string'?q.item:null).find(Boolean);
@@ -61,7 +59,7 @@ function rToday(){
   const acts=`<nav class="acts" aria-label="Activités">${act('#/cours','course','Apprendre',fresh0?'5 niveaux, à ton rythme':`${esc(L.name)} · ${st.done} / ${st.total}`)}${act('#/reviser','rev','Réviser',d?plural(d,'mot','mots')+' à revoir':kn?'À jour ✓':'Après ta première leçon',d>0)}${act('#/libre','mic','Parler','Discussion libre, sur tout')}</nav>`;
   if(kn)sec+=`<button class="linkbtn" data-act="free">Entraînement libre</button>${hn>=3?` · <button class="linkbtn" data-act="hard">Mes mots difficiles (${hn})</button>`:''}`;
   if(fresh0)sec+=`<a class="linkbtn" href="#/niveaux/test">Trouver mon niveau</a> · <label class="linkbtn filebtn">Déjà une sauvegarde ? Restaurer<input type="file" id="imp" accept="application/json,.json" hidden></label>`;
-  else if(bkDue())sec+=`<a class="sline" href="#/reglages"><span>Sauvegarder ma progression</span><b>${bkGet()?'Dernière il y a plus de 2 semaines':'Jamais sauvegardée'}</b><span class="chev" aria-hidden="true">›</span></a>`;
+  else if(bkDue())sec+=`<a class="sline" href="#/sauvegardes"><span>Sauvegarder ma progression</span><b>${bkGet()?'Dernière il y a plus de 2 semaines':'Jamais sauvegardée'}</b><span class="chev" aria-hidden="true">›</span></a>`;
   return`<header class="appbar home"><div class="ab-row"><p class="ab-brand">Hébreu au quotidien</p><a class="ab-set" href="#/reglages" aria-label="Réglages">${svgI('set')}</a></div></header>
   <div class="home stack">${warn}<div class="greet"><h1><span>Shalom !</span> <span class="he pf-sh" lang="he" dir="rtl" aria-hidden="true">${esc(H('שָׁלוֹם'))}</span></h1><p class="muted">${n?'<span class="pill good">✓ Objectif du jour atteint</span> Tu peux t’arrêter là, la suite est facultative.':'Continue ton apprentissage de l’hébreu à ton rythme.'}</p></div>
   <div class="h-a">${hero}${acts}${rev}${kn?pedDurees():''}${progCard}</div><div class="h-b">${pfHome()}</div>${sec?`<div class="tsec">${sec}</div>`:''}</div>`}

@@ -56,8 +56,10 @@ function pfConnect(v){
     contextWindowCompression:{slidingWindow:{}},sessionResumption:v.handle?{handle:v.handle}:{}}}));
   ws.onmessage=e=>{if(PV!==v||v.ws!==ws)return;let m;try{m=JSON.parse(typeof e.data==='string'?e.data:new TextDecoder().decode(e.data))}catch(x){return}pfMsg(v,m,to)};
   ws.onclose=e=>{clearTimeout(to);if(PV!==v||v.ws!==ws)return;v.ws=null;const r=e.reason||'';
-    if(/api key/i.test(r))return pfFail('Clé refusée par Gemini. Vérifie-la dans les réglages de la voix.');
-    if(/quota|exhaust|rate limit|billing/i.test(r))return pfFail('Limite gratuite de Gemini atteinte pour le moment. Réessaie plus tard.');
+    const cl=pfWsTxt(r);
+    /* modèle retiré par Google : on en cherche un autre une seule fois, avec la même clé */
+    if(cl==='Modèle vocal indisponible.'&&v.simple&&!v.rech){v.rech=1;pfState('re');pfModels(v.cfg.k).then(m=>{if(PV!==v)return;if(m.live===v.cfg.live)return pfFail(cl+' Réessaie plus tard.');v.cfg=Object.assign({},v.cfg,m);pfCfgSet(v.cfg,!pfCfgTemp());v.simple=false;pfConnect(v)},e=>{if(PV===v)pfFail(cl+' '+e.message)});return}
+    if(cl&&cl!=='Modèle vocal indisponible.')return pfFail(cl);
     if(v.vu)return pfRetry(v,r);
     /* un modèle plus ancien peut refuser l'aide à la transcription : on recommence sans elle */
     if(!v.simple){v.simple=true;return pfConnect(v)}

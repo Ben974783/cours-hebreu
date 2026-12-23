@@ -20,8 +20,12 @@ const plural=(n,a,b)=>n+' '+(n>1?b:a);
  hist   : 40 dernières séances terminées (ajouté : bilan du jour)                            */
 const KEY='hebreu-quotidien-v1';
 const DEFAULT_SET={nik:true,tr:true,rate:0.8,size:'m',hefont:'sans',theme:'auto',autoq:false,saym:'nik',saymV:2,parG:'m',profV:'v',profVer:2};
-const fresh=()=>({items:{},done:{},streak:0,last:'',days:{},set:Object.assign({},DEFAULT_SET),prog:{},resume:null,hist:[],placement:null,fav:[],favd:[],prof:null,ped:null,ver:2});
-let S=fresh(),storageOK=true,storageCorrupt=false;
+const fresh=()=>({items:{},done:{},streak:0,last:'',days:{},set:Object.assign({},DEFAULT_SET),prog:{},resume:null,hist:[],placement:null,fav:[],favd:[],prof:null,ped:null,ver:3});
+/* ver : format de la progression. 2 = V84 à V86, 3 = V87 (compétences, verbes, compteur r des mots acquis). Un format plus ancien se lit sans perte ;
+   la V86 relit aussi le format 3, en ignorant les champs qu'elle ne connaît pas. */
+const VER=3;
+/* storageErr : '' | 'plein' | 'bloque' ; storageCorrupt : données illisibles au démarrage. GELE : tant que tu n'as pas choisi quoi faire, rien n'est écrit par-dessus. */
+let S=fresh(),storageOK=true,storageErr='',storageCorrupt=false,GELE=false,REV=0;
 /* Contrôle de tout ce qui est relu (stockage local ou fichier importé) : types, bornes, identifiants simples.
    Une valeur anormale est écartée, jamais « réparée » au hasard. */
 const ID_OK=/^[\w-]{1,80}$/,obj=x=>x&&typeof x==='object'&&!Array.isArray(x)?x:null,KEY_BAD=new Set(['__proto__','constructor','prototype']);
@@ -36,10 +40,11 @@ function normalise(p){
   const o=fresh();if(!p||typeof p!=='object')return o;
   o.items=filtre(p.items,(k,v)=>ID_OK.test(k)&&obj(v)&&Number.isInteger(v.b)&&v.b>=0&&v.b<=4&&Number.isFinite(v.d));
   o.done=filtre(p.done,(k,v)=>ID_OK.test(k)&&!!v);
-  if(Number.isFinite(p.streak))o.streak=p.streak;
+  if(Number.isFinite(p.streak))o.streak=Math.max(0,Math.min(36500,Math.floor(p.streak)));
   if(typeof p.last==='string')o.last=p.last;
   o.days=filtre(p.days,(k,v)=>/^\d{4}-\d\d-\d\d$/.test(k)&&Number.isFinite(v));
-  o.set=Object.assign({},DEFAULT_SET,filtre(p.set,(k,v)=>v===null||typeof v!=='object'||Array.isArray(v)));
+  o.set=Object.assign({},DEFAULT_SET,filtre(p.set,(k,v)=>/^[a-zA-Z]{1,20}$/.test(k)&&(v===null||typeof v==='boolean'||Number.isFinite(v)||(typeof v==='string'&&v.length<200)||(Array.isArray(v)&&v.length<=20&&v.every(x=>typeof x==='string'&&x.length<40)))));
+  if(!(o.set.rate>=.3&&o.set.rate<=2))o.set.rate=.8;
   if(o.set.saymV!==2){o.set.saym='nik';o.set.saymV=2}
   o.prog=filtre(p.prog,(k,v)=>ID_OK.test(k)&&!!obj(v)&&(v.seen===undefined||Array.isArray(v.seen)));
   o.resume=resumePropre(p.resume);
@@ -52,11 +57,26 @@ function normalise(p){
   if(!(p.set&&p.set.profVer===2)){o.set.parG='m';o.set.profV='v';o.set.profVer=2}
   if(p.placement&&typeof p.placement==='object'&&Number.isFinite(p.placement.mod))o.placement={level:'faux',mod:p.placement.mod,t:p.placement.t||0};
   return o}
-try{const r=localStorage.getItem(KEY);
-  if(r){try{S=normalise(jsonSur(r))}catch(e){storageCorrupt=true;try{localStorage.setItem(KEY+'-corrompu',r)}catch(_){}}}}
-catch(e){storageOK=false}
+const K_REV=KEY+'-rev',K_SEC=KEY+'-secours',K_COR=KEY+'-corrompu';
+try{const r=localStorage.getItem(KEY);REV=+localStorage.getItem(K_REV)||0;
+  if(r){try{const o=jsonSur(r);if(!obj(o)||!obj(o.items))throw new Error('structure');S=normalise(o);
+      /* copie de secours : au plus une par jour, faite à partir de données qui viennent d'être relues correctement */
+      try{const c=JSON.parse(localStorage.getItem(K_SEC)||'null');if(!c||Date.now()-c.t>DAY)localStorage.setItem(K_SEC,JSON.stringify({t:Date.now(),data:o}))}catch(_){}}
+    catch(e){storageCorrupt=GELE=true;try{if(!localStorage.getItem(K_COR))localStorage.setItem(K_COR,r)}catch(_){}}}}
+catch(e){storageOK=false;storageErr='bloque'}
 try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
-function save(){try{localStorage.setItem(KEY,JSON.stringify(S));storageOK=true}catch(e){storageOK=false}}
+/* écriture. Un échec est retenu et affiché (storageErr) ; il n'est jamais présenté comme une réussite.
+   Deux onglets : chaque écriture porte un numéro. S'il a changé, l'autre onglet a écrit entre-temps : on réunit les deux avant d'écrire. */
+function save(){if(GELE)return false;
+  try{const r=+localStorage.getItem(K_REV)||0;if(r!==REV)reunir();
+    localStorage.setItem(KEY,JSON.stringify(S));REV=Math.max(r,REV)+1;localStorage.setItem(K_REV,String(REV));if(!storageOK){storageOK=true;storageErr='';alerteEcriture()}return true}
+  catch(e){storageOK=false;storageErr=e&&(e.name==='QuotaExceededError'||e.code===22||e.code===1014)?'plein':'bloque';alerteEcriture();return false}}
+function reunir(){let o;try{o=jsonSur(localStorage.getItem(KEY)||'null')}catch(e){return}if(!obj(o)||!obj(o.items)||typeof mergeProg!=='function')return;
+  const m=mergeProg(S,o);['items','done','days','streak','last','prog','hist','fav','favd','ped'].forEach(k=>{S[k]=m[k]});if(!S.resume&&m.resume&&!Q)S.resume=m.resume}
+/* bandeau permanent tant que l'enregistrement échoue */
+function alerteEcriture(){let e=document.getElementById('sto-al');if(storageOK){if(e)e.remove();return}
+  if(e&&e.dataset.t===storageErr)return;if(!e){e=document.createElement('div');e.id='sto-al';e.className='sto-al';e.setAttribute('role','alert');document.body.insertBefore(e,document.body.firstChild)}
+  e.dataset.t=storageErr;e.innerHTML='<p><b>'+(storageErr==='plein'?'Stockage plein : ta progression n’est plus enregistrée.':'Ta progression n’est pas enregistrée sur cet appareil.')+'</b> '+(storageErr==='plein'?'Exporte une sauvegarde, puis libère de la place.':'Navigation privée ? Exporte une sauvegarde avant de fermer.')+'</p><button type="button" class="btn small" data-act="export">Exporter ma progression</button>'}
 let DEBMODE=false;
 const H=s=>(DEBMODE||(S.set.nik&&!(AIDE&&AIDE.nik===false)))?s:strip(s);
 /* Lisibilité : chaque nouvelle phrase (ou nouvelle réplique « – ») commence sur une nouvelle ligne */

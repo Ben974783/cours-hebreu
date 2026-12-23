@@ -393,3 +393,10 @@ input[type="search"]:focus,#q:focus{border-color:var(--accent);outline:3px solid
 .pf-cb{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:6px}.pf-cb .btn,.pf-b .btn.small{width:auto}.pf-inc{font-style:italic}
 .pn-c{display:flex;flex-direction:column;gap:12px;text-align:center}.pn-c .he{font-size:calc(1.9rem*var(--he-scale));line-height:1.5}.pn-3{display:grid;grid-template-columns:1fr 1fr;gap:10px}.pn-rec[aria-pressed="true"]{background:var(--bad);color:#fff;border-color:var(--bad)}
 :root[data-theme="dark"] .pn-rec[aria-pressed="true"]{color:#1a0508}@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .pn-rec[aria-pressed="true"]{color:#1a0508}}
+/* V87 : données, diagnostic, clé */
+.bad-t{color:var(--bad);font-weight:600}.sto-al{position:sticky;top:0;z-index:60;display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;padding:10px 16px;background:var(--bad-bg);color:var(--fg);border-bottom:2px solid var(--bad)}.sto-al p{margin:0;flex:1 1 220px}.sto-al .btn{width:auto}
+.sv-t{width:100%;border-collapse:collapse}.sv-t th,.sv-t td{padding:8px 4px;border-top:1px solid var(--line);text-align:start;font-weight:400}.sv-t td{text-align:end;font-weight:600}.sv-t thead th{border-top:0;color:var(--muted);font-size:.86rem;text-align:end}
+.tl-l,.dg-l,.cl-t{list-style:none;margin:0;padding:0}.tl-l li,.dg-l li{display:flex;align-items:center;gap:12px;padding:10px 0;border-top:1px solid var(--line)}.tl-l .btn{width:auto}
+.dg-i{display:grid;place-items:center;flex:none;width:28px;height:28px;border-radius:50%;font-weight:700;background:var(--good-bg);color:var(--good)}.dg-avis .dg-i{background:var(--soft);color:var(--warn);border-radius:8px}.dg-grave .dg-i{background:var(--bad-bg);color:var(--bad);border-radius:4px}
+.cl-d{margin:0}.cl-d>div{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-top:1px solid var(--line)}.cl-d>div:first-child{border-top:0}.cl-d dd{margin:0;font-weight:600;text-align:end;overflow-wrap:anywhere}.cl-t li{padding:4px 0}
+.pf-kd{border:0;margin:0;padding:0;display:grid;gap:8px}.pf-kd legend{font-weight:600;margin-bottom:6px}

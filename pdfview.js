@@ -28,7 +28,7 @@ async function pdfMount(n){
   let lib;try{lib=await Promise.race([loadPdfjs(),new Promise((_,r)=>setTimeout(()=>r(new Error('délai')),12000))])}catch(e){if(my===PDFV.token)pdfFail(n);return}
   if(my!==PDFV.token)return;
   try{
-    const doc=await Promise.race([lib.getDocument({url:PDFS[n],disableRange:true,disableStream:true}).promise,new Promise((_,r)=>setTimeout(()=>r(new Error('délai')),25000))]);
+    const doc=await Promise.race([lib.getDocument({url:PDFS[n],disableRange:true,disableStream:true,isEvalSupported:false}).promise,new Promise((_,r)=>setTimeout(()=>r(new Error('délai')),25000))]);
     if(my!==PDFV.token)return;PDFV.doc=doc;
     const p1=await doc.getPage(1);const v1=p1.getViewport({scale:1});PDFV.ratio=v1.height/v1.width;
     box.innerHTML='';

@@ -56,9 +56,9 @@ function say(t,btn){try{
   const key=t;
   if(speakingKey===key&&btn){stopSay();return}
   stopSay();
-  const u=new SpeechSynthesisUtterance(spoken(t));
-  u.lang='he-IL';u.rate=S.set.rate;if(heVoice)u.voice=heVoice;
-  if(!heVoice){pickVoice();if(!heVoice&&!say.warned){say.warned=1;toast('Pas de voix hébraïque sur cet appareil : lis le texte et la phonétique, ou installe la voix (Réglages › Audio).')}}
+  /* sans voix hébraïque, on ne lit rien : le téléphone lirait l'hébreu avec une voix française */
+  if(!heVoice)pickVoice();if(!heVoice){toast('Pas de voix hébraïque sur cet appareil. Lis la phonétique, ou installe la voix : Réglages › Audio.');return}
+  const u=new SpeechSynthesisUtterance(spoken(t));u.lang='he-IL';u.rate=S.set.rate;u.voice=heVoice;
   speakingKey=key;if(btn){btn.classList.add('on');btn.setAttribute('aria-pressed','true')}
   const done=()=>{if(speakingKey===key){speakingKey=null}document.querySelectorAll('.spk.on').forEach(b=>{b.classList.remove('on');b.setAttribute('aria-pressed','false')})};
   u.onend=done;u.onerror=done;

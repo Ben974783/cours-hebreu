@@ -24,13 +24,15 @@ function pfPrompt(c,ecrit){
   ...(c.q&&c.lines&&c.lines.length?['',`Nous reprenons une séance commencée : ${c.q} question(s) déjà posée(s)${libre?'':' sur '+PF_Q}. Derniers échanges : `+c.lines.map(x=>(x.w==='p'?'toi : ':'moi : ')+pfTxt(x.he||x.raw)).join(' / ')]:[])].join('\n')}
 
 /* ---------- accès au modèle texte ---------- */
+/* motif de fermeture donné par Gemini, en clair ; '' s'il n'est pas reconnu */
+const pfWsTxt=r=>/api key|api_key|unauthenticated|permission/i.test(r)?'Clé refusée par Gemini. Vérifie-la dans Réglages › Ma clé Gemini.':/quota|exhaust|rate limit|billing/i.test(r)?'Limite gratuite de Gemini atteinte pour le moment. Réessaie plus tard.':/not found|not supported|is not available|unknown model/i.test(r)?'Modèle vocal indisponible.':/location|region/i.test(r)?'Gemini n’est pas disponible dans ta région avec cette clé.':'';
 const pfErr=(m,o)=>Object.assign(new Error(m),o||{});
 async function pfFetch(path,key,body){
   let r;const ac=new AbortController(),to=setTimeout(()=>ac.abort(),25000);
   try{r=await fetch(PF_API+path,{method:body?'POST':'GET',headers:Object.assign({'x-goog-api-key':key},body?{'Content-Type':'application/json'}:{}),body:body?JSON.stringify(body):undefined,signal:ac.signal,referrerPolicy:'strict-origin'})}
   catch(e){throw pfErr('Connexion à Gemini impossible. Vérifie ta connexion internet.')}finally{clearTimeout(to)}
   let j=null;try{j=await r.json()}catch(e){}
-  if(!r.ok){const m=j&&j.error&&j.error.message||'';throw pfErr(r.status===429?'Limite gratuite de Gemini atteinte pour le moment. Réessaie plus tard.':/api key|api_key/i.test(m)||r.status===401?'Clé refusée par Gemini. Vérifie que tu l’as copiée en entier.':r.status===403?'Gemini refuse l’accès avec cette clé (droits ou région).':'Erreur de Gemini ('+r.status+').',{status:r.status})}
+  if(!r.ok){const m=j&&j.error&&j.error.message||'';throw pfErr(r.status===404?'Ce modèle Gemini n’est plus disponible. Teste ta clé dans Réglages pour en choisir un autre.':r.status>=500?'Gemini est momentanément indisponible. Réessaie dans un instant.':r.status===429?'Limite gratuite de Gemini atteinte pour le moment. Réessaie plus tard.':/api key|api_key/i.test(m)||r.status===401?'Clé refusée par Gemini. Vérifie que tu l’as copiée en entier.':r.status===403?'Gemini refuse l’accès avec cette clé (droits ou région).':'Erreur de Gemini ('+r.status+').',{status:r.status})}
   return j||{}}
 async function pfModels(key){
   const j=await pfFetch('models?pageSize=1000',key),l=(j.models||[]).map(m=>({n:String(m.name||'').replace(/^models\//,''),a:m.supportedGenerationMethods||[]}));

@@ -4,12 +4,25 @@
    Règle de sécurité : si un seul fichier critique manque, l'installation échoue, l'ancienne version reste active avec son cache complet
    et le navigateur réessaiera plus tard. Les polices et les icônes sont facultatives : leur absence ne bloque rien. */
 const V='87',CACHE='hebreu-v'+V,PDFC='pdf-hebreu';
-const CORE=['index.html','style.css','design.css','version.js','data.js','niveaux_meta.js','packs.js','themes.js','dico_conj.js','dico_plus.js','dico.js','verbes_gen.js','pdfview.js','debutant.js','inter.js','offline.js','videos.js','niveaux.js','ateliers_data1.js','ateliers_data2.js','ateliers_data3.js','ateliers.js','ui.js','scenes.js','prof_scenes.js','prof_ia.js','prof_voix.js','prof_ecrit.js','prof_libre.js','prof_situations.js','prononcer.js','prof.js','phonetique.js','pedago.js','seances.js','conjug.js','reponses.js','base.js','audio.js','revision.js','questions.js','exercices.js','pages.js','reglages.js','app.js','fiches1.js','fiches2.js','fiches3.js','fiches_pro.js','pro_data.js','inter_data.js','inter_data2.js','inter_data3.js','inter_data4.js','inter_data5.js','inter_data6.js','inter_data7.js','inter_data8.js','inter_data9.js','inter_data10.js','inter_data11.js','inter_data_end.js','plus_data.js','plus_data1.js','plus_data2.js','plus_data3.js','plus_data4.js','plus_data5.js','plus_data6.js','plus_data7.js','plus_data8.js','plus_data9.js','plus_data10.js','plus_data_end.js','avance_data.js','avance_data1.js','avance_data2.js','avance_data3.js','avance_data4.js','avance_data_end.js','prof-micro.js','manifest.webmanifest'];
+const CORE=['index.html','style.css','design.css','version.js','data.js','niveaux_meta.js','packs.js','themes.js','dico_conj.js','dico_plus.js','dico.js','verbes_gen.js','pdfview.js','debutant.js','inter.js','pdf_tailles.js','offline.js','centre.js','videos.js','niveaux.js','ateliers_data1.js','ateliers_data2.js','ateliers_data3.js','ateliers.js','ui.js','scenes.js','prof_scenes.js','prof_ia.js','prof_voix.js','prof_ecrit.js','prof_libre.js','prof_situations.js','prononcer.js','prof.js','phonetique.js','pedago.js','seances.js','conjug.js','reponses.js','base.js','audio.js','revision.js','questions.js','exercices.js','pages.js','reglages.js','app.js','fiches1.js','fiches2.js','fiches3.js','fiches_pro.js','pro_data.js','inter_data.js','inter_data2.js','inter_data3.js','inter_data4.js','inter_data5.js','inter_data6.js','inter_data7.js','inter_data8.js','inter_data9.js','inter_data10.js','inter_data11.js','inter_data_end.js','plus_data.js','plus_data1.js','plus_data2.js','plus_data3.js','plus_data4.js','plus_data5.js','plus_data6.js','plus_data7.js','plus_data8.js','plus_data9.js','plus_data10.js','plus_data_end.js','avance_data.js','avance_data1.js','avance_data2.js','avance_data3.js','avance_data4.js','avance_data_end.js','prof-micro.js','manifest.webmanifest'];
 const EXTRA=['icon.png','icon-192.png','icon-512.png','icon-maskable-512.png','lib/pdf.min.js','lib/pdf.worker.min.js',
  'fonts/inter-latin-400-normal.woff2','fonts/inter-latin-500-normal.woff2','fonts/inter-latin-600-normal.woff2','fonts/inter-latin-700-normal.woff2',
  'fonts/rubik-latin-400-normal.woff2','fonts/rubik-latin-500-normal.woff2','fonts/rubik-latin-600-normal.woff2','fonts/rubik-latin-700-normal.woff2','fonts/rubik-hebrew-400-normal.woff2','fonts/rubik-hebrew-500-normal.woff2','fonts/rubik-hebrew-600-normal.woff2','fonts/rubik-hebrew-700-normal.woff2',
  'fonts/frank-ruhl-libre-hebrew-400-normal.woff2','fonts/frank-ruhl-libre-hebrew-500-normal.woff2','fonts/frank-ruhl-libre-hebrew-700-normal.woff2',
  'fonts/frank-ruhl-libre-latin-400-normal.woff2','fonts/frank-ruhl-libre-latin-500-normal.woff2','fonts/frank-ruhl-libre-latin-700-normal.woff2'];
+/* fichiers critiques absents du cache de cette version */
+const manque=async()=>{const c=await caches.open(CACHE);const r=await Promise.all(CORE.map(async u=>(await c.match(u))?null:u));return r.filter(Boolean)};
+/* demandes de l'application :
+   etat    : version et fichiers manquants (diagnostic) ;
+   reparer : retélécharge seulement les fichiers manquants ;
+   propre  : efface les anciennes versions, si cette version est complète et qu'aucun autre onglet n'est ouvert. */
+self.addEventListener('message',e=>{const m=e.data||{},rep=x=>e.ports[0]&&e.ports[0].postMessage(x);
+  e.waitUntil((async()=>{try{
+    if(m.t==='etat')return rep({v:V,manque:await manque(),total:CORE.length});
+    if(m.t==='reparer'){const c=await caches.open(CACHE);for(const u of await manque())try{await c.add(neuf(u))}catch(x){}return rep({v:V,manque:await manque(),total:CORE.length})}
+    if(m.t==='propre'&&m.v===V){const cl=await self.clients.matchAll({type:'window',includeUncontrolled:true});if(cl.length>1||(await manque()).length)return;
+      await Promise.all((await caches.keys()).filter(k=>k.startsWith('hebreu-')&&k!==CACHE).map(k=>caches.delete(k)))}
+  }catch(x){rep({erreur:1})}})())});
 const neuf=u=>new Request(u,{cache:'reload'});
 self.addEventListener('install',e=>{e.waitUntil((async()=>{
   const neufCache=!(await caches.has(CACHE)),c=await caches.open(CACHE);
@@ -18,9 +31,7 @@ self.addEventListener('install',e=>{e.waitUntil((async()=>{
   await Promise.all(EXTRA.map(u=>c.add(neuf(u)).catch(()=>{})));
   await self.skipWaiting()})())});
 self.addEventListener('activate',e=>{e.waitUntil((async()=>{
-  /* contrôle avant d'effacer l'ancienne version : tous les fichiers critiques sont bien là */
-  const c=await caches.open(CACHE);const ok=(await Promise.all(CORE.map(u=>c.match(u)))).every(Boolean);
-  if(ok)await Promise.all((await caches.keys()).filter(k=>k.startsWith('hebreu-')&&k!==CACHE).map(k=>caches.delete(k)));
+  /* l'ancienne version n'est pas effacée ici : un autre onglet peut encore s'en servir. Voir « propre » plus bas. */
   await self.clients.claim()})())});
 const delai=(p,ms)=>new Promise((ok,ko)=>{const t=setTimeout(()=>ko(new Error('délai')),ms);p.then(x=>{clearTimeout(t);ok(x)},x=>{clearTimeout(t);ko(x)})});
 self.addEventListener('fetch',e=>{
@@ -36,4 +47,6 @@ self.addEventListener('fetch',e=>{
  /* fichier demandé avec le numéro de cette version : cache d'abord (démarrage rapide, même sans réseau) */
  const v=u.searchParams.get('v');
  if(v===V||!v&&/\/(fonts|lib)\//.test(u.pathname)){e.respondWith(mem(r).then(m=>m||fetch(r)));return}
+ /* onglet resté sur une autre version : ses fichiers viennent du cache de SA version, jamais de celle-ci */
+ if(v&&/^\d+$/.test(v)){e.respondWith(caches.has('hebreu-v'+v).then(h=>h?caches.open('hebreu-v'+v).then(c=>c.match(r,{ignoreSearch:true})):null).then(m=>m||fetch(r)));return}
  e.respondWith(fetch(r).then(res=>res.ok?res:mem(r).then(m=>m||res)).catch(()=>mem(r).then(m=>m||Response.error())))});
