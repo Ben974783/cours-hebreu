@@ -70,13 +70,13 @@ function pfCadre(c,L){
     '- Mot nouveau : un seul à la fois, seulement s’il est indispensable, et pas plus de trois dans la séance. Dis tout de suite sa traduction en français, puis réemploie-le.',
     '- Avant chaque phrase, vérifie qu’un élève de ce niveau comprend tous les mots. Sinon, dis-la plus simplement. Garde la même difficulté du début à la fin.']}
 const PF_NIV={m:'à mon niveau : phrases courtes, mots courants',p:'un peu au-dessus de mon niveau, pour me faire progresser',n:'comme avec un ami israélien, naturellement, sans simplifier'};
-function pfLibre(c){return[
+function pfLibre(c){const X=pfSitu(c);if(X)return X.concat('- Si je dis un mot en français au milieu d’une phrase, donne-moi le mot hébreu et continue.','- Ne termine pas la conversation de toi-même.');return[
   `DISCUSSION LIBRE, sans leçon ni programme. Sujet de départ : ${c.s==='d-perso'&&c.sujet?'« '+pfTxt(c.sujet)+' »':PF_SC[c.s][2]}. Je peux changer de sujet à tout moment : suis-moi, quel que soit le sujet.`,
   `- C’est un vrai échange, pas un interrogatoire : réagis à ce que je dis, donne ton avis, raconte à ton tour, réponds à mes questions. Une question à la fois, et pas à chaque réplique.`,
   `- Parle ${PF_NIV[S.set.profN]||PF_NIV.m}. Une à trois phrases par réplique.`,
   '- Tous les mots sont permis. Quand un mot risque de m’être inconnu, glisse sa traduction en français.',
   '- Si je dis un mot en français au milieu d’une phrase, donne-moi le mot hébreu et continue la conversation.',
-  '- Corrige légèrement : reprends la bonne forme dans ta réponse. N’explique une erreur, en une phrase en français, que si elle gêne la compréhension ou revient. Ne me fais pas répéter.',
+  ...(PF_CO[S.set.profC]?[]:['- Corrige légèrement : reprends la bonne forme dans ta réponse. N’explique une erreur, en une phrase en français, que si elle gêne la compréhension ou revient. Ne me fais pas répéter.']),
   '- Tu n’as pas accès aux nouvelles du jour : si je t’en parle, dis-le simplement et demande-moi de raconter. N’invente pas de faits.',
   '- Ne termine pas la conversation de toi-même.']}
 
@@ -94,6 +94,7 @@ function rLibre(){
   <form class="card stack" data-pf-suj><label for="pf-suj"><b>De quoi veux-tu parler ?</b></label><div class="pw-r"><input id="pf-suj" class="pf-in" maxlength="120" autocomplete="off" enterkeyhint="go" placeholder="Exemple : mon week-end à la mer"><button class="btn">Parler</button></div></form>
   ${pfMode()}${pfSeg('pf-ni','Niveau de la discussion','profN',PF_NIV[S.set.profN]?S.set.profN:'m',[['m','Mon niveau'],['p','Un peu plus'],['n','Naturel']])}
   <h2>Ou choisis un thème</h2><div class="pf-list">${PF_LIB.filter(s=>s!=='d-perso').map(s=>pfCarte('libre',s)).join('')}</div>
+  ${pfModesHtml()}
   ${pfG()}<details class="card"><summary>Mon genre, rythme, interruption et clé Gemini</summary><div class="stack pf-set">${pfSettings()}</div></details></div>`}
 const pfCarte=(l,s)=>{const c=pfCurOf(pfType(l)),on=c&&c.l===l&&c.s===s&&c.q,L=parFind(l);return`<a class="pf-sc${on?' on':''}" href="${pfHref(l,s)}">${pfArt(s,false,pfWho(l,s).g)}<span class="pf-sb"><b>${PF_SC[s][0]}</b><span>${esc(pfDesc(L,s))}</span><small>${pfAvec(l,s)}</small>${on?`<em>En cours${pfType(l)==='libre'?'':', '+c.q+' sur '+PF_Q}</em>`:''}</span></a>`};
 /* carte des pages de vocabulaire */

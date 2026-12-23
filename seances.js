@@ -129,7 +129,6 @@ function rPro(id){const D=id&&PRO_DLG.find(d=>d.id===id);
   <button type="button" class="btn" data-act="pro" data-p="${D.id}">M’entraîner sur ce dialogue</button><a class="btn ghost" href="${pfProHref(D)}">Jouer la scène avec le prof</a>
   <p class="muted small">Dialogue rédigé par une IA pour cette application, mots contrôlés avec des sources, phrases non relues par un hébraïsant. « Moi » parle au masculin.</p>
   <p class="small">Vocabulaire utile : ${D.fi.map(i=>FICHES.find(f=>f.id===i)).filter(Boolean).map(f=>`<a href="#/vocab/f/${f.id}">${esc(f.title)}</a>`).join(' · ')}</p>${nx?`<a class="linkbtn" href="#/pro/${nx.id}">Situation suivante : ${esc(nx.t)}</a>`:''}</div>`}
-const pfProHref=D=>'#/prof?l=libre&s=d-travail';
 function proQs(D){const qs=[],oth=PRO_DLG.filter(d=>d!==D).flatMap(d=>d.l);
   D.l.forEach((x,i)=>{const n=x[1].split(' ').length;if(x[0]==='moi'&&n>=3&&n<=9)qs.push({t:'order',item:{id:null,he:x[1],fr:x[3],tr:x[2]},toks:shuffle(x[1].split(' '))});
     else if(x[0]!=='moi'){const o=shuffle(D.l.concat(shuffle(oth).slice(0,6)).filter(y=>y!==x&&normTxt(y[3])!==normTxt(x[3]))).slice(0,3);qs.push({t:'lire',lab:'Que te dit-on ?',big:x[1],say:x[1],pass:'',conv:1,item:{id:null,he:x[1],fr:x[3],tr:x[2]},opts:shuffle([{txt:x[3],ok:true},...o.map(y=>({txt:y[3]}))])})}});

@@ -35,12 +35,13 @@ function spoken(t){
   const T=sayFix(String(t)).replace(/___/g,'…');
   const md=(typeof S!=='undefined'&&S.set&&S.set.saym)||'nik';
   if(md==='nik')return T.replace(/[\u0591-\u05AF\u05BD\u05BF\u05C0\u05C3-\u05C6]/g,'');
-  return plene(T,md==='dag')}
+  return pleneVoix(T,md==='dag')}
 /* Corrections ponctuelles : mot (sans nikoud) → texte envoyé à la voix. À compléter quand un son est signalé faux. */
 const SAYFIX={};
 function sayFix(t){if(!Object.keys(SAYFIX).length)return t;return t.replace(/[\u05D0-\u05EA\u0591-\u05C7"׳״']+/g,w=>{const k=strip(w);return SAYFIX[k]!==undefined?SAYFIX[k]:w})}
 /* la voix du téléphone ignore le nikoud : on l'écrit en toutes lettres (ִ→י, ֹ/ֻ→ו) pour qu'elle lise גִּנָּה « guina » et non « Ghana » */
-function plene(t,keepDag){
+/* nom distinct de plene() (exercices.js) : les deux portaient le même nom, et les lectures A et C ne disaient plus le mot */
+function pleneVoix(t,keepDag){
   /* respellings sûrs (même son, lettre non ambiguë) : שׂ→ס, כּ→ק, כ/ך sans dagesh→ח */
   t=t.replace(/ש([\u05B0-\u05BC]*)\u05C2([\u05B0-\u05BC]*)/g,'ס$1$2').replace(/[כך]([\u05B0-\u05BB\u05C1\u05C2\u05C7]*)\u05BC([\u05B0-\u05BB]*)/g,(m,a,b)=>'ק'+a+b).replace(/[כך](?![\u05B0-\u05BB]*\u05BC)/g,'ח');
   const withV=t.replace(/([א-ת])([\u05B0-\u05BC\u05C1\u05C2\u05C7]*)(?=([א-ת]?))/g,(m,l,mk,nx)=>{
