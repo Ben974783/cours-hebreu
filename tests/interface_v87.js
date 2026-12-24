@@ -7,7 +7,7 @@ const HAUT=12;
 /* Les signes absents des polices embarquées (≈, ☆, ⌨…) viennent des polices du système et changeaient la coupe des lignes d'une machine à l'autre :
    on les remplace le temps de la mesure (V88 : la tolérance de 60 px sur GitHub est supprimée). */
 const HORS_POLICE=()=>{const n=document.createTreeWalker(document.getElementById('app'),NodeFilter.SHOW_TEXT),re=/[^\u0000-\u00ff\u0131\u0152\u0153\u02bb-\u02dc\u0300-\u036f\u0590-\u05ff\u2000-\u206f\u20aa\u20ac\u2122\u2191\u2193\u2212\u2215\ufb1d-\ufb4f]/g;let t;while((t=n.nextNode()))if(re.test(t.data))t.data=t.data.replace(re,'x')};let ko=0,nb=0;const t=(n,ok,d)=>{nb++;if(!ok)ko++;console.log((ok?'OK   ':'ÉCHEC ')+n+(!ok&&d!==undefined?' · '+JSON.stringify(d).slice(0,500):''))};
-(async()=>{const b=await chromium.launch(),E=(p,f,a)=>p.evaluate(f,a),w=(p,n)=>p.waitForTimeout(n);
+(async()=>{const b=await chromium.launch({args:['--font-render-hinting=none']}),E=(p,f,a)=>p.evaluate(f,a),w=(p,n)=>p.waitForTimeout(n);
 const neuf=async(W=393,H=852)=>{const c=await b.newContext({viewport:{width:W,height:H},serviceWorkers:'block'}),p=await c.newPage();p.errs=[];p.on('pageerror',e=>p.errs.push(e.message));await p.goto(URL);await w(p,400);return p};
 const donnees=p=>E(p,()=>{LESSONS.slice(0,12).forEach(L=>{S.done[L.id]=1;L.itemIds.forEach((id,i)=>S.items[id]={b:i%5,d:i%2?0:9e15,seen:1})});save();go('#/')});
 /* premier affichage */
