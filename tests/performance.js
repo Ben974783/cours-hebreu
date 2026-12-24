@@ -18,7 +18,7 @@ for(let i=0;i<3;i++){const c=await b.newContext({viewport:{width:393,height:852}
     const o={tout_le_contenu_ms:await T(()=>packAll())};
     for(const[n,h]of[['ouvrir_lecon_ms','#/cours/l4'],['ouvrir_dictionnaire_ms','#/dico'],['ouvrir_vocabulaire_ms','#/vocab'],['ouvrir_ateliers_ms','#/ateliers']])o[n]=await T(()=>{location.hash=h;return new Promise(r=>setTimeout(r))});
     o.index_dictionnaire_ms=await T(()=>{DICO=null;dicoBuild()});o.programme_du_jour_ms=await T(()=>{adPlan(15)});return o}));
-  await cdp.send('Performance.enable');const h=(await cdp.send('Performance.getMetrics')).metrics.find(x=>x.name==='JSHeapUsedSize');m.memoire_js_mo=Math.round(h.value/1048576);
+  await cdp.send('HeapProfiler.enable');await cdp.send('HeapProfiler.collectGarbage');await cdp.send('Performance.enable');const h=(await cdp.send('Performance.getMetrics')).metrics.find(x=>x.name==='JSHeapUsedSize');m.memoire_js_mo=Math.round(h.value/1048576);
   m.total_ko=Math.round(octets/1024);runs.push(m);await c.close()}
 await b.close();
 const R=Object.fromEntries(Object.keys(runs[0]).map(k=>[k,med(runs.map(r=>r[k]))]));
