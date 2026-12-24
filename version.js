@@ -1,2 +1,2 @@
 /* Version de l'application, affichée dans Réglages. À changer en même temps que « V » dans sw.js et que « ?v= » dans index.html (contrôlé par tests/donnees.js). */
-const APP_V={n:'87',d:'23 décembre 2026'};
+const APP_V={n:'88',d:'24 décembre 2026'};

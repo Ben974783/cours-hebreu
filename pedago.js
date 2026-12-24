@@ -74,7 +74,7 @@ function pedType(q,fb){
   return q.t==='listen'?'ecoute':it&&it.kind==='phrase'?(q.t==='fr2he'?'trad':'compr'):'sens'}
 /* mot du contenu écrit avec ces consonnes */
 let _PM=null;const pedMot=w=>{const n=ITN;if(!_PM||_PM.n!==n){const m=new Map();Object.values(ITEMS).forEach(x=>{if(x.kind!=='phrase'&&!x.nv){const k=normT(x.he);if(!m.has(k))m.set(k,x)}});_PM={n,m}}return _PM.m.get(w)};
-function cjErrT(q,you){const v=cjVerbs().find(x=>x.k===q.cj.k),u=normT(you||'').split(' ').pop();if(!v)return'conj';const f=v[q.cj.t]&&v[q.cj.t].find(x=>normT(x)===u);if(f)return cjErr(q,f);const k=[...v.p,...v.a,...v.f,v.he].some(x=>normT(x)===u);return k?'conj':levN(u,normT(q.f.a))<=1?'ortho':'conj'}
+function cjErrT(q,you){const v=cjVerb(q.cj.k),u=normT(you||'').split(' ').pop();if(!v)return'conj';const f=v[q.cj.t]&&v[q.cj.t].find(x=>normT(x)===u);if(f)return cjErr(q,f);const k=[...v.p,...v.a,...v.f,v.he].some(x=>normT(x)===u);return k?'conj':levN(u,normT(q.f.a))<=1?'ortho':'conj'}
 const pedSkill=q=>q.t==='listen'?'eco':q.t==='fr2he'||q.t==='type'||q.t==='match'||q.t==='order'?'mem':'lec';
 /* compétence observée par une question : une seule, la plus directement testée */
 const pedOb=q=>q.t==='listen'||(q.t==='lire'&&q.say&&!q.pass&&!q.conv)?'eco':q.cj||q.vf||q.fix||(q.item&&q.item.kind==='verb')?'cjg':q.t==='lire'?'lec':q.t==='type'?(q.f?'gra':'ecr'):q.t==='order'||q.t==='fill'?'gra':q.t==='he2fr'&&q.item&&q.item.kind==='phrase'?'lec':'voc';

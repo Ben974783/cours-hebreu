@@ -3,7 +3,7 @@
    Sans clé, le script le dit et s'arrête avec le code 0 : ce n'est PAS une validation. */
 const K=process.env.GEMINI_API_KEY;if(!K){console.log('NON EXÉCUTÉ : aucune variable GEMINI_API_KEY. Le vrai Gemini n’a pas été testé.');process.exit(0)}
 const fs=require('fs'),path=require('path'),R=path.join(__dirname,'..');let ko=0;const cache=s=>String(s).split(K).join('[clé]');const t=(n,ok,d)=>{if(!ok)ko++;console.log((ok?'OK   ':'ÉCHEC ')+n+(d!==undefined?' · '+cache(typeof d==='string'?d:JSON.stringify(d)).slice(0,400):''))};
-(async()=>{const {chromium}=require('playwright');const b=await chromium.launch(),p=await b.newPage();await p.goto(process.argv[2]||'http://localhost:8123/index.html');await p.waitForTimeout(500);
+(async()=>{const {chromium}=require('playwright');const b=await chromium.launch(process.env.HTTPS_PROXY?{proxy:{server:process.env.HTTPS_PROXY,bypass:'localhost,127.0.0.1'}}:{}),p=await b.newPage();await p.goto(process.argv[2]||'http://localhost:8123/index.html');await p.waitForTimeout(1500);await p.evaluate(()=>packAll());
 await p.evaluate(k=>{sessionStorage.setItem('hebreu-gemini',JSON.stringify({k,live:'',txt:''}))},K);
 const m=await p.evaluate(async()=>{const g=pfCfg();try{const m=await pfModels(g.k);sessionStorage.setItem('hebreu-gemini',JSON.stringify(Object.assign(g,m)));return m}catch(e){return{err:e.message}}});t('modèles disponibles',!m.err,m);if(m.err){await b.close();process.exit(1)}
 const an=(u,q)=>p.evaluate(async([u,q])=>{const t0=performance.now();let t1=0;try{const a=await pfAnnot(PF_ANN({g:'m',n:'Omer'},PF_ROT),[{text:'Élève : '+u+'\nProfesseur : '+q}],x=>{if(!t1&&pfPart(x).length)t1=performance.now()-t0});return{a,t1:Math.round(t1),t:Math.round(performance.now()-t0)}}catch(e){return{err:e.message}}},[u,q]);

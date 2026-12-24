@@ -76,8 +76,17 @@ function rSeance(){const o=seObj(),m=seMin();
 const seTxt=()=>`Environ ${seEst(seMin(),seObj())} questions. Durée indicative, sans chronomètre : prends ton temps.`;
 document.addEventListener('change',e=>{if(e.target.name==='se-o'){S.set.obj=e.target.value;save();const n=document.getElementById('se-n');if(n)n.textContent=seTxt();if(S.set.obj==='pro')packLoad(['fiches']).catch(()=>toast('Les fiches professionnelles ne sont pas disponibles hors connexion pour l’instant.'))}});
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-sedur]');if(!b)return;S.set.dur=+b.dataset.sedur;save();document.querySelectorAll('[data-sedur]').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));const n=document.getElementById('se-n');if(n)n.textContent=seTxt()});
+/* V88 : un seul conseil, le plus utile maintenant. D'abord les mots à échéance, puis la compétence la plus fragile (ou à revoir),
+   puis une compétence pas encore évaluée. Rien tant qu'aucun mot n'est vu. */
+const PED_RC=['voc','lec','eco','ecr','gra','cjg'];
+function pedReco(){if(!knownIds().filter(sure).length)return null;const d=due().length;
+  if(d>=8)return{titre:'La révision du jour',pourquoi:plural(d,'mot arrive','mots arrivent')+' à échéance',btn:'data-act="review"'};
+  const K=PED_RC.filter(k=>PED_OB[k]&&(k!=='eco'||voiceState==='ok')&&(k!=='cjg'||Object.keys(ped().vb).length)),par=e=>K.find(k=>pedState(k)===e);
+  const f=par('fra'),r=par('rev'),n=par('non')||par('dec');const k=f||r||n;if(!k)return null;
+  return{titre:PED_OB[k][0],pourquoi:f?'ta compétence la plus fragile':r?'pas travaillée depuis un moment':'pas encore assez évaluée',btn:`data-act="comp" data-ck="${k}"`}}
+const pedRecoHtml=()=>{const R=pedReco();return R?`<div class="ped-rc"><p><span class="small muted">Conseillé maintenant</span><br><b>${esc(R.titre)}</b> <span class="small muted">· ${esc(R.pourquoi)}</span></p><button type="button" class="btn ghost small" ${R.btn}>Commencer</button></div>`:''};
 /* bloc de l'accueil et de « Réviser » : trois durées, objectif modifiable */
-function pedDurees(){const o=seObj();return`<section class="card ped-d" aria-labelledby="pd-t"><h2 id="pd-t">Une séance adaptée</h2><p class="muted small">Objectif : <b>${SE_OBJ[o][0]}</b>. <a href="#/seance">Changer</a></p>
+function pedDurees(){const o=seObj();return`<section class="card ped-d" aria-labelledby="pd-t"><h2 id="pd-t">Une séance adaptée</h2>${pedRecoHtml()}<p class="muted small">Objectif : <b>${SE_OBJ[o][0]}</b>. <a href="#/seance">Changer</a></p>
   <div class="ped-3">${[5,10,15].map(x=>`<button type="button" class="ped-b" data-act="duree" data-min="${x}"><b>${x}</b><span>min</span><small>≈ ${o==='gen'?pedNb(x):seEst(x,o)} questions</small></button>`).join('')}</div></section>`}
 
 /* ---------- tableau des compétences ---------- */
@@ -86,6 +95,7 @@ function rCompetences(){const P=ped(),K=knownIds().filter(sure),c={};K.forEach(i
   const obs=k=>{if(k==='orl')return P.or.n?plural(P.or.n,'réponse','réponses')+' au prof. Aucune note : l’oral n’est pas évalué automatiquement.':'Pas encore de conversation avec le prof.';const a=P.ob[k],n=a.length,j=a.filter(Boolean).length,h=a.filter(x=>x===2).length;if(!n)return'Aucune réponse observée pour l’instant.';return`${j} ${j>1?'réponses justes':'réponse juste'} sur les ${n} dernières${h?`, dont ${h} avec la phonétique`:''}. Dernier exercice : ${ilYa(P.ot[k]||Date.now())}.`+(n<10?' Trop peu pour conclure.':'')};
   const G=['genre','nombre','prep','ordre','conj','ortho','vocal','ecoute','sens','trad','compr'].map(t=>[t,P.err.filter(e=>e.t===t&&ITEMS[e.id]),(P.te[t]||[0,0])]).filter(x=>x[2][0]);
   return`<div class="stack co"><div class="top"><a class="back" href="#/reviser">‹ Réviser</a><h1>Mes compétences</h1></div>
+  ${pedReco()?`<section class="card" aria-label="Conseil">${pedRecoHtml()}</section>`:''}
   <section class="card" aria-label="Sept compétences"><ul class="co-u">${Object.keys(PED_OB).map(k=>`<li><div class="co-h"><b>${PED_OB[k][0]}</b>${etatPill(pedState(k))}</div><p class="muted small">${obs(k)}</p>${k==='orl'?'<a class="btn ghost small" href="#/libre">Parler avec le prof</a>':`<button type="button" class="btn ghost small" data-act="comp" data-ck="${k}" ${k==='eco'&&voiceState!=='ok'?'disabled':''}>M’entraîner 5 min</button>`}</li>`).join('')}</ul></section>
   <section class="card stack" aria-labelledby="co-v"><h2 id="co-v">Mots vus : ${K.length}</h2>${K.length?`<dl class="co-w">${['acq','enc','dec','fra','rev'].map(e=>`<div><dt>${etatPill(e)}</dt><dd>${c[e]||0}</dd></div>`).join('')}</dl>`:'<p class="muted">Commence une leçon : tes mots apparaîtront ici.</p>'}</section>
   ${G.length?`<section class="card stack" aria-labelledby="co-g"><h2 id="co-g">Points à consolider</h2><ul class="co-u">${G.sort((a,b)=>b[1].length-a[1].length).map(([t,l,x])=>`<li><div class="co-h"><b>${PED_TE[t][0]}</b><span class="muted small">${plural(x[0],'erreur','erreurs')} au total</span></div>${l.length?`<p class="muted small">${plural(l.length,'mot','mots')} à reprendre${l.some(e=>e.n>1)?`, dont ${plural(l.filter(e=>e.n>1).length,'raté','ratés')} plusieurs fois`:''}.</p><button type="button" class="btn ghost small" data-act="cible" data-t="${t}">M’entraîner sur ce point</button>`:'<p class="muted small">Rien à reprendre pour l’instant.</p>'}</li>`).join('')}</ul></section>`:''}

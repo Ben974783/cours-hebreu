@@ -5,7 +5,26 @@
 /* formes non attestées, par verbe : p = présent (0-3), a = passé (0-8), f = futur (0-7) */
 const CJ_NV={'לטייל':'p3 a1 a2 a5 a7 f5','לקוות':'a2 a6 a7','לחגג':'a0 a1 a2 a5 a6 a7 f0 f1 f4','לפטפט':'a1 a2 a4 a6 a7 f0 f6 f7','להגיש':'a1 a2 a7 f0','להמשיך':'a2','לקרות':'a6 a7','ללכלך':'f0 f2 f5 f6','לפנק':'a0 a1 a2 a3 a4 a5 a6 a7 a8 f0 f1 f2 f3 f4 f5 f6 f7','לשתף':'p1 p3 a1 a2 a5 a6 a7 f0 f1 f2 f4 f6','לעדכן':'p0 p1 p2 p3 a1 a2 a5 a6 a7 f0 f1 f2 f3 f4 f5 f7','לארגן':'p3 a0 a1 a2 a4 a6 a7 f2 f3 f6 f7','לתכנן':'p3 a1 a2 a5 a6 a7 f5','לטלפן':'p0 p1 p2 p3 a1 a2 a3 a4 a5 a6 a7 a8 f0 f2 f3 f5 f6 f7','לאכזב':'a0 a2 a5 a6 a7','לצלצל':'a1 a2 a5 a6 a7 f0 f2 f5 f6','לצמצם':'p1 p3 a0 a1 a2 a5 a7 a8 f0 f2 f5 f6','לפרנס':'p2 p3 a1 a2 a3 a4 a5 a6 a7 a8 f0 f1 f2 f3 f4 f5 f7','לאפשר':'a0 a2 a5 a6 a7 f0 f2 f6','להדביק':'p3 a1 a2 a5 a6 a7 f2 f5 f6 f7','להקריב':'p3 a1 f2 f5','להשקיע':'a0 a1 a5 f5 f6','להפקיד':'p3 a2 a5','להשכיר':'p3 a0 a1 a2 a5 a6 a7 a8 f0 f1 f2 f4 f5 f6 f7','להילחץ':'p3 a1 a2 a6 a7','להירשם':'p1 a0 a1 a2 a5 a6 a7 f1 f2 f4 f5 f6','להתבטל':'p1 p3 a0 a1 a2 a3 a4 a5 a6 a7 f0 f2 f6','להתלהב':'p1 p3 a0 a1 a2 a5 a6 a7 f0 f1 f2 f4 f5 f6','להתלבט':'a1 a2 a5 a6 a7 f0 f2 f3 f5 f6','להסתדר':'a0 a1 a2 a5 a6 a7 f1 f2 f4 f6 f7','לשכור':'f1 f2 f4 f6','לרכוש':'p1 p3 a1 a2 f0 f2 f5 f6 f7','לדחוף':'f1 f3 f4','לסחוב':'p3 a6 a7 f0 f2 f3 f6'};
 const cjNv=(k,c)=>(' '+(CJ_NV[k]||'')+' ').includes(' '+c+' ');
-const CJ_BIN={paal:['פָּעַל','paal','la forme simple'],piel:['פִּעֵל','piel','souvent une action marquée ou répétée ; 2ᵉ lettre renforcée'],hif:['הִפְעִיל','hif’il','souvent « faire faire » ; passé en הִ־'],hit:['הִתְפַּעֵל','hitpael','souvent réfléchi ; commence par הִתְ־'],nif:['נִפְעַל','nif’al','souvent passif ou réfléchi ; passé en נִ־']};
+const CJ_BIN={paal:['פָּעַל','paal','la forme simple'],piel:['פִּעֵל','piel','souvent une action marquée ou répétée ; 2ᵉ lettre renforcée'],hif:['הִפְעִיל','hif’il','souvent « faire faire » ; passé en הִ־'],hit:['הִתְפַּעֵל','hitpael','souvent réfléchi ; commence par הִתְ־'],nif:['נִפְעַל','nif’al','souvent passif ou réfléchi ; passé en נִ־'],pual:['פֻּעַל','pou’al','passif du pi’el ; voyelle « ou » après la première lettre'],huf:['הֻפְעַל','houf’al','passif du hif’il ; commence par « hou- » au passé']};
+/* V88 : passifs. Le pou’al et le houf’al n’ont ni infinitif ni impératif courants : ils restent hors du dictionnaire (classé par infinitif).
+   Formes relevées sur les tableaux de Pealim (pages indiquées), consultées le 24/12/2026. Ordre des personnes : celui de CJ_P. */
+const CJ_PV=[
+ {k:'בוטל',he:'בֻּטַּל',fr:'être annulé',b:'pual',act:'לְבַטֵּל',src:'https://www.pealim.com/dict/214-levatel/',x:['','être annulé'],ex:['הַטִּיסָה בֻּטְּלָה.','Le vol a été annulé.'],
+  p:'מְבֻטָּל מְבֻטֶּלֶת מְבֻטָּלִים מְבֻטָּלוֹת',a:'בֻּטַּלְתִּי בֻּטַּלְתָּ בֻּטַּלְתְּ בֻּטַּל בֻּטְּלָה בֻּטַּלְנוּ בֻּטַּלְתֶּם בֻּטַּלְתֶּן בֻּטְּלוּ',f:'אֲבֻטַּל תְּבֻטַּל תְּבֻטְּלִי יְבֻטַּל תְּבֻטַּל נְבֻטַּל תְּבֻטְּלוּ יְבֻטְּלוּ'},
+ {k:'צולם',he:'צֻלַּם',fr:'être photographié',b:'pual',act:'לְצַלֵּם',src:'https://www.pealim.com/dict/1802-letzalem/',x:['בַּחֲתוּנָה','être photographié au mariage'],ex:['הֵם צֻלְּמוּ בַּחֲתוּנָה.','Ils ont été photographiés au mariage.'],
+  p:'מְצֻלָּם מְצֻלֶּמֶת מְצֻלָּמִים מְצֻלָּמוֹת',a:'צֻלַּמְתִּי צֻלַּמְתָּ צֻלַּמְתְּ צֻלַּם צֻלְּמָה צֻלַּמְנוּ צֻלַּמְתֶּם צֻלַּמְתֶּן צֻלְּמוּ',f:'אֲצֻלַּם תְּצֻלַּם תְּצֻלְּמִי יְצֻלַּם תְּצֻלַּם נְצֻלַּם תְּצֻלְּמוּ יְצֻלְּמוּ'},
+ {k:'הוזמן',he:'הֻזְמַן',fr:'être invité',b:'huf',act:'לְהַזְמִין',src:'https://www.pealim.com/dict/509-lehazmin/',x:['לַחֲתוּנָה','être invité au mariage'],ex:['הֻזְמַנּוּ לַחֲתוּנָה.','Nous avons été invités au mariage.'],
+  p:'מֻזְמָן מֻזְמֶנֶת מֻזְמָנִים מֻזְמָנוֹת',a:'הֻזְמַנְתִּי הֻזְמַנְתָּ הֻזְמַנְתְּ הֻזְמַן הֻזְמְנָה הֻזְמַנּוּ הֻזְמַנְתֶּם הֻזְמַנְתֶּן הֻזְמְנוּ',f:'אֻזְמַן תֻּזְמַן תֻּזְמְנִי יֻזְמַן תֻּזְמַן נֻזְמַן תֻּזְמְנוּ יֻזְמְנוּ'}
+].map(v=>({...v,p:v.p.split(' '),a:v.a.split(' '),f:v.f.split(' '),i:null,lv:'avance'}));
+/* exercices sur les passifs : forme juste dans la phrase, et famille à reconnaître */
+function cjQsPass(n){const out=[],sig=new Set(),T=['p','a','f'];
+  for(let k=0;out.length<n&&k<n*15;k++){const v=CJ_PV[k%CJ_PV.length];let q;
+    if(out.length%4===3){const b=cjBin7();q={t:'lire',lab:'À quelle famille (binyan) appartient cette forme ?',big:v.he,item:{id:null,he:v.he,fr:v.fr+' · '+CJ_BIN[v.b][1],tr:''},cj:{k:v.k,t:'b',i:0},optHe:1,opts:b.map(x=>({txt:CJ_BIN[x][0],ok:x===v.b}))}}
+    else{const t=pick1(T),i=Math.floor(Math.random()*v[t].length);q=cjMk(v,t,i,T)}
+    const s=q.cj.k+q.cj.t+q.cj.i;if(sig.has(s)||q.opts.length<3)continue;sig.add(s);out.push(q)}
+  return out}
+const cjBin7=()=>Object.keys(CJ_BIN);
+const cjVerb=k=>cjVerbs().find(x=>x.k===k)||CJ_PV.find(x=>x.k===k);
 /* binyan d'un verbe, d'après la forme de l'infinitif et du passé ; vérifié à la main sur les 164 verbes du dictionnaire (tests/pedagogie.js) */
 function cjBin(e){const k=e.k;if(k==='להוציא')return'hif';const h=e.he.normalize('NFC');if(/^לְהִ/.test(h)&&/^להת|^להצט|^להשת|^להזד|^להסת/.test(k))return'hit';
   if(/^לְהִ|^לְהֵ/.test(h)&&!/^לִ/.test(h)&&k!=='להיות')return'nif';if(/^לְהַ|^לְהָ/.test(h))return'hif';if(/^לְ/.test(h)&&e.c&&/^.[\u05bc\u05c1\u05c2]*\u05b4/.test(e.c.p3[0].normalize('NFC')))return'piel';return'paal'}
@@ -76,7 +95,7 @@ function cjQs(n,T,only){
     if(q.t==='fill'&&pedPctO('cjg')>=80&&out.length%3===2){const w=Object.assign(mkTypeFill(q.f),{cj:q.cj,base:q.base,lab:q.lab});out.push(w)}else out.push(q)}
   return out}
 /* explication d'une erreur de conjugaison : la forme choisie, puis la forme attendue */
-function cjExpl(q,txt){const c=q.cj,v=cjVerbs().find(x=>x.k===c.k);if(!v)return'';
+function cjExpl(q,txt){const c=q.cj,v=cjVerb(c.k);if(!v)return'';
   if(c.t==='b')return`Ce verbe est un ${CJ_BIN[v.b][1]} : ${CJ_BIN[v.b][2]}.`;
   if(c.t==='n')return'Après « vouloir », « pouvoir » ou « devoir », l’hébreu met l’infinitif, qui commence par ל.';
   const P=CJ_P[c.t][c.i],sj=P[0]?`Le sujet est ${P[0]}`:'Tu t’adresses '+P[1];let o=null;
@@ -85,7 +104,7 @@ function cjExpl(q,txt){const c=q.cj,v=cjVerbs().find(x=>x.k===c.k);if(!v)return'
   const ch=o?(o[0]!==c.t?`Tu as choisi une forme du ${CJ_T[o[0]][0]}. `:`Tu as choisi la forme de « ${CJ_P[o[0]][o[1]][1].replace(/ \(.*/,'')} ». `):'';
   return ch+(c.t==='a'?`${sj} : au passé, la personne se lit à la fin du verbe.`:c.t==='f'?`${sj} : au futur, la personne se lit au début du verbe (et à la fin pour « tu » au féminin et le pluriel).`:`${sj} : l’impératif a trois formes.`)}
 /* type d'erreur d'une question de conjugaison */
-function cjErr(q,txt){const c=q.cj;if(c.t==='p'){const v=cjVerbs().find(x=>x.k===c.k),j=v?v.p.indexOf(txt):-1;if(j>=0){const a=CJ_P.p[c.i],b=CJ_P.p[j];return a[3]!==b[3]?'nombre':'genre'}}return'conj'}
+function cjErr(q,txt){const c=q.cj;if(c.t==='p'){const v=cjVerb(c.k),j=v?v.p.indexOf(txt):-1;if(j>=0){const a=CJ_P.p[c.i],b=CJ_P.p[j];return a[3]!==b[3]?'nombre':'genre'}}return'conj'}
 
 /* ---------- écran ---------- */
 let CJ_V='';
@@ -97,8 +116,16 @@ function rConj(){const T=S.set.cjT&&S.set.cjT.length?S.set.cjT:cjTemps(),L=cjVer
   <button type="button" class="btn" data-act="cjgo">Commencer (12 questions)</button>
   <p class="muted small">Conseillé pour ton niveau : ${cjTemps().map(t=>CJ_T[t][0]).join(', ')}. Les formes que nos sources ne confirment pas ne sont pas posées.</p></section>
   ${W.length?`<section class="card stack"><h2>Verbes à reprendre</h2><div class="cj-w">${W.map(v=>`<button type="button" class="chip-l" data-act="cjone" data-k="${v.k}">${heHtml(v.he)}<span>${esc(v.fr)}</span></button>`).join('')}</div></section>`:''}
-  <details class="card"><summary>Les cinq familles de verbes (binyanim)</summary><div class="stack">${Object.entries(CJ_BIN).map(([b,x])=>{const l=L.filter(v=>v.b===b).slice(0,3);return`<p><b class="he" lang="he" dir="rtl">${x[0]}</b> <span class="muted">${x[1]}</span> : ${esc(x[2])}.<br><span class="small">Exemples : ${l.map(v=>`<span class="he" lang="he" dir="rtl">${esc(H(v.he))}</span> ${esc(v.fr.split(',')[0])}`).join(' · ')}</span></p>`}).join('')}</div></details>
+  <details class="card"><summary>Les sept familles de verbes (binyanim)</summary><div class="stack">${Object.entries(CJ_BIN).map(([b,x])=>{const l=[...L,...CJ_PV].filter(v=>v.b===b).slice(0,3);return`<p><b class="he" lang="he" dir="rtl">${x[0]}</b> <span class="muted">${x[1]}</span> : ${esc(x[2])}.<br><span class="small">Exemples : ${l.map(v=>`<span class="he" lang="he" dir="rtl">${esc(H(v.he))}</span> ${esc(v.fr.split(',')[0])}`).join(' · ')}</span></p>`}).join('')}
+    <p class="small">Le pou’al et le houf’al sont des passifs : on les rencontre surtout au présent (מֻזְמָן, « invité »), au passé et au futur. Ils n’ont pas d’infinitif ni d’impératif courants. L’actif dit « qui fait » : הִזְמַנּוּ « nous avons invité » ; le passif dit « à qui cela arrive » : הֻזְמַנּוּ « nous avons été invités ».</p></div></details>
+  <details class="card"><summary>Les passifs : pou’al et houf’al</summary><div class="stack">${CJ_PV.map(cjTab).join('')}</div></details>
+  <button type="button" class="btn ghost" data-act="cjpass">S’entraîner aux passifs (12 questions)</button>
   <a class="btn ghost" href="#/dico">Voir toutes les conjugaisons dans le dictionnaire</a></div>`}
+/* tableau d’un verbe passif */
+function cjTab(v){const bloc=(t,n)=>`<p class="small"><b>${n}</b></p><ul class="cj-tab">${v[t].map((x,i)=>`<li><span class="he" lang="he" dir="rtl">${esc(H(x))}</span> <span class="muted small">${esc(CJ_P[t][i][1])}</span></li>`).join('')}</ul>`;
+  return`<details><summary><span class="he" lang="he" dir="rtl">${esc(H(v.he))}</span> ${esc(v.fr)} <span class="muted small">(${esc(CJ_BIN[v.b][1])}, passif de <span class="he" lang="he" dir="rtl">${esc(H(v.act))}</span>)</span></summary>
+  <p><span class="he" lang="he" dir="rtl">${esc(H(v.ex[0]))}</span><br><span class="small">${esc(v.ex[1])}</span></p>${bloc('p','Présent')}${bloc('a','Passé')}${bloc('f','Futur')}<p class="muted small">Formes : <a href="${v.src}" target="_blank" rel="noopener">Pealim</a>.</p></details>`}
+function cjPass(){startQuiz(cjQsPass(12),{kind:'conj',ref:'',label:'Passifs : pou’al et houf’al'})}
 function cjStart(only){const T=S.set.cjT&&S.set.cjT.length?S.set.cjT:cjTemps(),qs=cjQs(12,T,only||CJ_V||null);if(qs.length<4){toast('Pas assez de formes confirmées pour ce choix : ajoute un temps ou change de verbe.');return}startQuiz(qs,{kind:'conj',ref:'',label:'Conjuguer en contexte'})}
 document.addEventListener('change',e=>{const t=e.target;if(t.name==='cj-t'){S.set.cjT=[...document.querySelectorAll('input[name=cj-t]:checked')].map(x=>x.value);save()}if(t.id==='cj-v')CJ_V=t.value});
-document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-act=cjgo],[data-act=cjone]');if(b)cjStart(b.dataset.k)});
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-act=cjgo],[data-act=cjone],[data-act=cjpass]');if(!b)return;if(b.dataset.act==='cjpass')cjPass();else cjStart(b.dataset.k)});

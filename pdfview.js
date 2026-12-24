@@ -2,11 +2,8 @@
    recours « Ouvrir le PDF dans Safari ». Fermer revient à la même section et à la même position. */
 const PDFV={ret:null,open:false,pushed:false,doc:null,zoom:1,cur:1,obs:null,token:0};
 let pdfjsPromise=null;
-function loadPdfjs(){return pdfjsPromise||(pdfjsPromise=new Promise((ok,ko)=>{
-  if(window.pdfjsLib)return ok(window.pdfjsLib);
-  const s=document.createElement('script');s.src='lib/pdf.min.js';
-  s.onload=()=>{try{pdfjsLib.GlobalWorkerOptions.workerSrc='lib/pdf.worker.min.js';ok(pdfjsLib)}catch(e){ko(e)}};
-  s.onerror=()=>{pdfjsPromise=null;ko(new Error('chargement'))};document.head.appendChild(s)}))}
+/* V88 : PDF.js 6 (version « legacy », pour les navigateurs un peu anciens). Module chargé à la demande. */
+function loadPdfjs(){return pdfjsPromise||(pdfjsPromise=import('./lib/pdf.compat.mjs').then(()=>import('./lib/pdf.min.mjs')).then(lib=>{lib.GlobalWorkerOptions.workerSrc=new URL('lib/pdf.worker.compat.mjs',document.baseURI).href;return lib}).catch(e=>{pdfjsPromise=null;throw e}))}
 /* mémorise l'endroit d'où l'on ouvre le PDF (liens #/pdf/…) */
 document.addEventListener('click',e=>{const a=e.target.closest&&e.target.closest('a[href^="#/pdf/"]');if(!a)return;
   PDFV.ret={hash:curHash||'#/',y:window.scrollY,id:a.dataset.pid||'',tab:null};PDFV.pushed=true},true);
@@ -49,7 +46,7 @@ async function pdfRender(d){const key=PDFV.zoom+'|'+d.clientWidth;if(d.dataset.r
   try{const p=await PDFV.doc.getPage(+d.dataset.i);const w=d.clientWidth||pdfWidth();const v1=p.getViewport({scale:1});
     let dpr=Math.min(window.devicePixelRatio||1,2);while(dpr>1&&(w*dpr)*(w*dpr*v1.height/v1.width)>12e6)dpr-=.5;
     const vp=p.getViewport({scale:w*dpr/v1.width});const c=document.createElement('canvas');c.width=Math.floor(vp.width);c.height=Math.floor(vp.height);c.style.width='100%';c.style.height='100%';c.setAttribute('aria-hidden','true');
-    await p.render({canvasContext:c.getContext('2d'),viewport:vp}).promise;
+    await p.render({canvas:c,viewport:vp}).promise;
     if(!d.isConnected)return;const old=d.querySelector('canvas');if(old)old.remove();d.appendChild(c);d.dataset.r=key;
     d.style.height=Math.round(w*v1.height/v1.width)+'px'}catch(e){}finally{delete d.dataset.busy}}
 function pdfZoom(dir){const b=$('#pdfscroll');if(!b||!PDFV.doc)return;

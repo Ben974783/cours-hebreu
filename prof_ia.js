@@ -3,7 +3,7 @@
 /* erreurs à retravailler : les plus répétées d'abord, puis les plus récentes */
 const pfErrTop=n=>pfStore().err.slice().sort((a,b)=>((b.n||1)-(a.n||1))||((b.t||0)-(a.t||0))).slice(0,n);
 function pfErrLines(n,c){const ty=c&&pfType(c.l),ok=e=>!ty||ty==='libre'||(ty==='voc'?e.l===c.l:pfType(e.l||'')==='lecon');return pfErrTop(60).filter(ok).slice(0,n).map(e=>`« ${pfTxt(e.faux)} » au lieu de « ${pfTxt(e.juste)} »${e.phrase_he?' ('+pfTxt(e.phrase_he)+')':''}${e.pourquoi?' : '+pfTxt(e.pourquoi):''}`)}
-const PF_RULES=['- DOUTE. Si tu n’es pas sûr d’avoir bien entendu, dis-le et demande-moi de répéter : ne corrige jamais une phrase que tu as mal comprise. Mon accent français n’est pas une faute de grammaire.','- Ne dis pas qu’une correction est certaine si tu hésites. Si je propose une autre formulation correcte, accepte-la. Encourage-moi quand c’est mérité, pas à chaque phrase.','- Si la transcription de ma réponse montre un chiffre (« 3 »), demande-moi de redire le mot avant de corriger.','- Ne corrige que les vraies erreurs : pas les variantes correctes, ni une transcription douteuse.','- Après deux blocages sur la même question, traduis-la en français et passe à une autre.'];
+const PF_RULES=['- DOUTE. Si tu n’es pas sûr d’avoir bien entendu, dis-le et demande-moi de répéter : ne corrige jamais une phrase que tu as mal comprise. Mon accent français n’est pas une faute de grammaire.','- Ne dis pas qu’une correction est certaine si tu hésites. Si je propose une autre formulation correcte, accepte-la. Encourage-moi quand c’est mérité, pas à chaque phrase.','- Si la transcription de ma réponse montre un chiffre (« 3 »), demande-moi de redire le mot avant de corriger.','- Ne corrige que les vraies erreurs : pas les variantes correctes, ni une transcription douteuse.','- Après deux blocages sur la même question, traduis-la en français et passe à une autre.','- Vérifie ta correction avant de la donner. Devant un nom, « deux » se dit שְׁנֵי (masculin) ou שְׁתֵּי (féminin), jamais שְׁנַיִם ni שְׁתַּיִם. Respecte les pluriels irréguliers : אָחוֹת → אֲחָיוֹת, אָח → אַחִים, אִשָּׁה → נָשִׁים, עִיר → עָרִים.'];
 function pfPrompt(c,ecrit){
   const L=parFind(c.l),P=parParts(L),sc=pfScenes(L),i=Math.max(0,sc.indexOf(c.s)),ord=[...sc.slice(i),...sc.slice(0,i)],e=pfErrLines(8,c),libre=L.kind==='libre',w=pfWho(c.l,c.s),me=pfMe(),ph=(Array.isArray(L.phrases)?L.phrases:[]).filter(Array.isArray).slice(0,6).map(x=>pfTxt(x[0])).filter(x=>/[א-ת]/.test(x));
   const base=Math.floor(c.q/4),seq=L.kind?[c.s,c.s]:ord.slice(base%4).concat(ord.slice(0,base%4));
@@ -41,10 +41,20 @@ async function pfModels(key){
   const pref=['gemini-3.5-flash-lite','gemini-3.1-flash-lite','gemini-3.8-flash','gemini-3.6-flash'],txts=[...pref.filter(x=>txt.includes(x)),...txt.filter(x=>!pref.includes(x)&&!/preview|exp|latest/.test(x))].slice(0,5);
   const o={txts,live:pick(live,['gemini-3.8-live','gemini-3.1-flash-live-preview','gemini-2.5-flash-native-audio-preview-12-2025']),txt:pick(txt,['gemini-3.5-flash-lite','gemini-3.1-flash-lite','gemini-3.8-flash','gemini-3.6-flash'])};
   if(!o.live)throw pfErr('Cette clé ne donne accès à aucun modèle vocal Gemini.');return o}
+/* V88 : le vrai Gemini renvoie parfois « prof » (ou « corrections ») sous forme d'un seul objet, ou d'un texte, au lieu d'une liste.
+   On remet la réponse en forme au lieu de la déclarer illisible. */
+function pfForme(a){if(!a||typeof a!=='object')return a;
+  if(typeof a.prof==='string')a.prof=[{he:/[א-ת]/.test(a.prof)?a.prof:'',fr:/[א-ת]/.test(a.prof)?'':a.prof}];else if(a.prof&&!Array.isArray(a.prof))a.prof=[a.prof];
+  if(a.corrections&&!Array.isArray(a.corrections))a.corrections=typeof a.corrections==='object'&&Object.keys(a.corrections).length?[a.corrections]:[];
+  return a}
+/* requête complète (mode écrit, bilan) : si un modèle est saturé ou absent, on essaie le suivant */
 async function pfJson(sys,txt){
-  const g=pfCfg();if(!g||!g.txt)throw pfErr('Aucun modèle texte.');
-  const j=await pfFetch('models/'+encodeURIComponent(g.txt)+':generateContent',g.k,{systemInstruction:{parts:[{text:sys}]},contents:[{role:'user',parts:[{text:txt}]}],generationConfig:{responseMimeType:'application/json',temperature:.2}});
-  const p=((j.candidates||[])[0]||{}).content;const s=(p&&p.parts||[]).filter(x=>!x.thought).map(x=>x.text||'').join('').replace(/^\s*```(?:json)?|```\s*$/g,'');return JSON.parse(s)}
+  const g=pfCfg();if(!g||!g.txt)throw pfErr('Aucun modèle texte.');const l=[...new Set([g.txt,...(Array.isArray(g.txts)?g.txts:[])])].slice(0,3);let err=null;
+  for(const m of l){try{
+      const j=await pfFetch('models/'+encodeURIComponent(m)+':generateContent',g.k,{systemInstruction:{parts:[{text:sys}]},contents:[{role:'user',parts:[{text:txt}]}],generationConfig:{responseMimeType:'application/json',temperature:.2}});
+      const p=((j.candidates||[])[0]||{}).content;const s=(p&&p.parts||[]).filter(x=>!x.thought).map(x=>x.text||'').join('').replace(/^\s*```(?:json)?|```\s*$/g,'');return pfForme(JSON.parse(s))}
+    catch(e){err=e;if(!(e.status===429||e.status===404||e.status>=500||e instanceof SyntaxError))throw e}}
+  throw err}
 /* ---------- traduction au fil de l'eau ----------
    La réponse arrive en continu : chaque phrase du prof s'affiche dès que sa traduction est complète, sans attendre la fin.
    Si un modèle est saturé, lent ou absent, on passe tout de suite au suivant (chacun a sa propre limite gratuite). */
@@ -58,7 +68,7 @@ async function pfFlux(mod,key,sys,parts,on){
     const rd=r.body.getReader(),dec=new TextDecoder();let buf='',txt='';
     const ligne=l=>{if(!/^data:/.test(l))return;let j;try{j=JSON.parse(l.slice(5))}catch(e){return}const c=((j.candidates||[])[0]||{}).content;(c&&c.parts||[]).forEach(p=>{if(!p.thought&&p.text)txt+=p.text});on(txt)};
     for(;;){const{done,value}=await rd.read();if(done)break;clearTimeout(to);to=setTimeout(()=>ac.abort(),7000);buf+=dec.decode(value,{stream:true});const L=buf.split(/\r?\n/);buf=L.pop();L.forEach(ligne)}
-    ligne(buf);return JSON.parse(txt.replace(/^\s*```(?:json)?|```\s*$/g,''))
+    ligne(buf);return pfForme(JSON.parse(txt.replace(/^\s*```(?:json)?|```\s*$/g,'')))
   }finally{clearTimeout(to)}}
 async function pfAnnot(sys,parts,on){
   const g=pfCfg();if(!g||!g.txt)throw pfErr('Aucun modèle texte.');const l=[...new Set([g.txt,...(Array.isArray(g.txts)?g.txts:[])])];let err=null;
