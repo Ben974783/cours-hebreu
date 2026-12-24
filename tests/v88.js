@@ -16,4 +16,9 @@ const v=await p.evaluate(()=>{const f=CJ_PV.map(x=>[x.p.length,x.a.length,x.f.le
 t('sept binyanim, tableaux passifs complets, exercices sans ambiguïté',v.b===7&&v.f.every(x=>x==='4,9,8')&&!v.bad&&v.n>100,v);
 const pdf=await p.evaluate(async()=>{const l=await loadPdfjs(),d=await l.getDocument({url:PDFS[1],disableRange:true,disableStream:true}).promise,pg=await d.getPage(1),vp=pg.getViewport({scale:.5}),c=document.createElement('canvas');c.width=vp.width;c.height=vp.height;await pg.render({canvas:c,viewport:vp}).promise;const x=c.getContext('2d').getImageData(0,0,c.width,c.height).data;let ink=0;for(let i=0;i<x.length;i+=4)if(x[i]<128&&x[i+3]>0)ink++;return{v:l.version,n:d.numPages,ink}});
 t('PDF.js 6 : un document s’ouvre et s’affiche',/^6\./.test(pdf.v)&&pdf.n>0&&pdf.ink>100,pdf);
+/* index du dictionnaire : aucune entrée de la V87 ne doit disparaître (repères : tests/ref_dico.json) */
+const dico=await p.evaluate(async()=>{const D=dicoBuild(),out=[];for(const e of D.nouns.concat(D.verbs)){const b=new TextEncoder().encode((e.he+'|'+e.fr).normalize('NFC')),h=await crypto.subtle.digest('SHA-1',b);out.push([...new Uint8Array(h)].slice(0,5).map(x=>x.toString(16).padStart(2,'0')).join(''))}return{noms:D.nouns.length,verbes:D.verbs.length,cles:out}});
+const ref=require('./ref_dico.json'),a2=new Set(dico.cles),perdu=ref.cles.filter(k=>!a2.has(k)).length;
+t('dictionnaire : aucune entrée perdue ('+ref.noms+' noms, '+ref.verbes+' verbes en V87)',!perdu&&dico.noms>=ref.noms&&dico.verbes>=ref.verbes,[perdu,dico.noms,dico.verbes]);
+t('chaque script du démarrage est préchargé',await p.evaluate(()=>[...document.querySelectorAll('body script[src]')].every(s=>document.querySelector('link[rel=preload][href="'+s.getAttribute('src')+'"]'))));
 t('aucune erreur JavaScript',!err.length,err);await b.close();console.log(ko?ko+' ÉCHEC(S)':'V88 : TOUT EST BON');process.exit(ko?1:0)})();
