@@ -1,0 +1,602 @@
+{
+"adc8a1fb87": {
+"k": "f62a05c47e",
+"avant": "ג'ִירָפָה | girafe",
+"apres": "גִ'ירָפָה | girafe"
+},
+"9552c68335": {
+"k": "3ca28130bf",
+"avant": "הַפְקָדָה | dépot",
+"apres": "הַפְקָדָה | dépôt"
+},
+"c788375866": {
+"k": "8692716c7a",
+"avant": "רִבִּית | interêt",
+"apres": "רִבִּית | intérêt"
+},
+"6e2ebe0359": {
+"k": "871d3ab55b",
+"avant": "קֶשׁ | liquide, cash (familier)",
+"apres": "מְזֻמָּן | espèces"
+},
+"dd614401e9": {
+"k": "8f85e9775c",
+"avant": "אוֹכְמָנִית | airelle",
+"apres": "אֻכְמָנִית | airelle"
+},
+"045185e531": {
+"k": "e062461a6f",
+"avant": "אוֹכְמָנִית כְּחֻלָּה | myrtille",
+"apres": "אֻכְמָנִית כְּחֻלָּה | myrtille"
+},
+"35f3c695b6": {
+"k": "fb2d3a733d",
+"avant": "חֲמוּצִית | myrtille rouge",
+"apres": "חֲמוּצִית | canneberge"
+},
+"4597a3f299": {
+"k": "f4e57efaff",
+"avant": "מַרְדִּים | anésthésiste",
+"apres": "מַרְדִּים | anesthésiste"
+},
+"c50c38a852": {
+"k": "046de2f915",
+"avant": "עִם קֶצֶפֶת | Avec de la crème",
+"apres": "עִם קֶצֶפֶת | Avec de la crème fouettée"
+},
+"69ad72d6e0": {
+"k": "ccf08609a1",
+"avant": "אַגִּיד | branchies",
+"apres": "זִימִים | branchies"
+},
+"0e0e179eab": {
+"k": "e197eb2fce",
+"avant": "קָמֶלְיָה | camèlia",
+"apres": "קָמֶלְיָה | camélia"
+},
+"8848dd9c08": {
+"k": "6a609808ab",
+"avant": "רוֹזְמָרִין | romarain",
+"apres": "רוֹזְמָרִין | romarin"
+},
+"a743774a9c": {
+"k": "d899cc2834",
+"avant": "וָפֶל | gauffre",
+"apres": "וָפֶל | gaufre"
+},
+"44bea571ca": {
+"k": "481e768187",
+"avant": "מְרַכֵּךְ שֵׂעָר | baume capilaire",
+"apres": "מְרַכֵּךְ שֵׂעָר | baume capillaire"
+},
+"8fc7949893": {
+"k": "dac7abbb4a",
+"avant": "ג'ֵל | gel",
+"apres": "גֵ'ל | gel"
+},
+"a0a0c84d94": {
+"k": "d48f4ccc1e",
+"avant": "סֶרוּם | serum",
+"apres": "סֶרוּם | sérum"
+},
+"1c0ca19fc8": {
+"k": "7560bc21a3",
+"avant": "הִתְנַגְּשׁוּת | colision",
+"apres": "הִתְנַגְּשׁוּת | collision"
+},
+"a6d4c699d7": {
+"k": "7cb8b237ea",
+"avant": "כְּבִישׁ חַד-מַסְלוּלִי | voie à sens unique",
+"apres": "כְּבִישׁ חַד-מַסְלוּלִי | route à chaussée unique"
+},
+"1dcfa108bd": {
+"k": "4ff34560e4",
+"avant": "תַּלְיוֹן | médaillon",
+"apres": "תִּלְיוֹן | médaillon"
+},
+"d30fcdfeed": {
+"k": "3027e08dc1",
+"avant": "תַּלְיוֹן | pendentif",
+"apres": "תִּלְיוֹן | pendentif"
+},
+"99f743b70b": {
+"k": "ffe4a0e02b",
+"avant": "תַּחְתּוֹנִית | slip",
+"apres": "תַּחְתּוֹנִית | fond de robe, jupon"
+},
+"b5732b0bd0": {
+"k": "3b2b408b0c",
+"avant": "שֶׁל | de (possesion)",
+"apres": "שֶׁל | de (possession)"
+},
+"e06ad4fc5d": {
+"k": "65ab10ab79",
+"avant": "יְצִיאַת מִצְרַיִם | sortie d'Egypte",
+"apres": "יְצִיאַת מִצְרַיִם | sortie d'Égypte"
+},
+"37f945fd3e": {
+"k": "81aeda91d2",
+"avant": "עֲלִיָּה לָרֶגֶל | pélerinage",
+"apres": "עֲלִיָּה לָרֶגֶל | pèlerinage"
+},
+"4ef3d59aeb": {
+"k": "9697568854",
+"avant": "מַחֲזֶה | pièce de théatre",
+"apres": "מַחֲזֶה | pièce de théâtre"
+},
+"18ebd41e8a": {
+"k": "5e43194bb9",
+"avant": "רְצוּעַת הַחֹטֶם | muserelle",
+"apres": "רְצוּעַת הַחֹטֶם | muserolle"
+},
+"ed33181f76": {
+"k": "b86678c099",
+"avant": "בֶּלֶם אַחוֹרִי | demi gauche, latéral gauche",
+"apres": "בֶּלֶם אֲחוֹרִי | demi gauche, latéral gauche"
+},
+"b6abe543a0": {
+"k": "f58bc2b9d4",
+"avant": "שַׁלְפּוּחִית שַׁסְתּוּם | vessie à valve",
+"apres": "שַׁלְפּוּחִית שַׁסְתּוֹם | vessie à valve"
+},
+"d741d2c498": {
+"k": "8460c8e069",
+"avant": "קֶרֶן שְׁסָתוֹמִים | cor à pistons",
+"apres": "קֶרֶן שַׁסְתּוֹמִים | cor à pistons"
+},
+"8efb6aa7f2": {
+"k": "99205c1c19",
+"avant": "טְרוֹמְבּוֹן שְׁסָתוֹמִים | trombone à pistons",
+"apres": "טְרוֹמְבּוֹן שַׁסְתּוֹמִים | trombone à pistons"
+},
+"8fb25677e6": {
+"k": "f6b2160266",
+"avant": "חֲצוֹצְרַת שְׁסָתוֹמִים | trompette à pistons",
+"apres": "חֲצוֹצְרַת שַׁסְתּוֹמִים | trompette à pistons"
+},
+"2d0c11d3e9": {
+"k": "3d44c77fe4",
+"avant": "לַהֲקַת ג'ָז | troupe de jazz",
+"apres": "לַהֲקַת גָ'ז | troupe de jazz"
+},
+"747d9d4253": {
+"k": "550ff96c7d",
+"avant": "פִּנְקְסָנוּת דּוּ־צְדָדִית | tenue des comptes à partie double",
+"apres": "פִּנְקְסָנוּת דּוּ־צִדִּית | tenue des comptes à partie double"
+},
+"c8cb0fc44a": {
+"k": "e055c9dd63",
+"avant": "מִצְרַיִם | Egypte",
+"apres": "מִצְרַיִם | Égypte"
+},
+"8d66b450a9": {
+"k": "b7c93702c9",
+"avant": "מַצְלֵמַת וִידֵאוֹ | camescope",
+"apres": "מַצְלֵמַת וִידֵאוֹ | caméscope"
+},
+"45c7686763": {
+"k": "9270650be4",
+"avant": "בֵּית הַתֵּאַטְרוֹן | théatre",
+"apres": "בֵּית הַתֵּאַטְרוֹן | théâtre"
+},
+"bd6f2d239e": {
+"k": "f9d5ba4eb8",
+"avant": "מַטְכָּ\"ל | Etat-major",
+"apres": "מַטְכָּ\"ל | État-major"
+},
+"51f264708b": {
+"k": "c6093e22c4",
+"avant": "רַמַטְכָּ\"ל | Chef d'Etat-Major",
+"apres": "רַמַטְכָּ\"ל | Chef d'État-Major"
+},
+"ed192a16ec": {
+"k": "972af51085",
+"avant": "טֶלֶסְקוֹפּ | telescope",
+"apres": "טֶלֶסְקוֹפּ | télescope"
+},
+"48a4a18e24": {
+"k": "621218f78d",
+"avant": "מַקְפֵּא | freezer",
+"apres": "מַקְפִּיא | congélateur (freezer)"
+},
+"8dc7ba47a9": {
+"k": "88c0c02580",
+"avant": "מְקָרֵר | réfrigirateur",
+"apres": "מְקָרֵר | réfrigérateur"
+},
+"1528c71b8a": {
+"k": "f70d91dae8",
+"avant": "הִתְחַשְׁמְלוּת | Electrocution",
+"apres": "הִתְחַשְׁמְלוּת | Électrocution"
+},
+"d5275fe384": {
+"k": "a03172a296",
+"avant": "סִכַּת בִּטָּחוֹן | Epingle à nourrice",
+"apres": "סִכַּת בִּטָּחוֹן | Épingle à nourrice"
+},
+"c38431142b": {
+"k": "cf36daf247",
+"avant": "נִצָּב | hauteur du triangle",
+"apres": "מְשֻׁלָּשׁ | triangle"
+},
+"45b545ee4f": {
+"k": "bab11283ce",
+"avant": "עֲגֻלּוֹת | rond",
+"apres": "עֲגֻלּוֹת | rondes (féminin pluriel)"
+},
+"6139e01477": {
+"k": "be0c845002",
+"avant": "צָרוֹת | étroit",
+"apres": "צָרוֹת | étroites (féminin pluriel)"
+},
+"7989693547": {
+"k": "20e5f9a052",
+"avant": "אֲרֻכּוֹת | long",
+"apres": "אֲרֻכּוֹת | longues (féminin pluriel)"
+},
+"d4db1b2861": {
+"k": "01d82ec99c",
+"avant": "שְׂמֵחוֹת | joyeux",
+"apres": "שְׂמֵחוֹת | joyeuses (féminin pluriel)"
+},
+"1039a52db6": {
+"k": "a4150d6862",
+"avant": "רְצִינִיּוֹת | sérieux",
+"apres": "רְצִינִיּוֹת | sérieuses (féminin pluriel)"
+},
+"41786d7bd9": {
+"k": "8117d5417f",
+"avant": "כּוֹעֲסוֹת | en colère",
+"apres": "כּוֹעֲסוֹת | en colère (féminin pluriel)"
+},
+"7528c1c6b3": {
+"k": "7f046b1cb7",
+"avant": "חִוְּרוֹת | pâle",
+"apres": "חִוְּרוֹת | pâles (féminin pluriel)"
+},
+"8d70f1fece": {
+"k": "a3b12a7a95",
+"avant": "מְקֻמָּטוֹת | ridé",
+"apres": "מְקֻמָּטוֹת | ridées (féminin pluriel)"
+},
+"54d2e5e13d": {
+"k": "b8f56724ba",
+"avant": "גְּדוֹלוֹת | grands",
+"apres": "גְּדוֹלוֹת | grandes (féminin pluriel)"
+},
+"8c3c572deb": {
+"k": "c54449def2",
+"avant": "קְטַנּוֹת | petits",
+"apres": "קְטַנּוֹת | petites (féminin pluriel)"
+},
+"f92fff1088": {
+"k": "986fc11cce",
+"avant": "מַבְרִיקוֹת | brillants",
+"apres": "מַבְרִיקוֹת | brillantes (féminin pluriel)"
+},
+"12f1fe3e15": {
+"k": "f1424b0936",
+"avant": "מְלֻכְסָנוֹת | décalés",
+"apres": "מְלֻכְסָנוֹת | décalées (féminin pluriel)"
+},
+"8e833d0d6b": {
+"k": "233fcb94fa",
+"avant": "חוֹדְרוֹת | pénétrants",
+"apres": "חוֹדְרוֹת | pénétrantes (féminin pluriel)"
+},
+"45cba2e894": {
+"k": "9ef7c5ab9a",
+"avant": "בּוֹלְטוֹת | proéminents",
+"apres": "בּוֹלְטוֹת | proéminentes (féminin pluriel)"
+},
+"d54cbdf3f0": {
+"k": "b7c41920d6",
+"avant": "נִשְׁרִי | pointu",
+"apres": "נִשְׁרִי | aquilin"
+},
+"ddfaf86dfb": {
+"k": "e802559c7b",
+"avant": "צָרוֹת | minces",
+"apres": "צָרוֹת | minces (féminin pluriel)"
+},
+"d848b1041c": {
+"k": "f26d0556aa",
+"avant": "מְלֵאוֹת | épaisses",
+"apres": "מְלֵאוֹת | épaisses (féminin pluriel)"
+},
+"0f3093e432": {
+"k": "9c6c8756e8",
+"avant": "חוּשָׁנִיּוֹת | sensuelles",
+"apres": "חוּשָׁנִיּוֹת | sensuelles (féminin pluriel)"
+},
+"4399c140ac": {
+"k": "95c6e40d1a",
+"avant": "גִּ׳נְגִ׳י | rousse",
+"apres": "גִ׳ינְגִ׳ית | rousse"
+},
+"419ae3e440": {
+"k": "b8f56724ba",
+"avant": "גְּדוֹלוֹת | grandes",
+"apres": "גְּדוֹלוֹת | grandes (féminin pluriel)"
+},
+"677273f033": {
+"k": "c54449def2",
+"avant": "קְטַנּוֹת | petites",
+"apres": "קְטַנּוֹת | petites (féminin pluriel)"
+},
+"0b6a94f605": {
+"k": "61b1f93de2",
+"avant": "שְׁקוּעוֹת | creuses",
+"apres": "שְׁקוּעוֹת | creuses (féminin pluriel)"
+},
+"7d38c19de2": {
+"k": "64a18e21a1",
+"avant": "לְבָנוֹת | blanches",
+"apres": "לְבָנוֹת | blanches (féminin pluriel)"
+},
+"da280598bf": {
+"k": "9ef7c5ab9a",
+"avant": "בּוֹלְטוֹת | proéminentes",
+"apres": "בּוֹלְטוֹת | proéminentes (féminin pluriel)"
+},
+"e26e9c34c5": {
+"k": "18fa188e86",
+"avant": "רְחָבִים | larges",
+"apres": "רְחָבִים | larges (masculin pluriel)"
+},
+"438cea7ba7": {
+"k": "a8ed8fbe17",
+"avant": "צָרִים | étroites",
+"apres": "צָרִים | étroits (masculin pluriel)"
+},
+"a648460c8e": {
+"k": "f27c25ceba",
+"avant": "קְצָרוֹת | courtes",
+"apres": "קְצָרוֹת | courtes (féminin pluriel)"
+},
+"cea369c15b": {
+"k": "20e5f9a052",
+"avant": "אֲרֻכּוֹת | longues",
+"apres": "אֲרֻכּוֹת | longues (féminin pluriel)"
+},
+"c6b1306a3a": {
+"k": "7172bffe1c",
+"avant": "שְׁרִירוֹת | musclées",
+"apres": "שְׁרִירִיּוֹת | musclées (féminin pluriel)"
+},
+"a5a388bd3c": {
+"k": "d6b83d8e69",
+"avant": "עֲדִינוֹת | fins",
+"apres": "עֲדִינוֹת | fines (féminin pluriel)"
+},
+"73f289ed55": {
+"k": "a14cd7feb6",
+"avant": "גַּסּוֹת | gros",
+"apres": "גַּסּוֹת | grosses (féminin pluriel)"
+},
+"d767a4a5cf": {
+"k": "be0c845002",
+"avant": "צָרוֹת | étroites",
+"apres": "צָרוֹת | étroites (féminin pluriel)"
+},
+"a55c48b65a": {
+"k": "3502b36c76",
+"avant": "רְחָבוֹת | larges",
+"apres": "רְחָבוֹת | larges (féminin pluriel)"
+},
+"d3472e4270": {
+"k": "20e5f9a052",
+"avant": "אֲרֻכּוֹת | longs",
+"apres": "אֲרֻכּוֹת | longues (féminin pluriel)"
+},
+"d32ae114b2": {
+"k": "a43d0339e8",
+"avant": "קְצָרוֹת | petits",
+"apres": "קְצָרוֹת | petites (féminin pluriel)"
+},
+"a75b7d78a1": {
+"k": "6728722a25",
+"avant": "רָזוֹת | minces",
+"apres": "רָזוֹת | minces (féminin pluriel)"
+},
+"280ce6794c": {
+"k": "c16ad3b69e",
+"avant": "שְׁמֵנוֹת | gros",
+"apres": "שְׁמֵנוֹת | grosses (féminin pluriel)"
+},
+"6e4dd6122c": {
+"k": "ab26645bcd",
+"avant": "מַעֲרֶכֶת הַקֵּרוּר | circuit refroisissement",
+"apres": "מַעֲרֶכֶת הַקֵּרוּר | circuit de refroidissement"
+},
+"44b382cdfe": {
+"k": "882c126c0e",
+"avant": "פֵּרָעוֹן | réglement dette",
+"apres": "פֵּרָעוֹן | règlement de dette"
+},
+"d92334f99a": {
+"k": "f0a7ce4c0c",
+"avant": "חֲצִיצָה נִיֶּדֶת | écran mobile",
+"apres": "חֲצִיצָה נַיֶּדֶת | écran mobile"
+},
+"dd3c74d527": {
+"k": "f267111a73",
+"avant": "לִזְרֹק מִקָּרוֹב | tirer des près",
+"apres": "לִזְרֹק מִקָּרוֹב | tirer de près"
+},
+"ed13e02b69": {
+"k": "8118f780bf",
+"avant": "עֲבֵרָה פּוֹסֶלֶת | faute disqualifiant",
+"apres": "עֲבֵרָה פּוֹסֶלֶת | faute disqualifiante"
+},
+"e3b548b2c0": {
+"k": "e4c1de5d4a",
+"avant": "רֶבַע זְמַן | quart temps",
+"apres": "רֶבַע זְמַן | quart-temps"
+},
+"819239925b": {
+"k": "0b247d99df",
+"avant": "רֶבַע רִאשׁוֹן | premier quart temps",
+"apres": "רֶבַע רִאשׁוֹן | premier quart-temps"
+},
+"916f3052da": {
+"k": "0811038321",
+"avant": "רֶבַע שְׁלִישִׁי | troisième quart temps",
+"apres": "רֶבַע שְׁלִישִׁי | troisième quart-temps"
+},
+"94cab04dbc": {
+"k": "9de5b58993",
+"avant": "רֶבַע שֵׁנִי | second quart temps",
+"apres": "רֶבַע שֵׁנִי | second quart-temps"
+},
+"b6cefaf71b": {
+"k": "0db19d2519",
+"avant": "שַׂחְקָן חוּץ | joueur étranger",
+"apres": "שַׂחְקָן זָר | joueur étranger"
+},
+"dfe6f3a9da": {
+"k": "04196137e4",
+"avant": "קוֹלְנוֹעַ עַצְמָאִי | cinéaste indépendant",
+"apres": "קוֹלְנוֹעָן עַצְמָאִי | cinéaste indépendant"
+},
+"a32082de28": {
+"k": "f2385d7f42",
+"avant": "מְסַנֵּן אֵד | film antibrume",
+"apres": "מְסַנֵּן אֵד | filtre antibrume"
+},
+"2582eea405": {
+"k": "ba464239cc",
+"avant": "תִּקְרִיב | gros plan",
+"apres": "תַּקְרִיב | gros plan"
+},
+"190038a5f9": {
+"k": "7431c861b9",
+"avant": "סָנִיף | branche, locale",
+"apres": "סְנִיף | branche, locale"
+},
+"3fd2712039": {
+"k": "e6ae23dee6",
+"avant": "בִּקֹּרֶת הַמְּדִינָה | contrôle d’Etat",
+"apres": "בִּקֹּרֶת הַמְּדִינָה | contrôle d’État"
+},
+"fd9397b699": {
+"k": "076f06dc76",
+"avant": "מְדִינַת חֹק | Etat de droit",
+"apres": "מְדִינַת חֹק | État de droit"
+},
+"82a84395da": {
+"k": "c1a7e92f33",
+"avant": "מְדִינַת לְאֹם | Etat nation",
+"apres": "מְדִינַת לְאֹם | État nation"
+},
+"627d11ac84": {
+"k": "d2bbe0ddf6",
+"avant": "עוֹבֵד מְדִינָה | fonctionnaire de l’Etat",
+"apres": "עוֹבֵד מְדִינָה | fonctionnaire de l’État"
+},
+"b57b281942": {
+"k": "d90370bc07",
+"avant": "פַּעֲלוּלָן קוֹל | bruiteur",
+"apres": "פַּעֲלוּלַן קוֹל | bruiteur"
+},
+"481c053228": {
+"k": "8b68e3e4d1",
+"avant": "תַּאוּרָן רָאשִׁי | chef éclairagiste",
+"apres": "תְּאוּרָן רָאשִׁי | chef éclairagiste"
+},
+"79a1bf75b9": {
+"k": "e60ea78eaf",
+"avant": "תַּאוּרָן | éclairagiste",
+"apres": "תְּאוּרָן | éclairagiste"
+},
+"6f2e178537": {
+"k": "e96f2cbaab",
+"avant": "מַס רְכוּשׁ | frais d'acquisition",
+"apres": "מַס רְכוּשׁ | impôt foncier (impôt sur la propriété)"
+},
+"899b298853": {
+"k": "7ceecc0250",
+"avant": "דְּמֵי חֲכִירָה | Canons emphythéotiques",
+"apres": "דְּמֵי חֲכִירָה | Canons emphytéotiques"
+},
+"4718569828": {
+"k": "8ca36c2e42",
+"avant": "מַצַּב הַדִּירָה | Etat des lieux",
+"apres": "מַצַּב הַדִּירָה | État des lieux"
+},
+"164beb1dcf": {
+"k": "7e26726db9",
+"avant": "גּוֹלְמִי | brut",
+"apres": "גָּלְמִי | brut"
+},
+"b9586e3f98": {
+"k": "9ad0299a76",
+"avant": "חַשָּׁב כְּלָלִי | expert comptable",
+"apres": "חַשָּׁב כְּלָלִי | comptable général de l’État"
+},
+"4f7d298f27": {
+"k": "ce7f4d2724",
+"avant": "מִצָּאי | inventaire",
+"apres": "מְצַאי | inventaire"
+},
+"1f81121bc8": {
+"k": "5949532d79",
+"avant": "רְשִׁימַת מִצָּאי | feuille d’inventaire des stocks",
+"apres": "רְשִׁימַת מְצַאי | feuille d’inventaire des stocks"
+},
+"0a1fdd5121": {
+"k": "21c0b20a34",
+"avant": "דֶּלְפֶּקַאי | agent de comptoir",
+"apres": "דֶּלְפֵּקַאי | agent de comptoir"
+},
+"78dae47cb4": {
+"k": "d35a1e6581",
+"avant": "דֶּלְפֶּק | guichet",
+"apres": "דֶּלְפֵּק | guichet"
+},
+"486979c937": {
+"k": "17c7674dd0",
+"avant": "תֵּיאַטְרוֹן | théatre",
+"apres": "תֵּיאַטְרוֹן | théâtre"
+},
+"3ce922d289": {
+"k": "9e26faab7d",
+"avant": "יָרָבְעָם | Jeroboam (3 litres)",
+"apres": "יָרָבְעָם | Jéroboam (3 litres)"
+},
+"46bd0313bb": {
+"k": "430bd02472",
+"avant": "יַיִן מַדֶּרָה | médère",
+"apres": "יַיִן מַדֶּרָה | madère"
+},
+"fe3cbb2554": {
+"k": "d72d1c9e16",
+"avant": "זֵג | pruine",
+"apres": "זַג | pellicule du raisin"
+},
+"5f746904c4": {
+"k": "c790021873",
+"avant": "תַּאֲרִיךְ פֵּירָעוֹן | date d’échéance",
+"apres": "תַּאֲרִיךְ פֵּרָעוֹן | date d’échéance"
+},
+"89c9523f50": {
+"k": "575a9351b9",
+"avant": "רִישּׁוּם עִסְקָה | enregistrement d’une affaire (deal)",
+"apres": "רִשּׁוּם עִסְקָה | enregistrement d’une affaire (deal)"
+},
+"c74b1ba4b5": {
+"k": "d9f1c7c703",
+"avant": "לְזַקֵּק | décanter",
+"apres": "לְזַקֵּק | distiller ; raffiner"
+},
+"23331b5996": {
+"k": "88c0c02580",
+"avant": "מְקָרֵר | Réfrigérateur",
+"apres": "מְקָרֵר | réfrigérateur"
+},
+"82518ad688": {
+"k": "e6e5a6527e",
+"avant": "דוֹלָרִים | des dollars",
+"apres": "דּוֹלָרִים | des dollars"
+}
+}
