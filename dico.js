@@ -152,7 +152,7 @@ function rDico(){
   <div class="dsearch"><input id="dq" type="search" inputmode="search" enterkeyhint="search" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="Chercher : manger, אוכל, הלכתי…" aria-label="Chercher un mot en français ou en hébreu" value="${esc(DQ.q)}"></div>
   <div class="tabs" role="tablist" aria-label="Type de mot">${tab('all','Tout')}${tab('verbs','Verbes')}${tab('nouns','Noms')}${tab('adj','Adjectifs')}${tab('expr','Expressions')}${tab('fav','★ Favoris')}</div>
   <div class="dg" role="group" aria-label="Genre">${[['','Tous genres'],['m','Masculin'],['f','Féminin']].map(([k,l])=>`<button type="button" class="fchip" data-dg="${k}" aria-pressed="${DQ.g===k}">${l}</button>`).join('')}${[['','Tous nombres'],['s','Pluriel connu'],['p','Au pluriel']].slice(1).map(([k,l])=>`<button type="button" class="fchip" data-dnb="${k}" aria-pressed="${DQ.nb===k}">${l}</button>`).join('')}</div>
-  <div class="dg" id="d-bin" role="group" aria-label="Famille de verbe" ${DQ.t==='verbs'?'':'hidden'}>${[['','Toutes les familles']].concat(Object.keys(CJ_BIN).map(b=>[b,CJ_BIN[b][1]])).map(([k,l])=>`<button type="button" class="fchip" data-dbin="${k}" aria-pressed="${DQ.b===k}">${l}</button>`).join('')}</div>
+  <div class="dg" id="d-bin" role="group" aria-label="Famille de verbe" ${DQ.t==='verbs'?'':'hidden'}>${[['','Toutes les familles']].concat(Object.keys(CJ_BIN).filter(b=>b!=='pual'&&b!=='huf').map(b=>[b,CJ_BIN[b][1]])).map(([k,l])=>`<button type="button" class="fchip" data-dbin="${k}" aria-pressed="${DQ.b===k}">${l}</button>`).join('')}</div>
   <div id="dres">${dicoRes()}</div>`}
 
 function cjRows(rows,pr,k,t){

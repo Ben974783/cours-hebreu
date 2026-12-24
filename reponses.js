@@ -30,7 +30,7 @@ function repVerdict(raw,q){
     const R=v===full&&v!==t?q.f.s.replace('___',q.f.a):T,U=String(raw).trim().split(/[\s\u05be]+/).filter(x=>normT(x)),W=R.split(/[\s\u05be]+/).filter(x=>normT(x)),i=U.findIndex((x,k)=>W[k]&&voyDiff(x,W[k]));
     if(i<0)return{ok:true};
     /* les voyelles écrites donnent-elles un autre mot connu ? */
-    const u=U[i],cj=q.cj&&cjVerbs().find(x=>x.k===q.cj.k),F=cj?[...cj.p,...cj.a,...cj.f]:Object.values(ITEMS).filter(x=>!x.nv&&normT(x.he)===normT(u)).map(x=>x.he),autre=F.find(x=>normT(x)===normT(u)&&!voyDiff(u,x));
+    const u=U[i],cj=q.cj&&cjVerb(q.cj.k),F=cj?[...cj.p,...cj.a,...cj.f]:Object.values(ITEMS).filter(x=>!x.nv&&normT(x.he)===normT(u)).map(x=>x.he),autre=F.find(x=>normT(x)===normT(u)&&!voyDiff(u,x));
     if(autre)return{ok:false,vocal:cj?cjErr(q,autre):Object.values(ITEMS).some(x=>x.he===autre&&/fém|masc/.test(x.fr))?'genre':'vocal'};
     return{ok:true,voy:true}}
   if(!q.f&&altsOf(T).includes(v))return{ok:true,alt:true};

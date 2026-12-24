@@ -766,3 +766,7 @@ body:has(#app[data-w="quiz"]){padding:0}
 .vid-l.alt .vid-p{background:transparent;color:var(--muted);border:1px solid var(--line);font-size:1.1rem}
 .vid-l b{font-weight:600;overflow-wrap:anywhere}
 .tcard:has(.tc-he:not(:empty)) h2{margin-top:26px}
+/* V88 : tableaux des verbes passifs */
+.cj-tab{list-style:none;margin:0 0 8px;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(7.5rem,1fr));gap:4px 12px}
+.cj-tab li{display:flex;flex-direction:column;align-items:flex-start}
+.cj-tab li .he{font-size:1.15rem}
