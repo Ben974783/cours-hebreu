@@ -436,7 +436,6 @@ details.card:not(.mod):not(.lv-others):not(.help):not(.prog-d)>summary::after{co
 @keyframes noa-onde{0%,100%{transform:scaleY(.3)}50%{transform:scaleY(1)}}
 .noa-conv,.noa-apercu{aspect-ratio:599/656;max-width:min(100%,340px);width:100%;margin-inline:auto}
 .noa-compact{width:72px;height:72px;flex:none;border-radius:50%}
-.noa-compact img{object-position:50% 8%;transform:scale(1.5);transform-origin:50% 22%}
 .noa-compact .noa-ondes{display:none!important}
 .noa-carte{display:flex;gap:14px;align-items:center;color:inherit;text-decoration:none}
 .noa-carte>span{display:flex;flex-direction:column}
@@ -455,3 +454,4 @@ body.noa-plein-on{overflow:hidden}
 .noa-mini img{width:100%;height:auto;border-radius:10px}
 @media(min-width:700px){.noa-mini{grid-template-columns:repeat(4,minmax(0,1fr))}}
 @media(prefers-reduced-motion:reduce){.noa-ondes i{animation:none}}
+.noa-carte [lang=he]{font-weight:700}
