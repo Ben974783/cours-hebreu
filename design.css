@@ -479,3 +479,4 @@ body.noa-plein-on{overflow:hidden}
 .noa-force{display:flex;flex-direction:column;gap:4px}
 .noa-force input{width:100%;min-height:44px}
 .noa-cote .noa-vivant img,.noa-cote .noa-vivant .noa-toile{transform:scale(1.6);transform-origin:50% 24%}
+@media (min-width:768px){#app[data-w="quiz"] .noa-cote{width:min(520px,100%);margin-inline:auto}}
