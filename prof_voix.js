@@ -55,7 +55,7 @@ function pfConnect(v){
     realtimeInputConfig:{automaticActivityDetection:{startOfSpeechSensitivity:'START_SENSITIVITY_LOW',endOfSpeechSensitivity:'END_SENSITIVITY_LOW',silenceDurationMs:PF_PAT[S.set.profP]||PF_PAT.n,prefixPaddingMs:300}},
     contextWindowCompression:{slidingWindow:{}},sessionResumption:v.handle?{handle:v.handle}:{}}}));
   ws.onmessage=e=>{if(PV!==v||v.ws!==ws)return;let m;try{m=JSON.parse(typeof e.data==='string'?e.data:new TextDecoder().decode(e.data))}catch(x){return}pfMsg(v,m,to)};
-  ws.onclose=e=>{clearTimeout(to);if(PV!==v||v.ws!==ws)return;v.ws=null;const r=e.reason||'';
+  ws.onclose=e=>{clearTimeout(to);if(PV!==v||v.ws!==ws)return;v.ws=null;const r=pfSansCle(e.reason,v.cfg.k);
     const cl=pfWsTxt(r);
     /* modèle retiré par Google : on en cherche un autre une seule fois, avec la même clé */
     if(cl==='Modèle vocal indisponible.'&&v.simple&&!v.rech){v.rech=1;pfState('re');pfModels(v.cfg.k).then(m=>{if(PV!==v)return;if(m.live===v.cfg.live)return pfFail(cl+' Réessaie plus tard.');v.cfg=Object.assign({},v.cfg,m);pfCfgSet(v.cfg,!pfCfgTemp());v.simple=false;pfConnect(v)},e=>{if(PV===v)pfFail(cl+' '+e.message)});return}
@@ -85,10 +85,10 @@ function pfMsg(v,m,to){
     if(s.interrupted){v.skip=false;pfHush(v);pfTourFin(v)}else if(s.turnComplete){v.skip=false;pfTourFin(v)}}
   if(v.away&&!v.src.size&&v.st!=='pa'){v.away=false;if(v.handle){const w=v.ws;v.ws=null;try{w.close()}catch(e){}pfState('re');pfConnect(v)}}}
 function pfBuf(v,b64,rate){const s=atob(b64),n=s.length>>1,b=v.ctx.createBuffer(1,Math.max(1,n),rate),c=b.getChannelData(0);for(let i=0;i<n;i++){let x=s.charCodeAt(2*i)|s.charCodeAt(2*i+1)<<8;if(x>32767)x-=65536;c[i]=x/32768}return b}
-function pfSched(v,b){const n=v.ctx.createBufferSource();n.buffer=b;if(!noaMuette())n.connect(v.ctx.destination);v.at=Math.max(v.at,v.ctx.currentTime+.06);n.start(v.at);v.at+=b.duration;v.src.add(n);if(v.st!=='pa')pfState('pa');
+function pfSched(v,b){const n=v.ctx.createBufferSource();n.buffer=b;if(!noaMuette())n.connect(v.ctx.destination);v.at=Math.max(v.at,v.ctx.currentTime+.06);n.start(v.at);noaParle(v.ctx,b,v.at);v.at+=b.duration;v.src.add(n);if(v.st!=='pa')pfState('pa');
   n.onended=()=>{v.src.delete(n);if(PV===v&&!v.src.size)setTimeout(()=>{if(PV===v&&!v.src.size&&v.st==='pa')pfState('ec')},200)}}
 function pfPlay(v,d,r){const b=pfBuf(v,d,r);v.turn.push(b);pfSched(v,b)}
-function pfHush(v){v.src.forEach(n=>{n.onended=null;try{n.stop()}catch(e){}});v.src.clear();v.at=0;if(v.st==='pa')pfState('ec')}
+function pfHush(v){noaTais();v.src.forEach(n=>{n.onended=null;try{n.stop()}catch(e){}});v.src.clear();v.at=0;if(v.st==='pa')pfState('ec')}
 /* Un tour du prof. Le texte complet arrive avant la fin du son (« generationComplete ») : la traduction part à ce moment-là,
    pendant que le prof parle encore. « turnComplete » ferme ensuite le tour. */
 function pfTourFin(v){const x=v.cur;if(!x)return pfTurn(v);v.cur=null;if(v.turn.length){v.last=v.turn;v.turn=[]}

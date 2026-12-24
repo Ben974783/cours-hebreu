@@ -13,6 +13,7 @@
 | Mise à jour depuis V84, V86, V87, V88, V90 puis retour à la production | `migration` |
 | Hors ligne | `hors_ligne`, `migration` |
 | Langue | `linguistique`, `qualite_linguistique`, `qa_exercices`, `outils/qualite.js` |
+| Pannes de Gemini et adresses piégées (V98) | `chantier8` |
 | Sécurité | `securite`, `outils/verifier_secrets.py`, `outils/dependances.js` |
 | Contenu intact, versions cohérentes | `donnees` |
 | Moteurs et appareils simulés | `navigateurs` (`NAVIGATEURS=chromium,firefox,webkit`) |

@@ -3,7 +3,8 @@
    Parties : affichage (NOA_RENDUS, ci-dessous) · animation (NOA_MOTEURS) · voix (audio.js, prof_voix.js) · synchronisation (noaSynchro)
    · états pédagogiques (NOA_PEDA) · préférences (noaPref) · images (NOA_TENUES, NOA_ANIM).
    Animation « V7 » : photographie déformée en 2,5D (tenue ivoire), ce n'est pas un modèle 3D. La voix de l'application ne donne pas
-   le minutage des sons : pendant les cours, la bouche reste au repos. Seule la démonstration, avec sa propre piste, anime les lèvres. */
+   le minutage des sons. En conversation, la bouche s'ouvre selon le volume de la voix (noaParle) : mouvement approximatif, pas un
+   modèle de prononciation. Seule la démonstration, avec sa propre piste, a des poses par son. */
 const NOA_TENUES={ivoire:['Ivoire','Apprentissage quotidien'],noire:['Robe noire','Conversation libre'],business:['Business chic','Hébreu professionnel'],bordeaux:['Bordeaux','Révisions et immersion']};
 const NOA_ETATS={repos:'Au repos',accueil:'Accueil',ecoute:'Je t’écoute',reflexion:'Je réfléchis',parole:'Je parle',coupe:'Micro coupé',erreur:'Problème technique',fin:'Fin de séance'};
 /* états du moteur vocal (PF_ST) → états de Noa */
@@ -14,6 +15,7 @@ const noaMode=()=>['auto','jour'].includes(S.set.noaMode)?S.set.noaMode:'manuel'
 const noaPref={anime:()=>S.set.noaVie!==false,eco:()=>S.set.noaEco===true||!!(navigator.connection&&navigator.connection.saveData),
   petit:()=>S.set.noaPetit===true,son:()=>S.set.noaSon!==false,
   force:()=>Number.isFinite(S.set.noaInt)?Math.max(0,Math.min(125,S.set.noaInt)):100,
+  bouche:()=>S.set.noaBouche!==false,
   calme:()=>matchMedia('(prefers-reduced-motion: reduce)').matches};
 /* la voix de Noa : coupée seulement si elle est affichée et que sa voix est désactivée */
 const noaMuette=()=>noaOn()&&!noaPref.son();
@@ -50,33 +52,62 @@ function noaPeda(etat){const x=NOA_PEDA[etat];if(!x)return;noaPedaEtat=etat;
 /* ---------- moteurs d'animation ----------
    Un moteur : creer(canvas, dossier) → {pret, pose(nom), intensite(0..1,25), jouer(audio, piste, energie), taire(), pause(), reprendre(), detruire()}.
    Un futur moteur (neuronal, 3D) s'ajoute ici avec les mêmes fonctions ; NOA_ANIM choisit le moteur et les images de chaque tenue. */
-const NOA_MOTEURS={v7:{async creer(canvas,dossier){
-  const M=await import('./'+dossier+'avatar-v7.js'),a=new M.NoaAvatarV7(canvas,{assets:new URL(dossier,document.baseURI),auto:false,motionEnabled:true});
+const noaMoteur=async(M,Classe,canvas,dossier,options)=>{
+  const a=new M[Classe](canvas,{assets:new URL(dossier,document.baseURI),auto:false,motionEnabled:true,pixelWidth:400,maxFPS:15,...options});
   await a.ready;let tourne=false;
   return{avatar:a,
     pose:n=>{if(!a.media&&a.states.has(n)&&a.current!==n)a.setPose(n,260)},
+    bouche:n=>{if(!a.media&&a.states.has(n)&&a.current!==n)a.setPose(n,70)},
+    cadence:n=>{a.maxFPS=n},
     intensite:x=>a.setMotionIntensity(x),
     jouer:(audio,piste,energie)=>{a.setMotionEnvelope(energie);a.attachMedia(audio,M.normalizeTrack(piste,a.states))},
     taire:()=>{a.detachMedia();a.setMotionEnvelope(null);a.setPose('rest')},
     pause:()=>{if(tourne){tourne=false;cancelAnimationFrame(a.frame)}},
     reprendre:()=>{if(!tourne){tourne=true;a.liveFrameTime=null;a.frame=requestAnimationFrame(a.tick)}},
-    detruire:()=>{tourne=false;a.destroy()}}}}};
-const NOA_ANIM={ivoire:{moteur:'v7',dossier:'noa/v7/'}};
+    detruire:()=>{tourne=false;a.destroy()}}};
+/* V9 : même photographies que V7, transitions de la bouche lissées (seulement quand une piste anime les lèvres) */
+const NOA_MOTEURS={
+  v7:{creer:async(c,d)=>noaMoteur(await import('./'+d+'avatar-v7.js'),'NoaAvatarV7',c,d)},
+  v9:{async creer(c,d){let M;try{M=await import('./'+d+'avatar-v9.js')}catch(e){return NOA_MOTEURS.v7.creer(c,d)}
+    return noaMoteur(M,'NoaAvatarV9',c,d)}},
+  /* V12 : option d'essai (mêmes photos, texture de la bouche retravaillée) ; en cas d'échec, moteur habituel */
+  v12:{async creer(c,d){try{return await noaMoteur(await import('./noa/v12/avatar-v12.js'),'NoaAvatarV12',c,d)}catch(e){return NOA_MOTEURS.v9.creer(c,d)}}}};
+const NOA_ANIM={ivoire:{get moteur(){return S.set.noaNet===true?'v12':S.set.noaLisse!==false?'v9':'v7'},dossier:'noa/v7/'}};
 /* un seul moteur et un seul dessin à la fois : on déplace le dessin dans l'emplacement affiché, sans tout recharger */
 const NOA_VIE={m:null,c:null,enCours:null,ko:false,fin:0,
   possible(){return noaOn()&&noaPref.anime()&&!noaPref.eco()&&!noaPref.calme()&&!this.ko},
+  delai:18e4,vu:true,oeil:null,
+  /* dessin arrêté quand Noa n'est pas à l'écran ; plus lent quand elle ne parle pas, pour laisser l'appareil au reste */
+  regler(h){if(!this.m)return;this.m.cadence(noaBoucheT||noaDemo?24:h.classList.contains('noa-vivant')?12:15);
+    if(this.oeil&&this.oeil.h===h){if(this.vu)this.m.reprendre();else this.m.pause();return}
+    if(this.oeil)this.oeil.o.disconnect();const o=new IntersectionObserver(l=>{this.vu=l[l.length-1].isIntersecting;if(this.m&&this.c&&this.c.parentNode===h){if(this.vu)this.m.reprendre();else this.m.pause()}});this.oeil={h,o};this.vu=true;o.observe(h);this.m.reprendre()},
   hote(){return document.querySelector('figure.noa[data-tenue=ivoire]:not(.noa-compact)')},
   pose(n){if(this.m)this.m.pose(n)},
   async monter(){const h=this.hote();
-    if(!h||!this.possible()||document.hidden){if(this.m){this.m.pause();this.m.taire();if(this.c)this.c.remove();if(!this.possible())this.liberer();else if(!this.fin)this.fin=setTimeout(()=>this.liberer(),2e4)}return}
+    if(!h||!this.possible()||document.hidden){if(this.m){this.m.pause();this.m.taire();if(this.c)this.c.remove();if(!this.possible())this.liberer();else if(!this.fin)this.fin=setTimeout(()=>this.liberer(),this.delai)}return}
     clearTimeout(this.fin);this.fin=0;
     if(!this.m){if(this.enCours)return;const d=NOA_ANIM.ivoire,c=document.createElement('canvas');c.className='noa-toile';c.setAttribute('aria-hidden','true');
-      this.enCours=NOA_MOTEURS[d.moteur].creer(c,d.dossier);
+      /* l'écran s'affiche d'abord : la préparation des images bloque l'appareil un court instant */
+      this.enCours=new Promise(r=>setTimeout(r,300)).then(()=>NOA_MOTEURS[d.moteur].creer(c,d.dossier));
       try{this.m=await this.enCours;this.c=c}catch(e){this.ko=true;return}finally{this.enCours=null}
       this.m.intensite(noaPref.force()/100);return this.monter()}
     if(this.c.parentNode!==h){h.insertBefore(this.c,h.querySelector('figcaption,.noa-ondes'));this.m.pose(h.classList.contains('noa-conv')?(noaDernier==='accueil'?'smile80':'rest'):NOA_PEDA[noaPedaEtat][1])}
-    this.m.intensite(noaPref.force()/100);this.m.reprendre()},
+    this.m.intensite(noaPref.force()/100);this.regler(h)},
   liberer(){clearTimeout(this.fin);this.fin=0;if(this.m){this.m.detruire();this.m=null}if(this.c){this.c.remove();this.c=null}}};
+/* ---------- bouche suivant le volume de la voix (conversation) ----------
+   Gemini ne donne pas le minutage des sons : on mesure le volume de chaque morceau reçu et on ouvre plus ou moins la bouche au
+   moment où il est joué. Silence : bouche fermée. Les formes ne correspondent pas aux sons prononcés. */
+let noaFile=[],noaBoucheT=0,noaHorloge=null,noaPic=.1;
+function noaParle(ctx,buf,at){if(!noaOn()||!noaPref.bouche()||noaMuette())return;
+  const d=buf.getChannelData(0),n=Math.max(1,Math.round(buf.sampleRate/25)),v=[];
+  for(let i=0;i<d.length;i+=n){let s=0,k=Math.min(n,d.length-i);for(let j=0;j<k;j++)s+=d[i+j]*d[i+j];v.push(Math.sqrt(s/k))}
+  noaHorloge=ctx;noaFile.push({at,pas:n/buf.sampleRate,v});if(!noaBoucheT){noaBoucheT=setInterval(noaBouche,80);if(NOA_VIE.m)NOA_VIE.m.cadence(24)}}
+function noaBouche(){const t=noaHorloge?noaHorloge.currentTime-(noaHorloge.outputLatency||0):0;
+  while(noaFile.length&&noaFile[0].at+noaFile[0].v.length*noaFile[0].pas<t)noaFile.shift();
+  if(!noaFile.length){clearInterval(noaBoucheT);noaBoucheT=0;if(NOA_VIE.m){NOA_VIE.m.bouche('rest');NOA_VIE.m.cadence(15)}return}
+  const s=noaFile[0],x=t<s.at?0:s.v[Math.min(s.v.length-1,Math.floor((t-s.at)/s.pas))];noaPic=Math.max(x,noaPic*.995,.06);const r=x/noaPic;
+  if(NOA_VIE.m)NOA_VIE.m.bouche(r<.1?'rest':r<.28?'A10':r<.48?'A20':r<.72?'A32':'A55')}
+function noaTais(){if(!noaFile.length&&!noaBoucheT)return;noaFile=[];noaBouche()}
 /* ---------- synchronisation : une piste ne vaut que pour l'enregistrement avec lequel elle a été faite ---------- */
 let noaDemo=null;
 function noaSynchro(audio,piste,energie){if(!NOA_VIE.m||!Array.isArray(piste)||!piste.length)return false;NOA_VIE.m.jouer(audio,piste,energie);return true}
@@ -109,14 +140,17 @@ function rNoa(){const vu=noaVu||noaChoix(),m=noaMode();
   ${sw('noaPetit','Affichage réduit','Noa plus petite à côté des exercices et des leçons',noaPref.petit())}
   ${sw('noaVie','Animations','Regard, respiration, expressions · tenue ivoire',noaPref.anime())}
   <label class="noa-force"><span>Intensité des mouvements : <output data-noa-val>${noaPref.force()} %</output></span><input type="range" min="0" max="125" step="5" value="${noaPref.force()}" data-noa-force></label>
+  ${sw('noaBouche','Bouche animée par la voix','En conversation, mouvement approximatif selon le volume',noaPref.bouche())}
   ${sw('noaSon','Voix de Noa','Désactivée : la conversation reste lisible à l’écrit',noaPref.son())}
   ${sw('noaEco','Mode économie','Portrait fixe, rien de plus à télécharger',S.set.noaEco===true)}
   ${noaPref.calme()?'<p class="muted small">Ton appareil demande de réduire les animations : Noa reste immobile.</p>':''}
   ${sw('noaAnim','Animation d’accueil','Courte boucle muette, quand les animations sont désactivées',S.set.noaAnim===true)}
-  <p class="muted small">Personnage fictif, images générées par IA. Pendant les cours, sa bouche ne suit pas la voix.</p></section>
+  <p class="muted small">Personnage fictif, images générées par IA. Ses lèvres ne reproduisent pas les sons exacts : ce n’est pas un modèle de prononciation.</p></section>
   <section class="card stack" aria-labelledby="noa-demo"><h2 id="noa-demo">Présentation de Noa</h2>
   <figure class="noa noa-present noa-vivant" data-fixe data-tenue="ivoire"><img src="${noaSrc('ivoire')}" alt="Noa, professeure virtuelle" width="599" height="656"></figure>
   <button type="button" class="btn ghost" data-noa-demo aria-pressed="false">Écouter la démonstration</button>
+  ${sw('noaLisse','Bouche lissée','Désactive pour comparer avec la version précédente',S.set.noaLisse!==false)}
+  ${sw('noaNet','Essai V12 : dents plus nettes','Mouvement un peu moins fluide : compare et dis ce que tu préfères',S.set.noaNet===true)}
   <p class="muted small">Essai de synchronisation des lèvres sur un enregistrement. La prononciation hébraïque de cet essai n’a pas été validée : ne l’utilise pas comme modèle.</p></section>
   <section class="card stack" aria-labelledby="noa-d"><h2 id="noa-d">Dressing</h2>
   <fieldset class="noa-modes"><legend>Choix de la tenue</legend>${[['manuel','Je choisis'],['auto','Selon l’activité'],['jour','Une par jour']].map(([v,l])=>`<label><input type="radio" name="noa-mode" data-noa-mode value="${v}" ${m===v?'checked':''}> ${l}</label>`).join('')}</fieldset>
@@ -130,6 +164,6 @@ document.addEventListener('click',e=>{const q=s=>e.target.closest(s);let b;
   if(b=q('[data-noa-voir]')){noaVu=b.dataset.noaVoir;const y=scrollY;route();scrollTo(0,y);const n=document.querySelector(`[data-noa-voir="${noaVu}"]`);if(n)n.focus({preventScroll:true});return}
   if(q('[data-noa-demo]'))return noaDemoJouer();
   if(q('[data-noa-ok]')&&noaVu){S.set.noaTenue=noaVu;save();noaVu=null;const y=scrollY;route();scrollTo(0,y);toast('Noa porte cette tenue.')}});
-document.addEventListener('change',e=>{const t=e.target;if(t.hasAttribute('data-noa-force')){S.set.noaInt=+t.value;save();const o=document.querySelector('[data-noa-val]');if(o)o.textContent=t.value+' %';if(NOA_VIE.m)NOA_VIE.m.intensite(noaPref.force()/100)}else if(t.dataset.noaSet){S.set[t.dataset.noaSet]=t.checked;save();if(t.dataset.noaSet==='noaSon'&&noaDemo)noaDemo.a.muted=noaMuette();noaPrevu()}else if(t.hasAttribute('data-noa-mode')){S.set.noaMode=t.value;save();noaVu=null;const y=scrollY;route();scrollTo(0,y);const n=document.querySelector(`[data-noa-mode][value="${t.value}"]`);if(n)n.focus({preventScroll:true})}});
+document.addEventListener('change',e=>{const t=e.target;if(t.hasAttribute('data-noa-force')){S.set.noaInt=+t.value;save();const o=document.querySelector('[data-noa-val]');if(o)o.textContent=t.value+' %';if(NOA_VIE.m)NOA_VIE.m.intensite(noaPref.force()/100)}else if(t.dataset.noaSet){S.set[t.dataset.noaSet]=t.checked;save();if(t.dataset.noaSet==='noaLisse'||t.dataset.noaSet==='noaNet'){noaDemoStop();NOA_VIE.liberer()}if(t.dataset.noaSet==='noaBouche'||t.dataset.noaSet==='noaSon')noaTais();if(t.dataset.noaSet==='noaSon'&&noaDemo)noaDemo.a.muted=noaMuette();noaPrevu()}else if(t.hasAttribute('data-noa-mode')){S.set.noaMode=t.value;save();noaVu=null;const y=scrollY;route();scrollTo(0,y);const n=document.querySelector(`[data-noa-mode][value="${t.value}"]`);if(n)n.focus({preventScroll:true})}});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&document.body.classList.contains('noa-plein-on'))noaPlein(false)});
 addEventListener('hashchange',()=>{document.body.classList.remove('noa-plein-on');noaVu=null;noaDemoStop()});

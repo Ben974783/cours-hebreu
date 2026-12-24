@@ -1,13 +1,30 @@
 # Versions
-En ligne : **V94**. La V95 est sur une branche, **non publiée**.
+En ligne : **V95**. La V98 est sur une branche, **non publiée** (elle contient les V96 et V97).
 
-## V95 (candidate) : Noa animée
+## V98 (candidate) : fiabilité linguistique, sécurité, Noa V12 en option
+- 70 transcriptions phonétiques, 4 textes hébreux et 1 traduction corrigés ([registre](docs/V98_REGISTRE_CORRECTIONS.csv)).
+- 12 entrées douteuses restent lisibles mais ne sont plus notées ([liste](docs/V98_ENTREES_AMBIGUES.csv)).
+- Phonétique affichée : « gua », « th » et « ph » remplacés par g, t et f quand l'hébreu le permet.
+- Exercices : un mot qui peut avoir le même sens n'est plus proposé comme mauvaise réponse.
+- Corrigé : une adresse inventée (« #/constructor ») vidait l'écran.
+- Gemini : redirections refusées, réponses trop longues abandonnées, messages sans la clé, réponse illisible signalée en français.
+- Noa : essai « V12 » dans Réglages, désactivé par défaut.
+
+## V97 (candidate) : Noa parle et reste visible, application plus légère
+- En conversation, Noa reste en haut de l'écran et sa bouche suit le volume de la voix (approximatif, réglable).
+- Lenteurs : image de 400 px au lieu de 650, 12 à 15 images par seconde au repos, arrêt hors écran, préparation après l'affichage, moteur gardé 3 minutes.
+
+## V96 (candidate) : bouche lissée
+- Moteur V9 du kit « Noa V11 » : transitions des lèvres lissées pendant la démonstration ; V7 au choix et en repli.
+- Non repris du kit : le mini-dialogue local (trois mots, sans validation linguistique ; le professeur Gemini et les exercices existent déjà) et l'import de portraits (temporaire).
+
+## V95 (en ligne) : Noa animée
 - Tenue ivoire animée en 2,5D (moteur V7 du kit) : regard, respiration, expressions, micromouvements. Ce n'est pas un modèle 3D.
 - Noa à côté des exercices, des leçons et du bilan, avec des états (à toi, bravo, correction, courage, explication).
 - Démonstration des lèvres sur l'enregistrement du kit (prononciation non validée). La voix des cours ne donne pas de minutage : bouche au repos.
 - Réglages : affichage réduit, animations, intensité, voix, mode économie. Retour : [détail](NOA.md).
 
-## V94 (en ligne) : exercices sur tablette
+## V94 : exercices sur tablette
 - En-tête abaissé sous la zone estompée d'iPadOS ; en paysage, colonne élargie et question centrée.
 
 ## V93 : Noa, première couche

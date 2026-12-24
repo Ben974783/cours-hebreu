@@ -598,5 +598,30 @@
 "k": "e6e5a6527e",
 "avant": "דוֹלָרִים | des dollars",
 "apres": "דּוֹלָרִים | des dollars"
+},
+"ca9895af86": {
+"k": "662b8e8faf",
+"avant": "עֲרֶכֶת עִירוּי | kit de transfusion",
+"apres": "עֶרְכַּת עִירוּי | kit de transfusion"
+},
+"6d9df5b7c9": {
+"k": "acf36230cc",
+"avant": "עֲרֶכֶת לֵידָה | Kit d'accouchement",
+"apres": "עֶרְכַּת לֵידָה | Kit d'accouchement"
+},
+"e47c5d50fc": {
+"k": "4e7cf0ce9a",
+"avant": "עֲרֶכֶת מִגּוּן נְגִיפִי | Kit anti contaminant en cas de site atteint par gaz ou substances chimiques",
+"apres": "עֶרְכַּת מִגּוּן נְגִיפִי | Kit anti contaminant en cas de site atteint par gaz ou substances chimiques"
+},
+"5aa8008a21": {
+"k": "020ea1d60e",
+"avant": "מַעַ\"מ, מַס עֵרֶךְ מוֹסָף | TVA, Taxe à la Valeur Ajoutée",
+"apres": "מַעַ\"מ, מַס עֵרֶךְ מוּסָף | TVA, Taxe à la Valeur Ajoutée"
+},
+"c0c856b4d0": {
+"k": "bf60fa9365",
+"avant": "קַבָּלַת שַׁבָּת | entrée ...........",
+"apres": "קַבָּלַת שַׁבָּת | accueil du shabat"
 }
 }

@@ -31,6 +31,8 @@ function go(h){if((location.hash||'#/')===h){route();return}location.hash=h;rout
 function route(){const h=location.hash||'#/',miss=packsFor(h);if(miss.length){curHash=h;packWait(h,miss);return}
   route0();try{decorate()}catch(e){}}
 const CT_ECR={noa:()=>rNoa(),sauvegardes:()=>rSauv(),telechargements:()=>rTelech(),diagnostic:()=>rDiag(),confidentialite:()=>rConf(),cle:()=>rCle(),recuperation:()=>rRecup()};
+/* une adresse inventée (« #/constructor ») ne doit pas désigner une propriété héritée et vider l'écran */
+const ctEcr=k=>Object.hasOwn(CT_ECR,k)?CT_ECR[k]:null;
 function route0(){
   const h=location.hash||'#/';curHash=h;const{p,q}=parse(h);
   if(GELE&&p[0]!=='recuperation'){view={tab:'today'};$('#app').dataset.w='read';$('#nav').hidden=true;$('#app').innerHTML=rRecup();return}
@@ -55,7 +57,7 @@ function route0(){
   if(p[0]==='scenes'||p[0]==='libre'||p[0]==='prof'||p[0]==='ecrire'||p[0]==='bilan-prof'||p[0]==='erreurs'){view={tab:'today',prof:p[0]==='prof'||p[0]==='ecrire'};$('#app').dataset.w='read';renderNav();$('#app').innerHTML=p[0]==='libre'?rLibre():p[0]==='scenes'?rScenes(q.get('l')):p[0]==='prof'?rProf(q.get('l'),q.get('s')):p[0]==='ecrire'?rEcrire(q.get('l'),q.get('s')):p[0]==='bilan-prof'?rBilan():rErreurs();
     if(p[0]==='prof')pfDraw();if(p[0]==='ecrire')pwDraw();window.scrollTo(0,0);const t=$('#app h1');if(t){t.tabIndex=-1;t.focus({preventScroll:true})}return}
   if(p[0]==='carnet'){view={tab:'rev'};$('#app').dataset.w='read';renderNav();$('#app').innerHTML=rCarnet();window.scrollTo(0,0);const t=$('#app h1');if(t){t.tabIndex=-1;t.focus({preventScroll:true})}return}
-  if(p[0]==='seance'||p[0]==='competences'||p[0]==='conjuguer'||p[0]==='pro'||p[0]==='prononcer'||CT_ECR[p[0]]){view={tab:p[0]==='pro'?'course':p[0]==='prononcer'||p[0]==='cle'?'today':CT_ECR[p[0]]?'set':'rev'};$('#app').dataset.w='read';renderNav();$('#app').innerHTML=p[0]==='seance'?rSeance():p[0]==='competences'?rCompetences():p[0]==='conjuguer'?rConj():p[0]==='prononcer'?rPron():CT_ECR[p[0]]?CT_ECR[p[0]]():rPro(p[1]);window.scrollTo(0,0);const t=$('#app h1');if(t){t.tabIndex=-1;t.focus({preventScroll:true})}return}
+  if(p[0]==='seance'||p[0]==='competences'||p[0]==='conjuguer'||p[0]==='pro'||p[0]==='prononcer'||ctEcr(p[0])){view={tab:p[0]==='pro'?'course':p[0]==='prononcer'||p[0]==='cle'?'today':ctEcr(p[0])?'set':'rev'};$('#app').dataset.w='read';renderNav();$('#app').innerHTML=p[0]==='seance'?rSeance():p[0]==='competences'?rCompetences():p[0]==='conjuguer'?rConj():p[0]==='prononcer'?rPron():ctEcr(p[0])?ctEcr(p[0])():rPro(p[1]);window.scrollTo(0,0);const t=$('#app h1');if(t){t.tabIndex=-1;t.focus({preventScroll:true})}return}
   if(p[0]==='sons'){view={tab:'set'};$('#app').dataset.w='read';renderNav();$('#app').innerHTML=rSons();window.scrollTo(0,0);const t=$('#app h1');if(t){t.tabIndex=-1;t.focus({preventScroll:true})}return}
   if(p[0]==='pdf'){const n=+p[1];view={tab:'course',pdf:n};$('#app').dataset.w='pdf';renderNav();$('#app').innerHTML=rPdf(n);window.scrollTo(0,0);pdfMount(n);return}
   if(p[0]==='cours'){v={tab:'course'};if(p[1]==='faux')v.faux=true;

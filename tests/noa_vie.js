@@ -31,7 +31,23 @@ const v7=r=>r.filter(u=>/noa\/v7\//.test(u)).length;
   await p.evaluate(()=>noaDemo.a.play());await p.waitForTimeout(600);t('reprise : les lèvres repartent',(await d()).etat==='speaking',await d());
   await p.evaluate(()=>{window.__a=noaDemo.a;location.hash='#/'});await p.waitForTimeout(600);
   t('changement d’écran : le son s’arrête et le moteur se met en pause',await p.evaluate(()=>!noaDemo&&__a.paused&&!document.querySelector('.noa-toile')));
-  await p.waitForTimeout(20500);t('après 20 s hors écran : mémoire du moteur libérée',await p.evaluate(()=>NOA_VIE.m===null));
+  await p.evaluate(()=>{NOA_VIE.delai=1500;clearTimeout(NOA_VIE.fin);NOA_VIE.fin=0;NOA_VIE.monter()});await p.waitForTimeout(2200);t('après un long moment hors écran (3 min, raccourci ici) : mémoire du moteur libérée',await p.evaluate(()=>NOA_VIE.m===null));
+  /* moteur lissé (V9) par défaut, V7 au choix */
+  await p.evaluate(()=>{location.hash='#/noa'});await p.waitForTimeout(500);await vie(p);
+  t('moteur lissé V9 par défaut',await p.evaluate(()=>NOA_VIE.m.avatar.constructor.name)==='NoaAvatarV9');
+  await p.click('[data-noa-set="noaLisse"]');await p.waitForTimeout(500);await vie(p);
+  t('bouche lissée désactivée : retour au moteur V7',await p.evaluate(()=>NOA_VIE.m.avatar.constructor.name)==='NoaAvatarV7');
+  await p.click('[data-noa-set="noaLisse"]');await p.waitForTimeout(500);await vie(p);
+  /* conversation : Noa reste visible et sa bouche suit le volume (son de synthèse, sans Gemini) */
+  await p.evaluate(()=>{pfCfgSet({k:'CLE-FICTIVE-DE-TEST-0000000000000000000',live:'modele-fictif',txt:'modele-fictif',txts:['modele-fictif']},true);location.hash='#/prof?l=l1&s='+pfScenes(lessonById('l1'))[0]});await p.waitForTimeout(600);await vie(p);
+  await p.evaluate(()=>{document.getElementById('pf-log').innerHTML='<p style="height:2000px">texte</p>';window.scrollTo(0,900)});await p.waitForTimeout(500);
+  const rect=await p.evaluate(()=>{const r=document.querySelector('.noa-conv').getBoundingClientRect();return[r.top,r.bottom,innerHeight,scrollY]});t('conversation défilée : Noa reste à l’écran',rect[3]>500&&rect[0]>=-1&&rect[1]<=rect[2]*.55,rect);
+  const son=async ampli=>p.evaluate(async a=>{const ctx=window.__ctx=window.__ctx||new AudioContext();await ctx.resume();const b=ctx.createBuffer(1,24000,24000),d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=(Math.floor(i/3000)%2?a:0)*Math.sin(i/9);noaParle(ctx,b,ctx.currentTime);const vues=new Set();for(let i=0;i<14;i++){await new Promise(r=>setTimeout(r,70));vues.add(NOA_VIE.m.avatar.current)}return[...vues]},ampli);
+  const parle=await son(.5);t('la bouche s’ouvre avec le son et se ferme dans les silences',parle.includes('rest')&&parle.length>=2,parle);
+  await p.waitForTimeout(900);t('après le son : bouche fermée, plus de minuterie',await p.evaluate(()=>NOA_VIE.m.avatar.current==='rest'&&!noaBoucheT));
+  await p.evaluate(()=>{const b=__ctx.createBuffer(1,48000,24000);b.getChannelData(0).fill(.4);noaParle(__ctx,b,__ctx.currentTime);noaTais()});await p.waitForTimeout(200);t('interruption : bouche fermée tout de suite',await p.evaluate(()=>NOA_VIE.m.avatar.current==='rest'&&!noaBoucheT));
+  t('image allégée et cadence réduite au repos',await p.evaluate(()=>NOA_VIE.m.avatar.canvas.width<=400&&NOA_VIE.m.avatar.maxFPS<=15));
+  await p.evaluate(()=>localStorage.removeItem('hebreu-gemini'));
   /* préférences */
   await p.evaluate(()=>{location.hash='#/noa'});await p.waitForTimeout(500);await vie(p);
   await p.$eval('[data-noa-force]',e=>{e.value=50;e.dispatchEvent(new Event('change',{bubbles:true}))});
@@ -53,4 +69,9 @@ for(const[nom,o]of[['mouvement réduit (système)',{ctx:{reducedMotion:'reduce'}
   await p.goto(URL);await p.waitForFunction(()=>navigator.serviceWorker.controller,null,{timeout:60000});await quiz(p);await vie(p);
   await p.waitForFunction(async()=>(await(await caches.open('noa-v7')).keys()).length>=8,null,{timeout:20000}).catch(()=>{});
   await c.setOffline(true);await p.reload();await p.waitForTimeout(1500);await quiz(p);t('hors connexion, après une première utilisation : Noa reste animée',await vie(p)&&!err.length,err);await c.close()}
+/* V12 : option d'essai, chargée seulement si choisie, repli sur le moteur habituel */
+{const{c,p,err,req}=await page({});await quiz(p);await vie(p);t('V12 non choisie : rien de noa/v12 n’est chargé',!req.some(u=>String(u.url?u.url():u).includes('/noa/v12/')));
+  await p.evaluate(()=>{S.set.noaNet=true;save();NOA_VIE.liberer();nextQ();renderQ()});t('V12 choisie : Noa animée par le moteur V12',await vie(p)&&await p.evaluate(()=>NOA_VIE.m.avatar.constructor.name==='NoaAvatarV12')&&!err.length,[err,await p.evaluate(()=>NOA_VIE.m&&NOA_VIE.m.avatar.constructor.name)]);await c.close()}
+{const{c,p,err}=await page({avant:p=>p.route(/noa\/v12\//,r=>r.abort())});await p.evaluate(()=>{S.set.noaNet=true;save()});await quiz(p);
+  t('V12 indisponible : repli sur le moteur habituel',await vie(p)&&await p.evaluate(()=>NOA_VIE.m.avatar.constructor.name==='NoaAvatarV9')&&!err.length,err);await c.close()}
 await b.close();console.log(n-ko+'/'+n+' contrôles réussis');process.exit(ko?1:0)})();
