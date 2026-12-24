@@ -31,6 +31,7 @@ function rSettings(){
   ${rPhon()}
   <label class="switch"><span>Taille de l’hébreu<br><span class="muted small">Plus grand = voyelles plus lisibles</span></span><select id="s-size"><option value="s" ${S.set.size==='s'?'selected':''}>Petite</option><option value="m" ${S.set.size==='m'?'selected':''}>Normale</option><option value="l" ${S.set.size==='l'?'selected':''}>Grande</option><option value="xl" ${S.set.size==='xl'?'selected':''}>Très grande</option></select></label>
   <label class="switch"><span>Police de l’hébreu<br><span class="muted small">Moderne (sans empattement) ou classique (Frank Ruhl)</span></span><select id="s-hefont"><option value="sans" ${S.set.hefont!=='serif'?'selected':''}>Moderne</option><option value="serif" ${S.set.hefont==='serif'?'selected':''}>Classique</option></select></label>
+  <div class="switch"><span>Noa<br><span class="muted small">Professeure virtuelle et dressing</span></span><a class="btn ghost small" href="#/noa">Ouvrir</a></div>
   <div class="switch"><span>Aperçu</span><span>${heHtml('שָׁלוֹם, מָה שְׁלוֹמְךָ?')}</span></div></section>
   <section class="card" aria-labelledby="g2"><h2 id="g2">Audio</h2>
   <p class="small voice-st" id="voice-status" role="status">${esc(voiceStatusText())}</p>

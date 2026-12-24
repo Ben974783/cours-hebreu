@@ -102,6 +102,6 @@ const pfHe=(t,c)=>`<span class="he ${c||''}" lang="he" dir="rtl">${esc(H(t||''))
 /* ---------- avec qui je parle ---------- */
 const PF_NOM={f:['Yaël','Noa','Tamar','Michal','Shira','Maya'],m:['Daniel','Yonatan','Avi','Omer','Eitan','Nadav']};
 /* « Varié » : un homme ou une femme selon la leçon et la scène, toujours la même personne pour une scène donnée */
-function pfWho(l,s){const L=parFind(l),i=Math.max(0,pfScenes(L).indexOf(s)),n=(L.n||1),v=S.set.profV;const g=v==='f'||v==='m'?v:(n+i)%2?'f':'m';return{g,n:PF_NOM[g][(n+i)%6]}}
+function pfWho(l,s){if(noaOn())return{g:'f',n:'Noa'};const L=parFind(l),i=Math.max(0,pfScenes(L).indexOf(s)),n=(L.n||1),v=S.set.profV;const g=v==='f'||v==='m'?v:(n+i)%2?'f':'m';return{g,n:PF_NOM[g][(n+i)%6]}}
 const PF_G={m:'un homme : אַתָּה (ata), לְךָ (lekha), שְׁלוֹמְךָ (shlomkha), רוֹצֶה (rotsé)',f:'une femme : אַתְּ (at), לָךְ (lakh), שְׁלוֹמֵךְ (shlomekh), רוֹצָה (rotsa)'};
 const pfMe=()=>S.set.parG==='f'?'f':'m';

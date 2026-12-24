@@ -30,7 +30,7 @@ function parse(h){const [path,qs]=h.replace(/^#\/?/,'').split('?');const p=path.
 function go(h){if((location.hash||'#/')===h){route();return}location.hash=h;route()}
 function route(){const h=location.hash||'#/',miss=packsFor(h);if(miss.length){curHash=h;packWait(h,miss);return}
   route0();try{decorate()}catch(e){}}
-const CT_ECR={sauvegardes:()=>rSauv(),telechargements:()=>rTelech(),diagnostic:()=>rDiag(),confidentialite:()=>rConf(),cle:()=>rCle(),recuperation:()=>rRecup()};
+const CT_ECR={noa:()=>rNoa(),sauvegardes:()=>rSauv(),telechargements:()=>rTelech(),diagnostic:()=>rDiag(),confidentialite:()=>rConf(),cle:()=>rCle(),recuperation:()=>rRecup()};
 function route0(){
   const h=location.hash||'#/';curHash=h;const{p,q}=parse(h);
   if(GELE&&p[0]!=='recuperation'){view={tab:'today'};$('#app').dataset.w='read';$('#nav').hidden=true;$('#app').innerHTML=rRecup();return}
