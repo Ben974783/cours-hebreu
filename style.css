@@ -770,3 +770,11 @@ body:has(#app[data-w="quiz"]){padding:0}
 .cj-tab{list-style:none;margin:0 0 8px;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(7.5rem,1fr));gap:4px 12px}
 .cj-tab li{display:flex;flex-direction:column;align-items:flex-start}
 .cj-tab li .he{font-size:1.15rem}
+/* V88 : conseil du moment, aide repliée de la conversation, fiches plus lisibles */
+.ped-rc{display:flex;gap:12px;align-items:center;flex-wrap:wrap;padding:10px 0;margin:0}
+.ped-rc p{flex:1 1 12rem;margin:0;min-width:0}
+.pf-how summary{cursor:pointer;min-height:44px;display:flex;align-items:center;justify-content:center;color:var(--muted);font-size:.9rem}
+.vocab-f .wrow{padding:12px 0}
+.vocab-f .wrow .grow b{font-size:1.05rem}
+.vocab-f .wrow .tr{font-style:normal;font-size:1rem}
+.vocab-f .wrow>.he{font-size:1.55rem}
