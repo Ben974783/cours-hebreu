@@ -10,7 +10,7 @@ const SCRIPTS=['version.js','data.js','niveaux_meta.js','packs.js','themes.js','
 let h=rd('index.html').replace(/(<script src="[^"]+"><\/script>\n)+/,SCRIPTS.map(s=>`<script src="${s}?v=${V}"></script>\n`).join('')).replace(/href="(style|design)\.css(\?v=\d+)?"/g,`href="$1.css?v=${V}"`);
 /* V88 : la politique de sécurité (balise meta) empêche Chrome de repérer les scripts à l'avance : ils arrivaient un par un.
    Ces indications les font télécharger en parallèle ; l'ordre d'exécution ne change pas. */
-h=h.replace(/(<link rel="preload" as="script"[^>]*>\n)+/,'').replace('<link rel="stylesheet"',SCRIPTS.map(s=>`<link rel="preload" as="script" href="${s}?v=${V}">\n`).join('')+'<link rel="stylesheet"');wr('index.html',h);
+h=h.replace(/(<link rel="preload" as="script"[^>]*>\n)+/,'').replace('</head>',SCRIPTS.map(s=>`<link rel="preload" as="script" fetchpriority="low" href="${s}?v=${V}">\n`).join('')+'</head>');wr('index.html',h);
 const CRIT=['index.html','style.css','design.css',...SCRIPTS,...Object.values(FILES).flat(),'prof-micro.js','manifest.webmanifest'];
 wr('sw.js',rd('sw.js').replace(/const V='\d+'/,`const V='${V}'`).replace(/const CORE=\[[\s\S]*?\];/,`const CORE=[${CRIT.map(x=>`'${x}'`).join(',')}];`));
 console.log('version',V,'·',SCRIPTS.length,'scripts au démarrage ·',CRIT.length,'fichiers critiques');
