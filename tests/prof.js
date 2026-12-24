@@ -25,7 +25,10 @@ for(const [w,h,n] of [[393,852,'iPhone'],[820,1180,'iPad'],[1280,800,'Ordinateur
  /* V87 : le choix de l'interlocuteur est dans « Choisir une scène » et dans Réglages, plus sur l'accueil */
  await p.evaluate(()=>go('#/scenes'));await p.waitForTimeout(250);t(n+' · homme et interlocuteur varié par défaut',await p.evaluate(()=>S.set.parG==='m'&&pfMe()==='m')&&await p.getAttribute('[data-pf-seg=profV][data-v=v]','aria-pressed')==='true');await p.evaluate(()=>go('#/'));await p.waitForTimeout(250);
  t(n+' · ancien réglage « féminin » corrigé une seule fois',await p.evaluate(()=>{const a=normalise({items:{},set:{parG:'f',profV:'f'}}),b=normalise({items:{},set:Object.assign({},a.set,{parG:'f'})});return a.set.parG==='m'&&a.set.profV==='v'&&b.set.parG==='f'}));
- t(n+' · chaque leçon propose des hommes et des femmes',await p.evaluate(()=>[...DEB,...LESSONS,...interAll().filter(l=>!l.soon)].every(l=>new Set(pfScenes(l).map(s=>pfWho(l.id,s).g)).size===2)));
+ /* V93 : avec Noa, l’interlocutrice est toujours Noa ; sans elle, l’alternance d’avant doit rester intacte */
+ const gens=()=>[...DEB,...LESSONS,...interAll().filter(l=>!l.soon)].map(l=>new Set(pfScenes(l).map(s=>pfWho(l.id,s).g)));
+ t(n+' · avec Noa : interlocutrice unique',await p.evaluate(`(${gens})().every(x=>x.size===1&&x.has('f'))`));
+ t(n+' · sans Noa : chaque leçon propose des hommes et des femmes',await p.evaluate(`(()=>{S.set.noaOn=false;const r=(${gens})().every(x=>x.size===2);S.set.noaOn=true;return r})()`));
  for(const [h,id] of [['cours/l19','l19'],['debutant/d2','d2'],['inter/i6','i6'],['plus/ip3','ip3'],['avance/ia2','ia2']]){await p.evaluate(h=>go('#/'+h),h);await p.waitForTimeout(200);
   const o=await p.evaluate(()=>{const v=document.querySelector('.vid'),x=document.querySelector('.pf-tiles');return{n:document.querySelectorAll('.pf-tiles a').length,top:(document.querySelector('.pf-lgo')||{}).hash,av:!!(v&&x&&x.compareDocumentPosition(v)&4),l:document.documentElement.scrollWidth<=innerWidth}});
   t(n+' · leçon '+id+' : À l’oral (4 scènes, avant la vidéo) et raccourci',o.n===4&&o.top==='#/scenes?l='+id&&o.av&&o.l,JSON.stringify(o))}

@@ -6,7 +6,7 @@ function pfMesFin(v){if(!v.mes||!v.log.length||v.mes.ok)return;v.mes.ok=1;const 
 const pfActif=v=>(v.act||0)+(v.closed||!v.t0?0:Math.min(36e5,Date.now()-v.t0));
 const PF_ST={co:'Connexion…',ec:'À toi de parler',pa:'Le prof parle…',re:'Reconnexion…',fi:'Le prof réfléchit…',at:'Je t’ai entendu, un instant…',mu:'Micro coupé',ho:'Hors connexion : j’attends le réseau…'};
 const pfB64=buf=>{const u=new Uint8Array(buf);let s='';for(let i=0;i<u.length;i+=8192)s+=String.fromCharCode.apply(null,u.subarray(i,i+8192));return btoa(s)};
-function pfState(st){if(!PV)return;PV.st=st;const e=document.getElementById('pf-st');if(e){e.textContent=PF_ST[PV.mute&&st==='ec'?'mu':st]||'';e.parentElement.dataset.st=PV.mute&&st==='ec'?'mu':st}const i=document.querySelector('[data-pf-int]');if(i){i.disabled=!(st==='pa'||((st==='ec'||st==='at')&&!PV.mute));i.textContent=st==='pa'?'Interrompre':'J’ai fini'}}
+function pfState(st){if(!PV)return;PV.st=st;noaVoix(PV.mute&&st==='ec'?'mu':st);const e=document.getElementById('pf-st');if(e){e.textContent=PF_ST[PV.mute&&st==='ec'?'mu':st]||'';e.parentElement.dataset.st=PV.mute&&st==='ec'?'mu':st}const i=document.querySelector('[data-pf-int]');if(i){i.disabled=!(st==='pa'||((st==='ec'||st==='at')&&!PV.mute));i.textContent=st==='pa'?'Interrompre':'J’ai fini'}}
 /* « J'ai fini » : le prof répond tout de suite, sans attendre la fin du délai de silence */
 function pfFini(){const v=PV;if(!v||(v.st!=='ec'&&v.st!=='at')||v.mute||!v.ok||!v.ws||v.ws.readyState!==1)return;v.fin=Date.now()+5000;v.ws.send(JSON.stringify({realtimeInput:{audioStreamEnd:true}}));pfState('fi');setTimeout(()=>{if(PV===v&&v.st==='fi')pfState('ec')},5000)}
 /* couper la parole au prof : le son s'arrête tout de suite, la fin de sa phrase est ignorée et le micro s'ouvre */

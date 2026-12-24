@@ -9,7 +9,7 @@ lance(){ nom="$1"; shift; echo "=== $nom"; d=$(date +%s)
   if "$@"; then r=OK; else r='**ÉCHEC**'; fail=1; ko_liste="$ko_liste $nom"; fi
   echo "| $nom | $r | $(($(date +%s)-d)) s |" >> "$bilan"; }
 lance dependances node outils/dependances.js
-for t in qualite_linguistique v88 donnees linguistique unitaires pedagogie pedagogie_adaptative coach_v91 recette_coach unit_reponses fonctions interface prof v85 v86 v87 prof_v87 resilience hors_ligne migration interface_v87 qa_exercices parcours_pages securite navigateurs; do
+for t in qualite_linguistique v88 donnees linguistique unitaires pedagogie pedagogie_adaptative coach_v91 recette_coach unit_reponses fonctions interface prof v85 v86 v87 prof_v87 resilience hors_ligne migration interface_v87 qa_exercices parcours_pages securite navigateurs noa; do
   lance "$t" node "tests/$t.js"
 done
 lance qualite_contenu node outils/qualite.js
