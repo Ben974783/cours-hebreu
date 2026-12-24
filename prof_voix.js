@@ -33,11 +33,15 @@ async function pfStart(){
 function pfMic(v,d){if(PV!==v)return;const m=document.getElementById('pf-lvl');const parle=v.st==='pa'||v.ctx.currentTime<v.at+.25,off=v.mute||(parle&&!S.set.profBI);
   if(m)m.style.transform='scaleX('+(off?0:Math.min(1,d.niv*2.500).toFixed(2))+')';
   if(!v.ok||!v.ws||v.ws.readyState!==1||Date.now()<(v.fin||0)&&v.st==='fi')return;
+  /* micro ouvert pour rien : on met en pause, la séance reste reprenable */
+  if(v.st==='pa'||!off&&d.niv>.03||!v.actif)v.actif=Date.now();else if(Date.now()-v.actif>PF_SILENCE)return pfFail('Conversation mise en pause : personne n’a parlé depuis deux minutes. Touche « Reprendre ».',1);
+  const max=+S.set.profDur*6e4;if(max&&!v.duree&&v.st==='ec'&&pfActif(v)>=max){v.duree=1;v.fini=true;return pfFail('Les '+S.set.profDur+' minutes prévues sont passées. Touche « Bilan », ou « Reprendre » pour continuer.',1)}
   /* fin de ta phrase : sert aux mesures, et à afficher « un instant » après le délai de silence choisi. Ne décide jamais de la fin du tour : c'est Gemini. */
   if(!off&&d.niv>.03){v.tv=Date.now();if(v.st==='at')pfState('ec')}else if(!off&&v.st==='ec'&&v.inT.trim()&&v.tv&&Date.now()-v.tv>(PF_PAT[S.set.profP]||PF_PAT.n)+300)pfState('at');
   /* ta voix des 20 dernières secondes, en mémoire seulement : sert à retrouver ta phrase si la transcription est illisible */
   if(!off&&(d.niv>.015||v.rec.length)){v.rec.push(new Int16Array(d.b.slice(0)));if(v.rec.length>200)v.rec.shift()}
   v.ws.send(JSON.stringify({realtimeInput:{audio:{data:pfB64(off?new ArrayBuffer(d.b.byteLength):d.b),mimeType:'audio/pcm;rate=16000'}}}))}
+let PF_SILENCE=12e4;
 /* silence accepté avant que le prof réponde : tu as le temps de chercher tes mots */
 const PF_PAT={c:1200,n:2500,l:4500};
 /* mots attendus, pour aider la transcription : prénoms et mots de la leçon, sans voyelles */
@@ -72,7 +76,7 @@ function pfMsg(v,m,to){
   if(m.setupComplete){clearTimeout(to);v.ok=v.vu=true;pfState('ec');
     if(!v.begun){v.begun=true;v.ws.send(JSON.stringify({realtimeInput:{text:(v.c.q?'Reprends la conversation : pose-moi la question suivante en hébreu.':'Commence : salue-moi en hébreu, dis ton prénom et pose ta première question.')+(pfMe()==='m'?' Je suis un homme : אַתָּה, au masculin.':' Je suis une femme : אַתְּ, au féminin.')}}))}return}
   if(m.sessionResumptionUpdate&&m.sessionResumptionUpdate.resumable&&m.sessionResumptionUpdate.newHandle)v.handle=m.sessionResumptionUpdate.newHandle;
-  if(m.goAway)v.away=true;if(m.usageMetadata&&m.usageMetadata.totalTokenCount>0)v.mes.tok+=m.usageMetadata.totalTokenCount;
+  if(m.goAway)v.away=true;if(m.usageMetadata&&m.usageMetadata.totalTokenCount>0){v.mes.tok+=m.usageMetadata.totalTokenCount;pfCompte({voix:m.usageMetadata.totalTokenCount})}
   const s=m.serverContent;if(s){
     if(s.inputTranscription&&s.inputTranscription.text){if(!v.inT){v.live=null;if(v.tv)v.mes.stt.push(Math.max(0,Date.now()-v.tv))}v.inT+=s.inputTranscription.text;pfLive()}
     if(s.outputTranscription&&s.outputTranscription.text){if(v.cur){const x=v.cur;x.p=x.p||{w:'p',raw:''};x.p.raw+=s.outputTranscription.text;pfLog()}else{v.outT+=s.outputTranscription.text;pfLive()}}
@@ -112,7 +116,7 @@ async function pfAnnotate(v,x){
     if(x.u&&a.eleve&&typeof a.eleve==='object'){const he=pfS(a.eleve.he);if(/[א-ת]/.test(he)){x.u.he=he;x.u.phon=pfS(a.eleve.phon)}else if(x.u.etr)x.u.fr=pfS(a.eleve.fr);x.u.inc=a.eleve.incertain===true}
     if(x.p){const ph=pfPh(a.prof),av=(x.p.ph||[]).length;/* une version plus courte que celle déjà affichée est incomplète : on garde l'affichée */if(ph.length&&ph.length>=av)x.p.ph=ph}
     /* un chiffre dans la transcription : le mot prononcé est inconnu, donc aucune correction ; idem si ta phrase n'a pas été retrouvée */
-    if(!/\d/.test(u)&&u&&!x.u.inc&&!(x.u.etr&&!x.u.he)&&Array.isArray(a.corrections))x.co=pfCohere(a.corrections.map(pfCorr).filter(Boolean).slice(0,3),v.log.filter(y=>y!==x));
+    if(!/\d/.test(u)&&u&&!x.u.inc&&!(x.u.etr&&!x.u.he)&&Array.isArray(a.corrections))x.co=pfCohere(a.corrections.map(pfCorr).map(c=>pfControle(c,u,false)).filter(Boolean).slice(0,3),v.log.filter(y=>y!==x));
     if(pfType(v.c.l)==='lecon'&&PF_SC[a.scene]&&pfScenes(parFind(v.c.l)).includes(a.scene))v.scene=a.scene;x.son=null}
   if(!x.cpt){x.cpt=true;
     if(p&&v.c.q<pfMaxQ(v.c)&&(a&&typeof a.nouvelle_question==='boolean'?a.nouvelle_question:/[?؟]/.test(p)))v.c.q++;
@@ -129,9 +133,9 @@ function pfStop(msg){const v=PV;if(!v)return null;if(v.inT.trim()||v.outT.trim()
 function pfFail(m,pause){PF_ETA=pause?'pause':'err';pfStop(m);if(view&&view.prof){pfDraw();const e=document.getElementById('pf-msg');if(e)e.focus()}}
 async function pfBilan(){
   pfStop();const v=PF_OLD,c=pfStore().cur;if(!c)return go('#/scenes');if(!v||!v.log.length){toast('Parle d’abord un peu avec le prof : le bilan se fait à partir de tes phrases.');return}
-  PF_OLD=null;const R={l:c.l,s:c.s,t:Date.now(),n:v.users,q:c.q,d:Math.max(1,Math.round(pfActif(v)/6e4)),ech:v.log.filter(x=>x.u&&x.p).length,err:[],mots:[],phr:[],wait:true};pfStore().last=R;S.prof.cur=null;save();go('#/bilan-prof');
+  PF_OLD=null;const R={l:c.l,s:c.s,th:pfTitre(c),t:Date.now(),n:v.users,q:c.q,d:Math.max(1,Math.round(pfActif(v)/6e4)),ech:v.log.filter(x=>x.u&&x.p).length,err:[],mots:[],phr:[],wait:true};pfStore().last=R;S.prof.cur=null;save();go('#/bilan-prof');
   await v.q;R.n=v.users;R.emp=pfEmploi(c,v.log);if(R.emp){if(pfType(c.l)==='voc'){const P=pfStore();P.dit=P.dit||{};P.dit[c.l]=[...new Set([...(P.dit[c.l]||[]),...R.emp.ok])]}delete R.emp.ok}
-  const seen=new Set();R.err=v.log.flatMap(x=>x.co).filter(e=>{const k=e.faux+'|'+e.juste;return seen.has(k)?false:seen.add(k)}).slice(0,12);
+  const seen=new Set();R.juste=v.log.filter(x=>x.u&&!x.u.inc&&!x.co.length).length;R.err=v.log.flatMap(x=>x.co).filter(e=>!e.dout).filter(e=>{const k=e.faux+'|'+e.juste;return seen.has(k)?false:seen.add(k)}).slice(0,12);
   const L=parFind(c.l),txt=v.log.map(x=>(x.u?'Élève : '+(x.u.he||pfNet(x.u.raw))+'\n':'')+(x.p?'Professeur : '+x.p.raw:'')).join('\n').slice(-9000);
   try{const a=await pfJson(`Voici la transcription d’une séance orale d’hébreu moderne (élève ${S.set.parG==='f'?'femme':'homme'}, francophone). Réponds uniquement en JSON : {"mots":[{"he":"…","phon":"…","fr":"…"}],"phrases":[{"he":"…","phon":"…","fr":"…"}]}. "mots" : 2 à 4 mots utiles que le professeur a employés et que l’élève n’a pas dits lui-même. "phrases" : exactement 3 phrases courtes et correctes à redire, dites dans la séance, en commençant par celles où l’élève s’est trompé, sous leur forme corrigée. Hébreu avec toutes les voyelles, phonétique latine à la française. N’ajoute rien d’étranger à la séance.`,txt+(R.err.length?'\n\nErreurs : '+R.err.map(e=>e.faux+' → '+e.juste+' : '+e.phrase_he).join(' ; '):''));
     const f=(l,n)=>(Array.isArray(l)?l:[]).filter(x=>x&&/[א-ת]/.test(x.he||'')).slice(0,n).map(x=>({he:pfS(x.he),phon:pfS(x.phon),fr:pfS(x.fr)}));R.mots=f(a.mots,4);R.phr=f(a.phrases,3)}catch(e){R.part=true}

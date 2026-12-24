@@ -86,6 +86,8 @@ const pedAidee=q=>q.t==='he2fr'&&!!S.set.tr&&!(q.aide&&q.aide.tr===false)&&!!(q.
 const pedSig=q=>q.cj?'c:'+q.cj.k+':'+q.cj.t+q.cj.i+(q.base?'b':''):q.f?'f:'+normT(q.f.s+' '+q.f.a).slice(0,60):q.item?(q.item.id||normT(q.item.he).slice(0,50))+'|'+q.t:q.t;
 /* appelé une fois par réponse */
 function pedNote(q,ok,fb){
+  /* phrase venue d'une correction de l'IA, non validée : elle suit son rythme dans le carnet, sans toucher aux scores de maîtrise */
+  if(q.ia){adCarnetNote(q,ok,fb||{},null);return null}
   const P=ped(),k=pedSkill(q);P.sk[k].push(ok?1:0);P.sk[k]=P.sk[k].slice(-PED_MAX);
   const ko=pedOb(q),cd=ok?(pedAidee(q)?2:1):0;P.ob[ko].push(cd);P.ob[ko]=P.ob[ko].slice(-PED_OMAX);P.ot[ko]=Date.now();P.rec=P.rec.filter(x=>x!==pedSig(q)).concat(pedSig(q)).slice(-120);
   if(Q)(Q.lg=Q.lg||[]).push([ko,cd]);

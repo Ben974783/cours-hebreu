@@ -11,7 +11,7 @@ const PACK_FILES={
   /* outils : du code et des données qu'aucun écran d'accueil n'utilise (V87) */
   ateliers:['ateliers_data1.js','ateliers_data2.js','ateliers_data3.js'],
   conj:['dico_conj.js','dico_plus.js','dico.js','verbes_gen.js','conjug.js'],
-  voix:['prof_ia.js','prof_voix.js','prof_ecrit.js','prononcer.js'],
+  voix:['prof_fiab.js','prof_ia.js','prof_voix.js','prof_ecrit.js','prononcer.js'],
   centre:['centre.js']};
 if(typeof module!=='undefined')module.exports={FILES:PACK_FILES};
 /* PACK_ALL : contenus (mots et leçons) ; PACK_OUT : outils */

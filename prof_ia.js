@@ -14,7 +14,7 @@ function pfPrompt(c,ecrit){
   `Étapes de cette situation, dans l’ordre, une question par étape : ${PF_ET[seq[0]].map((x,i)=>(i+1)+') '+x).join(' ; ')}. Situation suivante : ${PF_ET[seq[1]].map((x,i)=>(i+1)+') '+x).join(' ; ')}. Rebondis sur ma réponse avant de passer à l’étape suivante, reste dans le rôle et ne contredis pas ce qui a déjà été dit.`,
   `La séance compte ${PF_Q} questions. Change de situation toutes les 4 questions ; la suivante sera : ${PF_SC[seq[1]][2]}.`]),...(libre?[]:['',...pfCadre(c,L)]),'','Comment me parler :',
   ...(libre?[]:[P.speak,'- Pose une seule question à la fois, puis attends ma réponse, même si je suis lent. Une ou deux phrases courtes au maximum, sans liste.','- '+P.tense]),
-  ...(libre?[]:['- Si je fais une erreur, redis ma phrase correctement, explique l’erreur en une phrase en français, puis fais-moi '+(ecrit?'la réécrire':'répéter')+'.']),...(PF_CO[S.set.profC]?[PF_CO[S.set.profC][1]]:[]),'- Une seule correction à la fois : la plus importante. Ne reviens jamais sur une correction déjà faite en disant le contraire ; si tu t’es trompé, dis-le clairement.','- Si je t’interromps, arrête-toi et réponds à ce que je viens de dire.',...PF_RULES,
+  ...(libre?[]:['- Si je fais une erreur, redis ma phrase correctement, explique l’erreur en une phrase en français, puis fais-moi '+(ecrit?'la réécrire':'répéter')+'.']),...(PF_CO[S.set.profC]?[PF_CO[S.set.profC][1]]:[]),'- Une seule correction à la fois : la plus importante. Ne reviens jamais sur une correction déjà faite en disant le contraire ; si tu t’es trompé, dis-le clairement.','- Si je t’interromps, arrête-toi et réponds à ce que je viens de dire.',...PF_RULES,...PF_FIAB,...pfReglages(),
   '- LANGUES : seulement l’hébreu, et le français pour expliquer. Aucune autre langue, jamais. Je ne parle que hébreu (avec un accent français) et français : si tu crois entendre une autre langue, c’est de l’hébreu mal prononcé ; demande-moi de répéter, en hébreu.',
   ...(ecrit?[]:['- Je cherche mes mots. Si j’hésite (« euh… »), si je me tais ou si ma phrase n’est pas finie, attends : ne réponds pas à ma place et ne repose pas la question. Si tu entends des gens parler autour de moi sans s’adresser à toi, n’y réponds pas.','- L’application écrit déjà tes phrases en hébreu et en phonétique : ne lis jamais la phonétique et n’épelle pas.']),
   ...(libre?[]:['- Ne fais pas de bilan : l’application l’affiche. Après ma réponse à la dernière question, félicite-moi en une phrase et dis-moi de toucher « Bilan ».']),
@@ -32,6 +32,7 @@ async function pfFetch(path,key,body){
   try{r=await fetch(PF_API+path,{method:body?'POST':'GET',headers:Object.assign({'x-goog-api-key':key},body?{'Content-Type':'application/json'}:{}),body:body?JSON.stringify(body):undefined,signal:ac.signal,referrerPolicy:'strict-origin'})}
   catch(e){throw pfErr('Connexion à Gemini impossible. Vérifie ta connexion internet.')}finally{clearTimeout(to)}
   let j=null;try{j=await r.json()}catch(e){}
+  if(body)pfCompte({req:1,tok:j&&j.usageMetadata&&j.usageMetadata.totalTokenCount||0,refus:r.status===429?1:0});
   if(!r.ok){const m=j&&j.error&&j.error.message||'';throw pfErr(r.status===404?'Ce modèle Gemini n’est plus disponible. Teste ta clé dans Réglages pour en choisir un autre.':r.status>=500?'Gemini est momentanément indisponible. Réessaie dans un instant.':r.status===429?'Limite gratuite de Gemini atteinte pour le moment. Réessaie plus tard.':/api key|api_key/i.test(m)||r.status===401?'Clé refusée par Gemini. Vérifie que tu l’as copiée en entier.':r.status===403?'Gemini refuse l’accès avec cette clé (droits ou région).':'Erreur de Gemini ('+r.status+').',{status:r.status})}
   return j||{}}
 async function pfModels(key){
@@ -64,11 +65,12 @@ async function pfFlux(mod,key,sys,parts,on){
   const ac=new AbortController();let to=setTimeout(()=>ac.abort(),7000);
   try{const r=await fetch(PF_API+'models/'+encodeURIComponent(mod)+':streamGenerateContent?alt=sse',{method:'POST',signal:ac.signal,referrerPolicy:'strict-origin',headers:{'x-goog-api-key':key,'Content-Type':'application/json'},
       body:JSON.stringify({systemInstruction:{parts:[{text:sys}]},contents:[{role:'user',parts}],generationConfig:Object.assign({responseMimeType:'application/json',temperature:.2},PF_SOBRE?{thinkingConfig:{thinkingLevel:'minimal'}}:{})})});
+    pfCompte({req:1,refus:r.status===429?1:0});let tok=0;
     if(!r.ok)throw pfErr('Gemini '+r.status,{status:r.status});
     const rd=r.body.getReader(),dec=new TextDecoder();let buf='',txt='';
-    const ligne=l=>{if(!/^data:/.test(l))return;let j;try{j=JSON.parse(l.slice(5))}catch(e){return}const c=((j.candidates||[])[0]||{}).content;(c&&c.parts||[]).forEach(p=>{if(!p.thought&&p.text)txt+=p.text});on(txt)};
+    const ligne=l=>{if(!/^data:/.test(l))return;let j;try{j=JSON.parse(l.slice(5))}catch(e){return}if(j.usageMetadata)tok=j.usageMetadata.totalTokenCount||tok;const c=((j.candidates||[])[0]||{}).content;(c&&c.parts||[]).forEach(p=>{if(!p.thought&&p.text)txt+=p.text});on(txt)};
     for(;;){const{done,value}=await rd.read();if(done)break;clearTimeout(to);to=setTimeout(()=>ac.abort(),7000);buf+=dec.decode(value,{stream:true});const L=buf.split(/\r?\n/);buf=L.pop();L.forEach(ligne)}
-    ligne(buf);return pfForme(JSON.parse(txt.replace(/^\s*```(?:json)?|```\s*$/g,'')))
+    ligne(buf);pfCompte({tok});return pfForme(JSON.parse(txt.replace(/^\s*```(?:json)?|```\s*$/g,'')))
   }finally{clearTimeout(to)}}
 async function pfAnnot(sys,parts,on){
   const g=pfCfg();if(!g||!g.txt)throw pfErr('Aucun modèle texte.');const l=[...new Set([g.txt,...(Array.isArray(g.txts)?g.txts:[])])];let err=null;
@@ -98,11 +100,12 @@ Règles :
 - "corrections" : seulement les vraies erreurs que le professeur corrige dans sa réplique ; sinon []. "type" : genre, nombre, verbe, preposition, ordre, vocabulaire ou autre ; "faux" et "juste" : le ou les mots en phonétique ; "juste_he" : le mot juste en hébreu ; "phrase_…" : la phrase entière corrigée ; "pourquoi" : la règle en français, 12 mots au maximum. Si la réponse de l’élève contient un chiffre écrit (« 3 »), aucune correction.
 - "nouvelle_question" : true si le professeur pose une nouvelle question, false s’il fait répéter ou reformule la même.
 - "scene" : la situation en cours, parmi : ${(sc||PF_ROT).join(', ')}.
+- ${PF_FIAB_JSON.trim()}${S.set.profDif==='f'?'\n- Correction différée : le professeur ne reprend pas les erreurs. Mets dans "corrections" les vraies erreurs de la réponse de l’élève, même non signalées ; en cas de doute, [].':''}
 N’invente rien qui ne soit pas dans la transcription.`;
 const pfS=(x,n)=>pfNet(pfTxt(x)).slice(0,n||220);
 /* type annoncé par l'IA, ramené aux catégories des exercices ; tout autre texte est ignoré */
-const PF_TYP={genre:'genre',nombre:'nombre',verbe:'conj',preposition:'prep',ordre:'ordre',vocabulaire:'sens'};
-const pfCorr=c=>c&&c.faux&&c.juste&&pfPlain(c.faux+c.juste)+c.faux!==pfPlain(c.juste+c.faux)+c.juste?{...(PF_TYP[c.type]?{te:PF_TYP[c.type]}:{}),faux:pfS(c.faux,80),juste:pfS(c.juste,80),juste_he:pfS(c.juste_he,80),phrase_he:pfS(c.phrase_he),phrase_phon:pfS(c.phrase_phon),phrase_fr:pfS(c.phrase_fr),pourquoi:pfS(c.pourquoi,160)}:null;
+const PF_TYP={genre:'genre',nombre:'nombre',temps:'temps',binyan:'binyan',verbe:'conj',preposition:'prep',ordre:'ordre',vocabulaire:'sens'};
+const pfCorr=c=>c&&c.faux&&c.juste&&pfPlain(c.faux+c.juste)+c.faux!==pfPlain(c.juste+c.faux)+c.juste?{...(PF_TYP[c.type]?{te:PF_TYP[c.type]}:{}),faux:pfS(c.faux,80),juste:pfS(c.juste,80),juste_he:pfS(c.juste_he,80),phrase_he:pfS(c.phrase_he),phrase_phon:pfS(c.phrase_phon),phrase_fr:pfS(c.phrase_fr),pourquoi:pfS(c.pourquoi,160),...(['sure','probable','doute'].includes(c.certitude)?{sur:c.certitude}:{}),...(c.ex_he&&/[א-ת]/.test(c.ex_he)?{ex_he:pfS(c.ex_he),ex_fr:pfS(c.ex_fr)}:{})}:null;
 
 /* ---------- vérifier une correction ----------
    L'application ne peut pas juger la grammaire de l'IA. Elle peut seulement dire si la forme proposée existe, vocalisée à l'identique,
