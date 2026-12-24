@@ -1,11 +1,20 @@
 # Versions
-En ligne : **V92** (avec les V89, V90 et V91). La V93 est sur une branche, **non publiée**.
+En ligne : **V94**. La V95 est sur une branche, **non publiée**.
 
-## V93 (candidate) : Noa, première couche
+## V95 (candidate) : Noa animée
+- Tenue ivoire animée en 2,5D (moteur V7 du kit) : regard, respiration, expressions, micromouvements. Ce n'est pas un modèle 3D.
+- Noa à côté des exercices, des leçons et du bilan, avec des états (à toi, bravo, correction, courage, explication).
+- Démonstration des lèvres sur l'enregistrement du kit (prononciation non validée). La voix des cours ne donne pas de minutage : bouche au repos.
+- Réglages : affichage réduit, animations, intensité, voix, mode économie. Retour : [détail](NOA.md).
+
+## V94 (en ligne) : exercices sur tablette
+- En-tête abaissé sous la zone estompée d'iPadOS ; en paysage, colonne élargie et question centrée.
+
+## V93 : Noa, première couche
 - Professeure virtuelle en images fixes dans la conversation, reliée aux états du moteur ; quatre tenues, dressing, plein écran, mode sans avatar.
 - Pas de 3D ni de synchronisation des lèvres ([détail](NOA.md)).
 
-## V92 (en ligne) : industrialisation
+## V92 : industrialisation
 - Corrigé : avec les voyelles masquées, les mots liés par un maqaf se collaient (« בתיענה » au lieu de « בת־יענה »).
 - Tests ajoutés : règles de base, mise à jour et retour arrière, moteurs et appareils simulés, performances, dépendance PDF.js, contrôle structurel de tout le contenu.
 - CI : syntaxe, résumé par test, Firefox et WebKit, performances, contrôle hebdomadaire des failles, actions épinglées.

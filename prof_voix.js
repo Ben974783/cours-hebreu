@@ -85,7 +85,7 @@ function pfMsg(v,m,to){
     if(s.interrupted){v.skip=false;pfHush(v);pfTourFin(v)}else if(s.turnComplete){v.skip=false;pfTourFin(v)}}
   if(v.away&&!v.src.size&&v.st!=='pa'){v.away=false;if(v.handle){const w=v.ws;v.ws=null;try{w.close()}catch(e){}pfState('re');pfConnect(v)}}}
 function pfBuf(v,b64,rate){const s=atob(b64),n=s.length>>1,b=v.ctx.createBuffer(1,Math.max(1,n),rate),c=b.getChannelData(0);for(let i=0;i<n;i++){let x=s.charCodeAt(2*i)|s.charCodeAt(2*i+1)<<8;if(x>32767)x-=65536;c[i]=x/32768}return b}
-function pfSched(v,b){const n=v.ctx.createBufferSource();n.buffer=b;n.connect(v.ctx.destination);v.at=Math.max(v.at,v.ctx.currentTime+.06);n.start(v.at);v.at+=b.duration;v.src.add(n);if(v.st!=='pa')pfState('pa');
+function pfSched(v,b){const n=v.ctx.createBufferSource();n.buffer=b;if(!noaMuette())n.connect(v.ctx.destination);v.at=Math.max(v.at,v.ctx.currentTime+.06);n.start(v.at);v.at+=b.duration;v.src.add(n);if(v.st!=='pa')pfState('pa');
   n.onended=()=>{v.src.delete(n);if(PV===v&&!v.src.size)setTimeout(()=>{if(PV===v&&!v.src.size&&v.st==='pa')pfState('ec')},200)}}
 function pfPlay(v,d,r){const b=pfBuf(v,d,r);v.turn.push(b);pfSched(v,b)}
 function pfHush(v){v.src.forEach(n=>{n.onended=null;try{n.stop()}catch(e){}});v.src.clear();v.at=0;if(v.st==='pa')pfState('ec')}

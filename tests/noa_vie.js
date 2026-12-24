@@ -1,0 +1,56 @@
+/* Noa animée (V95) : chargement à la demande, états pédagogiques, démonstration, préférences, replis et hors connexion.
+   Chromium dans la machine de test : ni iPhone réel, ni conversation Gemini, ni voix hébraïque réelle. Usage : node tests/noa_vie.js [url] */
+const {chromium}=require('playwright');const URL=process.argv[2]||'http://localhost:8123/index.html';
+(async()=>{let ko=0,n=0;const t=(m,ok,d)=>{n++;if(!ok)ko++;console.log((ok?'ok   ':'ÉCHEC ')+m+(ok||d===undefined?'':' → '+JSON.stringify(d).slice(0,300)))};
+const b=await chromium.launch();
+const page=async(o={})=>{const c=await b.newContext({viewport:{width:393,height:852},serviceWorkers:'block',...o.ctx}),p=await c.newPage(),err=[],req=[];
+  p.on('pageerror',e=>err.push(e.message));p.on('request',r=>req.push(r.url()));if(o.avant)await o.avant(p);await p.goto(URL);await p.waitForTimeout(600);return{c,p,err,req}};
+const quiz=p=>p.evaluate(async()=>{await packAll();Q=null;S.resume=null;startQuiz(buildSession(lessonById('l1').itemIds,8),{kind:'test',ref:'',label:'Essai'})});
+const vie=p=>p.waitForFunction(()=>NOA_VIE.m&&document.querySelector('.noa-toile')&&document.querySelector('.noa-toile').isConnected,null,{timeout:20000}).then(()=>true,()=>false);
+const v7=r=>r.filter(u=>/noa\/v7\//.test(u)).length;
+{const{c,p,err,req}=await page();
+  t('accueil : rien de l’animation n’est téléchargé',v7(req)===0);
+  await quiz(p);t('exercice : Noa animée à côté de la question',await vie(p));
+  const etat=()=>p.evaluate(()=>[document.querySelector('.noa-cote')?.dataset.peda,document.querySelectorAll('.noa-cote').length,document.querySelectorAll('.noa-toile').length]);
+  t('attente : « À toi »',JSON.stringify(await etat())==='["attente",1,1]',await etat());
+  await p.evaluate(()=>answer(true,Q.qs[Q.i]));await p.waitForTimeout(500);t('bonne réponse : « Bravo »',(await etat())[0]==='reussite',await etat());
+  t('expression de réussite appliquée',await p.evaluate(()=>NOA_VIE.m.avatar.current)==='smile90');
+  await p.evaluate(()=>{nextQ();answer(false,Q.qs[Q.i])});await p.waitForTimeout(500);t('mauvaise réponse : « Correction »',(await etat())[0]==='correction',await etat());
+  await p.evaluate(()=>nextQ());await p.waitForTimeout(400);t('question suivante : un seul moteur, un seul dessin',(await etat())[2]===1&&(await etat())[0]==='attente',await etat());
+  t('bouton « Continuer » visible sans défiler',await p.evaluate(()=>{const b=document.querySelector('#nx')||document.querySelector('#check');return!b||b.hidden||b.getBoundingClientRect().bottom<=innerHeight+1}));
+  t('pas de débordement horizontal',await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
+  await p.evaluate(()=>{location.hash='#/cours/l1'});await p.waitForTimeout(600);t('leçon : « Explication »',(await etat())[0]==='explication',await etat());
+  /* la voix de l'application ne donne aucun minutage : bouche au repos pendant la lecture */
+  const r=await p.evaluate(async()=>{noaPeda('mot');await new Promise(r=>setTimeout(r,600));return NOA_VIE.m.avatar.lastRendered});
+  t('lecture d’un mot : bouche au repos',r.to==='rest'&&(r.from==='rest'||r.weight===1),r);
+  await p.evaluate(()=>{location.hash='#/noa'});await p.waitForTimeout(600);await vie(p);await p.click('[data-noa-demo]');await p.waitForTimeout(2200);
+  const d=()=>p.evaluate(()=>({joue:!!noaDemo&&!noaDemo.a.paused,pose:NOA_VIE.m.avatar.lastRendered.to,t:noaDemo?noaDemo.a.currentTime:null,etat:NOA_VIE.m.avatar.state}));
+  const poses=new Set();for(let i=0;i<8;i++){await p.waitForTimeout(230);poses.add((await d()).pose)}
+  t('démonstration : le son avance et les lèvres bougent',(await d()).t>2&&poses.size>=3,[...poses]);
+  await p.evaluate(()=>noaDemo.a.pause());await p.waitForTimeout(500);t('pause : bouche au repos',(await d()).pose==='rest'&&(await d()).etat==='idle',await d());
+  await p.evaluate(()=>noaDemo.a.play());await p.waitForTimeout(600);t('reprise : les lèvres repartent',(await d()).etat==='speaking',await d());
+  await p.evaluate(()=>{window.__a=noaDemo.a;location.hash='#/'});await p.waitForTimeout(600);
+  t('changement d’écran : le son s’arrête et le moteur se met en pause',await p.evaluate(()=>!noaDemo&&__a.paused&&!document.querySelector('.noa-toile')));
+  await p.waitForTimeout(20500);t('après 20 s hors écran : mémoire du moteur libérée',await p.evaluate(()=>NOA_VIE.m===null));
+  /* préférences */
+  await p.evaluate(()=>{location.hash='#/noa'});await p.waitForTimeout(500);await vie(p);
+  await p.$eval('[data-noa-force]',e=>{e.value=50;e.dispatchEvent(new Event('change',{bubbles:true}))});
+  t('intensité réglée et appliquée',await p.evaluate(()=>S.set.noaInt===50&&NOA_VIE.m.avatar.intensity===.5));
+  t('voix désactivée : Noa muette, sans toucher au reste',await p.evaluate(()=>{document.querySelector('[data-noa-set=noaSon]').click();const r=noaMuette()&&S.set.noaSon===false;document.querySelector('[data-noa-set=noaSon]').click();return r&&!noaMuette()}));
+  await p.click('[data-noa-set="noaVie"]');await p.waitForTimeout(500);t('animations désactivées : portrait fixe et moteur arrêté',await p.evaluate(()=>!NOA_VIE.m&&!document.querySelector('.noa-toile')));
+  await p.click('[data-noa-set="noaVie"]');await p.waitForTimeout(500);t('animations réactivées',await vie(p));
+  await p.click('[data-noa-set="noaPetit"]');await quiz(p);await p.waitForTimeout(600);t('affichage réduit',await p.evaluate(()=>document.querySelector('.noa-cote.petit .noa-vivant').getBoundingClientRect().width<=60));
+  await p.evaluate(()=>{S.set.noaOn=false;save();nextQ();renderQ()});await p.waitForTimeout(600);t('Noa masquée : ni portrait ni dessin',await p.evaluate(()=>!document.querySelector('.noa-cote,.noa-toile')));
+  t('aucune erreur JavaScript',!err.length,err.slice(0,3));await c.close()}
+for(const[nom,o]of[['mouvement réduit (système)',{ctx:{reducedMotion:'reduce'}}],['mode économie',{avant:p=>p.addInitScript(()=>Object.defineProperty(navigator,'connection',{value:{saveData:true},configurable:true}))}]]){
+  const{c,p,err,req}=await page(o);await quiz(p);await p.waitForTimeout(1500);
+  t(nom+' : portrait fixe, rien de l’animation n’est téléchargé',v7(req)===0&&await p.locator('.noa-cote img').count()===1&&!err.length,[v7(req),err]);await c.close()}
+{const{c,p,err}=await page({avant:p=>p.addInitScript(()=>{const g=HTMLCanvasElement.prototype.getContext;HTMLCanvasElement.prototype.getContext=function(k,...a){return k==='webgl'?null:g.call(this,k,...a)}})});
+  await quiz(p);t('sans WebGL : repli sur le moteur V6',await vie(p)&&await p.evaluate(()=>!NOA_VIE.m.avatar.motionAvailable)&&!err.length,err);await c.close()}
+{const{c,p,err}=await page({avant:p=>p.route(/noa\/v7\/atlas-vowels/,r=>r.abort())});
+  await quiz(p);await p.waitForTimeout(2500);t('image d’animation manquante : portrait fixe, exercice intact',await p.evaluate(()=>NOA_VIE.ko&&!document.querySelector('.noa-toile')&&!!document.querySelector('.noa-cote img')&&document.querySelectorAll('.q-wrap').length===1)&&!err.length,err);await c.close()}
+{const c=await b.newContext({viewport:{width:393,height:852}}),p=await c.newPage(),err=[];p.on('pageerror',e=>err.push(e.message));
+  await p.goto(URL);await p.waitForFunction(()=>navigator.serviceWorker.controller,null,{timeout:60000});await quiz(p);await vie(p);
+  await p.waitForFunction(async()=>(await(await caches.open('noa-v7')).keys()).length>=8,null,{timeout:20000}).catch(()=>{});
+  await c.setOffline(true);await p.reload();await p.waitForTimeout(1500);await quiz(p);t('hors connexion, après une première utilisation : Noa reste animée',await vie(p)&&!err.length,err);await c.close()}
+await b.close();console.log(n-ko+'/'+n+' contrôles réussis');process.exit(ko?1:0)})();

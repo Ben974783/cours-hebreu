@@ -171,7 +171,7 @@ function answer(ok,q,extra){
     if(!q.redone&&Q.i<Q.mainN){const c=Object.assign({},q,{redone:true});if(Q.noAudio&&c.t==='listen')c.t='he2fr';if(c.t==='order')c.toks=shuffle(c.toks);Q.redo.push(c)}
     if(q.item&&q.item.he&&!Q.errs.some(e=>e.he===q.item.he))Q.errs.push({he:q.item.he,fr:q.item.fr,tr:q.item.tr||'',id:q.item.id||null})}
   if(q.item&&q.item.id)touch(q.item.id,ok,pedAidee(q));
-  Q.fb=Object.assign({i:Q.i,ok},extra||{});const te=pedNote(q,ok,Q.fb);if(te)Q.fb.te=te;AIDE=null;persist();applyFb(q,true);
+  Q.fb=Object.assign({i:Q.i,ok},extra||{});noaPeda(ok?'reussite':'correction');const te=pedNote(q,ok,Q.fb);if(te)Q.fb.te=te;AIDE=null;persist();applyFb(q,true);
   const it=q.item;if(S.set.autoq&&ok&&it&&it.he&&!q.f&&q.t!=='listen'&&voiceState==='ok')say(it.he)}
 function orderCheck(){
   const q=Q.qs[Q.i];if(Q.locked)return;const got=Q.sel.map(i=>q.toks[i]);const want=q.item.he.split(' ');
