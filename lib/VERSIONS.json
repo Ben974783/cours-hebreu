@@ -1,0 +1,10 @@
+{
+ "paquet": "pdfjs-dist",
+ "version": "6.5.438",
+ "sha256": {
+  "pdf.compat.mjs": "d88ef74e6a1742eb9b5c11347372838f04f596a2ad77dd5e1f4ba770dcca8625",
+  "pdf.min.mjs": "522ad2c83bc8a0010e7f0cc60d0892b77c8d2bf2c9702dc12288311d94270f42",
+  "pdf.worker.compat.mjs": "65d57a66bbe33a587d3cac7b2c4f5fb4344aaaea16f71e90c5504025bc153194",
+  "pdf.worker.min.mjs": "b4c8353ded0d88d2e2009574a29eb4e0c3ff7e942ecdf51ef5f71566a9667f31"
+ }
+}

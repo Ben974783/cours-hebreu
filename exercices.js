@@ -161,7 +161,7 @@ function applyFb(q,live){
     ${court}
     ${det||exm?`<details class="fb-ex"><summary>Voir l’explication</summary>${det}${exm}</details>`:''}${!ok&&!q.redone&&q.t!=='match'?'<button type="button" class="btn ghost small" data-act="refaire">Refaire cette question</button>':''}</div>`;
   $('#nx').innerHTML=`<div class="stick"><button class="btn" data-act="next" id="nextbtn">${nextLbl}</button></div>`;
-  if(live){announce((ok?'Bonne réponse.':'Pas tout à fait. Bonne réponse : '+strip(correctText(q))+'.'));const nb=$('#nextbtn');if(nb)nb.focus({preventScroll:true});
+  if(live){announce((ok?'Bonne réponse.':'Pas tout à fait. Bonne réponse : '+sansNik(correctText(q))+'.'));const nb=$('#nextbtn');if(nb)nb.focus({preventScroll:true});
     /* la correction remonte au-dessus du bouton « Continuer » si elle est cachée */
     if(!ok){const f=$('#fb').getBoundingClientRect(),bas=innerHeight-(($('#nx .stick')||{}).offsetHeight||0)-8,d=Math.min(f.bottom-bas,f.top-12);if(d>0)window.scrollBy({top:d,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'})}}}
 function answer(ok,q,extra){

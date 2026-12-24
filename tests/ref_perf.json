@@ -1,0 +1,20 @@
+{
+ "conditions": "393 px, processeur 4x, 10 Mbit/s, 40 ms, médiane de 3",
+ "machine": "Intel(R) Xeon(R) Processor @ 2.10GHz x2",
+ "date": "2026-12-24",
+ "mesures": {
+  "affichage_ms": 408,
+  "utilisable_ms": 1238,
+  "accueil_ko": 887,
+  "accueil_fichiers": 42,
+  "tout_le_contenu_ms": 2004,
+  "ouvrir_lecon_ms": 274,
+  "ouvrir_dictionnaire_ms": 774,
+  "ouvrir_vocabulaire_ms": 273,
+  "ouvrir_ateliers_ms": 25,
+  "index_dictionnaire_ms": 585,
+  "programme_du_jour_ms": 163,
+  "memoire_js_mo": 11,
+  "total_ko": 3034
+ }
+}

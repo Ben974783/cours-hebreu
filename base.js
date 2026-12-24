@@ -3,6 +3,8 @@ const $=s=>document.querySelector(s);
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 const strip=s=>s.replace(/[֑-ׇ]/g,'');
+/* ce qui s'affiche sans voyelles : le maqaf (־) et la ponctuation hébraïque restent, sinon « בַּת־יַעֲנָה » devient « בתיענה » */
+const sansNik=s=>s.replace(/[\u0591-\u05bd\u05bf\u05c1\u05c2\u05c4\u05c5\u05c7]/g,'');
 const dayKey=(d=new Date())=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
 const DAY=864e5;
 let view=null,Q=null;
@@ -78,7 +80,7 @@ function alerteEcriture(){let e=document.getElementById('sto-al');if(storageOK){
   if(e&&e.dataset.t===storageErr)return;if(!e){e=document.createElement('div');e.id='sto-al';e.className='sto-al';e.setAttribute('role','alert');document.body.insertBefore(e,document.body.firstChild)}
   e.dataset.t=storageErr;e.innerHTML='<p><b>'+(storageErr==='plein'?'Stockage plein : ta progression n’est plus enregistrée.':'Ta progression n’est pas enregistrée sur cet appareil.')+'</b> '+(storageErr==='plein'?'Exporte une sauvegarde, puis libère de la place.':'Navigation privée ? Exporte une sauvegarde avant de fermer.')+'</p><button type="button" class="btn small" data-act="export">Exporter ma progression</button>'}
 let DEBMODE=false;
-const H=s=>(DEBMODE||(S.set.nik&&!(AIDE&&AIDE.nik===false)))?s:strip(s);
+const H=s=>(DEBMODE||(S.set.nik&&!(AIDE&&AIDE.nik===false)))?s:sansNik(s);
 /* Lisibilité : chaque nouvelle phrase (ou nouvelle réplique « – ») commence sur une nouvelle ligne */
 const brk=h=>String(h).replace(/([.?!…])((?:<\/span>)?)[ \u00a0]+(?=(?:<span[^>]*>)?(?:[–—-][ \u00a0]|[\u0590-\u05ff]))/g,'$1$2<br>');
 const heHtml=(s,cls='')=>`<span class="he ${cls}" lang="he" dir="rtl">${brk(esc(H(s)))}</span>`;
