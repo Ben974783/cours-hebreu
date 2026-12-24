@@ -1,6 +1,6 @@
 # Audit, chantiers 7 et 8 : V98 candidate (24 décembre 2026)
 
-Point de départ : V97 (`5933e83`). Production : V95 (`b02295b`). La V98 est sur la branche `v98`, **non publiée**.
+Point de départ : V97 (`5933e83`). Production : V95 (`b02295b`). La V98 a été publiée le 24 décembre 2026, avec l'accord de Benjamin (`2de4a37`).
 
 ## Linguistique
 16 162 entrées inventoriées (`docs/V98_INVENTAIRE.csv`). 70 transcriptions, 4 textes hébreux et 1 traduction corrigés. 917 entrées non confirmées (905 + 12), jamais notées. 372 divergences relues par une IA ; 370 après corrections, toujours listées. 295 alertes automatiques restantes. Détail : [rapport linguistique](RAPPORT_LINGUISTIQUE.md).
