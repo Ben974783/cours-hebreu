@@ -3,7 +3,7 @@
 const PDFV={ret:null,open:false,pushed:false,doc:null,zoom:1,cur:1,obs:null,token:0};
 let pdfjsPromise=null;
 /* V88 : PDF.js 6 (version « legacy », pour les navigateurs un peu anciens). Module chargé à la demande. */
-function loadPdfjs(){return pdfjsPromise||(pdfjsPromise=import('./lib/pdf.min.mjs').then(lib=>{lib.GlobalWorkerOptions.workerSrc=new URL('lib/pdf.worker.min.mjs',document.baseURI).href;return lib}).catch(e=>{pdfjsPromise=null;throw e}))}
+function loadPdfjs(){return pdfjsPromise||(pdfjsPromise=import('./lib/pdf.compat.mjs').then(()=>import('./lib/pdf.min.mjs')).then(lib=>{lib.GlobalWorkerOptions.workerSrc=new URL('lib/pdf.worker.compat.mjs',document.baseURI).href;return lib}).catch(e=>{pdfjsPromise=null;throw e}))}
 /* mémorise l'endroit d'où l'on ouvre le PDF (liens #/pdf/…) */
 document.addEventListener('click',e=>{const a=e.target.closest&&e.target.closest('a[href^="#/pdf/"]');if(!a)return;
   PDFV.ret={hash:curHash||'#/',y:window.scrollY,id:a.dataset.pid||'',tab:null};PDFV.pushed=true},true);
