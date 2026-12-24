@@ -455,3 +455,17 @@ body.noa-plein-on{overflow:hidden}
 @media(min-width:700px){.noa-mini{grid-template-columns:repeat(4,minmax(0,1fr))}}
 @media(prefers-reduced-motion:reduce){.noa-ondes i{animation:none}}
 .noa-carte [lang=he]{font-weight:700}
+
+/* ---------- Exercices sur tablette (V94) ----------
+   iPadOS estompe le haut de la page : l'en-tête doit commencer plus bas. En paysage, la colonne s'élargit et le contenu
+   se place au milieu de la hauteur au lieu de rester collé en haut ; s'il ne tient pas (clavier ouvert), il repart du haut. */
+@media (min-width:768px) and (min-height:600px){
+ #app[data-w="quiz"]{padding-top:max(22px,env(safe-area-inset-top,0px))}
+}
+@media (min-width:900px) and (orientation:landscape){
+ #app[data-w="quiz"]{width:min(760px,100%);max-width:none}
+}
+@media (min-width:768px){
+ #app[data-w="quiz"] .q-wrap>:first-child{margin-top:auto}
+ #app[data-w="quiz"] .q-wrap>:last-child{margin-bottom:auto}
+}
