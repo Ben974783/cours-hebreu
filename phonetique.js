@@ -20,6 +20,10 @@ function trMot(t,h){
     const pos=[...s.matchAll(/(?<![skcp])h'?/gi)];
     if(pos.length===seq.length||(pos.length===het&&!seq.includes('ה'))){let k=0;s=s.replace(/(?<![skcp])h'?/gi,x=>{const c=seq[k++];return c==='ח'?x[0]+"'":x[0]})}
     else if(pos.length===het){let k=0;s=s.replace(/(?<![skcp])h'?/gi,x=>x[0]+"'")}}
+  /* orthographes d'emprunt au français qui trompent à la lecture : « gua » (g déjà dur), « th » pour ת, « ph » pour פ */
+  if(/ג/.test(h))s=s.replace(/(g)u(?=ou|[aoâô'])/gi,'$1');
+  if(/ת/.test(h))s=s.replace(/(t)h(?![aeiouéè'])/gi,'$1');
+  if(/פ/.test(h))s=s.replace(/ph/g,'f').replace(/Ph/g,'F');
   return s.replace(/''/g,"'")}
 function trStd(t,he){
   if(!t||!/[א-ת]/.test(he||''))return t||'';
