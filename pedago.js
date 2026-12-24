@@ -18,6 +18,8 @@ const PED_TE={
  ecoute:['Écoute','Le mot est connu à l’écrit, mais pas reconnu à l’oreille. Réécoute-le, puis dis-le à voix haute.'],
  sens:['Vocabulaire','Ce n’est pas une règle : c’est un mot à mémoriser. Il revient dans ta révision.'],
  trad:['Traduction','La phrase choisie ne dit pas la même chose. Repère d’abord le verbe, puis qui fait l’action.'],
+ temps:['Temps verbal','Le passé, le présent et le futur n’ont pas les mêmes formes : repère d’abord quand l’action a lieu (אֶתְמוֹל, עַכְשָׁו, מָחָר).'],
+ binyan:['Binyan (famille du verbe)','Chaque verbe appartient à une famille, qui fixe ses voyelles et ses préfixes : פָּעַל, נִפְעַל, פִּעֵל, פֻּעַל, הִפְעִיל, הֻפְעַל, הִתְפַּעֵל.'],
  compr:['Compréhension','Le sens général n’est pas le bon. Cherche d’abord le verbe et les mots que tu connais, puis relis la phrase.'],
  vocal:['Vocalisation','Les lettres sont justes, mais les voyelles changent le mot. Le même squelette de consonnes peut donner plusieurs mots.']};
 /* étiquettes qui ne sont pas des fautes : jamais comptées ni enregistrées */
@@ -30,18 +32,18 @@ function pedNorm(p){p=obj(p)||{};const o={sk:{mem:[],lec:[],eco:[]},or:{n:0,co:0
   const sk=obj(p.sk)||{};Object.keys(o.sk).forEach(k=>{if(Array.isArray(sk[k]))o.sk[k]=sk[k].map(x=>x?1:0).slice(-PED_MAX)});
   if(obj(p.or))o.or={n:n(p.or.n),co:n(p.or.co)};
   Object.keys(PED_TE).forEach(k=>{const v=obj(p.te)&&p.te[k];if(Array.isArray(v))o.te[k]=[n(v[0]),n(v[1])]});
-  if(Array.isArray(p.err))o.err=p.err.filter(e=>obj(e)&&ID_OK.test(e.id)&&PED_TE[e.t]&&Number.isFinite(e.ts)).map(e=>Object.assign({id:e.id,t:e.t,ts:e.ts},n(e.n)>1?{n:n(e.n)}:{})).slice(-150);
+  if(Array.isArray(p.err))o.err=p.err.filter(e=>obj(e)&&ID_OK.test(e.id)&&PED_TE[e.t]&&Number.isFinite(e.ts)).map(e=>Object.assign({id:e.id,t:e.t,ts:e.ts},n(e.n)>1?{n:n(e.n)}:{},typeof e.a==='string'&&e.a?{a:e.a.slice(0,120)}:{})).slice(-150);
   PED_OK.forEach(k=>{const a=obj(p.ob)&&p.ob[k];o.ob[k]=Array.isArray(a)?a.filter(x=>x===0||x===1||x===2).slice(-PED_OMAX):[];const d=obj(p.ot)&&p.ot[k];if(Number.isFinite(d))o.ot[k]=d});if(obj(p.ot)&&Number.isFinite(p.ot.orl))o.ot.orl=p.ot.orl;
   if(obj(p.vb))Object.entries(p.vb).slice(0,250).forEach(([k,v])=>{if(/^[א-ת]{2,12}$/.test(k)&&Array.isArray(v))o.vb[k]=[n(v[0]),n(v[1]),n(v[2])]});
   if(Array.isArray(p.rec))o.rec=p.rec.filter(x=>typeof x==='string'&&x.length<90).slice(-120);
   if(obj(p.mt))Object.entries(p.mt).slice(0,20).forEach(([k,v])=>{if(/^[a-z0-9]{2,8}$/i.test(k)&&Array.isArray(v))o.mt[k]=[Math.min(120000,n(v[0])),Math.min(50,n(v[1]))]});
-  o.ms=Math.min(120000,n(p.ms));return o}
+  o.ms=Math.min(120000,n(p.ms));return adNorm(p,o)}
 function pedMerge(a,b){a=pedNorm(a);b=pedNorm(b);Object.keys(a.sk).forEach(k=>{if(b.sk[k].length>a.sk[k].length)a.sk[k]=b.sk[k]});
   a.or={n:Math.max(a.or.n,b.or.n),co:Math.max(a.or.co,b.or.co)};
   Object.keys(b.te).forEach(k=>{const x=a.te[k]||[0,0],y=b.te[k];a.te[k]=[Math.max(x[0],y[0]),Math.max(x[1],y[1])]});
   const m=new Map();a.err.concat(b.err).forEach(e=>{const k=e.id+'|'+e.t,c=m.get(k);if(!c||e.ts>c.ts)m.set(k,e)});a.err=[...m.values()].sort((x,y)=>x.ts-y.ts).slice(-150);a.ms=a.ms||b.ms;
   PED_OK.forEach(k=>{if((b.ot[k]||0)>(a.ot[k]||0)||b.ob[k].length>a.ob[k].length&&!a.ot[k]){a.ob[k]=b.ob[k];if(b.ot[k])a.ot[k]=b.ot[k]}});if(b.ot.orl)a.ot.orl=Math.max(a.ot.orl||0,b.ot.orl);
-  Object.keys(b.vb).forEach(k=>{if(!a.vb[k]||b.vb[k][2]>a.vb[k][2])a.vb[k]=b.vb[k]});Object.keys(b.mt).forEach(k=>{if(!a.mt[k])a.mt[k]=b.mt[k]});return a}
+  Object.keys(b.vb).forEach(k=>{if(!a.vb[k]||b.vb[k][2]>a.vb[k][2])a.vb[k]=b.vb[k]});Object.keys(b.mt).forEach(k=>{if(!a.mt[k])a.mt[k]=b.mt[k]});return adMerge(a,b)}
 const ped=()=>S.ped||(S.ped=pedNorm(null));
 
 /* ---------- classer une erreur ---------- */
@@ -52,7 +54,8 @@ function pedPair(a,b){if(a===b)return null;const plur=x=>/(ימ|ות)$/.test(x);
 const levN=(a,b)=>{const m=[...Array(b.length+1).keys()];for(let i=1;i<=a.length;i++){let p=m[0];m[0]=i;for(let j=1;j<=b.length;j++){const t=m[j];m[j]=Math.min(m[j]+1,m[j-1]+1,p+(a[i-1]===b[j-1]?0:1));p=t}}return m[b.length]};
 function pedType(q,fb){
   const it=q.item,co=q.opts&&fb.chosen>=0?q.opts[fb.chosen]:null;
-  if(q.cj)return q.t==='type'?cjErrT(q,fb.you):cjErr(q,co?co.txt:'');
+  if(q.cj){if(q.cj.t==='b')return'binyan';const r=q.t==='type'?cjErrT(q,fb.you):cjErr(q,co?co.txt:'');if(r==='conj'&&'paf'.includes(q.cj.t)){const v=cjVerb(q.cj.k),u=normT((co?co.txt:fb.you)||'').split(' ').pop();if(v&&['p','a','f'].some(x=>x!==q.cj.t&&Array.isArray(v[x])&&v[x].some(y=>normT(y)===u))&&!(Array.isArray(v[q.cj.t])&&v[q.cj.t].some(y=>normT(y)===u)))return'temps'}return r}
+  if(q.err){const a=normT(q.err[0]),b=normT(q.err[1]);return pedPair(a,b)||(PED_PREP.test(b)?'prep':'nc')}
   if(fb.vocal)return fb.vocal;
   if(q.vf||q.fix==='grid'||(it&&it.kind==='verb'))return q.t==='listen'&&!q.vf?'ecoute':'conj';
   if(q.t==='order')return'ordre';
@@ -77,7 +80,7 @@ let _PM=null;const pedMot=w=>{const n=ITN;if(!_PM||_PM.n!==n){const m=new Map();
 function cjErrT(q,you){const v=cjVerb(q.cj.k),u=normT(you||'').split(' ').pop();if(!v)return'conj';const f=v[q.cj.t]&&v[q.cj.t].find(x=>normT(x)===u);if(f)return cjErr(q,f);const k=[...v.p,...v.a,...v.f,v.he].some(x=>normT(x)===u);return k?'conj':levN(u,normT(q.f.a))<=1?'ortho':'conj'}
 const pedSkill=q=>q.t==='listen'?'eco':q.t==='fr2he'||q.t==='type'||q.t==='match'||q.t==='order'?'mem':'lec';
 /* compétence observée par une question : une seule, la plus directement testée */
-const pedOb=q=>q.t==='listen'||(q.t==='lire'&&q.say&&!q.pass&&!q.conv)?'eco':q.cj||q.vf||q.fix||(q.item&&q.item.kind==='verb')?'cjg':q.t==='lire'?'lec':q.t==='type'?(q.f?'gra':'ecr'):q.t==='order'||q.t==='fill'?'gra':q.t==='he2fr'&&q.item&&q.item.kind==='phrase'?'lec':'voc';
+const pedOb=q=>q.err?'gra':q.dict?'eco':q.t==='listen'||(q.t==='lire'&&q.say&&!q.pass&&!q.conv)?'eco':q.cj||q.vf||q.fix||(q.item&&q.item.kind==='verb')?'cjg':q.t==='lire'?'lec':q.t==='type'?(q.f?'gra':'ecr'):q.t==='order'||q.t==='fill'?'gra':q.t==='he2fr'&&q.item&&q.item.kind==='phrase'?'lec':'voc';
 /* réponse donnée avec la phonétique sous les yeux */
 const pedAidee=q=>q.t==='he2fr'&&!!S.set.tr&&!(q.aide&&q.aide.tr===false)&&!!(q.item&&q.item.tr);
 const pedSig=q=>q.cj?'c:'+q.cj.k+':'+q.cj.t+q.cj.i+(q.base?'b':''):q.f?'f:'+normT(q.f.s+' '+q.f.a).slice(0,60):q.item?(q.item.id||normT(q.item.he).slice(0,50))+'|'+q.t:q.t;
@@ -89,12 +92,12 @@ function pedNote(q,ok,fb){
   if(q.cj){const v=P.vb[q.cj.k]=P.vb[q.cj.k]||[0,0,0];v[ok?1:0]++;v[2]=Date.now();if(v[0]+v[1]>40){v[0]=Math.round(v[0]/2);v[1]=Math.round(v[1]/2)}}
   if(Q&&Q.t0){const ms=Math.min(90000,Date.now()-Q.t0);if(ms>800){P.ms=Math.round(P.ms?P.ms*.9+ms*.1:ms);const m=P.mt[q.t]||[ms,0];P.mt[q.t]=[Math.round(m[0]*.8+ms*.2),Math.min(50,m[1]+1)];Q.el=(Q.el||0)+ms}}
   const id=q.item&&q.item.id&&ITEMS[q.item.id]?q.item.id:null;
-  if(!ok){const t=q.t==='match'?'sens':pedType(q,fb||{});if(!PED_TE[t])return t;if(Q)Q.lg[Q.lg.length-1][2]=t;const x=P.te[t]=P.te[t]||[0,0];x[0]++;
-    if(id){const o=P.err.find(e=>e.id===id&&e.t===t);P.err=P.err.filter(e=>e!==o);P.err.push(Object.assign({id,t,ts:Date.now()},o?{n:(o.n||1)+1}:{}));P.err=P.err.slice(-150)}return t}
+  if(!ok){const t=q.t==='match'?'sens':pedType(q,fb||{});if(!PED_TE[t]){adNote(q,ok,fb||{},t);return t}if(Q)Q.lg[Q.lg.length-1][2]=t;const x=P.te[t]=P.te[t]||[0,0];x[0]++;
+    if(id){const o=P.err.find(e=>e.id===id&&e.t===t),a=String((fb&&fb.you)||(q.opts&&fb&&fb.chosen>=0&&q.opts[fb.chosen]?q.opts[fb.chosen].txt:'')).slice(0,120);P.err=P.err.filter(e=>e!==o);P.err.push(Object.assign({id,t,ts:Date.now()},o?{n:(o.n||1)+1}:{},a?{a}:{}));P.err=P.err.slice(-150)}adNote(q,ok,fb||{},t);return t}
   /* réussi : le mot sort de la liste de ce type quand il est réussi dans une révision ciblée */
   if(id&&Q&&Q.ctx.kind==='cible'){const e=P.err.find(e=>e.id===id&&e.t===Q.ctx.ref);if(e){P.err=P.err.filter(x=>x!==e);const x=P.te[e.t]=P.te[e.t]||[0,0];x[1]++}}
   if(id&&S.items[id]&&S.items[id].b>=3)P.err=P.err.filter(e=>e.id!==id);
-  return null}
+  adNote(q,ok,fb||{},null);return null}
 const pedRule=t=>PED_TE[t]?`<p class="fb-rule"><b>${esc(PED_TE[t][0])}.</b> ${esc(PED_TE[t][1]).replace(/(\u05be?[\u0591-\u05bd\u05bf-\u05c7]*[\u05d0-\u05ea][\u0591-\u05c7\u05d0-\u05ea]*)/g,'<span class="he" lang="he" dir="rtl">$1</span>')}</p>`:'';
 const pedLesson=id=>{const it=id&&ITEMS[id];if(!it)return'';const L=lessonById(it.src);return L?`<p><a href="#/cours/${L.id}/rule">Relire la grammaire de la leçon ${L.n}</a></p>`:''};
 

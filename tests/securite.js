@@ -6,7 +6,7 @@ let ko=0,nb=0;const t=(n,ok,d)=>{nb++;if(!ok)ko++;console.log((ok?'OK   ':'ÉCHE
 const CLE='AQ.'+'FICTIVE_'.repeat(5),PIEGE='"\'><img src=x data-xss onerror="window.__xss=1"><svg/onload=window.__xss=1>';
 const H={'access-control-allow-origin':'*','access-control-allow-headers':'*'};
 const TMP=fs.mkdtempSync(path.join(os.tmpdir(),'sec-'));
-const ROUTES=['#/','#/reglages','#/sauvegardes','#/telechargements','#/diagnostic','#/confidentialite','#/cle','#/prof','#/scenes','#/libre','#/bilan-prof','#/erreurs','#/competences','#/reviser','#/niveaux','#/seance','#/pro','#/dico','#/recuperation','#/cours/l1','#/ecrire?l=l1'];
+const ROUTES=['#/','#/reglages','#/sauvegardes','#/telechargements','#/diagnostic','#/confidentialite','#/cle','#/prof','#/scenes','#/libre','#/bilan-prof','#/erreurs','#/competences','#/carnet','#/reviser','#/niveaux','#/seance','#/pro','#/dico','#/recuperation','#/cours/l1','#/ecrire?l=l1'];
 (async()=>{const b=await chromium.launch();const toutes=[];
 const neuf=async()=>{const c=await b.newContext({viewport:{width:393,height:852},serviceWorkers:'block',acceptDownloads:true});const p=await c.newPage();p.errs=[];p.logs=[];p.urls=[];p.on('pageerror',e=>p.errs.push(e.message));p.on('console',m=>p.logs.push(m.text()));p.on('request',r=>p.urls.push(r.url()));p.on('dialog',d=>{toutes.push(d.message());d.dismiss()});await p.goto(URL);await p.waitForTimeout(500);return p};
 const w=(p,ms)=>p.waitForTimeout(ms),E=(p,f,a)=>p.evaluate(f,a);

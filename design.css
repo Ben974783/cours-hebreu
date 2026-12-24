@@ -416,3 +416,5 @@ details.card:not(.mod):not(.lv-others):not(.help):not(.prog-d)>summary::after{co
 .sk{height:172px;border-radius:var(--r-card);background:var(--soft)}.sk-m{opacity:0;animation:sk-m .01s linear 12s forwards}@keyframes sk-m{to{opacity:1}}
 /* trois choix côte à côte : les mots longs passent sous 360 px */
 @media (max-width:360px){.pf-seg.n3{grid-template-columns:1fr}}
+/* V90 : programme du jour, carnet d'erreurs */
+.ad-pl{margin:0;padding-left:20px}.ad-pl li{margin:0 0 10px}.ad-why{margin:8px 0 0}.ad-e p{margin:6px 0}.ad-dom>.btn{margin:8px 0}
