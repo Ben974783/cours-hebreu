@@ -10,6 +10,9 @@ const APPAREILS={chromium:['Desktop Chrome','Pixel 7'],firefox:['Desktop Firefox
 (async()=>{let ko=0,n=0;const t=(nom,ok,d)=>{n++;if(!ok){ko++;console.log('ÉCHEC '+nom+(d===undefined?'':' → '+JSON.stringify(d).slice(0,300)))}else console.log('ok   '+nom)};
 for(const m of M){const b=await P[m].launch();
   for(const a of APPAREILS[m]){const c=await b.newContext({...P.devices[a],serviceWorkers:'block'}),p=await c.newPage(),err=[],q=m+' / '+a+' : ';p.on('pageerror',e=>err.push(e.message));
+    /* WebKit réécrit même http://localhost en https à cause de « upgrade-insecure-requests » (sans effet en production, servie en HTTPS) :
+       on retire cette seule directive de la page de test, le reste de la politique de sécurité reste appliqué */
+    if(m==='webkit')await p.route(u=>u.pathname.endsWith('/')||u.pathname.endsWith('index.html'),async r=>{const x=await r.fetch(),h=await x.text();await r.fulfill({response:x,body:h.replace(/;?\s*upgrade-insecure-requests/,'')})});
     try{await p.goto(URL);await attendre(p,()=>typeof ITEMS==='object'&&Object.keys(ITEMS).length>50);
       for(const h of['#/cours','#/cours/l4','#/inter/i6','#/reviser','#/vocab','#/dico','#/ateliers','#/conjuguer','#/prof','#/sauvegardes','#/reglages','#/']){
         await p.evaluate(x=>{location.hash=x},h);await p.waitForTimeout(350);
