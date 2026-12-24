@@ -1,4 +1,7 @@
 # Noa (chantier 6)
+
+## V98 : moteur V12 en essai
+`noa/v12/avatar-v12.js` (kit V12), chargé seulement si « Essai V12 » est coché ; repli sur V9 puis V7. Mêmes images que V7. Désactivé par défaut : la mesure du kit le donne un peu moins fluide que le V9. Non repris : SpeechBridge et VoiceDialogue (Gemini ne fournit aucun minutage de sons ; l'animation par le volume est conservée), studio d'import, tenues importées.
 Personnage adulte fictif. Images générées par IA, fournies par Benjamin (kit « Noa Ivoire V7 » préparé avec ChatGPT), qui les publie sous sa responsabilité ; aucune autre licence n'est déclarée.
 
 ## Ce que c'est

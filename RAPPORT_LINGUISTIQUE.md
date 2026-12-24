@@ -2,12 +2,31 @@
 
 Généré par `node outils/qualite.js --rapport`. **Ce n'est pas une validation humaine** : il ne juge ni le sens ni l'usage.
 
+## Passe V98 (24 décembre 2026)
+
+| Mesure | Avant | Après |
+|---|--:|--:|
+| Entrées inventoriées | 16162 | 16162 |
+| Entrées non confirmées (jamais notées) | 905 | 917 |
+| Traductions divergentes (même hébreu) | 372 | 370 |
+| Alertes phonétique / nikoud (consonnes + voyelles) | 376 | 295 |
+| Transcriptions corrigées | — | 70 |
+| Textes hébreux ou français corrigés | — | 5 |
+
+**Méthode.** Contrôles automatiques sur tout le corpus, plus une comparaison nouvelle entre nikoud et phonétique. Relecture par une IA des alertes, des 372 divergences et des fiches médicales, secours et juridiques. **Aucune validation par un spécialiste humain.** L'Académie, Pealim, Morfix et le Wiktionnaire hébreu n'ont pas pu être consultés (accès réseau refusé ou sans réponse) : les corrections reposent sur les règles de lecture du nikoud et sur les formes attestées dans le cours lui-même.
+
+**Les 372 divergences** sont pour la grande majorité des homographes ou des synonymes légitimes ; une traduction tronquée a été corrigée. Elles restent listées comme « à examiner ».
+
+**Alertes restantes** (295) : variantes admises, emprunts, ou décalages de découpage pour l'essentiel. Aucune n'est confirmée comme erreur ; aucune n'est certifiée juste.
+
+Fichiers : `docs/V98_REGISTRE_CORRECTIONS.csv`, `V98_ENTREES_AMBIGUES.csv`, `V98_ANOMALIES_RESIDUELLES.csv`, `V98_INVENTAIRE.csv` (statut de fiabilité de chaque entrée).
+
 ## Ce qui a été contrôlé
 
 | Élément | Nombre |
 |---|---|
 | entrees | 16162 |
-| non confirmees | 905 |
+| non confirmees | 917 |
 | lecons | 161 |
 | fiches | 133 |
 | chaines | 73310 |
@@ -32,14 +51,14 @@ Généré par `node outils/qualite.js --rapport`. **Ce n'est pas une validation 
 | Exercices sans réponse valide | 0 |
 | Phrases à trous ambiguës (options en double, réponse répétée, ou aucun autre choix) | 0 |
 | Entrée non confirmée utilisée comme réponse notée | 0 |
-| Traductions divergentes pour le même hébreu (homographes probables) | 372 |
+| Traductions divergentes pour le même hébreu (homographes probables) | 370 |
 
 ## Forme finale manquante en fin de mot (1)
 
 - i25.dialogue מְמ
 
 
-## Traductions divergentes pour le même hébreu (homographes probables) (372)
+## Traductions divergentes pour le même hébreu (homographes probables) (370)
 
 - אֲבֵדוֹת = bagages perdus   objets perdus   pertes
 - אֲחוּזֵי צְפִיָּה = Audimat   indice d'écoute de la télévision
@@ -191,4 +210,4 @@ Généré par `node outils/qualite.js --rapport`. **Ce n'est pas une validation 
 - לְפַטְפֵּט = Bavarder   papoter
 - לְפַנּוֹת = Débarrasser, évacuer   débarrasser   évacuer
 - לְצַפּוֹת = S’attendre à   enrober
-- … 222 de plus (liste complète : tests/ref_anomalies.json)
+- … 220 de plus (liste complète : tests/ref_anomalies.json)

@@ -1,5 +1,14 @@
 # Versions
-En ligne : **V95**. La V97 est sur une branche, **non publiée** (elle contient la V96).
+En ligne : **V95**. La V98 est sur une branche, **non publiée** (elle contient les V96 et V97).
+
+## V98 (candidate) : fiabilité linguistique, sécurité, Noa V12 en option
+- 70 transcriptions phonétiques, 4 textes hébreux et 1 traduction corrigés ([registre](docs/V98_REGISTRE_CORRECTIONS.csv)).
+- 12 entrées douteuses restent lisibles mais ne sont plus notées ([liste](docs/V98_ENTREES_AMBIGUES.csv)).
+- Phonétique affichée : « gua », « th » et « ph » remplacés par g, t et f quand l'hébreu le permet.
+- Exercices : un mot qui peut avoir le même sens n'est plus proposé comme mauvaise réponse.
+- Corrigé : une adresse inventée (« #/constructor ») vidait l'écran.
+- Gemini : redirections refusées, réponses trop longues abandonnées, messages sans la clé, réponse illisible signalée en français.
+- Noa : essai « V12 » dans Réglages, désactivé par défaut.
 
 ## V97 (candidate) : Noa parle et reste visible, application plus légère
 - En conversation, Noa reste en haut de l'écran et sa bouche suit le volume de la voix (approximatif, réglable).

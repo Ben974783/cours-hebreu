@@ -69,4 +69,9 @@ for(const[nom,o]of[['mouvement réduit (système)',{ctx:{reducedMotion:'reduce'}
   await p.goto(URL);await p.waitForFunction(()=>navigator.serviceWorker.controller,null,{timeout:60000});await quiz(p);await vie(p);
   await p.waitForFunction(async()=>(await(await caches.open('noa-v7')).keys()).length>=8,null,{timeout:20000}).catch(()=>{});
   await c.setOffline(true);await p.reload();await p.waitForTimeout(1500);await quiz(p);t('hors connexion, après une première utilisation : Noa reste animée',await vie(p)&&!err.length,err);await c.close()}
+/* V12 : option d'essai, chargée seulement si choisie, repli sur le moteur habituel */
+{const{c,p,err,req}=await page({});await quiz(p);await vie(p);t('V12 non choisie : rien de noa/v12 n’est chargé',!req.some(u=>String(u.url?u.url():u).includes('/noa/v12/')));
+  await p.evaluate(()=>{S.set.noaNet=true;save();NOA_VIE.liberer();nextQ();renderQ()});t('V12 choisie : Noa animée par le moteur V12',await vie(p)&&await p.evaluate(()=>NOA_VIE.m.avatar.constructor.name==='NoaAvatarV12')&&!err.length,[err,await p.evaluate(()=>NOA_VIE.m&&NOA_VIE.m.avatar.constructor.name)]);await c.close()}
+{const{c,p,err}=await page({avant:p=>p.route(/noa\/v12\//,r=>r.abort())});await p.evaluate(()=>{S.set.noaNet=true;save()});await quiz(p);
+  t('V12 indisponible : repli sur le moteur habituel',await vie(p)&&await p.evaluate(()=>NOA_VIE.m.avatar.constructor.name==='NoaAvatarV9')&&!err.length,err);await c.close()}
 await b.close();console.log(n-ko+'/'+n+' contrôles réussis');process.exit(ko?1:0)})();

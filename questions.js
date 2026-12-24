@@ -5,15 +5,15 @@ const glossParts=fr=>String(fr||'').replace(/\([^)]*\)/g,' ').split(/[,;\/]| ou 
 const sameSense=(a,b)=>{const A=new Set(glossParts(a));return glossParts(b).some(p=>A.has(p))};
 /* Un distracteur n’est jamais une autre bonne réponse : ni même sens, ni même mot hébreu (homographe, même son), ni même texte */
 /* mots par leçon ou fiche, et mots sans formes de verbe : calculés une fois, refaits quand un contenu arrive */
-let _PS=null;function parSrc(){const n=ITN;if(!_PS||_PS.n!==n){const m=new Map(),mots=[];for(const id in ITEMS){const x=ITEMS[id];let l=m.get(x.src);if(!l)m.set(x.src,l=[]);l.push(x);if(x.kind!=='verb')mots.push(x)}/* tous les sens connus d’un même mot hébreu, toutes fiches confondues */
-  const sens=new Map();for(const id in ITEMS){const x=ITEMS[id],h=normT(x.he);let l=sens.get(h);if(!l)sens.set(h,l=new Set());glossParts(x.fr).forEach(p=>l.add(p))}_PS={n,m,mots,sens}}return _PS}
+let _PS=null;function parSrc(){const n=ITN;if(!_PS||_PS.n!==n){const m=new Map(),mots=[];for(const id in ITEMS){const x=ITEMS[id];let l=m.get(x.src);if(!l)m.set(x.src,l=[]);l.push(x);if(x.kind!=='verb')mots.push(x)}/* toutes les traductions d’un même mot hébreu (voyelles comprises), toutes fiches confondues ; découpées seulement à la demande, pour ne pas ralentir le programme du jour */
+  const sens=new Map();for(const id in ITEMS){const x=ITEMS[id];let l=sens.get(x.he);if(!l)sens.set(x.he,l=[]);l.push(x.fr)}_PS={n,m,mots,sens}}return _PS}
 /* 200 mots au hasard suffisent pour trouver trois propositions ; on ne mélange plus tout le vocabulaire à chaque question */
 const tire=a=>{if(a.length<=200)return shuffle(a);const o=[],s=new Set();while(o.length<200){const i=Math.floor(Math.random()*a.length);if(!s.has(i)){s.add(i);o.push(a[i])}}return o};
 function distract(item,pool,field,n=3){
   const seen=new Set([normTxt(item.fr)]),seenH=new Set([normT(item.he)]);const out=[];
-  const SENS=parSrc().sens,cible=glossParts(item.fr),autre=h=>{const l=SENS.get(h);return !!l&&cible.some(p=>l.has(p))};
+  const SENS=parSrc().sens,cible=glossParts(item.fr),autre=he=>(SENS.get(he)||[]).some(fr=>glossParts(fr).some(p=>cible.includes(p)));
   for(const x of tire(pool)){if(x.nv)continue;const k=normTxt(x.fr),h=normT(x.he);
-    if(x.id===item.id||seen.has(k)||seenH.has(h)||out.some(y=>sameSense(y.fr,x.fr))||sameSense(x.fr,item.fr)||autre(h))continue;
+    if(x.id===item.id||seen.has(k)||seenH.has(h)||out.some(y=>sameSense(y.fr,x.fr))||sameSense(x.fr,item.fr)||autre(x.he))continue;
     seen.add(k);seenH.add(h);out.push(x);if(out.length===n)break}
   return out}
 function poolFor(item){
