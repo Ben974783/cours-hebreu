@@ -32,6 +32,12 @@ const v7=r=>r.filter(u=>/noa\/v7\//.test(u)).length;
   await p.evaluate(()=>{window.__a=noaDemo.a;location.hash='#/'});await p.waitForTimeout(600);
   t('changement d’écran : le son s’arrête et le moteur se met en pause',await p.evaluate(()=>!noaDemo&&__a.paused&&!document.querySelector('.noa-toile')));
   await p.waitForTimeout(20500);t('après 20 s hors écran : mémoire du moteur libérée',await p.evaluate(()=>NOA_VIE.m===null));
+  /* moteur lissé (V9) par défaut, V7 au choix */
+  await p.evaluate(()=>{location.hash='#/noa'});await p.waitForTimeout(500);await vie(p);
+  t('moteur lissé V9 par défaut',await p.evaluate(()=>NOA_VIE.m.avatar.constructor.name)==='NoaAvatarV9');
+  await p.click('[data-noa-set="noaLisse"]');await p.waitForTimeout(500);await vie(p);
+  t('bouche lissée désactivée : retour au moteur V7',await p.evaluate(()=>NOA_VIE.m.avatar.constructor.name)==='NoaAvatarV7');
+  await p.click('[data-noa-set="noaLisse"]');await p.waitForTimeout(500);await vie(p);
   /* préférences */
   await p.evaluate(()=>{location.hash='#/noa'});await p.waitForTimeout(500);await vie(p);
   await p.$eval('[data-noa-force]',e=>{e.value=50;e.dispatchEvent(new Event('change',{bubbles:true}))});

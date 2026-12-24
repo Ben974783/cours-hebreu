@@ -8,7 +8,7 @@ Une **animation photographique en 2,5D** : un portrait et 30 formes de bouche ph
 | partie | où |
 |---|---|
 | affichage | `noa.js` : `NOA_RENDUS`, `noaConv`, `noaCote` |
-| animation faciale | `noa/v7/avatar-v6.js`, `avatar-v7.js` (copie exacte du kit), derrière `NOA_MOTEURS` |
+| animation faciale | `noa/v7/avatar-v6.js`, `avatar-v7.js`, `avatar-v9.js` (copies exactes des kits), derrière `NOA_MOTEURS` ; V9 par défaut, réglage « Bouche lissée » pour revenir à V7 |
 | voix | `audio.js`, `prof_voix.js` (existants) |
 | synchronisation | `noaSynchro` : une piste ne sert qu'avec son propre enregistrement |
 | états pédagogiques | `NOA_PEDA` |
