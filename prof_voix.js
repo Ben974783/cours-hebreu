@@ -55,7 +55,7 @@ function pfConnect(v){
     realtimeInputConfig:{automaticActivityDetection:{startOfSpeechSensitivity:'START_SENSITIVITY_LOW',endOfSpeechSensitivity:'END_SENSITIVITY_LOW',silenceDurationMs:PF_PAT[S.set.profP]||PF_PAT.n,prefixPaddingMs:300}},
     contextWindowCompression:{slidingWindow:{}},sessionResumption:v.handle?{handle:v.handle}:{}}}));
   ws.onmessage=e=>{if(PV!==v||v.ws!==ws)return;let m;try{m=JSON.parse(typeof e.data==='string'?e.data:new TextDecoder().decode(e.data))}catch(x){return}pfMsg(v,m,to)};
-  ws.onclose=e=>{clearTimeout(to);if(PV!==v||v.ws!==ws)return;v.ws=null;const r=e.reason||'';
+  ws.onclose=e=>{clearTimeout(to);if(PV!==v||v.ws!==ws)return;v.ws=null;const r=pfSansCle(e.reason,v.cfg.k);
     const cl=pfWsTxt(r);
     /* modèle retiré par Google : on en cherche un autre une seule fois, avec la même clé */
     if(cl==='Modèle vocal indisponible.'&&v.simple&&!v.rech){v.rech=1;pfState('re');pfModels(v.cfg.k).then(m=>{if(PV!==v)return;if(m.live===v.cfg.live)return pfFail(cl+' Réessaie plus tard.');v.cfg=Object.assign({},v.cfg,m);pfCfgSet(v.cfg,!pfCfgTemp());v.simple=false;pfConnect(v)},e=>{if(PV===v)pfFail(cl+' '+e.message)});return}
