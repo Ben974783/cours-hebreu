@@ -61,7 +61,9 @@ function say(t,btn){try{
   const u=new SpeechSynthesisUtterance(spoken(t));u.lang='he-IL';u.rate=S.set.rate;u.voice=heVoice;
   speakingKey=key;if(btn){btn.classList.add('on');btn.setAttribute('aria-pressed','true')}
   const done=()=>{if(speakingKey===key){speakingKey=null}document.querySelectorAll('.spk.on').forEach(b=>{b.classList.remove('on');b.setAttribute('aria-pressed','false')})};
-  u.onend=done;u.onerror=done;
+  /* Noa : l'état suit les vrais événements de la voix ; sa bouche reste au repos (aucun minutage des sons) */
+  const avant=noaPedaEtat,noaLit=/\s/.test(String(t).trim())?'phrase':'mot';u.onstart=()=>{if(speakingKey===key)noaPeda(noaLit)};
+  const fini=()=>{done();if(noaPedaEtat===noaLit)noaPeda(avant)};u.onend=fini;u.onerror=fini;
   speechSynthesis.speak(u)}catch(e){toast('Audio indisponible ici.')}}
 const SPK=`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/></svg>`;
 const spk=t=>`<button type="button" class="spk" data-say="${esc(t)}" aria-pressed="false" aria-label="Écouter : ${esc(sansNik(t)).slice(0,60)}">${SPK}<span class="spk-t">Écouter</span></button>`;
