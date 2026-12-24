@@ -1,5 +1,9 @@
 # Versions
-En ligne : **V95**. La V96 est sur une branche, **non publiée**.
+En ligne : **V95**. La V97 est sur une branche, **non publiée** (elle contient la V96).
+
+## V97 (candidate) : Noa parle et reste visible, application plus légère
+- En conversation, Noa reste en haut de l'écran et sa bouche suit le volume de la voix (approximatif, réglable).
+- Lenteurs : image de 400 px au lieu de 650, 12 à 15 images par seconde au repos, arrêt hors écran, préparation après l'affichage, moteur gardé 3 minutes.
 
 ## V96 (candidate) : bouche lissée
 - Moteur V9 du kit « Noa V11 » : transitions des lèvres lissées pendant la démonstration ; V7 au choix et en repli.

@@ -18,7 +18,10 @@ Une **animation photographique en 2,5D** : un portrait et 30 formes de bouche ph
 Un autre moteur (neuronal, 3D) s'ajoute à `NOA_MOTEURS` avec les mêmes fonctions : `pose`, `intensite`, `jouer`, `taire`, `pause`, `reprendre`, `detruire`. La version neuronale « V8 » n'est pas utilisée.
 
 ## Lèvres
-La voix des cours (voix de l'appareil, conversation Gemini) ne donne pas le minutage des sons : **la bouche reste au repos**. Seule la démonstration (Réglages → Noa) anime les lèvres, avec la piste du kit. Sa prononciation hébraïque n'a **pas été validée** : à faire valider par une personne qualifiée avant tout usage pédagogique.
+La voix des cours ne donne pas le minutage des sons. **En conversation**, la bouche s'ouvre selon le volume de la voix de Gemini : mouvement approximatif, les formes ne correspondent pas aux sons (demandé par Benjamin le 24/12/2026 ; réglage « Bouche animée par la voix »). Ailleurs (exercices, leçons), elle reste au repos. La démonstration (Réglages → Noa) a sa propre piste de poses ; sa prononciation hébraïque n'a **pas été validée**.
+
+## Charge sur l'appareil
+Image de 400 px ; 12 images par seconde à côté d'un exercice, 15 en conversation, 24 quand elle parle ; rien hors écran.
 
 ## Chargement et hors connexion
 Rien n'est téléchargé à l'accueil. Au premier exercice, à la première leçon ou conversation : environ 3 Mo, gardés ensuite dans le cache `noa-v7` (hors connexion). La démonstration ajoute environ 130 Ko. Un changement de moteur ou d'image doit prendre un **nouveau dossier** (`noa/v8/`), car celui-ci n'est jamais retéléchargé.

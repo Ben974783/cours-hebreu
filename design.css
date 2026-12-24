@@ -480,3 +480,8 @@ body.noa-plein-on{overflow:hidden}
 .noa-force input{width:100%;min-height:44px}
 .noa-cote .noa-vivant img,.noa-cote .noa-vivant .noa-toile{transform:scale(1.6);transform-origin:50% 24%}
 @media (min-width:768px){#app[data-w="quiz"] .noa-cote{width:min(520px,100%);margin-inline:auto}}
+/* V97 : en conversation, Noa reste à l'écran pendant que le texte défile */
+#pf-artw:has(~ .pf-log):not(:has(.plein)){position:sticky;top:0;z-index:3;background:var(--bg);padding:env(safe-area-inset-top,0px) 0 6px}
+#pf-artw:has(~ .pf-log) .noa-scene:not(.plein) .noa-conv{width:auto;height:min(34vh,320px);aspect-ratio:1;max-width:100%}
+#pf-artw:has(~ .pf-log) .noa-scene:not(.plein) .noa-conv img{object-position:50% 12%}
+@media (max-height:520px){#pf-artw:has(~ .pf-log) .noa-scene:not(.plein) .noa-conv{height:40vh}#pf-artw:has(~ .pf-log) .noa-scene:not(.plein) .noa-outils{display:none}}
