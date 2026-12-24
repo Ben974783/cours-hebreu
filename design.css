@@ -309,7 +309,7 @@ input[type="search"]:focus,#q:focus{border-color:var(--accent);outline:3px solid
 .act-ic{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;background:var(--soft);color:var(--accent);flex:none}.act.on .act-ic{background:var(--accent);color:var(--accent-fg)}
 .act-t{display:flex;flex-direction:column;gap:2px;min-width:0}.act-t b{font-size:1.08rem;font-weight:700}.act-t small{color:var(--muted);font-size:.86rem;line-height:1.35;overflow-wrap:anywhere}
 @media (max-width:380px){.acts{grid-template-columns:1fr}.act{flex-direction:row;align-items:center;min-height:64px}}
-@media (max-width:480px){.act{padding:12px 10px}}
+@media (max-width:480px){.act{padding:12px 8px}.act-t small{font-size:.8rem}}
 /* séances 5, 10, 15 minutes */
 .ped-d,.ped-t,.ped-c{display:flex;flex-direction:column;gap:12px}.ped-d h2,.ped-t h2,.ped-c h2{font-size:1.08rem;margin:0}.ped-d p{margin:-6px 0 0}
 .ped-3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
