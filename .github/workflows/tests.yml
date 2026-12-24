@@ -2,17 +2,21 @@
 name: Tests
 on:
   push:
-    branches-ignore: [main]
   pull_request:
 permissions:
   contents: read
+concurrency:
+  group: tests-${{ github.ref }}
+  cancel-in-progress: true
 jobs:
   tests:
     runs-on: ubuntu-latest
     timeout-minutes: 45
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          fetch-depth: 0 # tests/migration.js relit les anciennes versions
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with:
           node-version: 22
       - name: Navigateur et axe-core (hors du dépôt)
@@ -21,22 +25,55 @@ jobs:
           npm init -y >/dev/null
           npm install --no-audit --no-fund playwright@1.63.0 axe-core@4.10.2
           npx playwright install --with-deps chromium
+      - name: Syntaxe
+        run: |
+          for f in *.js outils/*.js tests/*.js; do node --check "$f"; done
       - name: Numéro de version et liste des fichiers à jour
         run: |
           node outils/liste.js && node outils/meta.js --check
           git diff --exit-code -- index.html sw.js niveaux_meta.js
       - name: Aucune clé dans le dépôt
-        run: |
-          ! git grep -nE 'AIza[0-9A-Za-z_-]{35}|AQ\.[0-9A-Za-z_-]{40,}' -- . ':!tests' ':!lib'
+        run: python3 outils/verifier_secrets.py
       - name: Suite complète
         env:
           NODE_PATH: ${{ runner.temp }}/outils/node_modules
         run: sh tests/run_all.sh
       - name: Accessibilité
+        if: ${{ !cancelled() }}
         env:
           NODE_PATH: ${{ runner.temp }}/outils/node_modules
           AXE: ${{ runner.temp }}/outils/node_modules/axe-core/axe.min.js
         run: |
-          python3 -m http.server 8123 >/dev/null 2>&1 &
+          curl -s -o /dev/null localhost:8123 || (python3 -m http.server 8123 >/dev/null 2>&1 &)
           sleep 1
           node tests/accessibilite.js
+      - name: Performances
+        if: ${{ !cancelled() }}
+        env:
+          NODE_PATH: ${{ runner.temp }}/outils/node_modules
+        run: |
+          curl -s -o /dev/null localhost:8123 || (python3 -m http.server 8123 >/dev/null 2>&1 &)
+          sleep 1
+          node tests/performance.js
+  navigateurs:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: 22
+      - name: Firefox et WebKit
+        run: |
+          mkdir -p "$RUNNER_TEMP/outils" && cd "$RUNNER_TEMP/outils"
+          npm init -y >/dev/null
+          npm install --no-audit --no-fund playwright@1.63.0
+          npx playwright install --with-deps chromium firefox webkit
+      - name: Parcours essentiels (moteurs et appareils simulés)
+        env:
+          NODE_PATH: ${{ runner.temp }}/outils/node_modules
+          NAVIGATEURS: chromium,firefox,webkit
+        run: |
+          python3 -m http.server 8123 >/dev/null 2>&1 &
+          sleep 1
+          node tests/navigateurs.js

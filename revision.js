@@ -26,7 +26,7 @@ function touch(id,ok,aide){
   if(ok&&it&&!isDue){it.seen=1;save();return}
   const n=it||(S.items[id]={b:0,d:0,seen:1});n.seen=1;
   if(ok){if(n.b===4&&!aide)n.r=Math.min(3,(n.r||0)+1);n.b=Math.min(4,n.b+1)}else{n.b=0;n.k=(n.k||0)+1;delete n.r}
-  n.d=n.b===4&&n.r?dansJ(Math.round(IVL[n.r]*(n.k>=3?.7:1))):dueAt(n.b);save()}
+  n.d=n.b===4&&n.r?dansJ(Math.round(IVL[n.r]*(n.k>=3||adFragile(id)?.7:1))):ok&&n.b>=3&&adFragile(id)?dansJ(Math.round(IV[n.b]*.7)):dueAt(n.b);save()}
 /* ordre de révision : le retard rapporté à l'intervalle prévu. Un mot en retard de 2 jours sur 1 est presque oublié, un mot en retard de 2 jours sur 21 se rattrape :
    quand tout ne tient pas dans une séance, commencer par ce qui se rattrape évite de tout réapprendre (voir la simulation). */
 const retard=id=>{const x=S.items[id];return(Date.now()-x.d)/DAY/(x.b===4&&x.r?IVL[x.r]:IV[x.b]||.5)};

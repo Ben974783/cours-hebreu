@@ -9,7 +9,8 @@ Réponds uniquement en JSON :
 - "eleve" : ce que l’élève vient d’écrire, vocalisé et en phonétique, SANS le corriger ; vide s’il a écrit en français.
 - "corrections" : seulement les vraies erreurs de son dernier message (genre, nombre, verbe, préposition, ordre, mot faux). L’absence de voyelles, une orthographe pleine ou défective, une phonétique approximative et une variante correcte ne sont PAS des erreurs. En cas de doute, []. "type" : genre, nombre, verbe, preposition, ordre, vocabulaire ou autre ; "faux" et "juste" en phonétique ; "pourquoi" : la règle en français, 12 mots au maximum.
 - "prof" : ta réponse, une à trois phrases courtes ; "he" en hébreu avec toutes les voyelles, "phon" en phonétique à la française, "fr" la traduction. Une phrase dite en français a "he" et "phon" vides.
-- "nouvelle_question" : true si tu poses une nouvelle question, false si tu fais reformuler.`;
+- "nouvelle_question" : true si tu poses une nouvelle question, false si tu fais reformuler.
+-${PF_FIAB_JSON}${S.set.profDif==='f'?'\n- Correction différée : ne signale rien dans "prof", mais remplis quand même "corrections".':''}`;
 function rEcrire(l,s){
   const P=pfStore(),L=(l&&parFind(l))||parFind(pfCurDef().l);s=PF_SC[s]&&pfScenes(L).includes(s)?s:pfScenes(L)[0];
   pfOuvre(L.id,s);
@@ -32,7 +33,7 @@ async function pwSend(txt){
   const hist=w.log.slice(-10).map(x=>(x.u?'Élève : '+x.u.raw+'\n':'')+(x.p?'Professeur : '+(x.p.ph||[]).map(f=>f.he||f.fr).join(' '):'')).join('\n');
   try{const a=await pfJson(pfPrompt(w.c,true)+PW_FMT(),(hist?'Échange jusqu’ici :\n'+hist+'\n\n':'')+(txt?'Nouveau message de l’élève : '+txt.slice(0,500):w.c.q?'Reprends la conversation : pose la question suivante.':'Commence : salue-moi, dis ton prénom et pose ta première question.'));
     const ph=(Array.isArray(a&&a.prof)?a.prof:[]).slice(0,6).map(f=>({he:pfS(f&&f.he),phon:pfS(f&&f.phon),fr:pfS(f&&f.fr)})).filter(f=>f.he||f.fr);if(!ph.length)throw pfErr('Réponse illisible.');
-    const x={id:++PF_TID,u:txt?{w:'e',raw:txt.slice(0,500)}:null,p:{w:'p',raw:ph.map(f=>f.he||f.fr).join(' '),ph},co:txt&&Array.isArray(a.corrections)?pfCohere(a.corrections.map(pfCorr).filter(Boolean).slice(0,3),w.log):[]};
+    const x={id:++PF_TID,u:txt?{w:'e',raw:txt.slice(0,500)}:null,p:{w:'p',raw:ph.map(f=>f.he||f.fr).join(' '),ph},co:txt&&Array.isArray(a.corrections)?pfCohere(a.corrections.map(pfCorr).map(c=>pfControle(c,txt,true)).filter(Boolean).slice(0,3),w.log):[]};
     if(x.u&&a.eleve&&/[א-ת]/.test(a.eleve.he||'')){x.u.he=pfS(a.eleve.he);x.u.phon=pfS(a.eleve.phon)}
     w.log.push(x);if(txt)w.users++;const fin=w.c.q>=PF_Q&&!!txt;if(a.nouvelle_question!==false&&w.c.q<pfMaxQ(w.c))w.c.q++;if(fin)w.fini=true;
     w.c.lines=w.log.flatMap(y=>[y.u,y.p]).filter(Boolean).slice(pfType(w.c.l)==='libre'?-12:-6).map(y=>({w:y.w,raw:y.raw.slice(0,200),he:y.he||y.raw.slice(0,200)}));PF_OLD=w;save()

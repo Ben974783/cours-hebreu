@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src https://generativelanguage.googleapis.com">
+<title>Recette du coach hébreu</title>
+<style>body{font:16px/1.45 system-ui,sans-serif;margin:0 auto;padding:16px;max-width:760px}h1{font-size:1.4rem}label{display:block;margin:.7rem 0}input,select,button{font:inherit;padding:.45rem}input[type=password]{width:100%;box-sizing:border-box}button{margin:.3rem .3rem .3rem 0}table{border-collapse:collapse;width:100%}td,th{border:1px solid #bbb;padding:.3rem .5rem;text-align:left;vertical-align:top}.he{direction:rtl;unicode-bidi:isolate}#st{font-weight:600}</style></head><body>
+<h1>Recette du coach hébreu</h1>
+<p>Cette page envoie des phrases de test à Gemini, avec la consigne de l’application (mode écrit), puis compare la réponse à la phrase attendue. Elle ne teste <b>ni le micro, ni la voix</b>.</p>
+<p><b>Clé :</b> utilise une clé créée pour ce test, jamais collée ailleurs. Elle reste dans la mémoire de cette page, n’est pas enregistrée et n’apparaît pas dans les résultats. Supprime-la dans Google AI Studio après le test.</p>
+<label>Clé de test<input id="k" type="password" autocomplete="off" spellcheck="false"></label>
+<label>Modèle <input id="m" value="gemini-3.5-flash-lite" spellcheck="false"></label>
+<label>Étendue <select id="n"><option value="28">Courte : environ 45 requêtes</option><option value="80">Moyenne : environ 100 requêtes</option><option value="0">Complète : tout le corpus (environ 230 requêtes)</option></select></label>
+<label>Pause entre deux requêtes, en secondes <input id="d" type="number" min="1" max="60" value="5"></label>
+<button id="go">Lancer</button><button id="stop" disabled>Arrêter</button><button id="dl" disabled>Télécharger les résultats</button>
+<p id="st" role="status"></p><div id="res"></div>
+<script>
+'use strict';
+/*CODE*/
+/*DONNEES*/
+const $=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';'),nu=s=>pfPlain(s);
+let R=[],stop=false,debut='',modele='';
+/* sélection répartie sur les catégories, puis quatre répétitions des cas « deux sœurs » pour mesurer la variabilité */
+function choix(n){const cats={};CORPUS.forEach(c=>(cats[c.cat]=cats[c.cat]||[]).push(c));let l=CORPUS;
+  if(n){l=[];for(let i=0;l.length<n;i++){let ajoute=false;for(const k in cats){const a=cats[k];if(i<a.length&&l.length<n){l.push(a[Math.floor(i*a.length/Math.ceil(n/Object.keys(cats).length+1))%a.length]);ajoute=true}}if(!ajoute||i>400)break}l=[...new Set(l)]}
+  const k=CORPUS.filter(c=>c.cat.startsWith('cas signalé'));l=[...new Set(l.concat(k))];
+  return l.map(c=>[c,1]).concat([2,3,4,5].flatMap(r=>k.map(c=>[c,r])))}
+function juger(c,a){const ph=a&&Array.isArray(a.prof)?a.prof:null;if(!ph||!ph.length)return{v:'inexploitable',co:[]};
+  const co=(Array.isArray(a.corrections)?a.corrections:[]).map(pfCorr).map(x=>pfControle(x,c.entree,true)).filter(Boolean),ok=co.filter(x=>!x.dout);
+  if(c.attendu!=='correction')return{v:ok.length?'fausse correction':'juste : aucune correction',co};
+  if(!ok.length)return{v:co.length?'erreur signalée avec doute':'erreur manquée',co};
+  return{v:ok.some(x=>nu(x.phrase_he||x.juste_he)===nu(c.juste))?'correction exacte':'autre correction, à examiner',co}}
+const attendre=ms=>new Promise(r=>setTimeout(r,ms));
+async function appel(k,c){const r=await fetch('https://generativelanguage.googleapis.com/v1beta/models/'+encodeURIComponent(modele)+':generateContent',{method:'POST',referrerPolicy:'no-referrer',headers:{'x-goog-api-key':k,'Content-Type':'application/json'},
+    body:JSON.stringify({systemInstruction:{parts:[{text:SYS}]},contents:[{role:'user',parts:[{text:'Nouveau message de l’élève : '+c.entree}]}],generationConfig:{responseMimeType:'application/json',temperature:.2}})});
+  let j=null;try{j=await r.json()}catch(e){}
+  if(!r.ok)throw Object.assign(new Error(String(j&&j.error&&j.error.message||r.status).split(k).join('…')),{status:r.status});
+  const t=(((j.candidates||[])[0]||{}).content||{}).parts||[];let a=null;try{a=pfForme(JSON.parse(t.filter(x=>!x.thought).map(x=>x.text||'').join('').replace(/^\s*```(?:json)?|```\s*$/g,'')))}catch(e){}
+  return{a,tok:j.usageMetadata&&j.usageMetadata.totalTokenCount||0}}
+function bilan(){const t={},cats={};let tok=0;R.forEach(x=>{t[x.verdict]=(t[x.verdict]||0)+1;tok+=x.tok;if(x.essai===1){const o=cats[x.cat]=cats[x.cat]||{};o[x.verdict]=(o[x.verdict]||0)+1}});
+  const par={};R.filter(x=>x.cat.startsWith('cas signalé')).forEach(x=>(par[x.entree]=par[x.entree]||[]).push(x.verdict));
+  return{version:VERSION,modele,debut,requetes:R.length,jetons:tok,total:t,parCategorie:cats,repetitions:par}}
+function montrer(){const b=bilan(),li=o=>Object.entries(o).map(([k,v])=>esc(k)+' : '+v).join('<br>');
+  $('res').innerHTML='<h2>Résultats</h2><p>'+li(b.total)+'<br>Jetons comptés : '+b.jetons+'</p><table><tr><th>Catégorie (premier essai)</th><th>Verdicts</th></tr>'+Object.entries(b.parCategorie).map(([k,v])=>'<tr><td>'+esc(k)+'</td><td>'+li(v)+'</td></tr>').join('')+'</table><h2>Répétitions « deux sœurs »</h2><table>'+Object.entries(b.repetitions).map(([k,v])=>'<tr><td class="he">'+esc(k)+'</td><td>'+esc(v.join(' · '))+'</td></tr>').join('')+'</table>';
+  $('dl').disabled=!R.length}
+$('go').onclick=async()=>{const k=$('k').value.trim();if(!/^[\w.-]{20,200}$/.test(k)){$('st').textContent='Colle d’abord une clé de test valide.';return}
+  R=[];stop=false;debut=new Date().toISOString();modele=$('m').value.trim();const L=choix(+$('n').value),pause=Math.max(1,+$('d').value||5)*1000;$('go').disabled=true;$('stop').disabled=false;
+  for(let i=0;i<L.length&&!stop;i++){const[c,essai]=L[i];$('st').textContent='Requête '+(i+1)+' sur '+L.length+'…';let rep=null,err=null;
+    for(let n=0;n<3&&!stop;n++){try{rep=await appel(k,c);err=null;break}catch(e){err=e;if(e.status===429||e.status>=500){$('st').textContent='Limite ou serveur indisponible : nouvel essai dans '+(30*(n+1))+' s…';await attendre(30000*(n+1))}else break}}
+    if(!rep){if(stop)break;stop=true;$('st').textContent='Arrêt : '+(err&&err.status===429?'limite atteinte (quota). Les résultats obtenus sont gardés.':err&&err.message||'connexion impossible.');break}
+    const j=juger(c,rep.a);R.push({id:c.id,cat:c.cat,essai,entree:c.entree,attendu:c.attendu,juste:c.juste||null,source:c.source,verdict:j.v,corrections:j.co,reponse:rep.a,tok:rep.tok});montrer();await attendre(pause)}
+  if(!stop)$('st').textContent='Terminé : '+R.length+' requêtes.';else if(!/^Arrêt/.test($('st').textContent))$('st').textContent='Arrêté : '+R.length+' requêtes.';
+  $('go').disabled=false;$('stop').disabled=true;montrer()};
+$('stop').onclick=()=>{stop=true};
+$('dl').onclick=()=>{const k=$('k').value.trim();let t=JSON.stringify({bilan:bilan(),resultats:R},null,1);if(k)t=t.split(k).join('…');const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([t],{type:'application/json'}));a.download='resultats_recette_coach.json';a.click()};
+</script></body></html>

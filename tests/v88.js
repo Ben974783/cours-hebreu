@@ -22,9 +22,10 @@ const c2=await b.newContext({serviceWorkers:'block'});await c2.addInitScript(RM)
 const p2=await c2.newPage();await p2.goto(U);await p2.waitForTimeout(600);
 const n=await p2.evaluate(async()=>{try{const l=await loadPdfjs();let ok=0;for(const k of [1,101,201,301]){const d=await l.getDocument({url:PDFS[k]}).promise,pg=await d.getPage(1),vp=pg.getViewport({scale:.4}),cv=document.createElement('canvas');cv.width=vp.width;cv.height=vp.height;await pg.render({canvas:cv,viewport:vp}).promise;ok++}return ok}catch(e){return e.message}});
 t('PDF sur un navigateur sans les fonctions récentes (simulé)',n===4,n);await c2.close()}
-/* index du dictionnaire : aucune entrée de la V87 ne doit disparaître (repères : tests/ref_dico.json) */
+/* index du dictionnaire : aucune entrée de la V87 ne doit disparaître (repères : tests/ref_dico.json).
+   Une entrée corrigée en V89 doit être présente sous sa forme corrigée, listée une à une dans tests/ref_corrections.json */
 const dico=await p.evaluate(async()=>{const D=dicoBuild(),out=[];for(const e of D.nouns.concat(D.verbs)){const b=new TextEncoder().encode((e.he+'|'+e.fr).normalize('NFC')),h=await crypto.subtle.digest('SHA-1',b);out.push([...new Uint8Array(h)].slice(0,5).map(x=>x.toString(16).padStart(2,'0')).join(''))}return{noms:D.nouns.length,verbes:D.verbs.length,cles:out}});
-const ref=require('./ref_dico.json'),a2=new Set(dico.cles),perdu=ref.cles.filter(k=>!a2.has(k)).length;
-t('dictionnaire : aucune entrée perdue ('+ref.noms+' noms, '+ref.verbes+' verbes en V87)',!perdu&&dico.noms>=ref.noms&&dico.verbes>=ref.verbes,[perdu,dico.noms,dico.verbes]);
+const ref=require('./ref_dico.json'),a2=new Set(dico.cles),corr=require('./ref_corrections.json'),perdu=ref.cles.filter(k=>!a2.has(k)&&!(corr[k]&&a2.has(corr[k].k))).length,fusions=Object.keys(corr).length-new Set(Object.values(corr).map(x=>x.k).filter(k=>!ref.cles.includes(k))).size;
+t('dictionnaire : aucune entrée perdue ('+ref.noms+' noms, '+ref.verbes+' verbes en V87)',!perdu&&dico.noms>=ref.noms-fusions&&dico.verbes>=ref.verbes,[perdu,dico.noms,dico.verbes]);
 t('chaque script du démarrage est préchargé',await p.evaluate(()=>[...document.querySelectorAll('body script[src]')].every(s=>document.querySelector('link[rel=preload][href="'+s.getAttribute('src')+'"]'))));
 t('aucune erreur JavaScript',!err.length,err);await b.close();console.log(ko?ko+' ÉCHEC(S)':'V88 : TOUT EST BON');process.exit(ko?1:0)})();

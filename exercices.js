@@ -46,7 +46,7 @@ function renderQ(){
     if(Q.i===Q.mainN&&Q.redo.length){Q.qs.push(...Q.redo);Q.redo=[]}
     else return finishQ()}
   const q=Q.qs[Q.i];if(!(Q.fb&&Q.fb.i===Q.i)){Q.fb=null;Q.locked=false}Q.sel=[];Q.t0=Date.now();AIDE=Q.fb?null:q.aide||null;
-  let h=qHeader()+'<div class="q-wrap">';
+  let h=qHeader()+'<div class="q-wrap">'+(q.bloc?`<p class="muted small ad-why"><b>${esc(q.bloc)}</b>${q.why?' · '+esc(q.why):''}</p>`:'');
   const rev=q.redone?'<span class="pill">↻ Nouvel essai</span>':q.rev?'<span class="pill">Mot à revoir d’une autre leçon</span>':q.neuf?'<span class="pill">Mot nouveau</span>':q.aide?`<span class="pill">${q.aide.nik===false?'Sans voyelles':'Sans phonétique'}</span>`:'';
   if(q.t==='lire'){
     h+=`<div class="q-card">${rev}<div class="q-label">${esc(q.lab)}</div>${q.big?`<div class="he bigq" lang="he" dir="rtl">${esc(H(q.big))}</div>`:''}${q.pass?`<div class="atpass" lang="he" dir="rtl">${brk(esc(H(q.pass)))}</div>`:''}${q.say?`<div>${spk(q.say)}</div>`:''}</div>
@@ -65,7 +65,7 @@ function renderQ(){
     <div class="ans" id="ans" aria-label="Ta phrase" dir="rtl"></div><div class="bank" id="bank" dir="rtl">${q.toks.map((t,i)=>`<button class="chip" data-tok="${i}" lang="he">${esc(H(t))}</button>`).join('')}</div>
     <div class="row"><button class="btn ghost small" data-act="clear">Effacer</button></div>`}
   if(q.t==='type'){
-    h+=`<div class="q-card">${rev}<div class="q-label">${esc(q.lab||q.label)}</div>${q.base?`<p class="q-base"><span class="he" lang="he" dir="rtl">${esc(H(q.base))}</span></p>`:''}${q.sentence?heHtml(q.sentence)+`<div class="muted small">${esc(q.prompt)}</div>`:`<h2>${esc(q.prompt)}</h2>`}</div>
+    h+=`<div class="q-card">${rev}<div class="q-label">${esc(q.lab||q.label)}</div>${q.base?`<p class="q-base"><span class="he" lang="he" dir="rtl">${esc(H(q.base))}</span></p>`:''}${q.dict?`<div>${spk(q.item.he)}</div><div><button class="btn ghost" data-act="noaudio">Je ne peux pas écouter</button></div>`:q.sentence?heHtml(q.sentence)+`<div class="muted small">${esc(q.prompt)}</div>`:`<h2>${esc(q.prompt)}</h2>`}</div>
     <input class="hin" id="tin" lang="he" dir="rtl" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="כתוב כאן…" aria-label="Ta réponse en hébreu">
     <div class="row" style="margin-top:8px"><button type="button" class="kbt" data-act="kbtoggle">⌨ Clavier hébreu</button><span class="grow"></span></div>${kbHtml()}
 `}
@@ -75,7 +75,7 @@ function renderQ(){
   h+=`<div id="fb"></div></div><div id="nx">${bar}</div>`;$('#app').innerHTML=h;window.scrollTo(0,0);
   if(Q.fb&&Q.fb.i===Q.i)applyFb(q,false);
   else{persist();
-    if(q.t==='listen')setTimeout(()=>{if(Q&&Q.qs[Q.i]===q&&!Q.locked&&voiceState==='ok')say(q.item.he)},250);
+    if(q.t==='listen'||q.dict)setTimeout(()=>{if(Q&&Q.qs[Q.i]===q&&!Q.locked&&voiceState==='ok')say(q.item.he)},250);
     if(q.t==='type'){const i=$('#tin');i.addEventListener('input',()=>{$('#check').disabled=!i.value.trim()});i.addEventListener('keydown',e=>{if(e.key==='Enter')typeCheck()})}}
   const c=$('#qcount');if(c)c.focus({preventScroll:true})}
 
@@ -161,7 +161,7 @@ function applyFb(q,live){
     ${court}
     ${det||exm?`<details class="fb-ex"><summary>Voir l’explication</summary>${det}${exm}</details>`:''}${!ok&&!q.redone&&q.t!=='match'?'<button type="button" class="btn ghost small" data-act="refaire">Refaire cette question</button>':''}</div>`;
   $('#nx').innerHTML=`<div class="stick"><button class="btn" data-act="next" id="nextbtn">${nextLbl}</button></div>`;
-  if(live){announce((ok?'Bonne réponse.':'Pas tout à fait. Bonne réponse : '+strip(correctText(q))+'.'));const nb=$('#nextbtn');if(nb)nb.focus({preventScroll:true});
+  if(live){announce((ok?'Bonne réponse.':'Pas tout à fait. Bonne réponse : '+sansNik(correctText(q))+'.'));const nb=$('#nextbtn');if(nb)nb.focus({preventScroll:true});
     /* la correction remonte au-dessus du bouton « Continuer » si elle est cachée */
     if(!ok){const f=$('#fb').getBoundingClientRect(),bas=innerHeight-(($('#nx .stick')||{}).offsetHeight||0)-8,d=Math.min(f.bottom-bas,f.top-12);if(d>0)window.scrollBy({top:d,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'})}}}
 function answer(ok,q,extra){
