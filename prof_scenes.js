@@ -85,13 +85,16 @@ function pfCfgSet(o,garder){try{localStorage.removeItem(PF_KEY);sessionStorage.r
 /* conservation : une erreur relevée par le prof et plus revue depuis 6 mois s'efface */
 const PF_GARDE=183*864e5;
 const pfStore=()=>{if(!S.prof||typeof S.prof!=='object')S.prof=pfNorm(null);return S.prof};
+/* dernier bilan relu d’un stockage ou d’une sauvegarde : les listes doivent en être, sinon l’écran du bilan casserait */
+function pfNormLast(x){if(!x||typeof x!=='object'||Array.isArray(x))return null;const o=Object.assign({},x),l=v=>Array.isArray(v)?v:[];
+  o.err=l(o.err).filter(e=>e&&typeof e==='object');o.mots=l(o.mots);o.phr=l(o.phr);if(o.emp!==undefined&&!(o.emp&&Array.isArray(o.emp.r)))delete o.emp;return o}
 function pfNorm(p){p=p&&typeof p==='object'?p:{};const arr=x=>Array.isArray(x)?x.filter(e=>e&&typeof e==='object'):[];
   const un=x=>{if(!x||typeof x!=='object'||typeof x.l!=='string'||!/^[\w-]{1,80}$/.test(x.l)||typeof x.s!=='string'||!Object.hasOwn(PF_SC,x.s))return null;
     const o={l:x.l,s:x.s,q:Math.max(0,Math.min(PF_Q,+x.q||0)),lines:arr(x.lines).slice(-12)};if(typeof x.sujet==='string')o.sujet=pfTxt(x.sujet).slice(0,120);if(Array.isArray(x.w))o.w=x.w.filter(i=>typeof i==='string'&&/^[\w-]{1,80}$/.test(i)).slice(0,PF_VN);return o};
   const c=un(p.cur),gard={};['lecon','voc','libre'].forEach(k=>{const g=un(p.gard&&p.gard[k]);if(g&&pfType(g.l)===k)gard[k]=g});
   /* mots déjà dits à l'oral, par thème : la série suivante passe aux autres */
   const dit={};if(p.dit&&typeof p.dit==='object')Object.keys(p.dit).slice(-60).forEach(k=>{if(/^[tf]-[\w-]{1,78}$/.test(k)&&Array.isArray(p.dit[k]))dit[k]=p.dit[k].filter(i=>typeof i==='string'&&/^[\w-]{1,80}$/.test(i)).slice(-400)});
-  return{cur:c,gard,dit,err:arr(p.err).filter(e=>typeof e.faux==='string'&&typeof e.juste==='string'&&!(e.t>0&&Date.now()-e.t>PF_GARDE)).slice(-60),last:p.last&&typeof p.last==='object'?p.last:null}}
+  return{cur:c,gard,dit,err:arr(p.err).filter(e=>typeof e.faux==='string'&&typeof e.juste==='string'&&!(e.t>0&&Date.now()-e.t>PF_GARDE)).slice(-60),last:pfNormLast(p.last)}}
 function pfMerge(a,b){a=pfNorm(a);b=pfNorm(b);const k=e=>pfPlain(e.juste_he||e.phrase_he)+'|'+e.faux,s=new Set(a.err.map(k));b.err.forEach(e=>{if(!s.has(k(e)))a.err.push(e)});
   a.err.sort((x,y)=>(x.t||0)-(y.t||0));Object.keys(b.dit).forEach(k=>{a.dit[k]=[...new Set([...(a.dit[k]||[]),...b.dit[k]])]});if(!a.cur)a.cur=b.cur;Object.keys(b.gard).forEach(k=>{if(!a.gard[k])a.gard[k]=b.gard[k]});if(!a.last||(b.last&&b.last.t>a.last.t))a.last=b.last||a.last;return pfNorm(a)}
 const pfHe=(t,c)=>`<span class="he ${c||''}" lang="he" dir="rtl">${esc(H(t||''))}</span>`;

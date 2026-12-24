@@ -27,7 +27,7 @@ jobs:
           git diff --exit-code -- index.html sw.js niveaux_meta.js
       - name: Aucune clé dans le dépôt
         run: |
-          ! git grep -nE 'AIza[0-9A-Za-z_-]{35}|AQ\.[0-9A-Za-z_-]{40,}' -- . ':!tests' ':!lib'
+          python3 outils/verifier_secrets.py
       - name: Suite complète
         env:
           NODE_PATH: ${{ runner.temp }}/outils/node_modules
