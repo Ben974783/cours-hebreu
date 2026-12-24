@@ -31,7 +31,12 @@ jobs:
       - name: Suite complète
         env:
           NODE_PATH: ${{ runner.temp }}/outils/node_modules
-        run: sh tests/run_all.sh
+        run: |
+          python3 -m http.server 8123 >/dev/null 2>&1 &
+          sleep 1
+          DIAG=1 node tests/interface_v87.js || true
+          exit 1
+
       - name: Accessibilité
         env:
           NODE_PATH: ${{ runner.temp }}/outils/node_modules
