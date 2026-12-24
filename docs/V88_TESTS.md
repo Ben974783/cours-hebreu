@@ -6,6 +6,8 @@
 - Mise à jour V87 → V88 à la même adresse, service worker actif : progression, clé, ancien cache retiré, hors ligne.
 - PDF : 170 documents, toutes les pages ; navigateur ancien simulé (fonctions récentes retirées) : 170 premières pages.
 
+- Contrôles automatiques GitHub (Ubuntu, Chromium) : mêmes séries et accessibilité sur la branche `v88`. Le contrôle de mise en page mesure le texte sans « hinting » pour donner le même résultat d'une machine à l'autre.
+
 ## Gemini SIMULÉ
 `v88.js`, `prof.js`, `v87.js`, `prof_v87.js`, `resilience.js` : formats de réponse, saturation, clé refusée, coupures, micro.
 

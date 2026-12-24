@@ -15,6 +15,7 @@ Aucune leçon, fiche ou entrée de dictionnaire supprimée. Format de la progres
 - Accueil : « Conseillé maintenant » ; rappel discret si aucune sauvegarde ou si le prof n'est pas configuré.
 - Conversation : mode d'emploi replié, « Écrire plutôt que parler » remonté.
 - Fiches de vocabulaire plus lisibles.
+- Accueil : la tuile « Apprendre » affiche le niveau puis le compte sur deux lignes (le texte était à la limite de la largeur).
 
 ## Technique
 - Démarrage : scripts préchargés en parallèle.
