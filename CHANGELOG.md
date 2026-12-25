@@ -1,6 +1,11 @@
 # Versions
 En ligne : **V98** depuis le 24 décembre 2026 (elle contient les V96 et V97).
 
+## V99 (candidate) : clavier ouvert sans défilement
+- Exercices écrits : avec le clavier ouvert, quand la place manque, la question se resserre et Noa reste visible, recadrée sur son visage ; question, champ et « Vérifier » restent visibles.
+- Même chose avec le clavier hébreu de l'application. Conversation écrite : Noa passe en petit en haut à droite pendant la saisie.
+- Vérifié en imitant la hauteur d'un clavier sur trois tailles d'iPhone et deux orientations d'iPad, pas sur un appareil réel.
+
 ## V98 (en ligne) : fiabilité linguistique, sécurité, Noa V12 en option
 - 70 transcriptions phonétiques, 4 textes hébreux et 1 traduction corrigés ([registre](docs/V98_REGISTRE_CORRECTIONS.csv)).
 - 12 entrées douteuses restent lisibles mais ne sont plus notées ([liste](docs/V98_ENTREES_AMBIGUES.csv)).

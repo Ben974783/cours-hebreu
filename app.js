@@ -211,3 +211,16 @@ route();
 (function(){const vv=window.visualViewport;if(!vv)return;const r=document.documentElement.style;
   const f=()=>{r.setProperty('--vvh',vv.height+'px');r.setProperty('--vvt',vv.offsetTop+'px')};
   vv.addEventListener('resize',f);vv.addEventListener('scroll',f);f()})();
+
+/* Clavier ouvert (celui de l'iPhone ou celui de l'application) : classe « clavier » sur la page, pour tout faire tenir sans défiler ;
+   « serre » quand la place manque encore. La fermeture est différée pour que le bouton touché ne bouge pas sous le doigt. */
+(function(){const vv=window.visualViewport,d=document.documentElement,plein={};let t=0;
+  const champ=()=>{const a=document.activeElement;return!!a&&a.matches('textarea,input:not([type]),input[type=text],input[type=search],input[type=password]')&&a.getAttribute('inputmode')!=='none'};
+  const ouvert=()=>{const k=document.getElementById('kb');if(k&&!k.hidden)return true;if(!vv)return false;const l=Math.round(vv.width);plein[l]=Math.max(plein[l]||0,innerHeight,vv.height);return champ()&&plein[l]-vv.height>150};
+  function pose(){d.classList.remove('clavier','serre');const w=document.querySelector('#app[data-w="quiz"] .q-wrap'),i=document.querySelector('.hin'),deborde=()=>!!w&&w.scrollHeight>w.clientHeight+1;
+    if((vv?vv.height:innerHeight)>=600&&!deborde())return;d.classList.add('clavier');if(!w)return;
+    if(deborde()){d.classList.add('serre');if(deborde()&&i)i.scrollIntoView({block:'nearest'})}else w.scrollTop=0}
+  function maj(){clearTimeout(t);if(ouvert())requestAnimationFrame(()=>{if(ouvert())pose()});else if(d.classList.contains('clavier'))t=setTimeout(()=>{if(!ouvert())d.classList.remove('clavier','serre')},250)}
+  if(vv){vv.addEventListener('resize',maj);ouvert()}
+  addEventListener('focusin',maj);addEventListener('focusout',maj);addEventListener('hashchange',maj);
+  document.addEventListener('click',()=>setTimeout(maj))})();
