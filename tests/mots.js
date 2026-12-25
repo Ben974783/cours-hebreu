@@ -19,10 +19,11 @@ const aller=async(p,h)=>{await p.evaluate(h=>{location.hash=h},h);await p.waitFo
 const M=(process.env.NAVIGATEURS||'chromium').split(',');
 for(const[nomNav,moteur]of[['Chromium',chromium],['WebKit',webkit]].filter(x=>M.includes(x[0].toLowerCase()))){const b=await moteur.launch(),c=await b.newContext({viewport:{width:375,height:667},serviceWorkers:'block'}),p=await c.newPage(),err=[],req=[];
   p.on('pageerror',e=>err.push(e.message));p.on('console',m=>m.type()==='error'&&err.push(m.text()));p.on('request',r=>req.push(r.url()));await p.addInitScript(FAUSSE_VOIX);
-  await p.goto(URL);await p.waitForTimeout(800);const N=nomNav+' · ';
+  await p.goto(URL);await p.waitForFunction(()=>typeof S==='object'&&typeof route==='function'&&document.querySelector('#app').children.length>0,null,{timeout:30000});await p.waitForTimeout(500);const N=nomNav+' · ';
   t(N+'rien du parcours n’est chargé au démarrage',!req.some(u=>/mots(_data)?\.(js|css)/.test(u)));
-  await aller(p,'#/debutant');t(N+'entrée dans le niveau Débutant',await p.$('a[href="#/mots"]')!==null);
-  await p.click('a[href="#/mots"]');await p.waitForSelector('.mw-univ');t(N+'huit univers ouverts',await p.evaluate(()=>document.querySelectorAll('.mw-u').length===8&&document.querySelectorAll('a.mw-u').length===8));
+  await aller(p,'#/debutant');const lien=await p.waitForSelector('a[href="#/mots"]',{timeout:15000}).then(()=>true,()=>false);
+  t(N+'entrée dans le niveau Débutant',lien,lien?undefined:{err:err.slice(0,3),h:await p.evaluate(()=>location.hash+' | '+document.querySelector('#app').innerText.slice(0,200))});
+  if(lien)await p.click('a[href="#/mots"]');else await aller(p,'#/mots');await p.waitForSelector('.mw-univ');t(N+'huit univers ouverts',await p.evaluate(()=>document.querySelectorAll('.mw-u').length===8&&document.querySelectorAll('a.mw-u').length===8));
   await p.click('a.mw-u[href="#/mots/food"]');await p.waitForSelector('.mw-grid');t(N+'dix mots, identifiants uniques présents dans le vocabulaire',await p.evaluate(()=>MOTS.food.length===10&&new Set(MOTS.food.map(motsId)).size===10&&MOTS.food.every(w=>ITEMS[motsId(w)]&&ITEMS[motsId(w)].he===w.he)),await p.evaluate(()=>MOTS.food.filter(w=>!ITEMS[motsId(w)]||ITEMS[motsId(w)].he!==w.he).map(w=>w.k)));
   t(N+'seuls les quatre mots absents sont ajoutés au vocabulaire',await p.evaluate(()=>Object.keys(ITEMS).filter(k=>k.startsWith('mots-')).sort().join()==='mots-arnav,mots-orez,mots-rats,mots-yashen'));
   t(N+'aucun défilement horizontal',await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
