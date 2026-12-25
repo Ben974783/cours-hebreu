@@ -20,8 +20,17 @@ function mBandeSon(q){if(!mVoix())return q.audio?`<p class="mw-son" role="status
 const mPanneau=q=>`<div class="mw-ask" role="group" aria-label="Continuer sans écouter">${q.ask==='echec'?'<p role="alert">La lecture audio a échoué.</p>':''}
   <button type="button" class="btn" data-mw="sans1">Remplacer cette question</button><button type="button" class="btn ghost" data-mw="sanstout">Continuer toute la séance sans audio</button><button type="button" class="btn ghost" data-mw="annule">Annuler</button>
   <label class="mw-mem-son"><input type="checkbox" id="mw-retenir"> Mémoriser « sans audio » sur cet appareil</label></div>`;
+/* huit univers sans dessins, faits uniquement de mots repris de l'application */
+[['greetings','Salutations et politesse'],['numbers','Nombres, dates et heures'],['clothes','Vêtements'],['shopping','Achats et argent'],['work','Travail et études'],['weather','Météo et saisons'],['emotions','Émotions, besoins et santé'],['words','Pronoms, questions et liaisons']]
+  .forEach(([id,t])=>{if(!MOTS_UNIVERS.some(u=>u.id===id)){MOTS_UNIVERS.push({id,t,scene:'',ph:['dit']});MOTS[id]=[]}});
+const mPlusCache={};
+/* les mots de l'extension : identifiant du vocabulaire, textes repris tels quels */
+const mPlus=u=>mPlusCache[u]||(mPlusCache[u]=(MOTS_EXT[u]||'').split(' ').filter(id=>ITEMS[id]).map(id=>({k:id,ref:id,s:1,he:ITEMS[id].he,tr:ITEMS[id].tr,fr:ITEMS[id].fr})));
+const mL=u=>(MOTS[u]||[]).concat(mPlus(u));
 const mu=id=>MOTS_UNIVERS.find(u=>u.id===id&&!u.bientot);
-const mw=(u,k)=>MOTS[u].find(w=>w.k===k);
+const mw=(u,k)=>mL(u).find(w=>w.k===k);
+/* jeux à phrases : seulement les mots vérifiés pour le parcours */
+const MPHR=['trou','phrase','scene','dialogue'];
 function mP(u){const key='mots-'+u,p=S.prog[key]||(S.prog[key]={});
   if(!Array.isArray(p.seen))p.seen=[];if(!p.w||typeof p.w!=='object')p.w={};if(!p.t||typeof p.t!=='object')p.t={};['xp','ph','best'].forEach(k=>{if(!Number.isFinite(p[k]))p[k]=0});return p}
 const mE=(u,k)=>{const p=mP(u),e=p.w[k]||(p.w[k]={});if(!e.d||typeof e.d!=='object')e.d={};return e};
@@ -29,30 +38,32 @@ const mVoix=()=>{if(!heVoice&&typeof pickVoice==='function')pickVoice();return!!
 const mMel=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
 /* étapes d'un mot : 0 nouveau · 1 découvert · 2 reconnu en image · 3 sans traduction · 4 au son · 5 en phrase · 6 retrouvé un autre jour sans aide */
 function mStage(u,k){const p=mP(u),e=p.w[k];if(!p.seen.includes(k))return 0;const d=(e&&e.d)||{};
-  if(e&&e.ok6)return 6;if(d.c)return 5;if(d.e)return 4;if(d.l)return 3;if(d.v)return 2;return 1}
+  if(e&&e.ok6)return 6;if(d.c||(d.r&&(mw(u,k)||{}).s))return 5;if(d.e)return 4;if(d.l)return 3;if(d.v)return 2;return 1}
 const mEtoiles=(u,k)=>{const d=mE(u,k).d,s=mStage(u,k);return s===6?3:['v','l','c','r'].filter(x=>d[x]).length>=3?2:d.v||d.l?1:0};
-function mStats(u){const l=MOTS[u],p=mP(u),ids=new Set(due());
+function mStats(u){const l=mL(u),p=mP(u),ids=new Set(due());
   return{dec:l.filter(w=>p.seen.includes(w.k)).length,rec:l.filter(w=>{const d=mE(u,w.k).d;return d.v||d.l}).length,mai:l.filter(w=>mStage(u,w.k)===6).length,
     rev:l.filter(w=>p.seen.includes(w.k)&&ids.has(motsId(w))).length,ph:p.ph,n:l.length}}
-/* 4 à 6 mots nouveaux par séance, quel que soit le volume de l'univers (dix mots : deux séances de cinq, comme avant) */
-const mSeances=u=>{const l=MOTS[u],n=Math.max(1,Math.ceil(l.length/5)),g=[];for(let i=0,d=0;i<n;i++){const t=Math.ceil((l.length-d)/(n-i));g.push(l.slice(d,d+=t))}return g};
+/* les mots vérifiés d'abord, puis l'extension · 4 à 6 mots nouveaux par séance, quel que soit le volume de l'univers (dix mots : deux séances de cinq, comme avant) */
+const mDecoupe=l=>{if(!l.length)return[];const n=Math.max(1,Math.ceil(l.length/5)),g=[];for(let i=0,d=0;i<n;i++){const t=Math.ceil((l.length-d)/(n-i));g.push(l.slice(d,d+=t))}return g};
+const mSeances=u=>mDecoupe(MOTS[u]).concat(mDecoupe(mPlus(u)));
 const MDUREES=[5,10,15,20];
 const mDuree=()=>{const d=+mLs(MDUR);return MDUREES.includes(d)?d:10};
 function mConseil(u){const p=mP(u),s=mStats(u),ss=mSeances(u);
   const i=ss.findIndex(g=>g.some(w=>!p.seen.includes(w.k)));if(i>=0)return{h:'s'+(i+1),t:'Séance '+(i+1)+' · '+ss[i].length+' mots nouveaux',d:'Séance de '+mDuree()+' minutes environ'};
   if(s.rev)return{h:'revoir',t:plural(s.rev,'mot à revoir','mots à revoir'),d:'Pour ne pas oublier'};
-  const faible=MOTS[u].filter(w=>mStage(u,w.k)<5);if(faible.length)return{h:'renfort',t:'Renforcer '+plural(faible.length,'mot','mots'),d:'Au son, puis en phrase'};
+  const faible=mL(u).filter(w=>mStage(u,w.k)<(w.s?2:5));if(faible.length)return{h:'renfort',t:'Renforcer '+plural(faible.length,'mot','mots'),d:'Au son, puis en phrase'};
+  if(!MOTS[u].length)return{h:'memoire',t:'Jeu de mémoire',d:'Tous les mots sont découverts'};
   if(!p.t.ok1)return{h:'test',t:'Test de maîtrise',d:p.t.part?'Validation partielle : à refaire avec le son':'Seuil : 80 % par compétence'};
   if(!p.t.ok2)return{h:'test',t:'Confirmer les acquis',d:p.t.ok1===dayKey()?'Reviens un autre jour : la mémoire se vérifie à distance':'Le même test, pour confirmer'};
   return{h:'scene',t:'Retourne dans la cuisine',d:'Univers terminé, bravo'}}
 
 /* ---------- écrans d'accueil du parcours ---------- */
-function rMotsHub(){let h=`<div class="top"><a class="back" href="#/debutant">‹ Débutant</a><h1>Mes premiers mots avec Noa</h1></div><div class="stack mw">
+function rMotsHub(){const total=MOTS_UNIVERS.reduce((n,u)=>n+mL(u.id).length,0);let h=`<div class="top"><a class="back" href="#/debutant">‹ Débutant</a><h1>Mes premiers mots avec Noa</h1></div><div class="stack mw">
   <p>Des images, des sons et de vraies phrases. <b>Aucune lettre à connaître</b> pour commencer.</p>
   <a class="card" href="#/debutant"><span class="q-label">En parallèle</span><br><b>Apprendre à lire l’hébreu</b><br><span class="muted small">Les lettres et les voyelles, leçon par leçon</span></a>
-  <h2>Apprendre par les images</h2><div class="mw-univ">`;
+  <h2>${total} mots en ${MOTS_UNIVERS.length} thèmes</h2><div class="mw-univ">`;
   MOTS_UNIVERS.forEach(u=>{if(u.bientot){h+=`<div class="card mw-u off"><b>${esc(u.t)}</b><br><span class="muted small">En préparation</span></div>`;return}
-    const s=mStats(u.id);h+=`<a class="card mw-u" href="#/mots/${u.id}"><span class="mw-mini">${MOTS[u.id].slice(3,6).map(w=>motsImg(w)).join('')}</span><b>${esc(u.t)}</b><br><span class="muted small">${s.dec}/${s.n} découverts · ${s.mai} maîtrisés</span></a>`});
+    const s=mStats(u.id);h+=`<a class="card mw-u" href="#/mots/${u.id}"><span class="mw-mini">${mL(u.id).slice(3,6).map(w=>motsImg(w)).join('')}</span><b>${esc(u.t)}</b><br><span class="muted small">${s.dec}/${s.n} découverts · ${s.mai} maîtrisés</span></a>`});
   return h+'</div></div>'}
 function rMotsUnivers(u){const U=mu(u),p=mP(u),s=mStats(u),c=mConseil(u);
   const comp=[[s.rec>=5,'Reconnaître 5 mots'],[s.ph>=3,'Construire une phrase (3 fois)'],[!!p.t.ok1,p.t.part&&!p.t.ok1?'Réussir le test de l’univers (validation partielle, sans audio)':'Réussir le test de l’univers'],[!!p.t.ok2,'Confirmé à une autre séance']];
@@ -60,15 +71,16 @@ function rMotsUnivers(u){const U=mu(u),p=mP(u),s=mStats(u),c=mConseil(u);
   <a class="card cur" href="#/mots/${u}/${c.h}" data-mw="go"><span class="q-label">Conseillé</span><br><b>${esc(c.t)}</b><br><span class="muted small">${esc(c.d)}</span></a>
   <div class="mw-durees" role="group" aria-label="Durée d’une séance">${MDUREES.map(d=>`<button type="button" class="chip" data-mw="duree" data-d="${d}" aria-pressed="${d===mDuree()}">${d} min</button>`).join('')}</div>
   <dl class="mw-stats">${[[s.dec+'/'+s.n,'découverts'],[s.rec,'reconnus'],[s.mai,'maîtrisés'],[s.rev,'à revoir'],[s.ph,'phrases construites'],[p.xp,'points']].map(([v,t])=>`<div><dt>${t}</dt><dd>${v}</dd></div>`).join('')}</dl>
-  <div class="card"><b>Compétences</b><ul class="mw-comp">${comp.map(([ok,t])=>`<li class="${ok?'ok':''}"><span aria-hidden="true">${ok?'✓':'○'}</span> ${esc(t)}<span class="sr-only">${ok?' : acquis':' : à venir'}</span></li>`).join('')}</ul></div>
-  <h2>Les mots</h2><div class="mw-grid">${MOTS[u].map(w=>{const n=mEtoiles(u,w.k),vu=p.seen.includes(w.k);return`<button type="button" class="mw-tile" data-say="${esc(w.he)}" aria-label="${esc(w.fr)}, écouter">${motsImg(w)}<span class="he" lang="he" dir="rtl">${esc(w.he)}</span><span class="small">${vu?esc(w.fr):'à découvrir'}</span><span class="mw-star" aria-label="${plural(n,'étoile','étoiles')} sur 3">${'★'.repeat(n)}${'☆'.repeat(3-n)}</span></button>`}).join('')}</div>
-  <h2>Les jeux</h2><div class="mw-jeux">${Object.entries(MJ).map(([g,[t,d]])=>g==='scene'?[g,mu(u).scene,d]:[g,t,d]).map(([g,t,d])=>`<a class="card" href="#/mots/${u}/${g}" data-mw="go"><b>${esc(t)}</b><br><span class="muted small">${esc(d)}</span></a>`).join('')}</div>
-  <a class="btn ghost" href="#/mots/${u}/test" data-mw="go">Test de maîtrise</a>`;
+  <div class="card"><b>Compétences</b><ul class="mw-comp">${comp.slice(0,MOTS[u].length?4:1).map(([ok,t])=>`<li class="${ok?'ok':''}"><span aria-hidden="true">${ok?'✓':'○'}</span> ${esc(t)}<span class="sr-only">${ok?' : acquis':' : à venir'}</span></li>`).join('')}</ul></div>
+  <h2>Les mots</h2><div class="mw-grid">${mL(u).filter((w,i)=>!w.s||i<MOTS[u].length+10||p.seen.includes(w.k)).map(w=>{const n=mEtoiles(u,w.k),vu=p.seen.includes(w.k);return`<button type="button" class="mw-tile" data-say="${esc(w.he)}" aria-label="${esc(w.fr)}, écouter">${motsImg(w)}<span class="he" lang="he" dir="rtl">${esc(w.he)}</span><span class="small">${vu?esc(w.fr):'à découvrir'}</span><span class="mw-star" aria-label="${plural(n,'étoile','étoiles')} sur 3">${'★'.repeat(n)}${'☆'.repeat(3-n)}</span></button>`}).join('')}</div>
+  ${mPlus(u).length?`<p class="muted small">Seuls les mots découverts sont affichés au-delà des premiers. ${mPlus(u).length} mots de ce thème viennent du vocabulaire de l’application, sans dessin ni nouvelle vérification : ils ne comptent pas dans le test noté.</p>`:''}
+  <h2>Les jeux</h2><div class="mw-jeux">${Object.entries(MJ).filter(([g])=>MOTS[u].length||!MPHR.includes(g)).map(([g,[t,d]])=>g==='scene'?[g,mu(u).scene,d]:[g,t,d]).map(([g,t,d])=>`<a class="card" href="#/mots/${u}/${g}" data-mw="go"><b>${esc(t)}</b><br><span class="muted small">${esc(d)}</span></a>`).join('')}</div>
+  ${MOTS[u].length?`<a class="btn ghost" href="#/mots/${u}/test" data-mw="go">Test de maîtrise</a>`:''}`;
   if(p.t.ok1||p.t.part)h+=`<a class="btn ghost" href="#/niveaux/faux">Continuer vers le niveau Faux débutant</a>`;
-  return h+`<details class="card"><summary>Fiche des mots et sources</summary>${MOTS[u].map(w=>`<p><span class="he" lang="he" dir="rtl">${esc(w.he)}</span> <span class="small">(${esc(sansNik(w.he))})</span> · ${esc(w.tr)} · ${esc(w.fr)} · ${w.g==='adj'||w.g==='v'?`féminin <span class="he" lang="he" dir="rtl">${esc(w.f[0])}</span> ${esc(w.f[1])}`:w.g==='f'?'féminin':'masculin'}${w.plur?' pluriel':''}${w.pl?` · pluriel <span class="he" lang="he" dir="rtl">${esc(w.pl[0])}</span> ${esc(w.pl[1])}`:''}${w.note?' · '+esc(w.note):''} ${w.src?`<a href="${PEALIM+w.src}" target="_blank" rel="noopener">source</a>`:''}${w.doute?` <span class="pill warn">À confirmer : ${esc(w.doute)}</span>`:''}</p>`).join('')}<p class="muted small">Vérifié sur Pealim, sans relecture par un locuteur natif.</p></details></div>`}
+  return !MOTS[u].length?h+'</div>':h+`<details class="card"><summary>Fiche des mots et sources</summary>${MOTS[u].map(w=>`<p><span class="he" lang="he" dir="rtl">${esc(w.he)}</span> <span class="small">(${esc(sansNik(w.he))})</span> · ${esc(w.tr)} · ${esc(w.fr)} · ${w.g==='adj'||w.g==='v'?`féminin <span class="he" lang="he" dir="rtl">${esc(w.f[0])}</span> ${esc(w.f[1])}`:w.g==='f'?'féminin':'masculin'}${w.plur?' pluriel':''}${w.pl?` · pluriel <span class="he" lang="he" dir="rtl">${esc(w.pl[0])}</span> ${esc(w.pl[1])}`:''}${w.note?' · '+esc(w.note):''} ${w.src?`<a href="${PEALIM+w.src}" target="_blank" rel="noopener">source</a>`:''}${w.doute?` <span class="pill warn">À confirmer : ${esc(w.doute)}</span>`:''}</p>`).join('')}<p class="muted small">Vérifié sur Pealim, sans relecture par un locuteur natif.</p></details></div>`}
 
 /* ---------- fabrication des séances ---------- */
-function mAutres(u,w,n){const l=MOTS[u].filter(x=>x.k!==w.k),p=mP(u);const vus=mMel(l.filter(x=>p.seen.includes(x.k))),re=mMel(l.filter(x=>!p.seen.includes(x.k)));return vus.concat(re).slice(0,n)}
+function mAutres(u,w,n){const l=(w.s?mL(u):MOTS[u]).filter(x=>x.k!==w.k&&x.fr!==w.fr),p=mP(u);const vus=mMel(l.filter(x=>p.seen.includes(x.k))),re=mMel(l.filter(x=>!p.seen.includes(x.k)));return vus.concat(re).slice(0,n)}
 function mQ(u,g,w){const q={g,w:w.k};
   if(g==='motimg'||g==='imgmot'||g==='ecoute')q.o=mMel([w,...mAutres(u,w,3)]).map(x=>x.k);
   if(g==='trou'){const meme=mMel(MOTS[u].filter(x=>x.k!==w.k&&x.g===w.g&&!!x.plur===!!w.plur)),autres=mMel(MOTS[u].filter(x=>x.k!==w.k&&!meme.includes(x)));q.o=mMel([w,...meme.concat(autres).slice(0,2)]).map(x=>x.k)}
@@ -101,8 +113,9 @@ function mDial(u,w){const d=mu(u).dial,f=mFem(),v=mVeux(),g=w.g==='f';
     if(d==='fais'){const y=f?x.f:[x.he,x.tr];return['אֲנִי '+y[0]+'.','ani '+y[1]]}
     return[x.dit[0],x.dit[1]]};
   return{q:Q_,rep}}
-function mFaire(u,jeu){const l=MOTS[u],p=mP(u),ss=mSeances(u),voix=mVoix();
+function mFaire(u,jeu){const l=mL(u),sur=MOTS[u],p=mP(u),ss=mSeances(u),voix=mVoix();
   const vus=()=>{const v=l.filter(w=>p.seen.includes(w.k));return v.length>=4?v:l.slice(0,5)};
+  const vusSurs=()=>{const v=sur.filter(w=>p.seen.includes(w.k));return mMel(v.length>=4?v:sur.slice(0,5))};
   const prio=n=>mMel(vus()).sort((a,b)=>mStage(u,a.k)-mStage(u,b.k)).slice(0,n);
   let qs=[];
   if(/^s\d+$/.test(jeu)&&ss[+jeu.slice(1)-1]){const g=ss[+jeu.slice(1)-1],D=mDuree();
@@ -111,22 +124,22 @@ function mFaire(u,jeu){const l=MOTS[u],p=mP(u),ss=mSeances(u),voix=mVoix();
     const anciens=mMel(l.filter(w=>p.seen.includes(w.k)&&!g.includes(w))).sort((a,b)=>erreurs(b)-erreurs(a)||mStage(u,a.k)-mStage(u,b.k)).slice(0,D<10?1:D<15?2:D<20?3:4);
     qs=g.map(w=>({g:'decouvrir',w:w.k}));
     /* reconnaissance : les deux sens alternés, jamais de longue série identique */
-    const a=mMel(g),b=mMel(g);a.forEach((w,i)=>{qs.push(mQ(u,'imgmot',w));if(D>5)qs.push(mQ(u,'motimg',b[i]));if(anciens[i])qs.push(mQ(u,mStage(u,anciens[i].k)>=2?'trou':'imgmot',anciens[i]))});
+    const a=mMel(g),b=mMel(g);a.forEach((w,i)=>{qs.push(mQ(u,'imgmot',w));if(D>5)qs.push(mQ(u,'motimg',b[i]));if(anciens[i])qs.push(mQ(u,mStage(u,anciens[i].k)>=2&&!anciens[i].s?'trou':'imgmot',anciens[i]))});
     mMel(g).slice(0,D<10?2:3).forEach(w=>qs.push(mQ(u,'ecoute',w)));
     qs.push({g:'memoire',set:g.map(w=>w.k)});
-    if(D>=15)mMel(g).slice(0,3).forEach(w=>qs.push(mQ(u,'lettres',w),mQ(u,'trou',w)));
-    mMel(g).slice(0,D<10?1:2).forEach(w=>qs.push({g:'phrase',w:w.k,i:0}));
+    if(D>=15)mMel(g).slice(0,3).forEach(w=>{qs.push(mQ(u,'lettres',w));if(!w.s)qs.push(mQ(u,'trou',w))});
+    if(!g[0].s)mMel(g).slice(0,D<10?1:2).forEach(w=>qs.push({g:'phrase',w:w.k,i:0}));
     /* mission : la scène, puis le dialogue pour les longues séances */
-    qs.push({g:'scene',w:mMel(g)[0].k});if(D>=20)mMel(g).slice(0,2).forEach(w=>qs.push({g:'dialogue',w:w.k}))}
+    if(!g[0].s){qs.push({g:'scene',w:mMel(g)[0].k});if(D>=20)mMel(g).slice(0,2).forEach(w=>qs.push({g:'dialogue',w:w.k}))}}
   else if(jeu==='decouvrir'){const n=l.filter(w=>!p.seen.includes(w.k));qs=(n.length?n:l).slice(0,5).map(w=>({g:'decouvrir',w:w.k}))}
-  else if(jeu==='revoir'||jeu==='renfort'){const d=new Set(due());const set=(jeu==='revoir'?l.filter(w=>p.seen.includes(w.k)&&d.has(motsId(w))):l.filter(w=>mStage(u,w.k)<5)).slice(0,6);
-    set.forEach(w=>{const s=mStage(u,w.k);qs.push(mQ(u,s<2?'imgmot':s<3?'motimg':s<4&&voix?'ecoute':'trou',w));if(s>=2)qs.push(mQ(u,'lettres',w))})}
+  else if(jeu==='revoir'||jeu==='renfort'){const d=new Set(due());const set=(jeu==='revoir'?l.filter(w=>p.seen.includes(w.k)&&d.has(motsId(w))):l.filter(w=>p.seen.includes(w.k)&&mStage(u,w.k)<(w.s?2:5))).slice(0,6);
+    set.forEach(w=>{const s=mStage(u,w.k);qs.push(mQ(u,s<2?'imgmot':s<3?'motimg':s<4&&voix?'ecoute':w.s?'lettres':'trou',w));if(s>=2)qs.push(mQ(u,'lettres',w))})}
   else if(jeu==='memoire')qs=[{g:'memoire',set:prio(5).map(w=>w.k)}];
-  else if(jeu==='scene')qs=prio(3).map(w=>({g:'scene',w:w.k}));
-  else if(jeu==='dialogue')qs=prio(3).map(w=>({g:'dialogue',w:w.k}));
-  else if(jeu==='phrase')qs=prio(5).map((w,i)=>({g:'phrase',w:w.k,i}));
-  else if(jeu==='test'){const d=Object.keys(MDIM);d.forEach(x=>{const g={v:'imgmot',e:'ecoute',l:'motimg',r:'lettres',c:'trou'}[x];mMel(l).slice(0,5).forEach(w=>qs.push(mQ(u,g,w)))})}
-  else if(MJ[jeu])qs=prio(5).map(w=>mQ(u,jeu,w));
+  else if(jeu==='scene')qs=vusSurs().slice(0,3).map(w=>({g:'scene',w:w.k}));
+  else if(jeu==='dialogue')qs=vusSurs().slice(0,3).map(w=>({g:'dialogue',w:w.k}));
+  else if(jeu==='phrase')qs=vusSurs().slice(0,5).map((w,i)=>({g:'phrase',w:w.k,i}));
+  else if(jeu==='test'){const d=Object.keys(MDIM);d.forEach(x=>{const g={v:'imgmot',e:'ecoute',l:'motimg',r:'lettres',c:'trou'}[x];mMel(sur).slice(0,5).forEach(w=>qs.push(mQ(u,g,w)))})}
+  else if(MJ[jeu])qs=(MPHR.includes(jeu)?vusSurs().slice(0,5):prio(5)).map(w=>mQ(u,jeu,w));
   return{u,jeu,qs,i:0,ok:0,ko:0,serie:0,sc:{},fb:null,sel:[],rate:[],muet:mLs(MSON)==='0'?1:0,test:jeu==='test'}}
 /* reprise après fermeture : séances et test seulement, sur cet appareil, pendant une semaine */
 const mReprenable=j=>/^(s\d+|test)$/.test(j);
@@ -134,7 +147,7 @@ function mGarde(){if(!MQ||!mReprenable(MQ.jeu))return;if(MQ.i>=MQ.qs.length){mLs
   if(MQ.i||MQ.fb)mLs(MREP,JSON.stringify({t:Date.now(),m:Object.assign({},MQ,{fb:null,sel:[],i:MQ.i+(MQ.fb?1:0)})}))}
 function mReprise(u,jeu){if(!mReprenable(jeu))return null;try{const r=JSON.parse(mLs(MREP)),m=r&&r.m;
   if(!m||m.u!==u||m.jeu!==jeu||Date.now()-r.t>7*DAY||!Array.isArray(m.qs)||!(m.i>0&&m.i<m.qs.length))return null;
-  const connu=k=>MOTS[u].some(w=>w.k===k);if(!m.qs.every(q=>q&&(q.g==='memoire'?q.set.every(connu):connu(q.w))))return null;
+  const connu=k=>mL(u).some(w=>w.k===k);if(!m.qs.every(q=>q&&(q.g==='memoire'?q.set.every(connu):connu(q.w))))return null;
   m.qs.forEach(q=>{if(q.g==='memoire')q.v=q.v&&[]});m.muet=mLs(MSON)==='0'?1:m.muet;m.repris=1;return m}catch(e){return null}}
 
 /* ---------- jeux ---------- */
@@ -147,7 +160,8 @@ const mSon=(u,w,t)=>MQ.test||(mStage(u,w.k)>=2&&!MQ.qs[MQ.i].aide)?'':`<div>${sp
 const mOpt=(i,cls,contenu,label)=>`<button type="button" class="opt ${cls}" data-mw="opt" data-i="${i}"${label?` aria-label="${label}"`:''}>${contenu}</button>`;
 function mCorps(){const q=MQ.qs[MQ.i],u=MQ.u,w=q.w&&mw(u,q.w);
   switch(q.g){
-    case'decouvrir':return`<div class="q-card mw-dec"><div class="q-label">${w.g==='adj'?'Nouvelle couleur':w.g==='v'?'Nouvelle action':'Nouveau mot · '+(w.g==='f'?'féminin':'masculin')}${w.plur?' pluriel':''}</div>${motsImg(w,1)}${mHe(w.he,'bigq')}${mTr(w.tr)}<b>${esc(w.fr)}</b>${w.pl?`<span class="small">Pluriel : ${mHe(w.pl[0])} ${S.set.tr?esc(w.pl[1]):''}</span>`:''}${w.f?`<span class="small">Féminin : ${mHe(w.f[0])} ${S.set.tr?esc(w.f[1]):''}</span>`:''}${u==='family'&&!/tinok|yeled/.test(w.k)?'<span class="muted small">Sur l’arbre : toi en bleu, la personne en orange.</span>':''}${w.note?`<span class="muted small">${esc(w.note)}</span>`:''}<div>${spk(w.he)}</div><div class="mw-ex">${mHe(w.dit[0])}${mTr(w.dit[1])}<span class="small">${esc(w.dit[2])}</span></div></div><button type="button" class="btn" data-mw="vu">J’ai compris</button>`;
+    case'decouvrir':if(w.s)return`<div class="q-card mw-dec"><div class="q-label">Nouveau mot</div>${motsImg(w,1)}${mHe(w.he,'bigq')}${mTr(w.tr)}<div>${spk(w.he)}</div></div><button type="button" class="btn" data-mw="vu">J’ai compris</button>`;
+      return`<div class="q-card mw-dec"><div class="q-label">${w.g==='adj'?'Nouvelle couleur':w.g==='v'?'Nouvelle action':'Nouveau mot · '+(w.g==='f'?'féminin':'masculin')}${w.plur?' pluriel':''}</div>${motsImg(w,1)}${mHe(w.he,'bigq')}${mTr(w.tr)}<b>${esc(w.fr)}</b>${w.pl?`<span class="small">Pluriel : ${mHe(w.pl[0])} ${S.set.tr?esc(w.pl[1]):''}</span>`:''}${w.f?`<span class="small">Féminin : ${mHe(w.f[0])} ${S.set.tr?esc(w.f[1]):''}</span>`:''}${u==='family'&&!/tinok|yeled/.test(w.k)?'<span class="muted small">Sur l’arbre : toi en bleu, la personne en orange.</span>':''}${w.note?`<span class="muted small">${esc(w.note)}</span>`:''}<div>${spk(w.he)}</div><div class="mw-ex">${mHe(w.dit[0])}${mTr(w.dit[1])}<span class="small">${esc(w.dit[2])}</span></div></div><button type="button" class="btn" data-mw="vu">J’ai compris</button>`;
     case'motimg':return`<div class="q-card"><div class="q-label">Quelle image ?</div>${mHe(w.he,'bigq')}${mAide(u,w)}${mSon(u,w,w.he)}</div><div class="mw-opts" role="group" aria-label="Images proposées">${q.o.map((k,i)=>mOpt(i,'mw-oi',motsImg(mw(u,k),1))).join('')}</div>`;
     case'imgmot':return`<div class="q-card"><div class="q-label">Comment dit-on ?</div>${motsImg(w,1)}</div><div class="opts" role="group" aria-label="Mots proposés">${q.o.map((k,i)=>{const x=mw(u,k);return mOpt(i,'he',`<span lang="he" dir="rtl">${esc(x.he)}</span>${mStage(u,x.k)<2&&S.set.tr&&!MQ.test?`<span class="tr">${esc(x.tr)}</span>`:''}`)}).join('')}</div>`;
     case'ecoute':return`<div class="q-card"><div class="q-label">Écoute, puis touche la bonne image</div><div>${spk(w.he)}</div>${q.ask?mPanneau(q):'<button type="button" class="btn ghost small" data-mw="passe">Je ne peux pas écouter</button>'}</div><div class="mw-opts" role="group" aria-label="Images proposées">${q.o.map((k,i)=>mOpt(i,'mw-oi',motsImg(mw(u,k),1))).join('')}</div>`;

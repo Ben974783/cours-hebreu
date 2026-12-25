@@ -37,3 +37,5 @@
 .mw-son{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:var(--e2);margin:0;padding:var(--e2) var(--e3);border:1px dashed var(--line);border-radius:12px;font-size:var(--fs-s);text-align:center}
 .mw-son .btn{width:auto;min-height:44px}
 .mw-durees{display:flex;justify-content:center;gap:var(--e2)}.mw-durees .chip{min-height:44px;white-space:nowrap;font-size:1rem}.mw-durees .chip[aria-pressed=true]{background:var(--accent);color:var(--accent-fg)}
+.mw-img.mw-mot{display:flex;align-items:center;justify-content:center;text-align:center;border:2px solid var(--line);border-radius:14px;background:var(--soft);color:var(--fg);font-weight:700;font-size:1.05rem;line-height:1.2;padding:4px;overflow-wrap:anywhere;height:auto;min-height:88px}
+.mw-tile .mw-img.mw-mot,.mw-mini .mw-img.mw-mot{width:100%;min-height:64px}.mw-card .mw-img.mw-mot{min-height:0;font-size:.85rem;border:0}

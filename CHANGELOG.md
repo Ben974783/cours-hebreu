@@ -6,7 +6,8 @@ En ligne : **1.05** (numéro interne 105) depuis le 25 décembre 2026.
 - Audio : « Je ne peux pas écouter » propose de remplacer la question, de continuer sans audio ou d'annuler ; exercice écrit ou visuel sur le même mot, séance non raccourcie ; réactivation possible ; alternative automatique sans voix hébraïque ou après un échec de lecture.
 - Séances : nombre calculé selon le volume (4 à 6 mots nouveaux), mots anciens révisés, mission finale, durées 5, 10, 15 et 20 minutes, reprise après fermeture, mots à retravailler dans le bilan.
 - Test : sans audio, « validation partielle » ; une compétence non évaluée n'est plus considérée comme acquise.
-- Non fait : passage à 600 mots, nouvelles variantes de jeux, scènes réalistes, grammaire progressive, photos.
+- 600 entrées distinctes en 16 thèmes : les 80 vérifiées, plus 520 reprises telles quelles du vocabulaire de l'application (non revérifiées, sans dessin, exclues du test noté et des phrases). Liste : docs/corpus-mots-extension.md. Thèmes restés sous la cible : salutations, vêtements, météo, achats, émotions.
+- Non fait : nouvelles variantes de jeux, scènes réalistes, grammaire progressive, photos, nouvelles récompenses et statistiques.
 
 ## 1.06 : ergonomie (première partie de la refonte)
 
