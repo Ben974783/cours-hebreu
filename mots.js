@@ -80,7 +80,8 @@ function rMotsUnivers(u){const U=mu(u),p=mP(u),s=mStats(u),c=mConseil(u);
   return !MOTS[u].length?h+'</div>':h+`<details class="card"><summary>Fiche des mots et sources</summary>${MOTS[u].map(w=>`<p><span class="he" lang="he" dir="rtl">${esc(w.he)}</span> <span class="small">(${esc(sansNik(w.he))})</span> · ${esc(w.tr)} · ${esc(w.fr)} · ${w.g==='adj'||w.g==='v'?`féminin <span class="he" lang="he" dir="rtl">${esc(w.f[0])}</span> ${esc(w.f[1])}`:w.g==='f'?'féminin':'masculin'}${w.plur?' pluriel':''}${w.pl?` · pluriel <span class="he" lang="he" dir="rtl">${esc(w.pl[0])}</span> ${esc(w.pl[1])}`:''}${w.note?' · '+esc(w.note):''} ${w.src?`<a href="${PEALIM+w.src}" target="_blank" rel="noopener">source</a>`:''}${w.doute?` <span class="pill warn">À confirmer : ${esc(w.doute)}</span>`:''}</p>`).join('')}<p class="muted small">Vérifié sur Pealim, sans relecture par un locuteur natif.</p></details></div>`}
 
 /* ---------- fabrication des séances ---------- */
-function mAutres(u,w,n){const l=(w.s?mL(u):MOTS[u]).filter(x=>x.k!==w.k&&x.fr!==w.fr),p=mP(u);const vus=mMel(l.filter(x=>p.seen.includes(x.k))),re=mMel(l.filter(x=>!p.seen.includes(x.k)));return vus.concat(re).slice(0,n)}
+function mAutres(u,w,n){const l=(w.s?mL(u):MOTS[u]).filter(x=>x.k!==w.k&&x.fr!==w.fr),p=mP(u);const vus=mMel(l.filter(x=>p.seen.includes(x.k))),re=mMel(l.filter(x=>!p.seen.includes(x.k)));/* jamais deux choix avec la même traduction */
+  const pris=new Set([w.fr.toLowerCase()]);return vus.concat(re).filter(x=>{const f=x.fr.toLowerCase();if(pris.has(f))return false;pris.add(f);return true}).slice(0,n)}
 function mQ(u,g,w){const q={g,w:w.k};
   if(g==='motimg'||g==='imgmot'||g==='ecoute')q.o=mMel([w,...mAutres(u,w,3)]).map(x=>x.k);
   if(g==='trou'){const meme=mMel(MOTS[u].filter(x=>x.k!==w.k&&x.g===w.g&&!!x.plur===!!w.plur)),autres=mMel(MOTS[u].filter(x=>x.k!==w.k&&!meme.includes(x)));q.o=mMel([w,...meme.concat(autres).slice(0,2)]).map(x=>x.k)}
