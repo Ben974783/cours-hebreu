@@ -45,7 +45,7 @@ const attend=(p,ms=300)=>p.waitForTimeout(ms);
  t('import invalide refusé, progression intacte',r.a&&r.b);t('import hostile : clés dangereuses, balises et types faux écartés',r.ids.join()==='l1-w0'&&!r.pollue&&!r.set&&!r.hist&&!r.days&&r.resume===null&&!r.pwn&&r.size==='l',r);
  t('fichier trop gros refusé',await p.evaluate(async()=>{const av=JSON.stringify(S);await doImport(new File(['x'.repeat(9e6)],'g.json'));return JSON.stringify(S)===av}));
  t('export puis import : favoris, compétences et erreurs conservés',await p.evaluate(()=>{S.favd=['n:x|y'];S.ped=pedNorm({sk:{mem:[1,0,1]},te:{genre:[2,1]},err:[{id:'l1-w0',t:'genre',ts:5}],or:{n:3,co:1}});const n=normalise(JSON.parse(JSON.stringify(S)));const m=mergeProg(fresh(),n);return n.favd[0]==='n:x|y'&&m.ped.sk.mem.length===3&&m.ped.err.length===1&&m.ped.or.n===3&&m.favd.length===1}));
- t('version affichée dans les réglages',await p.evaluate(()=>{go('#/reglages');return document.querySelector('#app').textContent.includes('Version '+APP_V.n)}));
+ t('version affichée dans les réglages',await p.evaluate(()=>{go('#/reglages');return document.querySelector('#app').textContent.includes('Version '+APP_NOM)}));
  t('aucune erreur JavaScript (sauvegardes)',!p.errs.length,p.errs);await p.context().close()}
 {/* ---- pédagogie ---- */
  const p=await neuf();await p.goto(URL);await attend(p);

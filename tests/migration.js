@@ -3,8 +3,8 @@
    Demande l'historique Git complet (CI : fetch-depth 0). Chromium seulement ; ne remplace pas un essai sur iPhone. Usage : node tests/migration.js */
 const {chromium}=require('playwright'),fs=require('fs');
 const {extraire,serveur,ROOT}=require('./serveur_bascule');
-const PROD='572f8f0'; /* V103 en ligne : à changer à chaque publication */
-const VERSIONS=[['V84','0ff8921'],['V86','90f1221'],['V87','5f2a9be'],['V88','8450432'],['V90','78bb622'],['V92','8ca08e7'],['V94','398d97f'],['V95','b02295b'],['V98','2de4a37'],['V99','9c35aa2'],['V100','1ecc479'],['V101','df464d1'],['V102','ae14aec'],['V103',PROD]];
+const PROD='2a2d69f'; /* V104 en ligne : à changer à chaque publication */
+const VERSIONS=[['V84','0ff8921'],['V86','90f1221'],['V87','5f2a9be'],['V88','8450432'],['V90','78bb622'],['V92','8ca08e7'],['V94','398d97f'],['V95','b02295b'],['V98','2de4a37'],['V99','9c35aa2'],['V100','1ecc479'],['V101','df464d1'],['V102','ae14aec'],['V103','572f8f0'],['V104',PROD]];
 let ko=0,n=0;const t=(nom,ok,d)=>{n++;if(!ok)ko++;console.log((ok?'ok   ':'ÉCHEC ')+nom+(ok||d===undefined?'':' → '+JSON.stringify(d).slice(0,300)))};
 const attend=ms=>new Promise(r=>setTimeout(r,ms));
 /* ce qui ne doit jamais disparaître ni reculer */

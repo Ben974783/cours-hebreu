@@ -95,7 +95,7 @@ const swDit=t=>new Promise(ok=>{const c=navigator.serviceWorker&&navigator.servi
 let DG=null;
 /* chaque ligne : [nom, ok | avis | grave, texte] */
 async function diagnostic(){const L=[],add=(n,e,t)=>L.push([n,e,t]),sw=await swDit('etat'),reg=navigator.serviceWorker?await navigator.serviceWorker.getRegistration().catch(()=>null):null,G=pfCfg(),r=resumeProg(S),raw=lsG(KEY);
-  add('Application','ok','version '+APP_V.n+' du '+APP_V.d);
+  add('Application','ok','version '+APP_NOM+' du '+APP_V.d);
   const vs=[...document.querySelectorAll('script[src*="?v="]')].map(s=>/v=(\d+)/.exec(s.src)[1]);add('Fichiers chargés',vs.every(v=>v===APP_V.n)?'ok':'grave',vs.every(v=>v===APP_V.n)?'tous de la même version':'versions mélangées : recharge la page');
   add('Service hors connexion',!navigator.serviceWorker?'avis':sw&&sw.v?(sw.v===APP_V.n?'ok':'avis'):'avis',!navigator.serviceWorker?'non pris en charge par ce navigateur':sw&&sw.v?'version '+sw.v+(sw.v===APP_V.n?'':' : ferme puis rouvre l’application'):'pas encore actif : recharge la page une fois');
   if(sw&&sw.v)add('Fichiers essentiels',sw.manque.length?'grave':'ok',sw.manque.length?plural(sw.manque.length,'fichier manquant','fichiers manquants')+' sur '+sw.total:sw.total+' sur '+sw.total+' en cache');

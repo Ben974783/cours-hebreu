@@ -46,7 +46,7 @@ function rSettings(){
   <section class="card" aria-labelledby="g3"><h2 id="g3">Mes données</h2><div class="list">
   ${[['sauvegardes','Sauvegardes et autres appareils',bkInfo().replace(/<\/?b>/g,'')],['telechargements','Contenus téléchargés','PDF des leçons, par niveau'],['confidentialite','Sécurité et confidentialité','Micro, clé Gemini, données envoyées'],['diagnostic','Diagnostic','Vérifier l’application']].map(x=>`<a class="item" href="#/${x[0]}"><span class="grow"><b>${x[1]}</b><br><span class="muted small">${esc(x[2])}</span></span><span class="chev" aria-hidden="true">›</span></a>`).join('')}</div></section>
   ${IS_IOS?`<details class="card help"><summary>Limiter d’autres applis (iPhone)</summary><p class="muted small" style="margin-top:8px">Une page web ne peut pas bloquer d’autres apps. Temps d’écran le fait : Réglages › Temps d’écran › Limites d’app › Ajouter une limite, puis « Bloquer à la fin de la limite ».</p></details>`:''}
-  <p class="muted small">Hébreu au quotidien · cours « À cours d’hébreu – Faux débutants ».<br><b>Version ${esc(APP_V.n)}</b> du ${esc(APP_V.d)}.</p></div>`}
+  <p class="muted small">Hébreu au quotidien · cours « À cours d’hébreu – Faux débutants ».<br><b>Version ${esc(APP_NOM)}</b> du ${esc(APP_V.d)}.</p></div>`}
 function validateImport(o){
   if(o&&o.data&&typeof o.data==='object'&&o.app==='hebreu-quotidien')o=o.data;
   if(!o||typeof o!=='object'||Array.isArray(o))return'Ce fichier n’est pas une sauvegarde de l’application.';
@@ -91,13 +91,17 @@ async function doExport(){
   if(!done){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([txt],{type:'application/json'}));a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000);done=true}
   try{localStorage.setItem(BK,new Date().toISOString())}catch(e){}
   const bi=$('#bkinfo');if(bi)bi.innerHTML=bkInfo();toast('Sauvegarde prête. Garde le fichier dans iCloud Drive.')}
+/* « Mes premiers mots » : réunir deux progressions sans perdre un mot ni une compétence */
+function motsFusion(a,b){const x=Object.assign({},b,a),o=v=>v&&typeof v==='object'?v:{};x.seen=[...new Set([].concat(a.seen||[],b.seen||[]))];x.w=Object.assign({},o(b.w));
+  for(const[k,v]of Object.entries(o(a.w))){const w=o(x.w[k]);x.w[k]=Object.assign({},w,v,{d:Object.assign({},o(w.d),o(o(v).d))})}
+  x.t=Object.assign({},o(b.t),o(a.t));['xp','ph','best'].forEach(k=>x[k]=Math.max(+a[k]||0,+b[k]||0));return x}
 function mergeProg(a,b){/* a = appareil, b = sauvegarde ; garde le meilleur des deux */
   const o=normalise(a);const n=normalise(b);
   for(const[id,v]of Object.entries(n.items)){const c=o.items[id];if(!c||v.b>c.b||(v.b===c.b&&v.d>c.d))o.items[id]=v}
   for(const k of Object.keys(n.done))o.done[k]=1;
   for(const[k,v]of Object.entries(n.days))o.days[k]=Math.max(o.days[k]||0,v||0);
   o.streak=Math.max(o.streak,n.streak);if(n.last>o.last)o.last=n.last;
-  for(const[k,v]of Object.entries(n.prog)){const c=o.prog[k];if(!c||((v.seen||[]).length>(c.seen||[]).length))o.prog[k]=v}
+  for(const[k,v]of Object.entries(n.prog)){const c=o.prog[k];if(c&&/^mots-/.test(k)){o.prog[k]=motsFusion(c,v);continue}if(!c||((v.seen||[]).length>(c.seen||[]).length))o.prog[k]=v}
   const seen=new Set(o.hist.map(h=>JSON.stringify(h)));n.hist.forEach(h=>{if(!seen.has(JSON.stringify(h)))o.hist.push(h)});o.hist=o.hist.sort((x,y)=>(x.day||'')<(y.day||'')?-1:1).slice(-40);
   if(!o.placement&&n.placement)o.placement=n.placement;
   o.prof=pfMerge(o.prof,n.prof);

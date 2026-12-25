@@ -1,0 +1,82 @@
+/* « Mes premiers mots » : les dix jeux sont réellement joués (réponses justes et fausses), progression, sauvegarde, sans voix, hors ligne.
+   Chromium par défaut, WebKit dans le travail CI « navigateurs » (NAVIGATEURS=chromium,webkit) : ni iPhone réel, ni voix hébraïque réelle (simulée). */
+const {chromium,webkit}=require('playwright');const URL=process.argv[2]||'http://localhost:8123/index.html';
+(async()=>{let ko=0,n=0;const t=(m,ok,d)=>{n++;if(!ok)ko++;console.log((ok?'ok   ':'ÉCHEC ')+m+(ok||d===undefined?'':' → '+JSON.stringify(d).slice(0,300)))};
+const FAUSSE_VOIX=()=>{const v={lang:'he-IL',name:'Carmit (test)',localService:true};window.__dit=[];Object.defineProperty(window,'speechSynthesis',{configurable:true,value:{getVoices:()=>[v],speak:u=>{__dit.push(u.text);setTimeout(()=>u.onend&&u.onend(),10)},cancel(){},pause(){},resume(){},addEventListener(){},speaking:false}});window.SpeechSynthesisUtterance=function(t){this.text=t}};
+/* joue la question affichée ; juste=false : une mauvaise réponse */
+const jouer=(p,juste)=>p.evaluate(async juste=>{const attendre=ms=>new Promise(r=>setTimeout(r,ms)),clic=s=>document.querySelector(s).click();
+  const q=MQ.qs[MQ.i],u=MQ.u,w=q.w&&mw(u,q.w);
+  const poser=cible=>{const ordre=[],pris=new Set();cible.forEach(x=>{const k=q.b.findIndex((y,i)=>y===x&&!pris.has(i));pris.add(k);ordre.push(k)});if(!juste)ordre.reverse();ordre.forEach(k=>clic(`[data-mw=bloc][data-i="${k}"]`));clic('[data-mw=valide]')};
+  if(q.g==='decouvrir'){clic('[data-mw=vu]');return q.g}
+  if(q.g==='memoire'){for(const k of q.set){for(const n of q.c.map((c,i)=>c[0]===k?i:-1).filter(i=>i>=0))clic(`[data-mw=carte][data-i="${n}"]`)}}
+  else if(q.g==='lettres')poser(w.he.match(/[\u05d0-\u05ea][\u0591-\u05c7]*/g));
+  else if(q.g==='phrase')poser(mPhraseDe(u,w,q.i).blocs);
+  else{if(q.g==='scene'&&!q.e){if(!juste){clic(`[data-mw=opt][data-i="${q.o.findIndex(k=>k!==q.w)}"]`);return'scene-faux'}clic(`[data-mw=opt][data-i="${q.o.indexOf(q.w)}"]`);return'scene-trouve'}
+    if(q.g==='scene')poser(mPhraseDe(u,w,mIsc(u)).blocs);else clic(`[data-mw=opt][data-i="${q.o.findIndex(k=>(k===q.w)===juste)}"]`)}
+  const fb=document.querySelector('.mw-fb');if(!fb)return q.g+':pas de retour';const bon=fb.classList.contains('ok');clic('[data-mw=suite]');return q.g+':'+(bon?'ok':'ko')},juste);
+const finir=async(p,max=80)=>{const vus=[];for(let i=0;i<max;i++){if(await p.evaluate(()=>!MQ||MQ.i>=MQ.qs.length))break;vus.push(await jouer(p,true))}return vus};
+const aller=async(p,h)=>{await p.evaluate(h=>{location.hash=h},h);await p.waitForTimeout(250)};
+const M=(process.env.NAVIGATEURS||'chromium').split(',');
+for(const[nomNav,moteur]of[['Chromium',chromium],['WebKit',webkit]].filter(x=>M.includes(x[0].toLowerCase()))){const b=await moteur.launch(),c=await b.newContext({viewport:{width:375,height:667},serviceWorkers:'block'}),p=await c.newPage(),err=[],req=[];
+  p.on('pageerror',e=>err.push(e.message));p.on('console',m=>m.type()==='error'&&err.push(m.text()));p.on('request',r=>req.push(r.url()));await p.addInitScript(FAUSSE_VOIX);
+  /* WebKit réécrit http://localhost en https (« upgrade-insecure-requests », sans effet en production) : même contournement que tests/navigateurs.js */
+  const sansMaj=async pg=>{if(nomNav==='WebKit')await pg.route(u=>u.pathname.endsWith('/')||u.pathname.endsWith('index.html'),async r=>{const x=await r.fetch(),h=await x.text();await r.fulfill({response:x,body:h.replace(/;?\s*upgrade-insecure-requests/,'')})})};await sansMaj(p);
+  await p.goto(URL);await p.waitForFunction(()=>typeof S==='object'&&typeof route==='function'&&document.querySelector('#app').children.length>0,null,{timeout:30000}).catch(async()=>console.log('DIAGNOSTIC démarrage',JSON.stringify({err:err.slice(0,5),req:req.length,derniers:req.slice(-4),page:await p.evaluate(()=>[document.readyState,typeof S,typeof route,typeof APP_V,(document.querySelector('#app')||{}).innerHTML?.slice(0,200),document.body.innerText.slice(0,200)]).catch(e=>e.message)})));await p.waitForTimeout(500);const N=nomNav+' · ';
+  t(N+'rien du parcours n’est chargé au démarrage',!req.some(u=>/mots(_data)?\.(js|css)/.test(u)));
+  await aller(p,'#/debutant');const lien=await p.waitForSelector('a[href="#/mots"]',{timeout:15000}).then(()=>true,()=>false);
+  t(N+'entrée dans le niveau Débutant',lien,lien?undefined:{err:err.slice(0,3),h:await p.evaluate(()=>location.hash+' | '+document.querySelector('#app').innerText.slice(0,200))});
+  if(lien)await p.click('a[href="#/mots"]');else await aller(p,'#/mots');await p.waitForSelector('.mw-univ');t(N+'huit univers ouverts',await p.evaluate(()=>document.querySelectorAll('.mw-u').length===8&&document.querySelectorAll('a.mw-u').length===8));
+  await p.click('a.mw-u[href="#/mots/food"]');await p.waitForSelector('.mw-grid');t(N+'dix mots, identifiants uniques présents dans le vocabulaire',await p.evaluate(()=>MOTS.food.length===10&&new Set(MOTS.food.map(motsId)).size===10&&MOTS.food.every(w=>ITEMS[motsId(w)]&&ITEMS[motsId(w)].he===w.he)),await p.evaluate(()=>MOTS.food.filter(w=>!ITEMS[motsId(w)]||ITEMS[motsId(w)].he!==w.he).map(w=>w.k)));
+  t(N+'seuls les quatre mots absents sont ajoutés au vocabulaire',await p.evaluate(()=>Object.keys(ITEMS).filter(k=>k.startsWith('mots-')).sort().join()==='mots-arnav,mots-orez,mots-rats,mots-yashen'));
+  t(N+'aucun défilement horizontal',await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+  /* séances 1 et 2 */
+  await aller(p,'#/mots/food/s1');let v=await finir(p);t(N+'séance 1 jouée jusqu’au bout',v.length>15&&v.every(x=>/decouvrir|memoire|:ok/.test(x))&&await p.$('.mw-fb')===null,v);
+  t(N+'5 mots découverts et comptés une seule fois',await p.evaluate(()=>mStats('food').dec===5&&new Set(S.prog['mots-food'].seen).size===S.prog['mots-food'].seen.length));
+  await aller(p,'#/mots/food');await aller(p,'#/mots/food/s2');v=await finir(p);t(N+'séance 2 jouée',await p.evaluate(()=>mStats('food').dec===10),v);
+  /* chaque jeu, juste puis faux */
+  for(const g of ['motimg','imgmot','ecoute','trou','lettres','phrase','dialogue']){await aller(p,'#/mots/food');await aller(p,'#/mots/food/'+g);
+    const a=await jouer(p,true),f=await jouer(p,false);t(N+g+' : juste acceptée, fausse refusée',a===g+':ok'&&f===g+':ko',[a,f]);
+    t(N+g+' : jamais deux bonnes réponses',await p.evaluate(()=>MQ.qs.every(q=>!q.o||(new Set(q.o).size===q.o.length&&q.o.filter(k=>k===q.w).length===1&&new Set(q.o.map(k=>mw('food',k).he)).size===q.o.length))));
+    await finir(p)}
+  await aller(p,'#/mots/food');await aller(p,'#/mots/food/memoire');v=await finir(p);t(N+'mémoire : toutes les paires',v.join()==='memoire:ok',v);
+  await aller(p,'#/mots/food/scene');let a=await jouer(p,false),a2=await p.textContent('.mw-note'),a3=await jouer(p,true),a4=await jouer(p,true);
+  t(N+'scène : erreur expliquée, objet trouvé, phrase construite',a==='scene-faux'&&/Cherche encore/.test(a2)&&a3==='scene-trouve'&&a4==='scene:ok',[a,a2,a3,a4]);
+  await p.click('[data-v=liste]');t(N+'scène : liste accessible à la place de l’image',await p.$$eval('.opts .opt',l=>l.length>=4));
+  await finir(p);
+  t(N+'homme par défaut : אֲנִי רוֹצֶה',await p.evaluate(()=>mPhraseDe('food',MOTS.food[1],1).blocs[1]==='רוֹצֶה'));
+  t(N+'femme : אֲנִי רוֹצָה',await p.evaluate(()=>{S.set.parG='f';const x=mPhraseDe('food',MOTS.food[1],1).blocs[1];S.set.parG='m';return x==='רוֹצָה'}));
+  t(N+'la phrase se lit de droite à gauche',await p.evaluate(()=>{location.hash='#/mots/food/phrase';return new Promise(r=>setTimeout(()=>{const l=[...document.querySelectorAll('.mw-bank .chip')];r(getComputedStyle(l[0].parentNode).direction==='rtl'&&l[0].getBoundingClientRect().right>=l[l.length-1].getBoundingClientRect().right)},300))}));
+  /* indice = réponse aidée, non comptée */
+  t(N+'avec indice, la lecture ne compte pas',await p.evaluate(()=>{delete S.prog['mots-food'].w.lehem;S.prog['mots-food'].w.lehem={d:{v:'2026-01-01',l:undefined}};location.hash='#/mots/food';MQ={u:'food',jeu:'motimg',qs:[{g:'motimg',w:'lehem',o:['lehem','mayim','halav','kafe'],aide:1}],i:0,ok:0,ko:0,serie:0,sc:{},sel:[]};mChoix(0);return!S.prog['mots-food'].w.lehem.d.l}));
+  /* les 80 mots : chaque univers, deux séances puis chaque jeu */
+  t(N+'80 mots, identifiants uniques, formes identiques au vocabulaire',await p.evaluate(()=>{const l=Object.values(MOTS).flat();return l.length===80&&new Set(l.map(motsId)).size===80&&l.every(w=>ITEMS[motsId(w)]&&ITEMS[motsId(w)].he===w.he&&MOTS_DESSINS[w.k])}));
+  t(N+'deux mots d’un même univers n’ont jamais la même forme',await p.evaluate(()=>Object.values(MOTS).every(l=>new Set(l.map(w=>w.he)).size===10&&new Set(l.map(w=>w.fr)).size===10)));
+  for(const u of['home','family','animals','colors','body','places','actions']){const fautes=[];
+    for(const g of['s1','s2','motimg','trou','lettres','phrase','scene','dialogue','test']){await aller(p,'#/mots/'+u);await aller(p,`#/mots/${u}/${g}`);const x=await finir(p,90);
+      if(!x.length||!x.every(y=>/decouvrir|memoire|scene-|:ok/.test(y))||await p.evaluate(()=>MQ.i<MQ.qs.length))fautes.push([g,x.filter(y=>!/:ok/.test(y)).slice(0,4)])}
+    await aller(p,'#/mots/'+u);await aller(p,`#/mots/${u}/dialogue`);const d=await jouer(p,false);
+    t(N+u+' : dix mots, séances, jeux et test joués jusqu’au bout',!fautes.length&&d==='dialogue:ko'&&await p.evaluate(u=>mStats(u).dec===10,u),[fautes,d])}
+  t(N+'actions : homme אֲנִי אוֹכֵל, femme אֲנִי אוֹכֶלֶת',await p.evaluate(()=>{const w=MOTS.actions[0],a=mPhraseDe('actions',w,1).blocs.join(' ');S.set.parG='f';const c=mPhraseDe('actions',w,1).blocs.join(' ');S.set.parG='m';return a==='אֲנִי אוֹכֵל'&&c==='אֲנִי אוֹכֶלֶת'}));
+  /* test de maîtrise */
+  await aller(p,'#/mots/food');await aller(p,'#/mots/food/test');v=await finir(p,40);
+  t(N+'test : 25 questions, seuil atteint, à confirmer un autre jour',v.length===25&&await p.evaluate(()=>/Seuil atteint/.test(document.querySelector('.card h2').textContent)&&!!S.prog['mots-food'].t.ok1&&!S.prog['mots-food'].t.ok2),v.length);
+  t(N+'aucun mot « maîtrisé » le premier jour',await p.evaluate(()=>mStats('food').mai===0));
+  t(N+'retrouvé un autre jour : maîtrisé',await p.evaluate(()=>{const e=S.prog['mots-food'].w.mayim;e.d={v:'2026-01-01',e:'2026-01-01',l:'2026-01-01',r:'2026-01-01',c:'2026-01-01'};MQ={u:'food',jeu:'imgmot',qs:[{g:'imgmot',w:'mayim',o:['mayim','lehem','halav','kafe']}],i:0,ok:0,ko:0,serie:0,sc:{},sel:[]};location.hash='#/mots/food/imgmot';mChoix(0);return mStage('food','mayim')===6}));
+  /* sauvegarde, fusion, reprise */
+  const avant=await p.evaluate(()=>JSON.stringify(S.prog['mots-food'].seen));
+  t(N+'la progression passe la relecture d’une sauvegarde',await p.evaluate(a=>JSON.stringify(normalise(JSON.parse(JSON.stringify(S))).prog['mots-food'].seen)===a,avant));
+  t(N+'fusion : aucun mot ni compétence perdus',await p.evaluate(()=>{const a={prog:{'mots-food':{seen:['lehem'],w:{lehem:{d:{v:'x'}}},xp:5}},items:{}},b={prog:{'mots-food':{seen:['mayim'],w:{lehem:{d:{e:'y'}},mayim:{d:{v:'z'}}},xp:9}},items:{}},m=mergeProg(a,b).prog['mots-food'];return m.seen.length===2&&m.w.lehem.d.v==='x'&&m.w.lehem.d.e==='y'&&!!m.w.mayim&&m.xp===9}));
+  await aller(p,'#/');await p.reload();await p.waitForTimeout(1200);
+  t(N+'après rechargement : progression et mot ajouté retrouvés',await p.evaluate(a=>JSON.stringify(S.prog['mots-food'].seen)===a&&!!ITEMS['mots-orez'],avant));
+  await p.evaluate(()=>{S.set.noaOn=false;save()});await aller(p,'#/mots/food');await aller(p,'#/mots/food/imgmot');t(N+'Noa désactivée : les jeux fonctionnent',await p.$('.noa-cote')===null&&(await jouer(p,true))==='imgmot:ok');
+  t(N+'image manquante : la carte reste lisible',await p.evaluate(()=>{const s=MOTS_DESSINS.kafe;delete MOTS_DESSINS.kafe;const h=motsImg(mw('food','kafe'),1);MOTS_DESSINS.kafe=s;return/aria-label="café"/.test(h)}));
+  t(N+'aucune erreur JavaScript',!err.length,err.slice(0,4));await c.close();
+  /* sans voix hébraïque */
+  const c2=await b.newContext({serviceWorkers:'block'}),p2=await c2.newPage(),e2=[];p2.on('pageerror',e=>e2.push(e.message));
+  await p2.addInitScript(()=>Object.defineProperty(window,'speechSynthesis',{configurable:true,value:{getVoices:()=>[],speak(){},cancel(){},addEventListener(){}}}));await sansMaj(p2);await p2.goto(URL+'#/mots/food/test');await p2.waitForTimeout(1500);
+  await finir(p2,40);t(N+'sans voix : écoute « non évaluée », reste du test jouable',/non évaluée/.test(await p2.textContent('#app'))&&!e2.length,e2);await c2.close();await b.close()}
+/* hors ligne, avec le service worker */
+{const b=await chromium.launch(),c=await b.newContext(),p=await c.newPage();await p.goto(URL);await p.waitForFunction(()=>navigator.serviceWorker.controller,null,{timeout:30000}).catch(()=>{});await p.waitForTimeout(1500);
+  await c.setOffline(true);await p.goto(URL+'#/mots/food');await p.waitForTimeout(2000);
+  t('hors ligne : le parcours et ses dessins s’ouvrent',await p.evaluate(()=>document.querySelectorAll('.mw-tile svg').length===10&&getComputedStyle(document.querySelector('.mw-grid')).display==='grid'));await b.close()}
+console.log(`${n-ko}/${n} contrôles réussis`);process.exit(ko?1:0)})();
