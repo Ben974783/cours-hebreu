@@ -1,7 +1,13 @@
 # Versions
-En ligne : **V99** depuis le 25 décembre 2026. La V100 est sur une branche, **non publiée**.
+En ligne : **V100** depuis le 25 décembre 2026. La V101 est sur une branche, **non publiée**.
 
-## V100 (candidate) : conversations variées, longues, avec mémoire
+## V101 (candidate) : moteur Noa V40 en essai
+- Réglage « Essai V40 », désactivé par défaut, chargé seulement s'il est choisi ; repli sur V9. Tenue ivoire uniquement, quatre poses de plus.
+- Différence visible surtout pendant la démonstration enregistrée ; en conversation, la bouche suit toujours le volume de la voix.
+- Non repris du kit : pont vocal avec minutage, sous-titres, vidéo associée, dialogue local, studio (aucun fournisseur actuel ne donne ce minutage ni de vidéo), expérimentation neuronale personnelle (hors dépôt).
+- Retour : décocher « Essai V40 ».
+
+## V100 (en ligne) : conversations variées, longues, avec mémoire
 - Leçon et vocabulaire : 20 questions au lieu de 8 ; les 4 étapes de chaque scène ne sont plus un questionnaire fixe.
 - Leçon : à chaque nouvelle séance, 12 mots de la leçon peu travaillés sont mis en avant.
 - Discussion libre et mises en situation : pas de fin ; vocabulaire appuyé sur les mots déjà étudiés (sauf au niveau « Naturel »).

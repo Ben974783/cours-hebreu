@@ -71,8 +71,11 @@ const NOA_MOTEURS={
   v9:{async creer(c,d){let M;try{M=await import('./'+d+'avatar-v9.js')}catch(e){return NOA_MOTEURS.v7.creer(c,d)}
     return noaMoteur(M,'NoaAvatarV9',c,d)}},
   /* V12 : option d'essai (mêmes photos, texture de la bouche retravaillée) ; en cas d'échec, moteur habituel */
-  v12:{async creer(c,d){try{return await noaMoteur(await import('./noa/v12/avatar-v12.js'),'NoaAvatarV12',c,d)}catch(e){return NOA_MOTEURS.v9.creer(c,d)}}}};
-const NOA_ANIM={ivoire:{get moteur(){return S.set.noaNet===true?'v12':S.set.noaLisse!==false?'v9':'v7'},dossier:'noa/v7/'}};
+  v12:{async creer(c,d){try{return await noaMoteur(await import('./noa/v12/avatar-v12.js'),'NoaAvatarV12',c,d)}catch(e){return NOA_MOTEURS.v9.creer(c,d)}}},
+  /* V40 : sa liste d'images (noa/v40/) ajoute quatre poses ; les images déjà en place restent lues dans le dossier V7 */
+  v40:{async creer(c,d){try{const ici=u=>/\/noa\/v40\/(atlas\.json|atlas-v40\.webp)/.test(u)?u:u.replace('/noa/v40/','/noa/v7/');
+    return await noaMoteur(await import('./noa/v40/avatar-v40.js'),'NoaAvatarV40',c,'noa/v40/',{fetcher:u=>fetch(ici(u)),imageLoader:u=>new Promise((ok,ko)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=()=>ko(Error('Image indisponible'));i.src=ici(u)})})}catch(e){return NOA_MOTEURS.v9.creer(c,d)}}}};
+const NOA_ANIM={ivoire:{get moteur(){return S.set.noaHD===true?'v40':S.set.noaNet===true?'v12':S.set.noaLisse!==false?'v9':'v7'},dossier:'noa/v7/'}};
 /* un seul moteur et un seul dessin à la fois : on déplace le dessin dans l'emplacement affiché, sans tout recharger */
 const NOA_VIE={m:null,c:null,enCours:null,ko:false,fin:0,
   possible(){return noaOn()&&noaPref.anime()&&!noaPref.eco()&&!noaPref.calme()&&!this.ko},
@@ -150,6 +153,7 @@ function rNoa(){const vu=noaVu||noaChoix(),m=noaMode();
   <figure class="noa noa-present noa-vivant" data-fixe data-tenue="ivoire"><img src="${noaSrc('ivoire')}" alt="Noa, professeure virtuelle" width="599" height="656"></figure>
   <button type="button" class="btn ghost" data-noa-demo aria-pressed="false">Écouter la démonstration</button>
   ${sw('noaLisse','Bouche lissée','Désactive pour comparer avec la version précédente',S.set.noaLisse!==false)}
+  ${sw('noaHD','Essai V40 : visage le plus récent','Visible surtout pendant la démonstration des lèvres ; prioritaire sur l’essai V12',S.set.noaHD===true)}
   ${sw('noaNet','Essai V12 : dents plus nettes','Mouvement un peu moins fluide : compare et dis ce que tu préfères',S.set.noaNet===true)}
   <p class="muted small">Essai de synchronisation des lèvres sur un enregistrement. La prononciation hébraïque de cet essai n’a pas été validée : ne l’utilise pas comme modèle.</p></section>
   <section class="card stack" aria-labelledby="noa-d"><h2 id="noa-d">Dressing</h2>
@@ -164,6 +168,6 @@ document.addEventListener('click',e=>{const q=s=>e.target.closest(s);let b;
   if(b=q('[data-noa-voir]')){noaVu=b.dataset.noaVoir;const y=scrollY;route();scrollTo(0,y);const n=document.querySelector(`[data-noa-voir="${noaVu}"]`);if(n)n.focus({preventScroll:true});return}
   if(q('[data-noa-demo]'))return noaDemoJouer();
   if(q('[data-noa-ok]')&&noaVu){S.set.noaTenue=noaVu;save();noaVu=null;const y=scrollY;route();scrollTo(0,y);toast('Noa porte cette tenue.')}});
-document.addEventListener('change',e=>{const t=e.target;if(t.hasAttribute('data-noa-force')){S.set.noaInt=+t.value;save();const o=document.querySelector('[data-noa-val]');if(o)o.textContent=t.value+' %';if(NOA_VIE.m)NOA_VIE.m.intensite(noaPref.force()/100)}else if(t.dataset.noaSet){S.set[t.dataset.noaSet]=t.checked;save();if(t.dataset.noaSet==='noaLisse'||t.dataset.noaSet==='noaNet'){noaDemoStop();NOA_VIE.liberer()}if(t.dataset.noaSet==='noaBouche'||t.dataset.noaSet==='noaSon')noaTais();if(t.dataset.noaSet==='noaSon'&&noaDemo)noaDemo.a.muted=noaMuette();noaPrevu()}else if(t.hasAttribute('data-noa-mode')){S.set.noaMode=t.value;save();noaVu=null;const y=scrollY;route();scrollTo(0,y);const n=document.querySelector(`[data-noa-mode][value="${t.value}"]`);if(n)n.focus({preventScroll:true})}});
+document.addEventListener('change',e=>{const t=e.target;if(t.hasAttribute('data-noa-force')){S.set.noaInt=+t.value;save();const o=document.querySelector('[data-noa-val]');if(o)o.textContent=t.value+' %';if(NOA_VIE.m)NOA_VIE.m.intensite(noaPref.force()/100)}else if(t.dataset.noaSet){S.set[t.dataset.noaSet]=t.checked;save();if(t.dataset.noaSet==='noaLisse'||t.dataset.noaSet==='noaNet'||t.dataset.noaSet==='noaHD'){noaDemoStop();NOA_VIE.liberer()}if(t.dataset.noaSet==='noaBouche'||t.dataset.noaSet==='noaSon')noaTais();if(t.dataset.noaSet==='noaSon'&&noaDemo)noaDemo.a.muted=noaMuette();noaPrevu()}else if(t.hasAttribute('data-noa-mode')){S.set.noaMode=t.value;save();noaVu=null;const y=scrollY;route();scrollTo(0,y);const n=document.querySelector(`[data-noa-mode][value="${t.value}"]`);if(n)n.focus({preventScroll:true})}});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&document.body.classList.contains('noa-plein-on'))noaPlein(false)});
 addEventListener('hashchange',()=>{document.body.classList.remove('noa-plein-on');noaVu=null;noaDemoStop()});

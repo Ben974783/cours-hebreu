@@ -74,4 +74,13 @@ for(const[nom,o]of[['mouvement réduit (système)',{ctx:{reducedMotion:'reduce'}
   await p.evaluate(()=>{S.set.noaNet=true;save();NOA_VIE.liberer();nextQ();renderQ()});t('V12 choisie : Noa animée par le moteur V12',await vie(p)&&await p.evaluate(()=>NOA_VIE.m.avatar.constructor.name==='NoaAvatarV12')&&!err.length,[err,await p.evaluate(()=>NOA_VIE.m&&NOA_VIE.m.avatar.constructor.name)]);await c.close()}
 {const{c,p,err}=await page({avant:p=>p.route(/noa\/v12\//,r=>r.abort())});await p.evaluate(()=>{S.set.noaNet=true;save()});await quiz(p);
   t('V12 indisponible : repli sur le moteur habituel',await vie(p)&&await p.evaluate(()=>NOA_VIE.m.avatar.constructor.name==='NoaAvatarV9')&&!err.length,err);await c.close()}
+/* V40 : essai, chargé seulement si choisi, quatre poses de plus, démonstration animée, repli */
+{const{c,p,err,req}=await page({});await quiz(p);await vie(p);t('V40 non choisie : rien de noa/v40 n’est chargé',!req.some(u=>String(u.url?u.url():u).includes('/noa/v40/')));
+  await p.evaluate(()=>{S.set.noaHD=true;save();NOA_VIE.liberer();nextQ();renderQ()});const ok=await vie(p);const m=await p.evaluate(()=>NOA_VIE.m&&{n:NOA_VIE.m.avatar.constructor.name,e:NOA_VIE.m.avatar.states.size,r:NOA_VIE.m.avatar.renderer});
+  t('V40 choisie : Noa animée par le moteur V40, 34 poses',ok&&m.n==='NoaAvatarV40'&&m.e===34&&!err.length,[m,err]);
+  const d=await p.evaluate(async()=>{const a=NOA_VIE.m.avatar,piste=[{t:0,pose:'rest'},{t:.3,pose:'M'},{t:.6,pose:'A55'},{t:1,pose:'rest'}];const cle=Object.keys(piste[0]).join();const T=await (await fetch(new URL('noa/v7/noa-timeline.json',document.baseURI))).json();
+    const l=Array.isArray(T)?T:T.track||T.cues;a.offlineTrack=a.states&&l;const px=[];for(const x of [.4,1.2,2.5]){a.offlineTime=x;a.render('rest','rest',0,0);px.push(a.canvas.toDataURL().length)}a.offlineTrack=null;return{px,warp:a.warpBackend||null}});
+  t('V40 : la bouche change le long de la démonstration',new Set(d.px).size>1&&!err.length,[d,err]);await c.close()}
+{const{c,p,err}=await page({avant:p=>p.route(/noa\/v40\//,r=>r.abort())});await p.evaluate(()=>{S.set.noaHD=true;save()});await quiz(p);
+  t('V40 indisponible : repli sur le moteur habituel',await vie(p)&&await p.evaluate(()=>NOA_VIE.m.avatar.constructor.name==='NoaAvatarV9')&&!err.length,err);await c.close()}
 await b.close();console.log(n-ko+'/'+n+' contrôles réussis');process.exit(ko?1:0)})();
