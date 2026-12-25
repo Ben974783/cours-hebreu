@@ -19,7 +19,7 @@ const aller=async(p,h)=>{await p.evaluate(h=>{location.hash=h},h);await p.waitFo
 const M=(process.env.NAVIGATEURS||'chromium').split(',');
 for(const[nomNav,moteur]of[['Chromium',chromium],['WebKit',webkit]].filter(x=>M.includes(x[0].toLowerCase()))){const b=await moteur.launch(),c=await b.newContext({viewport:{width:375,height:667},serviceWorkers:'block'}),p=await c.newPage(),err=[],req=[];
   p.on('pageerror',e=>err.push(e.message));p.on('console',m=>m.type()==='error'&&err.push(m.text()));p.on('request',r=>req.push(r.url()));await p.addInitScript(FAUSSE_VOIX);
-  await p.goto(URL);await p.waitForFunction(()=>typeof S==='object'&&typeof route==='function'&&document.querySelector('#app').children.length>0,null,{timeout:30000});await p.waitForTimeout(500);const N=nomNav+' · ';
+  await p.goto(URL);await p.waitForFunction(()=>typeof S==='object'&&typeof route==='function'&&document.querySelector('#app').children.length>0,null,{timeout:30000}).catch(async()=>console.log('DIAGNOSTIC démarrage',JSON.stringify({err:err.slice(0,5),req:req.length,derniers:req.slice(-4),page:await p.evaluate(()=>[document.readyState,typeof S,typeof route,typeof APP_V,(document.querySelector('#app')||{}).innerHTML?.slice(0,200),document.body.innerText.slice(0,200)]).catch(e=>e.message)})));await p.waitForTimeout(500);const N=nomNav+' · ';
   t(N+'rien du parcours n’est chargé au démarrage',!req.some(u=>/mots(_data)?\.(js|css)/.test(u)));
   await aller(p,'#/debutant');const lien=await p.waitForSelector('a[href="#/mots"]',{timeout:15000}).then(()=>true,()=>false);
   t(N+'entrée dans le niveau Débutant',lien,lien?undefined:{err:err.slice(0,3),h:await p.evaluate(()=>location.hash+' | '+document.querySelector('#app').innerText.slice(0,200))});
