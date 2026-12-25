@@ -19,6 +19,8 @@ const aller=async(p,h)=>{await p.evaluate(h=>{location.hash=h},h);await p.waitFo
 const M=(process.env.NAVIGATEURS||'chromium').split(',');
 for(const[nomNav,moteur]of[['Chromium',chromium],['WebKit',webkit]].filter(x=>M.includes(x[0].toLowerCase()))){const b=await moteur.launch(),c=await b.newContext({viewport:{width:375,height:667},serviceWorkers:'block'}),p=await c.newPage(),err=[],req=[];
   p.on('pageerror',e=>err.push(e.message));p.on('console',m=>m.type()==='error'&&err.push(m.text()));p.on('request',r=>req.push(r.url()));await p.addInitScript(FAUSSE_VOIX);
+  /* WebKit réécrit http://localhost en https (« upgrade-insecure-requests », sans effet en production) : même contournement que tests/navigateurs.js */
+  const sansMaj=async pg=>{if(nomNav==='WebKit')await pg.route(u=>u.pathname.endsWith('/')||u.pathname.endsWith('index.html'),async r=>{const x=await r.fetch(),h=await x.text();await r.fulfill({response:x,body:h.replace(/;?\s*upgrade-insecure-requests/,'')})})};await sansMaj(p);
   await p.goto(URL);await p.waitForFunction(()=>typeof S==='object'&&typeof route==='function'&&document.querySelector('#app').children.length>0,null,{timeout:30000}).catch(async()=>console.log('DIAGNOSTIC démarrage',JSON.stringify({err:err.slice(0,5),req:req.length,derniers:req.slice(-4),page:await p.evaluate(()=>[document.readyState,typeof S,typeof route,typeof APP_V,(document.querySelector('#app')||{}).innerHTML?.slice(0,200),document.body.innerText.slice(0,200)]).catch(e=>e.message)})));await p.waitForTimeout(500);const N=nomNav+' · ';
   t(N+'rien du parcours n’est chargé au démarrage',!req.some(u=>/mots(_data)?\.(js|css)/.test(u)));
   await aller(p,'#/debutant');const lien=await p.waitForSelector('a[href="#/mots"]',{timeout:15000}).then(()=>true,()=>false);
@@ -71,7 +73,7 @@ for(const[nomNav,moteur]of[['Chromium',chromium],['WebKit',webkit]].filter(x=>M.
   t(N+'aucune erreur JavaScript',!err.length,err.slice(0,4));await c.close();
   /* sans voix hébraïque */
   const c2=await b.newContext({serviceWorkers:'block'}),p2=await c2.newPage(),e2=[];p2.on('pageerror',e=>e2.push(e.message));
-  await p2.addInitScript(()=>Object.defineProperty(window,'speechSynthesis',{configurable:true,value:{getVoices:()=>[],speak(){},cancel(){},addEventListener(){}}}));await p2.goto(URL+'#/mots/food/test');await p2.waitForTimeout(1500);
+  await p2.addInitScript(()=>Object.defineProperty(window,'speechSynthesis',{configurable:true,value:{getVoices:()=>[],speak(){},cancel(){},addEventListener(){}}}));await sansMaj(p2);await p2.goto(URL+'#/mots/food/test');await p2.waitForTimeout(1500);
   await finir(p2,40);t(N+'sans voix : écoute « non évaluée », reste du test jouable',/non évaluée/.test(await p2.textContent('#app'))&&!e2.length,e2);await c2.close();await b.close()}
 /* hors ligne, avec le service worker */
 {const b=await chromium.launch(),c=await b.newContext(),p=await c.newPage();await p.goto(URL);await p.waitForFunction(()=>navigator.serviceWorker.controller,null,{timeout:30000}).catch(()=>{});await p.waitForTimeout(1500);
