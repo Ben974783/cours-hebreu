@@ -53,6 +53,7 @@ for(const [w,h,n] of [[393,852,'iPhone'],[820,1180,'iPad'],[1280,800,'Ordinateur
  t(n+' · micro envoyé en PCM 16 kHz',M.aud>3&&M.non0>0&&M.mime==='audio/pcm;rate=16000'&&M.len===3200,JSON.stringify([M.aud,M.non0,M.len]));t(n+' · le prof commence, au masculin',M.txt.length===1&&/je suis un homme/i.test(M.txt[0]));
  const wh=await p.evaluate(()=>pfWho('l19','marche'));t(n+' · voix et prénom accordés',s0.generationConfig.speechConfig.voiceConfig.prebuiltVoiceConfig.voiceName===(wh.g==='f'?'Kore':'Puck')&&sys.includes('tu joues '+wh.n)&&(await p.textContent('.pf-tt p')).includes(wh.n));
  await tour('','כמה תפוזים אתה רוצה?');await tour('אני רוצה שלוש תפוזים','אני רוצה שלושה תפוזים. כמה זה עולה?');
+ await p.waitForFunction(()=>/שָׁלוֹשׁ/.test(document.querySelector('.pf-b.me')?.textContent||'')&&/shlosha tapouzim/.test(document.querySelector('.pf-b.pr')?.textContent||''),null,{timeout:8000}).catch(()=>{});
  t(n+' · bulles avec voyelles et phonétique',await p.evaluate(()=>/שָׁלוֹשׁ/.test(document.querySelector('.pf-b.me').textContent)&&/shlosha tapouzim/.test(document.querySelector('.pf-b.pr').textContent)));
  t(n+' · annotation : genre des deux personnes transmis',/L’élève est UN HOMME/.test(M.ann||''));t(n+' · correction affichée',/shalosh.*shlosha.*masculin/.test(await p.textContent('.pf-b.co')));t(n+' · tableau : bon mot surligné',(await p.textContent('.pf-tab mark'))==='שְׁלוֹשָׁה');
  t(n+' · question 2 sur 20',await p.getAttribute('.pf-bar','aria-label')==='Question 2 sur 20',await p.getAttribute('.pf-bar','aria-label'));
