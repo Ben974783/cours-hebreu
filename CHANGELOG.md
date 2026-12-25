@@ -1,7 +1,15 @@
 # Versions
-En ligne : **V104** depuis le 25 décembre 2026.
+En ligne : **1.05** (numéro interne 105) depuis le 25 décembre 2026.
 
-## V104 (en ligne) : synchronisation V62
+## 1.05 (en ligne) : « Mes premiers mots avec Noa »
+- Nouveau parcours depuis le niveau Débutant, sans connaître l'alphabet : huit univers, 80 mots, images, sons, premières phrases.
+- Dix jeux, cinq compétences évaluées séparément, test de maîtrise (80 %) à confirmer un autre jour, progression dans les sauvegardes.
+- Chargé à la demande ; fonctionne sans clé ni Gemini, et hors connexion.
+- Images : dessins originaux provisoires (photos à fournir, docs/mots-photos.md). Mots vérifiés sur Pealim (docs/corpus-mots.md) ; phrases non relues par un locuteur natif.
+- Numéro de version affiché avec un point après les centaines : 1.05.
+- Publié à la demande de Benjamin, avant tout essai sur iPhone ou iPad réel.
+
+## V104 : synchronisation V62
 - En conversation, la bouche est pilotée image par image par le son de la voix déjà programmée (cible 25 images par seconde), au lieu du volume toutes les 80 ms. Toujours une estimation d'après le son, pas une reconnaissance des sons.
 - Activée par défaut à la demande de Benjamin, avant la recette sur iPhone prévue par le kit (qui conseillait un essai à cocher). Retour : décocher « Synchronisation V62 » (V40) ; repli automatique sur V40 puis V9.
 - Non repris : studio, scripts de laboratoire, minutages phonétiques (Gemini n'en fournit pas), tests unitaires du kit (139 passés à part, pas ajoutés à l'intégration continue).

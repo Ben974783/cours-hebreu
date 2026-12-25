@@ -77,3 +77,4 @@ jobs:
           python3 -m http.server 8123 >/dev/null 2>&1 &
           sleep 1
           node tests/navigateurs.js
+          node tests/mots.js

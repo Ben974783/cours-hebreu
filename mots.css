@@ -1,0 +1,35 @@
+/* « Mes premiers mots » : chargé avec le paquet « mots » */
+.mw .he{unicode-bidi:isolate}
+.mw-univ,.mw-jeux,.mw-grid,.mw-opts,.mw-mem{display:grid;gap:var(--e3);grid-template-columns:repeat(2,minmax(0,1fr))}
+.mw-u.off{border-style:dashed;box-shadow:none}.mw-mini{display:flex;gap:var(--e2);margin-bottom:var(--e2)}.mw-mini .mw-img{width:44px;height:44px}
+.mw-img{width:120px;height:120px;max-width:100%;object-fit:contain;display:block;margin:0 auto}
+.mw-tile{display:flex;flex-direction:column;align-items:center;gap:2px;padding:var(--e3);border:1px solid var(--line);border-radius:16px;background:var(--surface);color:var(--fg);font:inherit;min-height:44px}
+.mw-tile .mw-img{width:84px;height:84px}.mw-tile .he{font-size:1.5rem}.mw-star{color:var(--warn);letter-spacing:2px}
+.mw-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--e2);margin:0}
+.mw-stats div{display:flex;flex-direction:column-reverse;text-align:center;padding:var(--e2);border:1px solid var(--line);border-radius:12px;background:var(--surface)}
+.mw-stats dt{font-size:var(--fs-s);color:var(--muted)}.mw-stats dd{margin:0;font-size:var(--fs-xl);font-weight:700}
+.mw-comp{list-style:none;margin:var(--e2) 0 0;padding:0}.mw-comp li{padding:2px 0;color:var(--muted)}.mw-comp li.ok{color:var(--fg)}
+.mw .q-card{display:flex;flex-direction:column;align-items:center;gap:var(--e2);text-align:center}
+.mw .q-card .mw-img{width:132px;height:132px}.mw-dec .mw-img{width:180px;height:180px}
+.mw-ex{display:flex;flex-direction:column;gap:2px;border-top:1px solid var(--line);padding-top:var(--e2);width:100%}
+.mw-opts .opt{display:flex;justify-content:center;align-items:center;min-height:128px}.mw-opts .mw-img{width:100px;height:100px}
+.mw .opt .tr{display:block;font-size:var(--fs-s)}
+.mw-ph{font-size:1.9rem;margin:0}.mw-blank{color:var(--accent)}
+.mw-ans,.mw-bank{display:flex;flex-wrap:wrap;justify-content:center;gap:var(--e2);min-height:56px}
+.mw-ans{border-bottom:2px solid var(--line);padding-bottom:var(--e2)}
+.mw-ans .chip,.mw-bank .chip{font-size:1.6rem;min-height:48px;min-width:48px}.mw-bank .chip:disabled{opacity:.25}
+.mw-mem{grid-template-columns:repeat(3,minmax(0,1fr))}
+.mw-card{aspect-ratio:1;display:flex;align-items:center;justify-content:center;border:1px solid var(--line);border-radius:14px;background:var(--soft);color:var(--fg);font:inherit;font-size:1.6rem;padding:4px;min-width:0}
+.mw-card.vu{background:var(--surface)}.mw-card.fait{border-color:var(--good);background:var(--good-bg)}.mw-card .mw-img{width:80%;height:80%}.mw-card .he{font-size:1.25rem;overflow-wrap:anywhere}
+.mw-vue{display:flex;justify-content:center;gap:var(--e2)}.mw-vue .chip[aria-selected=true]{background:var(--accent);color:var(--accent-fg)}
+/* scènes : mur, étagère, plan de travail ; la teinte change avec le lieu */
+.mw-scene{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--e2);padding:var(--e3) var(--e3) var(--e5);border-radius:18px;border:1px solid var(--line);--mur:#F6EBDD;--bois:#8B5E3C;background:linear-gradient(var(--mur) 0 46%,var(--bois) 46% 49%,var(--mur) 49% 93%,var(--bois) 93%)}
+.mw-obj{background:none;border:0;padding:var(--e2) 0;min-height:110px;display:flex;align-items:flex-end;justify-content:center;cursor:pointer;border-radius:12px}
+.mw-obj .mw-img{width:88px;height:88px}.mw-obj.p1,.mw-obj.p4{transform:translateY(6px)}
+.mw-fb{border-radius:16px;padding:var(--e3);border:2px solid var(--good);background:var(--good-bg);text-align:center}.mw-fb.ko{border-color:var(--bad);background:var(--bad-bg)}
+.mw-note{text-align:center;font-weight:600;margin:0}
+.mw-h{font-size:var(--fs-l);margin:0}
+@media (min-width:700px){.mw-univ,.mw-jeux{grid-template-columns:repeat(3,minmax(0,1fr))}.mw-grid{grid-template-columns:repeat(5,minmax(0,1fr))}.mw-opts{grid-template-columns:repeat(4,minmax(0,1fr))}.mw-mem{grid-template-columns:repeat(5,minmax(0,1fr))}}
+/* Noa en vignette dans les jeux : la question reste visible sans défiler */
+#app .noa-cote:has(+.mw) .noa-vivant{width:64px;height:72px}
+.mw-scene.f-salon{--mur:#E8EEF7;--bois:#6B7A99}.mw-scene.f-repas{--mur:#FBE9E4;--bois:#A2563B}.mw-scene.f-pre{--mur:#DFF0FA;--bois:#5E9C46}.mw-scene.f-rue{--mur:#E7F2FB;--bois:#6B6B76}

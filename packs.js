@@ -12,15 +12,16 @@ const PACK_FILES={
   ateliers:['ateliers_data1.js','ateliers_data2.js','ateliers_data3.js'],
   conj:['dico_conj.js','dico_plus.js','dico.js','verbes_gen.js','conjug.js'],
   voix:['prof_fiab.js','prof_ia.js','prof_voix.js','prof_ecrit.js','prononcer.js'],
-  centre:['centre.js']};
+  centre:['centre.js'],
+  mots:['mots_data.js','mots_data2.js','mots_dessins.js','mots.js']};
 if(typeof module!=='undefined')module.exports={FILES:PACK_FILES};
 /* PACK_ALL : contenus (mots et leçons) ; PACK_OUT : outils */
-const PACK_OUT=['ateliers','conj','voix','centre'],PACK_ALL=Object.keys(PACK_FILES).filter(k=>!PACK_OUT.includes(k)),PACK_OK=new Set(),PACK_WAIT={};
+const PACK_OUT=['ateliers','conj','voix','centre','mots'],PACK_ALL=Object.keys(PACK_FILES).filter(k=>!PACK_OUT.includes(k)),PACK_OK=new Set(),PACK_WAIT={};
 const packArr=k=>k==='inter'?INTER:k==='plus'?INTERP:k==='avance'?INTERA:null;
 /* en-têtes provisoires : mêmes identifiants, numéros et titres que les leçons complètes */
 function packStubs(){PACK_ALL.forEach(k=>{const a=packArr(k);if(a)NIV_META[k].forEach(([id,n,title,he,sub,soon])=>a.push(Object.assign({id,n,title,he,stub:1,itemIds:[],text:[],words:[],phrases:[],fills:[],qs:[],trad:[]},k==='inter'?{}:{lv:k},sub?{sub}:{},soon?{soon:true}:{})))})}
 /* paquet d'un mot, d'une phrase ou d'une leçon, d'après son identifiant ; null : contenu de base, toujours là */
-const packOf=id=>{id=String(id||'');return/^ia\d/.test(id)?'avance':/^ip\d/.test(id)?'plus':/^i\d/.test(id)?'inter':/^(l|d)\d+(-|$)/.test(id)||FICHES_BASE.has(id.replace(/-\d+-\d+$/,''))?null:'fiches'};
+const packOf=id=>{id=String(id||'');return/^mots-/.test(id)?'mots':/^ia\d/.test(id)?'avance':/^ip\d/.test(id)?'plus':/^i\d/.test(id)?'inter':/^(l|d)\d+(-|$)/.test(id)||FICHES_BASE.has(id.replace(/-\d+-\d+$/,''))?null:'fiches'};
 const FICHES_BASE=new Set(typeof FICHES!=='undefined'?FICHES.map(f=>f.id):[]);
 function packScript(f){return new Promise((ok,ko)=>{const s=document.createElement('script');s.src=f+'?v='+APP_V.n;s.async=false;s.onload=ok;s.onerror=()=>ko(new Error(f));document.head.appendChild(s)})}
 function packLoad(list){return Promise.all([].concat(list).map(k=>{
@@ -45,7 +46,7 @@ function packsOfRoute(h){const{p,q}=parse(h),lv=id=>{if(/^[tf]-/.test(id||''))re
     case'cours':return p[1]&&p[1]!=='faux'?['conj']:[];case'conjuguer':return['conj'];
     case'sauvegardes':case'telechargements':case'confidentialite':return['centre'];case'diagnostic':return['centre','voix'];
     case'cle':case'erreurs':case'prononcer':return['voix'];
-    case'pro':return['fiches'];case'seance':return seNeed(seObj());
+    case'pro':return['fiches'];case'mots':return['fiches','inter','mots'];case'seance':return seNeed(seObj());
     case'':case'libre':return lv((pfCurOf('lecon')||{}).l);
     case'scenes':return lv(q.get('l')||(pfCurOf('lecon')||{}).l);case'prof':case'ecrire':return['voix'].concat(lv(q.get('l')||(pfCurOf('lecon')||{}).l));
     case'bilan-prof':return['voix'].concat(lv(((S.prof&&S.prof.last)||{}).l));

@@ -150,7 +150,8 @@ function rDebutant(){
   const nl=debNext(),n=debDoneN();
   let h=`<div class="top"><a class="back" href="#/cours">‹ Niveaux</a><h1>Débutant</h1></div><div class="stack" style="--lv:#C26A1F">
    <p class="note-gen"><b>Contenu en attente de validation.</b> L’hébreu, la transcription et les consignes de ce niveau n’ont pas encore été relus : signale-moi toute erreur.</p>
-   <p>Ici, on apprend à <b>lire</b> : les lettres, les sons, puis tes premiers mots. Le nikoud (les voyelles) est toujours affiché dans ce niveau.</p>`;
+   <p>Ici, on apprend à <b>lire</b> : les lettres, les sons, puis tes premiers mots. Le nikoud (les voyelles) est toujours affiché dans ce niveau.</p>
+   <a class="card" href="#/mots"><span class="q-label">Sans connaître l’alphabet</span><br><b>Mes premiers mots avec Noa</b><br><span class="muted small">Images, sons et premières phrases</span></a>`;
   if(nl)h+=`<a class="card cur" href="#/debutant/${nl.id}"><span class="q-label">${n?'À faire ensuite':'Pour commencer'}</span><br><b>Leçon ${nl.n} · ${esc(nl.title)}</b></a>`;
   DEB_MODULES.filter(m=>debModDone(m)&&!S.done['debtest'+m.n]).forEach(m=>{h+=`<button class="card cur" data-act="debtest" data-n="${m.n}"><span class="q-label">Test prêt</span><br><b>Test du module ${m.n} · ${esc(m.t)}</b></button>`});
   DEB_MODULES.forEach(m=>{const nd=m.lessons.filter(l=>S.done[l]).length;const cur=nl&&m.lessons.includes(nl.id);const open=cur||(debModDone(m)&&!S.done['debtest'+m.n]);
