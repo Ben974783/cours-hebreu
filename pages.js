@@ -32,6 +32,8 @@ function progressBlock(kn){
 function tCard(o){
   return`<section class="tcard ${o.cls||''}" aria-labelledby="tc-t"><span class="tc-he he" lang="he" dir="rtl" aria-hidden="true">${esc(H(o.he||''))}</span>
   <p class="eyebrow">${esc(o.eyebrow)}</p><h2 id="tc-t">${esc(o.title)}</h2>${o.text?`<p class="tc-text">${esc(o.text)}</p>`:''}${o.extra||''}<div class="tc-act">${o.btn}</div></section>`}
+/* accès direct aux débutants : par l'image, ou par l'alphabet */
+const imgCarte=()=>`<section class="card home-img" aria-labelledby="hi-t"><h2 id="hi-t">Débutant complet ?</h2><a class="sline" href="#/mots"><span>Mes premiers mots, en images</span><b>Avec Noa</b><span class="chev" aria-hidden="true">›</span></a><a class="sline calm" href="#/debutant"><span>Apprendre à lire l’alphabet</span><b>Niveau Débutant</b><span class="chev" aria-hidden="true">›</span></a></section>`;
 function rToday(){
   const kn=knownIds().length,n=sessionsToday(),d=due().length,nl=nextLesson(),ri=resumeInfo(),lp=lessonInProgress();
   const fresh0=!kn&&!Object.keys(S.done).length&&!S.resume&&!Object.keys(S.prog).length;
@@ -66,7 +68,7 @@ function rToday(){
     if(!pfCfg())sec+=`<a class="sline calm" href="#/cle"><span>Prof IA non configuré sur cet appareil</span><b>Facultatif</b><span class="chev" aria-hidden="true">›</span></a>`}
   return`<header class="appbar home"><div class="ab-row"><p class="ab-brand">Hébreu au quotidien</p><a class="ab-set" href="#/reglages" aria-label="Réglages">${svgI('set')}</a></div></header>
   <div class="home stack">${warn}<div class="greet"><h1><span>Shalom !</span> <span class="he pf-sh" lang="he" dir="rtl" aria-hidden="true">${esc(H('שָׁלוֹם'))}</span></h1><p class="muted">${n?'<span class="pill good">✓ Objectif du jour atteint</span> Tu peux t’arrêter là, la suite est facultative.':'Continue ton apprentissage de l’hébreu à ton rythme.'}</p></div>
-  <div class="h-a">${hero}${rev}${kn?pedDurees():''}${acts}</div><div class="h-b">${noaCarte()}${pfHome()}</div><div class="h-c">${progCard}${outils}</div>${sec?`<div class="tsec">${sec}</div>`:''}</div>`}
+  <div class="h-a">${hero}${rev}${kn?pedDurees():''}${acts}</div><div class="h-b">${imgCarte()}${pfHome()}</div><div class="h-c">${progCard}${outils}</div>${sec?`<div class="tsec">${sec}</div>`:''}</div>`}
 
 /* ========== COURS ========== */
 const openMods=new Set();

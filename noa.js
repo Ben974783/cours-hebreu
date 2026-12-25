@@ -161,7 +161,6 @@ function rNoa(){const vu=noaVu||noaChoix(),m=noaMode();
   ${sw('noaPetit','Affichage réduit','Noa plus petite à côté des exercices et des leçons',noaPref.petit())}
   ${sw('noaVie','Animations','Regard, respiration, expressions · tenue ivoire',noaPref.anime())}
   <label class="noa-force"><span>Intensité des mouvements : <output data-noa-val>${noaPref.force()} %</output></span><input type="range" min="0" max="125" step="5" value="${noaPref.force()}" data-noa-force></label>
-  ${sw('noaBouche','Bouche animée par la voix','En conversation, mouvement approximatif selon le volume',noaPref.bouche())}
   ${sw('noaSon','Voix de Noa','Si tu la décoches, la conversation reste lisible à l’écrit',noaPref.son())}
   ${sw('noaEco','Mode économie','Portrait fixe, rien de plus à télécharger',S.set.noaEco===true)}
   ${noaPref.calme()?'<p class="muted small">Ton appareil demande de réduire les animations : Noa reste immobile.</p>':''}
@@ -170,10 +169,13 @@ function rNoa(){const vu=noaVu||noaChoix(),m=noaMode();
   <section class="card stack" aria-labelledby="noa-demo"><h2 id="noa-demo">Présentation de Noa</h2>
   <figure class="noa noa-present noa-vivant" data-fixe data-tenue="ivoire"><img src="${noaSrc('ivoire')}" alt="Noa, professeure virtuelle" width="599" height="656"></figure>
   <button type="button" class="btn ghost" data-noa-demo aria-pressed="false">Écouter la démonstration</button>
+  <details class="noa-av"><summary>Réglages avancés</summary>
+  ${sw('noaBouche','Bouche animée par la voix','En conversation, mouvement approximatif selon le volume',noaPref.bouche())}
   ${sw('noaLisse','Bouche lissée','Désactive pour comparer avec la version précédente',S.set.noaLisse!==false)}
-  ${sw('noaDirect','Synchronisation V62 en conversation',noaDiag?`Dernière réponse : ${noaDiag.fps} images par seconde${noaDiag.compact?', mode compact':''}`:'Activée : la bouche suit la voix de plus près (estimation d’après le son)',S.set.noaDirect!==false)}
-  ${sw('noaHD','Moteur V40 : visage le plus récent','Activé. Décoche seulement si Noa rame : les deux réglages de bouche ci-dessous reprennent alors la main',S.set.noaHD!==false)}
-  ${sw('noaNet','Essai V12 : dents plus nettes','Mouvement un peu moins fluide : compare et dis ce que tu préfères',S.set.noaNet===true)}
+  ${sw('noaDirect','Synchronisation précise de la bouche',noaDiag?`Dernière réponse : ${noaDiag.fps} images par seconde${noaDiag.compact?', mode compact':''}`:'Activée : la bouche suit la voix de plus près (estimation d’après le son)',S.set.noaDirect!==false)}
+  ${sw('noaHD','Visage haute qualité','Activé. Décoche seulement si Noa rame : les deux réglages de bouche ci-dessous reprennent alors la main',S.set.noaHD!==false)}
+  ${sw('noaNet','Dents plus nettes (essai)','Mouvement un peu moins fluide : compare et dis ce que tu préfères',S.set.noaNet===true)}
+  </details>
   <p class="muted small">Essai de synchronisation des lèvres sur un enregistrement. La prononciation hébraïque de cet essai n’a pas été validée : ne l’utilise pas comme modèle.</p></section>
   <section class="card stack" aria-labelledby="noa-d"><h2 id="noa-d">Dressing</h2>
   <fieldset class="noa-modes"><legend>Choix de la tenue</legend>${[['manuel','Je choisis'],['auto','Selon l’activité'],['jour','Une par jour']].map(([v,l])=>`<label><input type="radio" name="noa-mode" data-noa-mode value="${v}" ${m===v?'checked':''}> ${l}</label>`).join('')}</fieldset>
