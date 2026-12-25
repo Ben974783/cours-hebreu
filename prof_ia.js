@@ -11,7 +11,7 @@ function pfPrompt(c,ecrit){
   `IMPORTANT, le genre. JE SUIS ${me==='m'?'UN HOMME':'UNE FEMME'}. Adresse-toi toujours à moi comme à ${PF_G[me]}. N’utilise jamais ${me==='m'?'le féminin':'le masculin'} pour me parler, ni en hébreu ni en français. Les phrases que tu me fais dire à la première personne sont au ${me==='m'?'masculin (אֲנִי רוֹצֶה, ani rotsé)':'féminin (אֲנִי רוֹצָה, ani rotsa)'}.`,
   `Toi, ${w.n}, tu es ${w.g==='m'?'un homme : parle de toi au masculin':'une femme : parle de toi au féminin'}. Je dois donc m’adresser à toi comme à ${PF_G[w.g]}. Si je me trompe de genre en te parlant, corrige-moi : c’est une vraie erreur.`,
   `Mon niveau : ${P.level}.`,...(libre?pfLibre(c):L.kind?['Forme de la séance : '+PF_SC[c.s][2]+'.',`La séance compte ${PF_Q} questions.`]:[`Situation de départ : ${PF_SC[seq[0]][2]}${L.id==='l19'?' ('+PF_SC19[seq[0]].toLowerCase()+')':''}.`,
-  `Étapes de cette situation, dans l’ordre, une question par étape : ${PF_ET[seq[0]].map((x,i)=>(i+1)+') '+x).join(' ; ')}. Situation suivante : ${PF_ET[seq[1]].map((x,i)=>(i+1)+') '+x).join(' ; ')}. Rebondis sur ma réponse avant de passer à l’étape suivante, reste dans le rôle et ne contredis pas ce qui a déjà été dit.`,
+  `Pistes pour cette situation : ${PF_ET[seq[0]].join(' ; ')}. Situation suivante : ${PF_ET[seq[1]].join(' ; ')}. Ce sont des idées, pas un questionnaire : change l’ordre, invente d’autres questions et d’autres détails à chaque séance.${PF_ANGLES[c.a]?' Cette fois : '+PF_ANGLES[c.a]+'.':''} Rebondis sur ma réponse avant de passer à l’étape suivante, reste dans le rôle et ne contredis pas ce qui a déjà été dit.`,
   `La séance compte ${PF_Q} questions. Change de situation toutes les 4 questions ; la suivante sera : ${PF_SC[seq[1]][2]}.`]),...(libre?[]:['',...pfCadre(c,L)]),'','Comment me parler :',
   ...(libre?[]:[P.speak,'- Pose une seule question à la fois, puis attends ma réponse, même si je suis lent. Une ou deux phrases courtes au maximum, sans liste.','- '+P.tense]),
   ...(libre?[]:['- Si je fais une erreur, redis ma phrase correctement, explique l’erreur en une phrase en français, puis fais-moi '+(ecrit?'la réécrire':'répéter')+'.']),...(PF_CO[S.set.profC]?[PF_CO[S.set.profC][1]]:[]),'- Une seule correction à la fois : la plus importante. Ne reviens jamais sur une correction déjà faite en disant le contraire ; si tu t’es trompé, dis-le clairement.','- Si je t’interromps, arrête-toi et réponds à ce que je viens de dire.',...PF_RULES,...PF_FIAB,...pfReglages(),
@@ -21,6 +21,7 @@ function pfPrompt(c,ecrit){
   ...(ph.length?['','Phrases de ma leçon, dont tu peux t’inspirer (adapte le genre) : '+ph.join(' / ')]:[]),...(P.hard&&!L.kind?['','Mots que je rate souvent, à replacer : '+P.hard]:[]),
   ...(c.s!=='m-corr'&&pedFragiles().length?['','Mes points fragiles dans les exercices, à faire revenir discrètement : '+pedFragiles().join(' ; ')+'.']:[]),
   ...(e.length&&c.s!=='m-corr'?['','Mes erreurs des séances précédentes, à me faire retravailler dans la conversation : '+e.join(' ; ')+'.']:[]),
+  ...pfMemLines(),
   ...(c.q&&c.lines&&c.lines.length?['',`Nous reprenons une séance commencée : ${c.q} question(s) déjà posée(s)${libre?'':' sur '+PF_Q}. Derniers échanges : `+c.lines.map(x=>(x.w==='p'?'toi : ':'moi : ')+pfTxt(x.he||x.raw)).join(' / ')]:[])].join('\n')}
 
 /* ---------- accès au modèle texte ---------- */
@@ -93,9 +94,10 @@ const PF_ETR=/(?![\p{Script=Latin}\p{Script=Hebrew}])\p{L}/u,PF_LAT=/[ãõñáí
 const pfEtr=t=>PF_ETR.test(t||'')||PF_LAT.test(t||'');
 const pfNet=t=>{const s=String(t||'').replace(/(?![\p{Script=Latin}\p{Script=Hebrew}\p{Script=Inherited}])[\p{L}\p{M}]+/gu,'').replace(/\s+/g,' ').trim();return/[\p{L}\d]/u.test(s)?s:''};
 const PF_ANN=(w,sc)=>`Tu annotes une leçon orale d’hébreu moderne pour un francophone. Tu reçois la transcription automatique d’un échange : la réponse de l’élève, puis la réplique du professeur. L’élève est ${pfMe()==='f'?'UNE FEMME':'UN HOMME'} ; le professeur, ${w.n}, est ${w.g==='f'?'UNE FEMME':'UN HOMME'}. Réponds uniquement en JSON :
-{"prof":[{"he":"…","phon":"…","fr":"…"}],"eleve":{"he":"…","phon":"…","fr":"…","incertain":false},"corrections":[{"type":"…","faux":"…","juste":"…","juste_he":"…","phrase_he":"…","phrase_phon":"…","phrase_fr":"…","pourquoi":"…"}],"nouvelle_question":true,"scene":"…"}
+{"prof":[{"he":"…","phon":"…","fr":"…"}],"eleve":{"he":"…","phon":"…","fr":"…","incertain":false},"corrections":[{"type":"…","faux":"…","juste":"…","juste_he":"…","phrase_he":"…","phrase_phon":"…","phrase_fr":"…","pourquoi":"…"}],"nouvelle_question":true,"scene":"…","theme":"…"}
 Règles :
 - Garde cet ordre : "prof" en premier.
+- "theme" : le sujet précis de cet échange, en français, 2 à 6 mots.
 - N’écris qu’en hébreu et en français (phonétique en lettres latines). Jamais d’autre langue ni d’autre alphabet.
 - "he" : hébreu avec toutes les voyelles (nikoud). "phon" : phonétique latine à la française (kama tapouzim ata rotsé). "fr" : traduction française courte.
 - Genre : la transcription n’a pas de voyelles, et des mots comme לך, שלך, שלומך, אותך s’écrivent pareil aux deux genres. Quand le professeur parle à l’élève, vocalise et translittère comme pour ${PF_G[pfMe()]}. Quand l’élève parle au professeur, comme pour ${PF_G[w.g]}, sauf si la transcription montre clairement l’autre genre. Au présent, רוצה dit par l’élève se lit ${pfMe()==='f'?'רוֹצָה (rotsa)':'רוֹצֶה (rotsé)'}.

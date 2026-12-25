@@ -102,7 +102,7 @@ const attend=(p,ms=300)=>p.waitForTimeout(ms);
  await p.fill('#pf-key',KEY);await p.uncheck('#pf-gard');await p.click('[data-pf-form] .btn');await attend(p,600);
  t('clé non gardée : jusqu’à la fermeture seulement',await p.evaluate(()=>!localStorage.getItem('hebreu-gemini')&&!!sessionStorage.getItem('hebreu-gemini')));
  t('mode écrit : le prof commence, sans micro',/אֲנִי נֹעָה/.test(await p.textContent('#pw-log'))&&M.setups.filter(s=>s.systemInstruction).length===0/* seul le test de la clé a ouvert une connexion */);
- t('consigne écrite : étapes de la scène, genre, pas de voix',await p.evaluate(()=>{const s=pfPrompt({l:'l19',s:'marche',q:0,lines:[]},true);return/Étapes de cette situation/.test(s)&&/JE SUIS UN HOMME/.test(s)&&!/débit/.test(s)}));
+ t('consigne écrite : étapes de la scène, genre, pas de voix',await p.evaluate(()=>{const s=pfPrompt({l:'l19',s:'marche',q:0,lines:[]},true);return/Pistes pour cette situation/.test(s)&&/JE SUIS UN HOMME/.test(s)&&!/débit/.test(s)}));
  await p.fill('#pw-in','אני רוצה שלוש תפוזים');await p.click('#pw-go');await attend(p,500);const lg=await p.textContent('#pw-log');
  t('correction affichée, marquée comme venant de l’IA',/shlosha/.test(lg)&&/(non validée|proposée par l’IA)/.test(lg),lg);t('champ vidé après l’envoi',await p.inputValue('#pw-in')==='');
  await p.click('.pw-f [data-act=kbtoggle]');await p.click('#kb [data-k="ש"]');t('clavier hébreu utilisable',await p.inputValue('#pw-in')==='ש');await p.fill('#pw-in','תודה');await p.click('#pw-go');await attend(p,400);

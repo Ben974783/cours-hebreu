@@ -118,6 +118,7 @@ async function pfAnnotate(v,x){
     /* un chiffre dans la transcription : le mot prononcé est inconnu, donc aucune correction ; idem si ta phrase n'a pas été retrouvée */
     if(!/\d/.test(u)&&u&&!x.u.inc&&!(x.u.etr&&!x.u.he)&&Array.isArray(a.corrections))x.co=pfCohere(a.corrections.map(pfCorr).map(c=>pfControle(c,u,false)).filter(Boolean).slice(0,3),v.log.filter(y=>y!==x));
     if(pfType(v.c.l)==='lecon'&&PF_SC[a.scene]&&pfScenes(parFind(v.c.l)).includes(a.scene))v.scene=a.scene;x.son=null}
+  if(a&&x.p)pfMemo(a.theme,(x.p.ph||[]).map(f=>f.he));
   if(!x.cpt){x.cpt=true;
     if(p&&v.c.q<pfMaxQ(v.c)&&(a&&typeof a.nouvelle_question==='boolean'?a.nouvelle_question:/[?؟]/.test(p)))v.c.q++;
     if(v.c.q>=PF_Q&&u&&v.q8)v.fini=true;if(v.c.q>=PF_Q)v.q8=true}
