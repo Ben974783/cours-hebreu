@@ -71,7 +71,7 @@ const isFav=id=>(S.fav||[]).includes(id);
 const favBtn=T=>`<button type="button" class="favbtn" data-act="fav" data-id="${T.id}" aria-pressed="${isFav(T.id)}" aria-label="${isFav(T.id)?'Retirer':'Ajouter'} « ${esc(T.t)} » ${isFav(T.id)?'des':'aux'} favoris">${isFav(T.id)?'★':'☆'}</button>`;
 function themesHome(){
   const B=themesBuild();
-  let h=`<div class="tgames"><button class="btn" data-act="tsurprise">🎲 Surprends-moi</button><span class="muted small">${B.kept.toLocaleString('fr-FR')} mots, sans doublon, en ${B.list.length} thèmes</span></div><div class="tgrid">`;
+  let h=`<div class="tgames"><button class="btn ghost" data-act="tsurprise">🎲 Surprends-moi</button><span class="muted small">${B.kept.toLocaleString('fr-FR')} mots, sans doublon, en ${B.list.length} thèmes</span></div><div class="tgrid">`;
   const get=id=>B.list.find(t=>t.id===id);
   const tile=(T,eb)=>{const k=themeKnown(T),n=T.ids.length,st=themeStars(T);return`<div class="tilew"><a class="tile" href="#/vocab/t/${T.id}" style="--p:${Math.round(100*k/n)}%"><span class="te" aria-hidden="true">${T.e}</span>${eb?`<span class="eyebrow">${esc(eb)}</span>`:''}<b>${esc(T.t)}</b><span class="muted small">${n} mots</span><span class="tbar" aria-hidden="true"><i></i></span><span class="tfoot">${starsHtml(st)}<span class="muted small">${k}/${n}</span></span></a>${favBtn(T)}</div>`};
   const favs=(S.fav||[]).map(get).filter(Boolean);const fset=new Set(favs.map(x=>x.id));

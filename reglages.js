@@ -24,6 +24,7 @@ function rSons(){
 function rSettings(){
   const c=counts();setTimeout(async()=>{const e=document.getElementById('off-slot');if(e)e.outerHTML=await rOffline()},0);
   return`<div class="top"><h1>Réglages</h1></div><div class="stack">
+  <nav class="set-nav" aria-label="Rubriques">${[['g1','Affichage'],['g2','Audio'],['g-prof','Noa et le prof'],['g3','Données et sécurité']].map(x=>`<button type="button" class="fchip" data-aller="${x[0]}">${x[1]}</button>`).join('')}</nav>
   <section class="card" aria-labelledby="g1"><h2 id="g1">Affichage</h2>
   <fieldset class="switch theme-set"><legend>Apparence<br><span class="muted small">Le choix est appliqué tout de suite</span></legend><div class="seg" role="radiogroup">${[['auto','Suivre l’appareil'],['light','Clair'],['dark','Sombre']].map(x=>`<label class="segi"><input type="radio" name="s-theme" value="${x[0]}" ${(S.set.theme||'auto')===x[0]?'checked':''}><span>${x[1]}</span></label>`).join('')}</div></fieldset>
   <label class="switch"><span>Voyelles (nikoud)<br><span class="muted small">Les points sous les lettres</span></span><input type="checkbox" id="s-nik" ${S.set.nik?'checked':''}></label>
@@ -117,3 +118,4 @@ async function doReset(){
     actions:[{v:'ok',l:'Effacer ma progression',danger:1,primary:1},{v:'no',l:'Annuler'}]});
   if(r!=='ok')return;const set=S.set,nv=fresh();nv.set=set;const x=poseProgression(nv);if(!x.ok){toast(x.msg);return}try{localStorage.removeItem(K_SEC);localStorage.removeItem(K_COR)}catch(e){}toast('Progression effacée. « Annuler la dernière restauration » la rétablit tant que tu ne restaures rien d’autre.');go('#/')}
 const applySettings=()=>{const r=document.documentElement;r.dataset.size=S.set.size||'m';r.dataset.hefont=S.set.hefont==='serif'?'serif':'sans';const t=S.set.theme;if(t==='light'||t==='dark')r.dataset.theme=t;else r.removeAttribute('data-theme')};
+document.addEventListener('click',e=>{const b=e.target.closest('[data-aller]');if(!b)return;const h=document.getElementById(b.dataset.aller);if(!h)return;h.tabIndex=-1;h.scrollIntoView({block:'start'});h.focus({preventScroll:true})});

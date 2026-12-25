@@ -524,3 +524,21 @@ html.clavier #pf-artw:has(~ .pf-log) .noa-conv>:not(img):not(.noa-toile){display
 /* V103 : les 20 repères d'une séance sur une ligne ; cartes d'ateliers sans vide sous le texte */
 .pf-bar{grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:3px}
 .ateliers .item.atl{flex-direction:row;flex-wrap:nowrap;align-items:center}
+/* 1.06 : ergonomie */
+.home-img h2{font-size:var(--fs-l);margin:var(--e2) 0 0}.home-img .noa-carte{padding:0}.home-img{display:flex;flex-direction:column;gap:var(--e2)}
+.noa-av summary{min-height:44px;display:flex;align-items:center;cursor:pointer;font-weight:600}
+/* conversation : le visage reste entier mais compact, le formulaire et les messages se voient sans défiler */
+.pf-conv #pf-artw .noa-scene:not(.plein) .noa-conv{width:auto;height:min(30vh,300px);aspect-ratio:1;max-width:100%}
+.pf-conv #pf-artw .noa-scene:not(.plein) .noa-conv img{object-position:50% 12%}
+/* « Dans cette leçon » : le nom de la partie en entier */
+@media (max-width:699px){.ltoc-m summary{flex-wrap:wrap;row-gap:0}.ltoc-m .ltm-l{width:100%;font-size:.75rem;color:var(--muted);line-height:1.2}.ltoc-m .ltm-c{flex:1;min-width:0}}
+/* grand écran : Noa à gauche, conversation à droite */
+@media (min-width:1000px){#app:has(>.pf-conv){max-width:1080px}
+  .pf-conv:has(#pf-artw .noa-scene){display:grid;grid-template-columns:minmax(300px,380px) minmax(0,1fr);gap:12px 20px;align-content:start;align-items:start}
+  .pf-conv:has(#pf-artw .noa-scene)>*{grid-column:2}.pf-conv:has(#pf-artw .noa-scene)>.pf-top,.pf-conv:has(#pf-artw .noa-scene)>#pf-bar{grid-column:1/-1}
+  .pf-conv>#pf-artw:has(.noa-scene){grid-column:1!important;grid-row:3/span 6}
+  html:not(.clavier) .pf-conv>#pf-artw:has(.noa-scene):not(:has(.plein)){position:sticky!important;top:12px}
+  .pf-conv #pf-artw .noa-scene:not(.plein) .noa-conv{width:100%;height:auto;aspect-ratio:599/656}}
+.ped-3{grid-template-columns:repeat(4,minmax(0,1fr))}
+.set-nav{display:flex;flex-wrap:wrap;gap:8px}.set-nav .fchip{min-height:44px}
+#g1,#g2,#g-prof,#g3{scroll-margin-top:16px}

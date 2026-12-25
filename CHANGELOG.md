@@ -1,6 +1,14 @@
 # Versions
 En ligne : **1.05** (numéro interne 105) depuis le 25 décembre 2026.
 
+## 1.06 : ergonomie (première partie de la refonte)
+
+- Conversation : portrait de Noa compact et entier, champ de la clé visible sans long défilement ; sur grand écran, Noa à gauche et les échanges à droite.
+- Accueil : carte « Apprendre avec Noa » qui réunit les deux entrées pour grand débutant ; séance de 30 minutes en plus de 5, 10 et 15.
+- Réglages : raccourcis vers les rubriques ; réglages techniques de Noa repliés dans « Réglages avancés », sans numéros de moteur ; icône en roue dentée.
+- Leçon : le nom de la partie n'est plus tronqué dans « Dans cette leçon ».
+- Aucun texte hébreu, contenu ni fonction supprimé.
+
 ## 1.05 (en ligne) : « Mes premiers mots avec Noa »
 - Nouveau parcours depuis le niveau Débutant, sans connaître l'alphabet : huit univers, 80 mots, images, sons, premières phrases.
 - Dix jeux, cinq compétences évaluées séparément, test de maîtrise (80 %) à confirmer un autre jour, progression dans les sauvegardes.
