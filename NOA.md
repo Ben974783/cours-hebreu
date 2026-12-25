@@ -1,5 +1,8 @@
 # Noa (chantier 6)
 
+## V104 : synchronisation V62
+`noa/v62/` (modules et atlas compact du kit), branchée sur `noaParle` et `noaTais`. Ne joue aucun son, n'ouvre pas le micro, n'appelle aucun service. Objectif 95/100 du kit non mesuré.
+
 ## V102 : V40 par défaut
 Décocher « Moteur V40 » revient aux réglages précédents (V9, V12 ou V7).
 
