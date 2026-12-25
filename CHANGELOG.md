@@ -1,6 +1,13 @@
 # Versions
 En ligne : **1.05** (numéro interne 105) depuis le 25 décembre 2026.
 
+## 1.07 (branche, non publiée) : « Mes premiers mots », génération 2, premier lot
+
+- Audio : « Je ne peux pas écouter » propose de remplacer la question, de continuer sans audio ou d'annuler ; exercice écrit ou visuel sur le même mot, séance non raccourcie ; réactivation possible ; alternative automatique sans voix hébraïque ou après un échec de lecture.
+- Séances : nombre calculé selon le volume (4 à 6 mots nouveaux), mots anciens révisés, mission finale, durées 5, 10, 15 et 20 minutes, reprise après fermeture, mots à retravailler dans le bilan.
+- Test : sans audio, « validation partielle » ; une compétence non évaluée n'est plus considérée comme acquise.
+- Non fait : passage à 600 mots, nouvelles variantes de jeux, scènes réalistes, grammaire progressive, photos.
+
 ## 1.06 : ergonomie (première partie de la refonte)
 
 - Conversation : portrait de Noa compact et entier, champ de la clé visible sans long défilement ; sur grand écran, Noa à gauche et les échanges à droite.

@@ -33,3 +33,7 @@
 /* Noa en vignette dans les jeux : la question reste visible sans défiler */
 #app .noa-cote:has(+.mw) .noa-vivant{width:64px;height:72px}
 .mw-scene.f-salon{--mur:#E8EEF7;--bois:#6B7A99}.mw-scene.f-repas{--mur:#FBE9E4;--bois:#A2563B}.mw-scene.f-pre{--mur:#DFF0FA;--bois:#5E9C46}.mw-scene.f-rue{--mur:#E7F2FB;--bois:#6B6B76}
+.mw-ask{display:flex;flex-direction:column;gap:var(--e2);width:100%}.mw-mem-son{display:flex;align-items:center;justify-content:center;gap:var(--e2);min-height:44px;font-size:var(--fs-s)}
+.mw-son{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:var(--e2);margin:0;padding:var(--e2) var(--e3);border:1px dashed var(--line);border-radius:12px;font-size:var(--fs-s);text-align:center}
+.mw-son .btn{width:auto;min-height:44px}
+.mw-durees{display:flex;justify-content:center;gap:var(--e2)}.mw-durees .chip{min-height:44px;white-space:nowrap;font-size:1rem}.mw-durees .chip[aria-pressed=true]{background:var(--accent);color:var(--accent-fg)}
