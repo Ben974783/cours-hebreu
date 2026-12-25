@@ -55,7 +55,7 @@ for(const [w,h,n] of [[393,852,'iPhone'],[820,1180,'iPad'],[1280,800,'Ordinateur
  await tour('','כמה תפוזים אתה רוצה?');await tour('אני רוצה שלוש תפוזים','אני רוצה שלושה תפוזים. כמה זה עולה?');
  t(n+' · bulles avec voyelles et phonétique',await p.evaluate(()=>/שָׁלוֹשׁ/.test(document.querySelector('.pf-b.me').textContent)&&/shlosha tapouzim/.test(document.querySelector('.pf-b.pr').textContent)));
  t(n+' · annotation : genre des deux personnes transmis',/L’élève est UN HOMME/.test(M.ann||''));t(n+' · correction affichée',/shalosh.*shlosha.*masculin/.test(await p.textContent('.pf-b.co')));t(n+' · tableau : bon mot surligné',(await p.textContent('.pf-tab mark'))==='שְׁלוֹשָׁה');
- t(n+' · question 2 sur 8',await p.getAttribute('.pf-bar','aria-label')==='Question 2 sur 8',await p.getAttribute('.pf-bar','aria-label'));
+ t(n+' · question 2 sur 20',await p.getAttribute('.pf-bar','aria-label')==='Question 2 sur 20',await p.getAttribute('.pf-bar','aria-label'));
  t(n+' · « Écouter un natif » masqué sans enregistrement',!(await p.isVisible('[data-pf-nat]')));t(n+' · pas de débordement (conversation)',await larg());await shot('conversation');
  const co0=await p.locator('.pf-b.co').count();await tour('יש לי 3 ילדים','תגיד שוב?');t(n+' · chiffre transcrit : aucune correction',await p.locator('.pf-b.co').count()===co0);
  await p.waitForTimeout(500);const st=await p.textContent('#pf-st');t(n+' · retour à « À toi de parler »',st==='À toi de parler',st);
@@ -63,7 +63,7 @@ for(const [w,h,n] of [[393,852,'iPhone'],[820,1180,'iPad'],[1280,800,'Ordinateur
  await p.click('[data-pf-mute]');await p.waitForTimeout(250);M.non0=0;await p.waitForTimeout(400);t(n+' · micro coupé : silence envoyé',M.non0===0,M.non0);await p.click('[data-pf-mute]');
  M.ws.close({code:1011,reason:'x'});await p.waitForTimeout(1300);t(n+' · reconnexion avec reprise de session',M.setups.length===2&&M.setups[1].sessionResumption.handle==='H1',M.setups.length);
  await p.evaluate(()=>go('#/cours'));await p.waitForTimeout(250);t(n+' · quitter l’écran coupe le micro',await p.evaluate(()=>PV===null));
- await p.evaluate(()=>go('#/'));await p.waitForTimeout(250);t(n+' · accueil : reprise',/Reprendre/.test(await p.textContent('.pf-hero .btn'))&&/Question [23] sur 8/.test(await p.textContent('.pf-hero')));
+ await p.evaluate(()=>go('#/'));await p.waitForTimeout(250);t(n+' · accueil : reprise',/Reprendre/.test(await p.textContent('.pf-hero .btn'))&&/Question [23] sur 20/.test(await p.textContent('.pf-hero')));
  await p.click('.pf-hero .btn');await p.waitForTimeout(200);t(n+' · échanges conservés',await p.locator('.pf-b').count()>=4);
  await p.click('[data-pf-start]');await p.waitForTimeout(1000);t(n+' · consigne de reprise',/Nous reprenons/.test(M.setups[2].systemInstruction.parts[0].text));
  const jour0=await p.evaluate(()=>sessionsToday());await tour('כן','יופי. מה עוד?');await tour('תודה','בבקשה!');

@@ -1,7 +1,15 @@
 # Versions
-En ligne : **V98** depuis le 24 décembre 2026 (elle contient les V96 et V97).
+En ligne : **V99** depuis le 25 décembre 2026. La V100 est sur une branche, **non publiée**.
 
-## V99 (candidate) : clavier ouvert sans défilement
+## V100 (candidate) : conversations variées, longues, avec mémoire
+- Leçon et vocabulaire : 20 questions au lieu de 8 ; les 4 étapes de chaque scène ne sont plus un questionnaire fixe.
+- Leçon : à chaque nouvelle séance, 12 mots de la leçon peu travaillés sont mis en avant.
+- Discussion libre et mises en situation : pas de fin ; vocabulaire appuyé sur les mots déjà étudiés (sauf au niveau « Naturel »).
+- Mémoire sur l'appareil des sujets abordés et des questions posées (60 et 80 au plus), envoyée au prof pour ne pas répéter ou pour réviser. Visible dans « Discussion libre », effaçable, incluse dans la sauvegarde.
+- Des séances plus longues consomment davantage le quota gratuit de Gemini.
+- Le respect de ces consignes dépend du modèle : non vérifié avec une vraie clé.
+
+## V99 (en ligne) : clavier ouvert sans défilement
 - Exercices écrits : avec le clavier ouvert, quand la place manque, la question se resserre et Noa reste visible, recadrée sur son visage ; question, champ et « Vérifier » restent visibles.
 - Même chose avec le clavier hébreu de l'application. Conversation écrite : Noa passe en petit en haut à droite pendant la saisie.
 - Vérifié en imitant la hauteur d'un clavier sur trois tailles d'iPhone et deux orientations d'iPad, pas sur un appareil réel.

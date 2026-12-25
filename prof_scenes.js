@@ -54,7 +54,7 @@ voyage:['me demander où je vais','me demander comment j’y vais','m’indiquer
 travail:['me demander quel est le problème','me demander un détail : numéro, date ou lieu','me proposer une solution et voir si elle me convient','fixer la suite : qui fait quoi, et quand'],
 maison:['me demander à quelle heure commence ma journée','me demander ce que je fais chez moi','me demander de décrire une pièce','me demander ce que je fais le soir ou le week-end']};
 const PF_SC19={marche:'Acheter des fruits au nombre',cafe:'Commander pour toute la table',famille:'Compter frères, sœurs et enfants',telephone:'Donner un numéro, chiffre par chiffre'};
-const PF_ROT=['rencontre','cafe','famille','marche','maison','telephone','voyage','travail'],PF_Q=8;
+const PF_ROT=['rencontre','cafe','famille','marche','maison','telephone','voyage','travail'],PF_Q=20;
 const pfTxt=t=>String(t==null?'':t).replace(/<[^>]+>/g,'').replace(/&nbsp;/g,' ').trim();
 function pfScenes(L){
   if(L.kind)return L.kind==='libre'?PF_LIB.concat(PF_MOD,PF_QUO,PF_TRA):PF_VOC;
@@ -88,15 +88,25 @@ const pfStore=()=>{if(!S.prof||typeof S.prof!=='object')S.prof=pfNorm(null);retu
 /* dernier bilan relu d’un stockage ou d’une sauvegarde : les listes doivent en être, sinon l’écran du bilan casserait */
 function pfNormLast(x){if(!x||typeof x!=='object'||Array.isArray(x))return null;const o=Object.assign({},x),l=v=>Array.isArray(v)?v:[];
   o.err=l(o.err).filter(e=>e&&typeof e==='object');o.mots=l(o.mots);o.phr=l(o.phr);if(o.emp!==undefined&&!(o.emp&&Array.isArray(o.emp.r)))delete o.emp;return o}
+/* mémoire des conversations : sujets abordés, questions déjà posées, mots de leçon déjà mis en avant. Sur l'appareil, et dans la sauvegarde. */
+const PF_TH=60,PF_QS=80,PF_FOC=12;
+function pfNormMem(m){m=m&&typeof m==='object'?m:{};const l=x=>Array.isArray(x)?x:[],w={};
+  if(m.w&&typeof m.w==='object')Object.keys(m.w).slice(-1500).forEach(k=>{if(/^[\w-]{1,80}$/.test(k)&&m.w[k]>0)w[k]=Math.min(99,+m.w[k])});
+  return{th:l(m.th).filter(x=>x&&typeof x.t==='string'&&x.t.trim()).map(x=>({t:x.t.replace(/<[^>]*>/g,'').trim().slice(0,60),d:+x.d||0,n:Math.max(1,+x.n||1)})).slice(-PF_TH),qs:l(m.qs).filter(x=>typeof x==='string'&&x.trim()).map(x=>x.slice(0,120)).slice(-PF_QS),w}}
+/* après chaque réplique du prof : le sujet (en français) et ses questions (en hébreu) */
+function pfMemo(theme,phrases){const P=pfStore(),M=P.mem=pfNormMem(P.mem),t=String(theme||'').replace(/<[^>]*>/g,'').trim().slice(0,60);
+  if(t){const i=M.th.findIndex(x=>x.t.toLowerCase()===t.toLowerCase()),n=i<0?0:M.th.splice(i,1)[0].n;M.th.push({t,d:Date.now(),n:n+1})}
+  (phrases||[]).map(x=>String(x||'').trim()).filter(x=>/[א-ת]/.test(x)&&/[?؟]/.test(x)).forEach(q=>{const i=M.qs.findIndex(o=>pfPlain(o)===pfPlain(q));if(i>=0)M.qs.splice(i,1);M.qs.push(q.slice(0,120))});
+  P.mem=pfNormMem(M)}
 function pfNorm(p){p=p&&typeof p==='object'?p:{};const arr=x=>Array.isArray(x)?x.filter(e=>e&&typeof e==='object'):[];
   const un=x=>{if(!x||typeof x!=='object'||typeof x.l!=='string'||!/^[\w-]{1,80}$/.test(x.l)||typeof x.s!=='string'||!Object.hasOwn(PF_SC,x.s))return null;
-    const o={l:x.l,s:x.s,q:Math.max(0,Math.min(PF_Q,+x.q||0)),lines:arr(x.lines).slice(-12)};if(typeof x.sujet==='string')o.sujet=pfTxt(x.sujet).slice(0,120);if(Array.isArray(x.w))o.w=x.w.filter(i=>typeof i==='string'&&/^[\w-]{1,80}$/.test(i)).slice(0,PF_VN);return o};
+    const o={l:x.l,s:x.s,q:Math.max(0,Math.min(PF_Q,+x.q||0)),lines:arr(x.lines).slice(-12)};if(typeof x.sujet==='string')o.sujet=pfTxt(x.sujet).slice(0,120);if(Array.isArray(x.w))o.w=x.w.filter(i=>typeof i==='string'&&/^[\w-]{1,80}$/.test(i)).slice(0,PF_VN);if(Array.isArray(x.f))o.f=x.f.filter(i=>typeof i==='string'&&/^[\w-]{1,80}$/.test(i)).slice(0,PF_FOC);if(Number.isInteger(x.a)&&x.a>=0)o.a=x.a;return o};
   const c=un(p.cur),gard={};['lecon','voc','libre'].forEach(k=>{const g=un(p.gard&&p.gard[k]);if(g&&pfType(g.l)===k)gard[k]=g});
   /* mots déjà dits à l'oral, par thème : la série suivante passe aux autres */
   const dit={};if(p.dit&&typeof p.dit==='object')Object.keys(p.dit).slice(-60).forEach(k=>{if(/^[tf]-[\w-]{1,78}$/.test(k)&&Array.isArray(p.dit[k]))dit[k]=p.dit[k].filter(i=>typeof i==='string'&&/^[\w-]{1,80}$/.test(i)).slice(-400)});
-  return{cur:c,gard,dit,err:arr(p.err).filter(e=>typeof e.faux==='string'&&typeof e.juste==='string'&&!(e.t>0&&Date.now()-e.t>PF_GARDE)).slice(-60),last:pfNormLast(p.last)}}
+  return{cur:c,gard,dit,mem:pfNormMem(p.mem),err:arr(p.err).filter(e=>typeof e.faux==='string'&&typeof e.juste==='string'&&!(e.t>0&&Date.now()-e.t>PF_GARDE)).slice(-60),last:pfNormLast(p.last)}}
 function pfMerge(a,b){a=pfNorm(a);b=pfNorm(b);const k=e=>pfPlain(e.juste_he||e.phrase_he)+'|'+e.faux,s=new Set(a.err.map(k));b.err.forEach(e=>{if(!s.has(k(e)))a.err.push(e)});
-  a.err.sort((x,y)=>(x.t||0)-(y.t||0));Object.keys(b.dit).forEach(k=>{a.dit[k]=[...new Set([...(a.dit[k]||[]),...b.dit[k]])]});if(!a.cur)a.cur=b.cur;Object.keys(b.gard).forEach(k=>{if(!a.gard[k])a.gard[k]=b.gard[k]});if(!a.last||(b.last&&b.last.t>a.last.t))a.last=b.last||a.last;return pfNorm(a)}
+  a.err.sort((x,y)=>(x.t||0)-(y.t||0));a.mem=pfNormMem({th:[...a.mem.th,...b.mem.th.filter(x=>!a.mem.th.some(y=>y.t===x.t))].sort((x,y)=>x.d-y.d),qs:[...new Set([...b.mem.qs,...a.mem.qs])],w:Object.assign({},b.mem.w,a.mem.w)});Object.keys(b.dit).forEach(k=>{a.dit[k]=[...new Set([...(a.dit[k]||[]),...b.dit[k]])]});if(!a.cur)a.cur=b.cur;Object.keys(b.gard).forEach(k=>{if(!a.gard[k])a.gard[k]=b.gard[k]});if(!a.last||(b.last&&b.last.t>a.last.t))a.last=b.last||a.last;return pfNorm(a)}
 const pfHe=(t,c)=>`<span class="he ${c||''}" lang="he" dir="rtl">${esc(H(t||''))}</span>`;
 
 /* ---------- avec qui je parle ---------- */

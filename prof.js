@@ -39,7 +39,7 @@ function pfSettings(){const g=pfCfg();return`${pfSeg('pf-me','Je suis','parG',pf
   <label class="switch"><span>L’interrompre en parlant<br><span class="muted small">Sinon, utilise le bouton « Interrompre ». Avec des écouteurs seulement : sinon, il entend sa propre voix</span></span><input type="checkbox" data-pf-set="profBI" ${S.set.profBI?'checked':''}></label>
   <a class="btn ghost" href="#/cle">${g?`Ma clé Gemini (…${esc(g.k.slice(-4))}, ${pfCfgTemp()?'jusqu’à la fermeture':'sur cet appareil'})`:'Configurer la clé Gemini'}</a>
   ${(o=>o&&o.j===new Date().toLocaleDateString('fr-CA')?`<p class="muted small">Aujourd’hui sur cet appareil : ${+o.req||0} requêtes texte (${+o.tok||0} jetons), ${+o.voix||0} jetons vocaux, ${+o.refus||0} refus pour limite atteinte. Compteur indicatif : la référence est Google AI Studio.</p>`:'')((()=>{try{return JSON.parse(localStorage.getItem('hebreu-conso'))}catch(e){return null}})())}
-  <button type="button" class="btn ghost danger" data-pf-oubli>Effacer mes conversations avec le prof</button><p class="muted small">Efface les séances en cours, le dernier bilan et les erreurs relevées par le prof. Tes leçons et tes mots ne changent pas. Ta voix n’est jamais enregistrée ; les erreurs du prof de plus de 6 mois s’effacent seules.</p>`}
+  <button type="button" class="btn ghost danger" data-pf-oubli>Effacer mes conversations avec le prof</button><p class="muted small">Efface les séances en cours, le dernier bilan, les sujets déjà abordés et les erreurs relevées par le prof. Tes leçons et tes mots ne changent pas. Ta voix n’est jamais enregistrée ; les erreurs du prof de plus de 6 mois s’effacent seules.</p>`}
 /* première configuration, sur chaque appareil : obtenir la clé, la coller, choisir combien de temps elle est gardée, la tester */
 function pfKeyForm(){return`<section class="card stack pf-cle"><h2>Configurer le prof sur cet appareil</h2><p>La voix du prof vient de Gemini (Google). Il faut ta propre clé, gratuite dans les limites de Google. Elle se saisit une fois sur chaque appareil.</p>
   <ol class="par-steps"><li>Ouvre <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener noreferrer">Google AI Studio</a> et connecte-toi avec ton compte Google.</li><li>Touche « Créer une clé API », puis copie-la.</li><li>Colle-la ici.</li></ol>
@@ -125,7 +125,7 @@ function pfLessonTop(){const m=/^#\/(?:cours|debutant|inter|plus|avance)\/([a-z]
   if(L&&!L.soon&&t&&!document.querySelector('.pf-lgo'))t.insertAdjacentHTML('afterend',`<a class="pf-lgo" href="#/scenes?l=${L.id}">${svgI('mic')}<span>Parler de cette leçon avec le prof</span><span class="chev" aria-hidden="true">›</span></a>`)}
 
 /* effacer les données de conversation, sur confirmation */
-async function pfOubli(){const r=await ask({title:'Effacer mes conversations ?',body:'<p>Les séances en cours avec le prof, le dernier bilan, les erreurs relevées par le prof et les mots déjà dits à l’oral sont effacés de cet appareil. Tes leçons, tes mots et tes révisions restent.</p>',actions:[{v:'no',l:'Garder',primary:1},{v:'ok',l:'Effacer',danger:1}]});if(r!=='ok')return;
+async function pfOubli(){const r=await ask({title:'Effacer mes conversations ?',body:'<p>Les séances en cours avec le prof, le dernier bilan, les sujets déjà abordés, les erreurs relevées par le prof et les mots déjà dits à l’oral sont effacés de cet appareil. Tes leçons, tes mots et tes révisions restent.</p>',actions:[{v:'no',l:'Garder',primary:1},{v:'ok',l:'Effacer',danger:1}]});if(r!=='ok')return;
   if(PV)pfStop();PF_OLD=PW=null;PF_MSG='';S.prof=pfNorm(null);try{localStorage.removeItem(PF_MKEY);localStorage.removeItem('hebreu-conso')}catch(e){}save();toast('Conversations effacées.');route()}
 /* depuis le bilan : exercices de l'application sur le même point */
 function pfReprendre(t){if(ped().err.some(e=>e.t===t&&ITEMS[e.id]))return startCible(t);startSeance(5,t==='conj'?'conj':t==='sens'?'voc':'gram')}
@@ -142,7 +142,7 @@ document.addEventListener('click',e=>{const q=s=>e.target.closest(s);let b;
   if(b=q('[data-pf-type]'))return void pfReprendre(b.dataset.pfType);
   if(b=q('[data-pf-redo]'))return void pfRedo(b.dataset.pfRedo==='all'?pfErrTop(10):(pfStore().last||{}).err||[]);
   if(q('[data-pf-bilan]'))return void pfBilan();
-  if(q('[data-pf-zero]')){const c=pfStore().cur;c.q=0;c.lines=[];PF_OLD=null;PF_MSG='';save();return pfDraw()}
+  if(q('[data-pf-zero]')){const c=pfStore().cur;c.q=0;c.lines=[];pfVarie(c,parFind(c.l));PF_OLD=null;PF_MSG='';save();return pfDraw()}
   if(b=q('[data-pf-mute]')){if(!PV)return;PV.mute=!PV.mute;b.setAttribute('aria-pressed',PV.mute);b.textContent=PV.mute?'Rouvrir le micro':'Couper le micro';return pfState(PV.st)}
   if(q('[data-pf-rep]')){const v=PV;if(v&&!v.src.size&&v.last.length)v.last.forEach(x=>pfSched(v,x));else if(v&&!v.last.length)toast('Le prof n’a pas encore parlé.');return}
   if((b=q('[data-pf-nat]'))&&b.dataset.pfNat){new Audio(b.dataset.pfNat).play().catch(()=>toast('Enregistrement indisponible.'));return}

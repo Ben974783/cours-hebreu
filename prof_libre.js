@@ -37,8 +37,16 @@ function pfOuvre(l,s){
   if(P.cur&&P.cur.l===l&&P.cur.s===s&&!suj)return;
   if(PV)pfStop();if(P.cur)P.gard[pfType(P.cur.l)]=P.cur;
   const g=P.gard[ty];if(g&&g.l===l&&g.s===s&&!suj)P.cur=g;
-  else{P.cur={l,s,q:0,lines:[]};if(suj)P.cur.sujet=suj;if(ty==='voc')P.cur.w=pfSerie(L)}
+  else{P.cur={l,s,q:0,lines:[]};if(suj)P.cur.sujet=suj;if(ty==='voc')P.cur.w=pfSerie(L);pfVarie(P.cur,L)}
   delete P.gard[ty];PF_OLD=null;PF_MSG='';save()}
+const PF_ANGLES=['parle-moi d’hier : ce que j’ai fait et vu','parle de demain et de la semaine prochaine','imagine un petit imprévu à résoudre','demande-moi de comparer deux choses','demande-moi mon avis et pourquoi','fais-moi te poser les questions à mon tour','demande-moi de décrire un lieu ou une personne','raconte-moi d’abord quelque chose qui t’est arrivé, puis fais-moi réagir'];
+function pfVarie(c,L){const P=pfStore(),M=P.mem=pfNormMem(P.mem);c.a=Math.floor(Math.random()*PF_ANGLES.length);
+  if(pfType(c.l)!=='lecon')return;const ids=(L.itemIds||[]).filter(i=>ITEMS[i]&&ITEMS[i].kind!=='phrase'&&!/racine| · (masc|fém)/.test(ITEMS[i].fr));
+  c.f=ids.map(i=>[i,(M.w[i]||0)+Math.random()]).sort((a,b)=>a[1]-b[1]).slice(0,PF_FOC).map(x=>x[0]);c.f.forEach(i=>M.w[i]=(M.w[i]||0)+1)}
+/* ce que le prof sait de nos échanges précédents */
+function pfMemLines(){const M=pfNormMem(pfStore().mem),j=d=>{const n=Math.floor((Date.now()-d)/864e5);return n<1?'aujourd’hui':n===1?'hier':'il y a '+n+' jours'};
+  return[...(M.th.length?['','Sujets que nous avons déjà abordés : '+M.th.slice(-20).map(x=>x.t+' ('+j(x.d)+(x.n>1?', '+x.n+' fois':'')+')').join(' ; ')+'. Ne les présente pas comme nouveaux. Va surtout vers d’autres sujets ; de temps en temps, reviens sur l’un des plus anciens pour me faire réviser, en le disant (« la dernière fois, nous avons parlé de… »).']:[]),
+    ...(M.qs.length?['','Questions que tu m’as déjà posées : '+M.qs.slice(-30).join(' / ')+'. Ne les repose pas, ni sous une forme voisine : trouve d’autres questions.']:[])]}
 /* séance de leçon en cours, même si une autre conversation est à l'écran */
 const pfCurOf=ty=>{const P=pfStore();return P.cur&&pfType(P.cur.l)===ty?P.cur:P.gard&&P.gard[ty]||null};
 
@@ -62,8 +70,9 @@ function pfCadre(c,L){
       '- Le but est que JE dise ces mots. Fais-les revenir un par un dans tes questions, et repose plus tard ceux que je n’ai pas trouvés.',
       '- Autour de ces mots, n’emploie que des mots très simples ('+PF_BASE+') ou des mots que je connais : '+pfConnus(L,80).join(', ')+'.',
       '- N’introduis aucun autre mot nouveau. Si un mot hors liste est indispensable, dis-le en français.']}
-  const w=(L.itemIds||[]).map(i=>ITEMS[i]).filter(x=>x&&x.kind!=='phrase'&&!/racine| · (masc|fém)/.test(x.fr)).slice(0,45),r=pfRegle(L);
+  const w=(L.itemIds||[]).map(i=>ITEMS[i]).filter(x=>x&&x.kind!=='phrase'&&!/racine| · (masc|fém)/.test(x.fr)).slice(0,45),r=pfRegle(L),f=(c.f||[]).map(i=>ITEMS[i]).filter(Boolean);
   return['SÉANCE DE LEÇON. Mots de ma leçon, à me faire dire en priorité : '+(w.map(pfMotFr).join(', ')||'ceux des phrases ci-dessous')+'.',
+    ...(f.length?['AUJOURD’HUI, construis tes questions autour de ces mots-ci, un mot différent à chaque question : '+f.map(pfMotFr).join(', ')+'.']:[]),
     ...(r?['Grammaire de ma leçon, à me faire pratiquer : '+r]:[]),
     'Mots que je connais déjà : '+(pfConnus(L,170).join(', ')||'presque aucun')+'.',
     '- VOCABULAIRE LIMITÉ. Parle avec ces deux listes et des mots de base ('+PF_BASE+'), sous toutes leurs formes. La situation n’est qu’un décor : si une étape demande des mots que je n’ai pas, simplifie-la ou remplace-la par une question sur ma leçon.',
@@ -74,9 +83,10 @@ function pfLibre(c){const X=pfSitu(c);if(X)return X.concat('- Si je dis un mot e
   `DISCUSSION LIBRE, sans leçon ni programme. Sujet de départ : ${c.s==='d-perso'&&c.sujet?'« '+pfTxt(c.sujet)+' »':PF_SC[c.s][2]}. Je peux changer de sujet à tout moment : suis-moi, quel que soit le sujet.`,
   `- C’est un vrai échange, pas un interrogatoire : réagis à ce que je dis, donne ton avis, raconte à ton tour, réponds à mes questions. Une question à la fois, et pas à chaque réplique.`,
   `- Parle ${PF_NIV[S.set.profN]||PF_NIV.m}. Une à trois phrases par réplique.`,
-  '- Tous les mots sont permis. Quand un mot risque de m’être inconnu, glisse sa traduction en français.',
+  ...(S.set.profN==='n'?['- Tous les mots sont permis. Quand un mot risque de m’être inconnu, glisse sa traduction en français.']:['- Appuie-toi d’abord sur les mots que j’ai déjà étudiés, et fais-les revenir : '+(pfConnus(pfPseudo('libre'),200).join(', ')||'mots de base')+'.','- Tu peux ajouter un mot nouveau de temps en temps : donne alors sa traduction en français et réemploie-le plus tard.']),
   '- Si je dis un mot en français au milieu d’une phrase, donne-moi le mot hébreu et continue la conversation.',
   ...(PF_CO[S.set.profC]?[]:['- Corrige légèrement : reprends la bonne forme dans ta réponse. N’explique une erreur, en une phrase en français, que si elle gêne la compréhension ou revient. Ne me fais pas répéter.']),
+  '- La conversation n’a pas de fin prévue : continue aussi longtemps que je veux, en renouvelant les sujets. Ne propose jamais de bilan ni d’arrêter.',
   '- Tu n’as pas accès aux nouvelles du jour : si je t’en parle, dis-le simplement et demande-moi de raconter. N’invente pas de faits.',
   '- Ne termine pas la conversation de toi-même.']}
 
@@ -95,7 +105,9 @@ function rLibre(){
   ${pfMode()}${pfSeg('pf-ni','Niveau de la discussion','profN',PF_NIV[S.set.profN]?S.set.profN:'m',[['m','Mon niveau'],['p','Un peu plus'],['n','Naturel']])}
   <h2>Ou choisis un thème</h2><div class="pf-list">${PF_LIB.filter(s=>s!=='d-perso').map(s=>pfCarte('libre',s)).join('')}</div>
   ${pfModesHtml()}
+  ${pfMemHtml()}
   ${pfG()}<details class="card"><summary>Mon genre, rythme, interruption et clé Gemini</summary><div class="stack pf-set">${pfSettings()}</div></details></div>`}
+function pfMemHtml(){const t=pfNormMem(pfStore().mem).th.slice().reverse();return t.length?`<details class="card"><summary>Sujets déjà abordés <span class="muted small">· ${t.length}</span></summary><ul>${t.map(x=>`<li>${esc(x.t)}</li>`).join('')}</ul></details>`:''}
 const pfCarte=(l,s)=>{const c=pfCurOf(pfType(l)),on=c&&c.l===l&&c.s===s&&c.q,L=parFind(l);return`<a class="pf-sc${on?' on':''}" href="${pfHref(l,s)}">${pfArt(s,false,pfWho(l,s).g)}<span class="pf-sb"><b>${PF_SC[s][0]}</b><span>${esc(pfDesc(L,s))}</span><small>${pfAvec(l,s)}</small>${on?`<em>En cours${pfType(l)==='libre'?'':', '+c.q+' sur '+PF_Q}</em>`:''}</span></a>`};
 /* carte des pages de vocabulaire */
 const pfVocCard=id=>`<a class="rev-card par-card" href="#/scenes?l=${id}"><span class="rc-ic">${svgI('mic')}</span><span class="grow"><b>Travailler ces mots à l’oral</b><br><span class="muted small">Avec le prof, par séries de ${PF_VN} mots au plus</span></span><span class="chev" aria-hidden="true">›</span></a>`;
