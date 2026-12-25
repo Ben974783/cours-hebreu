@@ -1,5 +1,8 @@
 # Noa (chantier 6)
 
+## V102 : V40 par défaut
+Décocher « Moteur V40 » revient aux réglages précédents (V9, V12 ou V7).
+
 ## V101 : moteur V40 en essai
 `noa/v40/` (modules et liste d'images du kit) + images existantes de `noa/v7/`. 76 tests du kit passés. Essai désactivé par défaut. Pas d'essai sur téléphone réel.
 
