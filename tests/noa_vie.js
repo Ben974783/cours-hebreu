@@ -34,7 +34,7 @@ const v7=r=>r.filter(u=>/noa\/v7\//.test(u)).length;
   await p.evaluate(()=>{NOA_VIE.delai=1500;clearTimeout(NOA_VIE.fin);NOA_VIE.fin=0;NOA_VIE.monter()});await p.waitForTimeout(2200);t('après un long moment hors écran (3 min, raccourci ici) : mémoire du moteur libérée',await p.evaluate(()=>NOA_VIE.m===null));
   /* moteur lissé (V9) par défaut, V7 au choix */
   await p.evaluate(()=>{location.hash='#/noa'});await p.waitForTimeout(500);await vie(p);
-  await p.click('[data-noa-set="noaHD"]');await p.waitForTimeout(500);await vie(p);
+  await p.click('.noa-av summary');await p.click('[data-noa-set="noaHD"]');await p.waitForTimeout(500);await vie(p);
   t('V40 décochée : retour au moteur lissé V9',await p.evaluate(()=>NOA_VIE.m.avatar.constructor.name)==='NoaAvatarV9');
   await p.click('[data-noa-set="noaLisse"]');await p.waitForTimeout(500);await vie(p);
   t('bouche lissée désactivée : retour au moteur V7',await p.evaluate(()=>NOA_VIE.m.avatar.constructor.name)==='NoaAvatarV7');

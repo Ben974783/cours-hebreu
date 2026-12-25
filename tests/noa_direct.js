@@ -25,7 +25,7 @@ const parler=p=>p.evaluate(async()=>{const ctx=window.__ctx=window.__ctx||new Au
   const r2=await parler(p);t('après un changement d’écran : la bouche repart',r2.modes.join()==='direct'&&r2.images>=5,r2);await p.evaluate(()=>noaTais());
   await p.evaluate(()=>{location.hash='#/noa'});await p.waitForTimeout(1000);await p.click('[data-noa-demo]');await p.waitForTimeout(2500);
   t('démonstration toujours animée avec V62',await p.evaluate(()=>!!noaDemo&&NOA_VIE.m.avatar.state==='speaking'));
-  await p.click('[data-noa-set="noaDirect"]');await p.waitForTimeout(2000);t('retour : case décochée, moteur V40',await nom(p)==='NoaAvatarV40',await nom(p));
+  await p.click('.noa-av summary');await p.click('[data-noa-set="noaDirect"]');await p.waitForTimeout(2000);t('retour : case décochée, moteur V40',await nom(p)==='NoaAvatarV40',await nom(p));
   t('aucune erreur JavaScript (V62)',!err.length,err.slice(0,3));await c.close()}
 {const{c,p,err}=await ouvrir(true,p=>p.route(/noa\/v62\/avatar-live/,r=>r.abort()));t('module V62 indisponible : repli sur V40',await nom(p)==='NoaAvatarV40'&&!err.length,[await nom(p),err]);await c.close()}
 {const{c,p,err}=await ouvrir(true,p=>p.route(/atlas-fast-v52/,r=>r.abort()));const r=await parler(p);t('atlas compact indisponible : V62 en mode complet',await nom(p)==='NoaAvatarLiveV45'&&r.images>=3&&!err.length,[r,err]);await c.close()}
