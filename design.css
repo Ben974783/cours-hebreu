@@ -485,3 +485,38 @@ body.noa-plein-on{overflow:hidden}
 #pf-artw:has(~ .pf-log) .noa-scene:not(.plein) .noa-conv{width:auto;height:min(34vh,320px);aspect-ratio:1;max-width:100%}
 #pf-artw:has(~ .pf-log) .noa-scene:not(.plein) .noa-conv img{object-position:50% 12%}
 @media (max-height:520px){#pf-artw:has(~ .pf-log) .noa-scene:not(.plein) .noa-conv{height:40vh}#pf-artw:has(~ .pf-log) .noa-scene:not(.plein) .noa-outils{display:none}}
+
+/* V99 : clavier ouvert — la question, la réponse et « Vérifier » tiennent à l'écran */
+html.clavier #app[data-w="quiz"]{padding-top:env(safe-area-inset-top,0px)}
+html.clavier #app[data-w="quiz"]>.top{padding:2px 0;min-height:74px}
+html.clavier #app[data-w="quiz"]:has(.noa-cote)>.top{padding-right:80px}
+html.clavier #app[data-w="quiz"]>.top .eyebrow,html.clavier #app[data-w="quiz"]>.bar{display:none}
+/* Noa reste là, recadrée sur son visage, en haut à droite */
+html.clavier #app[data-w="quiz"] .noa-cote{position:absolute;top:calc(env(safe-area-inset-top,0px) + 2px);right:max(var(--sp-4,16px),env(safe-area-inset-right,0px));margin:0;z-index:3}
+html.clavier #app[data-w="quiz"] .noa-cote p{display:none}
+html.clavier #app[data-w="quiz"] .noa-cote .noa-vivant{width:72px;height:72px;border-radius:50%}
+@media (min-width:768px){html.clavier #app[data-w="quiz"] .noa-cote{width:auto;margin:0}
+ html.clavier #app[data-w="quiz"] .noa-cote .noa-vivant{width:96px;height:96px}
+ html.clavier #app[data-w="quiz"]>.top{min-height:100px}html.clavier #app[data-w="quiz"]:has(.noa-cote)>.top{padding-right:108px}}
+html.clavier #app[data-w="quiz"] .q-wrap{gap:6px;padding:4px 2px}
+html.clavier #app[data-w="quiz"] .q-card{padding:8px 10px;gap:2px;min-height:0}
+html.clavier #app[data-w="quiz"] .q-card .q-label{font-size:.9rem;line-height:1.3}
+html.clavier #app[data-w="quiz"] .q-card h2{font-size:1.15rem;line-height:1.3;margin:0}
+html.clavier #app[data-w="quiz"] .q-card .he,html.clavier #app[data-w="quiz"] .q-card .bigq{font-size:calc(1.35rem*var(--he-scale));line-height:1.5;margin:0}
+html.clavier #app[data-w="quiz"] .q-card p{margin:0}
+html.clavier #app[data-w="quiz"] .hin{padding:8px 12px;font-size:1.25rem}
+html.clavier #app[data-w="quiz"] .hin+.row{margin-top:0!important}
+html.clavier #app[data-w="quiz"] .kb{margin-top:0;gap:4px}
+html.clavier #app[data-w="quiz"] #nx{min-height:0}
+html.clavier #app[data-w="quiz"] #nx .stick{padding:6px 0}
+html.serre #app[data-w="quiz"] .q-card .q-label{display:none}
+html.serre #app[data-w="quiz"] .q-card h2{font-size:1.05rem}
+html.serre #app[data-w="quiz"] .hin+.row{display:none}
+/* conversation écrite : Noa s'efface le temps de taper */
+html.clavier #pf-artw:has(~ .pf-log){position:fixed;top:calc(var(--vvt,0px) + env(safe-area-inset-top,0px) + 4px);right:12px;z-index:20;width:76px;height:76px}
+html.clavier #pf-artw:has(~ .pf-log) .noa-scene:not(.plein) .noa-conv{width:76px;height:76px;border-radius:50%;overflow:hidden;box-shadow:0 2px 10px rgba(0,0,0,.35)}
+html.clavier #pf-artw:has(~ .pf-log) .noa-scene:not(.plein) .noa-conv img,html.clavier #pf-artw:has(~ .pf-log) .noa-scene:not(.plein) .noa-conv .noa-toile{transform:scale(1.6);transform-origin:50% 24%}
+html.clavier #pf-artw:has(~ .pf-log) .noa-outils,html.clavier #pf-artw:has(~ .pf-log) .noa-scene>:not(.noa-conv){display:none}
+html.clavier .pw .pf-bil{visibility:hidden}
+html.clavier .pw-f{padding:6px 0}
+html.clavier #pf-artw:has(~ .pf-log) .noa-conv>:not(img):not(.noa-toile){display:none!important}
