@@ -88,7 +88,7 @@ function pedReco(){if(!knownIds().filter(sure).length)return null;const d=due().
 const pedRecoHtml=()=>{const R=pedReco();return R?`<div class="ped-rc"><p><span class="small muted">Conseillé maintenant</span><br><b>${esc(R.titre)}</b> <span class="small muted">· ${esc(R.pourquoi)}</span></p><button type="button" class="btn ghost small" ${R.btn}>Commencer</button></div>`:''};
 /* bloc de l'accueil et de « Réviser » : trois durées, objectif modifiable */
 function pedDurees(){const o=seObj();return`<section class="card ped-d" aria-labelledby="pd-t"><h2 id="pd-t">Une séance adaptée</h2>${pedRecoHtml()}<p class="muted small">Objectif : <b>${SE_OBJ[o][0]}</b>. <a href="#/seance">Changer</a> · <a href="#/seance">Programme du jour, 5 à 45 min</a></p>
-  <div class="ped-3">${[5,10,15].map(x=>`<button type="button" class="ped-b" data-act="duree" data-min="${x}"><b>${x}</b><span>min</span><small>≈ ${o==='gen'?pedNb(x):seEst(x,o)} questions</small></button>`).join('')}</div></section>`}
+  <div class="ped-3">${[5,10,15,30].map(x=>`<button type="button" class="ped-b" data-act="duree" data-min="${x}"><b>${x}</b><span>min</span><small>≈ ${o==='gen'?pedNb(x):seEst(x,o)} questions</small></button>`).join('')}</div></section>`}
 
 /* ---------- tableau des compétences ---------- */
 function pedComp(){return`<a class="card co-l" href="#/competences"><h2>Mes compétences</h2><div class="co-m">${Object.keys(PED_OB).map(k=>`<span><b>${PED_OB[k][0]}</b>${etatPill(pedState(k))}</span>`).join('')}</div><span class="linkbtn">Voir le détail ›</span></a>`}

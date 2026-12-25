@@ -39,7 +39,7 @@ function noaEtat(etat){if(!Object.hasOwn(NOA_ETATS,etat))return;noaDernier=etat;
 const noaVoix=st=>{if(NOA_VOIX[st])noaEtat(NOA_VOIX[st])};
 /* écran de conversation : Noa à mi-corps, ou rien (l'appelant garde alors son illustration) */
 function noaConv(c,etat){noaDernier=etat;return`<div class="noa-scene">${NOA_RENDUS['2d'].html('conv',noaTenue(noaContexte(c)),etat)}<div class="noa-outils"><button type="button" class="btn ghost small" data-noa-plein aria-pressed="false">Plein écran</button><a class="btn ghost small" href="#/noa">Tenue et réglages</a></div></div>`}
-function noaCarte(){return noaOn()?`<a class="card noa-carte" href="#/prof">${NOA_RENDUS['2d'].html('compact',noaTenue(''),'accueil')}<span><b>Apprendre avec Noa</b><span class="muted small"><span lang="he" dir="rtl">בּוֹא נִלְמַד יַחַד!</span><br>Apprenons ensemble !</span></span></a>`:''}
+function noaCarte(){return noaOn()?`<a class="noa-carte" href="#/mots">${NOA_RENDUS['2d'].html('compact',noaTenue(''),'accueil')}<span><b>Apprendre avec Noa</b><span class="muted small"><span lang="he" dir="rtl">בּוֹא נִלְמַד יַחַד!</span><br>Apprenons ensemble !</span></span></a>`:''}
 /* ---------- états pédagogiques : libellé, expression disponible dans le kit, message ---------- */
 const NOA_PEDA={accueil:['Accueil','smile80','Bonjour ! Contente de te voir.'],explication:['Explication','rest','Lisons la leçon ensemble.'],
   mot:['Prononciation','rest','Écoute bien ce mot.'],phrase:['Lecture','rest','Écoute la phrase.'],attente:['À toi','rest','À toi de répondre.'],

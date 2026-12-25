@@ -525,7 +525,7 @@ html.clavier #pf-artw:has(~ .pf-log) .noa-conv>:not(img):not(.noa-toile){display
 .pf-bar{grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:3px}
 .ateliers .item.atl{flex-direction:row;flex-wrap:nowrap;align-items:center}
 /* 1.06 : ergonomie */
-.home-img h2{font-size:var(--fs-l);margin:0 0 var(--e2)}.home-img{display:flex;flex-direction:column;gap:var(--e2)}
+.home-img h2{font-size:var(--fs-l);margin:var(--e2) 0 0}.home-img .noa-carte{padding:0}.home-img{display:flex;flex-direction:column;gap:var(--e2)}
 .noa-av summary{min-height:44px;display:flex;align-items:center;cursor:pointer;font-weight:600}
 /* conversation : le visage reste entier mais compact, le formulaire et les messages se voient sans défiler */
 .pf-conv #pf-artw .noa-scene:not(.plein) .noa-conv{width:auto;height:min(30vh,300px);aspect-ratio:1;max-width:100%}
@@ -539,3 +539,6 @@ html.clavier #pf-artw:has(~ .pf-log) .noa-conv>:not(img):not(.noa-toile){display
   .pf-conv>#pf-artw:has(.noa-scene){grid-column:1!important;grid-row:3/span 6}
   html:not(.clavier) .pf-conv>#pf-artw:has(.noa-scene):not(:has(.plein)){position:sticky!important;top:12px}
   .pf-conv #pf-artw .noa-scene:not(.plein) .noa-conv{width:100%;height:auto;aspect-ratio:599/656}}
+.ped-3{grid-template-columns:repeat(4,minmax(0,1fr))}
+.set-nav{display:flex;flex-wrap:wrap;gap:8px}.set-nav .fchip{min-height:44px}
+#g1,#g2,#g-prof,#g3{scroll-margin-top:16px}

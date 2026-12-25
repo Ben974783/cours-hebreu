@@ -32,8 +32,8 @@ function progressBlock(kn){
 function tCard(o){
   return`<section class="tcard ${o.cls||''}" aria-labelledby="tc-t"><span class="tc-he he" lang="he" dir="rtl" aria-hidden="true">${esc(H(o.he||''))}</span>
   <p class="eyebrow">${esc(o.eyebrow)}</p><h2 id="tc-t">${esc(o.title)}</h2>${o.text?`<p class="tc-text">${esc(o.text)}</p>`:''}${o.extra||''}<div class="tc-act">${o.btn}</div></section>`}
-/* accès direct aux débutants : par l'image, ou par l'alphabet */
-const imgCarte=()=>`<section class="card home-img" aria-labelledby="hi-t"><h2 id="hi-t">Débutant complet ?</h2><a class="sline" href="#/mots"><span>Mes premiers mots, en images</span><b>Avec Noa</b><span class="chev" aria-hidden="true">›</span></a><a class="sline calm" href="#/debutant"><span>Apprendre à lire l’alphabet</span><b>Niveau Débutant</b><span class="chev" aria-hidden="true">›</span></a></section>`;
+/* carte « Apprendre avec Noa » : débuter par l'image ou par l'alphabet (la leçon à l'oral a sa propre carte) */
+const imgCarte=()=>`<section class="card home-img" aria-labelledby="hi-t">${noaCarte()}<h2 id="hi-t">Débutant complet ?</h2><a class="sline" href="#/mots"><span>Mes premiers mots, en images</span><b>${noaOn()?'Avec Noa':'80 mots'}</b><span class="chev" aria-hidden="true">›</span></a><a class="sline calm" href="#/debutant"><span>Apprendre à lire l’alphabet</span><b>Niveau Débutant</b><span class="chev" aria-hidden="true">›</span></a></section>`;
 function rToday(){
   const kn=knownIds().length,n=sessionsToday(),d=due().length,nl=nextLesson(),ri=resumeInfo(),lp=lessonInProgress();
   const fresh0=!kn&&!Object.keys(S.done).length&&!S.resume&&!Object.keys(S.prog).length;
