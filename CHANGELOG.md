@@ -1,7 +1,11 @@
 # Versions
-En ligne : **V100** depuis le 25 décembre 2026. La V101 est sur une branche, **non publiée**.
+En ligne : **V102** depuis le 25 décembre 2026.
 
-## V101 (candidate) : moteur Noa V40 en essai
+## V102 (en ligne) : V40 par défaut
+- Repère de poids `total_ko` relevé de 3034 à 3231 Ko (moteur V40 chargé par défaut) ; les autres repères sont inchangés.
+- Le moteur V40 est activé sans rien cocher, à la demande de Benjamin, avant tout essai sur téléphone réel. Retour : décocher « Moteur V40 » (repli automatique sur V9 s'il échoue).
+
+## V101 (en ligne) : moteur Noa V40 en essai
 - Réglage « Essai V40 », désactivé par défaut, chargé seulement s'il est choisi ; repli sur V9. Tenue ivoire uniquement, quatre poses de plus.
 - Différence visible surtout pendant la démonstration enregistrée ; en conversation, la bouche suit toujours le volume de la voix.
 - Non repris du kit : pont vocal avec minutage, sous-titres, vidéo associée, dialogue local, studio (aucun fournisseur actuel ne donne ce minutage ni de vidéo), expérimentation neuronale personnelle (hors dépôt).
