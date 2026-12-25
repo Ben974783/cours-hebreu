@@ -1,5 +1,10 @@
 # Versions
-En ligne : **V102** depuis le 25 décembre 2026.
+En ligne : **V103** depuis le 25 décembre 2026.
+
+## V103 (en ligne) : trois défauts d'affichage relevés par l'audit
+- Barre de progression d'une conversation : sur une seule ligne (elle en prenait trois depuis les 20 questions de la V100).
+- Réglage « Voix de Noa » : le texte ne commence plus par « Désactivée » quand la voix est active.
+- Ateliers : plus de grand vide dans les cartes. Test ajouté : tests/visuel_v103.js.
 
 ## V102 (en ligne) : V40 par défaut
 - Repère de poids `total_ko` relevé de 3034 à 3231 Ko (moteur V40 chargé par défaut) ; les autres repères sont inchangés.

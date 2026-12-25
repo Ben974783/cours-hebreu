@@ -144,7 +144,7 @@ function rNoa(){const vu=noaVu||noaChoix(),m=noaMode();
   ${sw('noaVie','Animations','Regard, respiration, expressions · tenue ivoire',noaPref.anime())}
   <label class="noa-force"><span>Intensité des mouvements : <output data-noa-val>${noaPref.force()} %</output></span><input type="range" min="0" max="125" step="5" value="${noaPref.force()}" data-noa-force></label>
   ${sw('noaBouche','Bouche animée par la voix','En conversation, mouvement approximatif selon le volume',noaPref.bouche())}
-  ${sw('noaSon','Voix de Noa','Désactivée : la conversation reste lisible à l’écrit',noaPref.son())}
+  ${sw('noaSon','Voix de Noa','Si tu la décoches, la conversation reste lisible à l’écrit',noaPref.son())}
   ${sw('noaEco','Mode économie','Portrait fixe, rien de plus à télécharger',S.set.noaEco===true)}
   ${noaPref.calme()?'<p class="muted small">Ton appareil demande de réduire les animations : Noa reste immobile.</p>':''}
   ${sw('noaAnim','Animation d’accueil','Courte boucle muette, quand les animations sont désactivées',S.set.noaAnim===true)}
