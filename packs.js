@@ -13,7 +13,7 @@ const PACK_FILES={
   conj:['dico_conj.js','dico_plus.js','dico.js','verbes_gen.js','conjug.js'],
   voix:['prof_fiab.js','prof_ia.js','prof_voix.js','prof_ecrit.js','prononcer.js'],
   centre:['centre.js'],
-  mots:['mots_data.js','mots_data2.js','mots_dessins.js','mots.js']};
+  mots:['mots_data.js','mots_data2.js','mots_ext.js','mots_dessins.js','mots.js']};
 if(typeof module!=='undefined')module.exports={FILES:PACK_FILES};
 /* PACK_ALL : contenus (mots et leçons) ; PACK_OUT : outils */
 const PACK_OUT=['ateliers','conj','voix','centre','mots'],PACK_ALL=Object.keys(PACK_FILES).filter(k=>!PACK_OUT.includes(k)),PACK_OK=new Set(),PACK_WAIT={};
