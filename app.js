@@ -28,7 +28,7 @@ function renderNav(){const t=[['today','#/','Accueil'],['course','#/cours','Appr
 let curHash=null,retId=null;
 function parse(h){const [path,qs]=h.replace(/^#\/?/,'').split('?');const p=path.split('/').filter(Boolean);return{p,q:new URLSearchParams(qs||'')}}
 function go(h){if((location.hash||'#/')===h){route();return}location.hash=h;route()}
-function route(){const h=location.hash||'#/',miss=packsFor(h);if(miss.length){curHash=h;packWait(h,miss);return}
+function route(){packStop();const h=location.hash||'#/',miss=packsFor(h);if(miss.length){curHash=h;packWait(h,miss);return}
   route0();try{decorate()}catch(e){}}
 const CT_ECR={noa:()=>rNoa(),sauvegardes:()=>rSauv(),telechargements:()=>rTelech(),diagnostic:()=>rDiag(),confidentialite:()=>rConf(),cle:()=>rCle(),recuperation:()=>rRecup()};
 /* une adresse inventée (« #/constructor ») ne doit pas désigner une propriété héritée et vider l'écran */
@@ -81,6 +81,8 @@ function route0(){
   if(v.lesson)lessonMount(v.lesson,v.ltab||DEF_SEC,v.lexp);
   pdfRestore()}
 window.addEventListener('hashchange',()=>{if((location.hash||'#/')!==curHash)route()});
+/* « Aller au contenu » : déplace le focus sans changer d'adresse (« #app » n'est pas une route et ramenait à l'accueil) */
+document.addEventListener('click',e=>{if(!e.target.closest('a.skip'))return;e.preventDefault();const t=$('#app h1')||$('#app');t.tabIndex=-1;t.focus();t.scrollIntoView()});
 /* Cours sur iPad : modules à gauche, leçons à droite (retour à la liste compacte si l'écran est étroit) */
 const MD_MQ=matchMedia('(min-width:760px)');const mdSel={};
 function mdLayout(ret){

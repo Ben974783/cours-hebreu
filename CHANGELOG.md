@@ -1,7 +1,16 @@
 # Versions
 En ligne : **1.05** (numéro interne 105) depuis le 25 décembre 2026.
 
-## 1.07 (branche, non publiée) : « Mes premiers mots », génération 2, premier lot
+## 1.08 — 26 décembre 2026
+
+- **Photos** : « Mes premiers mots » affiche une photo réaliste pour chacun de ses 600 mots (598 issues de l'archive, plus « robe » et « courses » fournies ensuite : la photo « robe » de l'archive montrait un peignoir). Trois photos de vêtements étaient décalées d'un mot dans l'archive (pantalon, chaussure, taille) : elles ont été remises en face du bon mot.
+- **Images ambiguës** : sous 295 d'entre elles (parenté, verbes, salutations, notions abstraites, doublons visuels), la traduction reste écrite.
+- **Hors ligne** : les photos d'un thème sont mises en réserve quand on l'ouvre ; les mises à jour ne les retéléchargent pas. Photo introuvable : dessin ou nom du mot à la place.
+- **Blocage corrigé** : changer de rubrique pendant un chargement ne laisse plus « Chargement du contenu… » à l'écran. Fichier manquant : une relance automatique, puis un bouton « Réessayer ».
+- **Accessibilité** : « Aller au contenu » ne ramène plus à l'accueil.
+- **Non fait** : harmonisation des transcriptions (liste des formes à arbitrer : `docs/phonetique-a-harmoniser.csv`), traitement des doublons (`docs/doublons-mots.csv`), relecture linguistique des 520 mots étendus.
+
+## 1.07 : « Mes premiers mots », génération 2, premier lot
 
 - Audio : « Je ne peux pas écouter » propose de remplacer la question, de continuer sans audio ou d'annuler ; exercice écrit ou visuel sur le même mot, séance non raccourcie ; réactivation possible ; alternative automatique sans voix hébraïque ou après un échec de lecture.
 - Séances : nombre calculé selon le volume (4 à 6 mots nouveaux), mots anciens révisés, mission finale, durées 5, 10, 15 et 20 minutes, reprise après fermeture, mots à retravailler dans le bilan.
