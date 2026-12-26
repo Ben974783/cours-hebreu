@@ -23,6 +23,9 @@ const mPanneau=q=>`<div class="mw-ask" role="group" aria-label="Continuer sans �
 /* huit univers sans dessins, faits uniquement de mots repris de l'application */
 [['greetings','Salutations et politesse'],['numbers','Nombres, dates et heures'],['clothes','Vêtements'],['shopping','Achats et argent'],['work','Travail et études'],['weather','Météo et saisons'],['emotions','Émotions, besoins et santé'],['words','Pronoms, questions et liaisons']]
   .forEach(([id,t])=>{if(!MOTS_UNIVERS.some(u=>u.id===id)){MOTS_UNIVERS.push({id,t,scene:'',ph:['dit']});MOTS[id]=[]}});
+/* même référentiel phonétique que les leçons (docs/phonetique.md) : écriture seule */
+Object.values(MOTS).forEach(l=>l.forEach(w=>{w.tr=trStd(w.tr,w.he);Object.values(w).forEach(a=>{if(Array.isArray(a)&&typeof a[1]==='string'&&/[א-ת]/.test(a[0]))a[1]=trStd(a[1],a[0])});
+  const i=motsId(w),it=ITEMS[i];if(it&&/^mots-/.test(i))it.tr=w.tr}));
 const mPlusCache={};
 /* les mots de l'extension : identifiant du vocabulaire, textes repris tels quels */
 const mPlus=u=>mPlusCache[u]||(mPlusCache[u]=(MOTS_EXT[u]||'').split(' ').filter(id=>ITEMS[id]).map(id=>({k:id,ref:id,s:1,he:ITEMS[id].he,tr:ITEMS[id].tr,fr:ITEMS[id].fr})));
@@ -109,7 +112,7 @@ function mDial(u,w){const d=mu(u).dial,f=mFem(),v=mVeux(),g=w.g==='f';
     ai:[f?'מָה יֵשׁ לָךְ?':'מָה יֵשׁ לְךָ?',f?'ma yesh lakh':'ma yesh lekha','Qu’as-tu ?','Noa te demande'],
     qui:[g?'מִי זֹאת?':'מִי זֶה?',g?'mi zot':'mi zé','Qui est-ce ?','Noa montre ton arbre de famille'],
     quoi:[g?'מָה זֹאת?':'מָה זֶה?',g?'ma zot':'ma zé','Qu’est-ce que c’est ?','Noa te demande'],
-    couleur:['אֵיזֶה צֶבַע?','eyzé tsèva','Quelle couleur ?','Noa te demande'],
+    couleur:['אֵיזֶה צֶבַע?','eyzé tséva','Quelle couleur ?','Noa te demande'],
     fais:[f?'מָה אַתְּ עוֹשָׂה?':'מָה אַתָּה עוֹשֶׂה?',f?'ma at ossa':'ma ata ossé','Que fais-tu ?','Noa te demande']}[d];
   const rep=x=>{if(d==='veux')return['אֲנִי '+v[0]+' '+x.he+', בְּבַקָּשָׁה.','ani '+v[1]+' '+x.tr+', bevakasha'];
     if(d==='ai')return['יֵשׁ לִי '+x.he+'.','yesh li '+x.tr];
@@ -136,7 +139,7 @@ function mFaire(u,jeu){const l=mL(u),sur=MOTS[u],p=mP(u),ss=mSeances(u),voix=mVo
     /* mission : la scène, puis le dialogue pour les longues séances */
     if(!g[0].s){qs.push({g:'scene',w:mMel(g)[0].k});if(D>=20)mMel(g).slice(0,2).forEach(w=>qs.push({g:'dialogue',w:w.k}))}}
   else if(jeu==='decouvrir'){const n=l.filter(w=>!p.seen.includes(w.k));qs=(n.length?n:l).slice(0,5).map(w=>({g:'decouvrir',w:w.k}))}
-  else if(jeu==='revoir'||jeu==='renfort'){const d=new Set(due());const set=(jeu==='revoir'?l.filter(w=>p.seen.includes(w.k)&&d.has(motsId(w))):l.filter(w=>p.seen.includes(w.k)&&mStage(u,w.k)<(w.s?2:5))).slice(0,6);
+  else if(jeu==='revoir'||jeu==='renfort'){const d=new Set(due());const set=(jeu==='revoir'?l.filter(w=>p.seen.includes(w.k)&&d.has(motsId(w))):l.filter(w=>p.seen.includes(w.k)&&mStage(u,w.k)<(w.s?2:5))).sort((a,b)=>jeu==='revoir'?retard(motsId(b))-retard(motsId(a)):mStage(u,a.k)-mStage(u,b.k)).slice(0,6);
     set.forEach(w=>{const s=mStage(u,w.k);qs.push(mQ(u,s<2?'imgmot':s<3?'motimg':s<4&&voix?'ecoute':w.s?'lettres':'trou',w));if(s>=2)qs.push(mQ(u,'lettres',w))})}
   else if(jeu==='memoire')qs=[{g:'memoire',set:prio(5).map(w=>w.k)}];
   else if(jeu==='scene')qs=vusSurs().slice(0,3).map(w=>({g:'scene',w:w.k}));

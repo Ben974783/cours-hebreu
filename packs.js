@@ -4,7 +4,7 @@
    - Les autres paquets arrivent quand un écran en a besoin ; hors connexion, ils viennent du cache (sw.js les met tous en cache à l'installation).
    - Les identifiants, l'ordre des fichiers et les adresses #/… sont inchangés. */
 const PACK_FILES={
-  fiches:['fiches1.js','fiches2.js','fiches3.js','fiches_pro.js','pro_data.js'],
+  fiches:['fiches1.js','fiches2.js','fiches3.js','fiches_pro.js','pro_data.js','lexique.js'],
   inter:['inter_data.js','inter_data2.js','inter_data3.js','inter_data4.js','inter_data5.js','inter_data6.js','inter_data7.js','inter_data8.js','inter_data9.js','inter_data10.js','inter_data11.js','inter_data_end.js'],
   plus:['plus_data.js','plus_data1.js','plus_data2.js','plus_data3.js','plus_data4.js','plus_data5.js','plus_data6.js','plus_data7.js','plus_data8.js','plus_data9.js','plus_data10.js','plus_data_end.js'],
   avance:['avance_data.js','avance_data1.js','avance_data2.js','avance_data3.js','avance_data4.js','avance_data_end.js'],

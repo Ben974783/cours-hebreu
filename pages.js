@@ -171,7 +171,7 @@ function drawWords(){const box=$('#wlist');if(!box)return;
   box.innerHTML=shown.map(itemRow).join('')+(ids.length>shown.length?`<button class="btn ghost" data-act="more">Afficher plus (${ids.length-shown.length} restants)</button>`:'')+(memo.filter==='due'&&ids.length?`<button class="btn" style="margin-top:10px" data-act="review">Réviser mes mots</button>`:'')}
 function drawThemes(){const box=$('#tlist');if(!box)return;
   if(memo.q.trim()){const D=themesBuild().dups;const idx=searchIdx();const ids=idx.filter(x=>!D.has(x.id)&&(matchQ(x.k,memo.q)||matchP(x.p,memo.q))).map(x=>x.id);
-    box.innerHTML=ids.length?`<p class="muted small">${plural(ids.length,'résultat','résultats')}${ids.length>60?' · les 60 premiers':''}</p><div class="card">${ids.slice(0,60).map(itemRow).join('')}</div>`:noResult();return}
+    const G=lexGroupes(ids);box.innerHTML=G.length?`<p class="muted small">${plural(G.length,'résultat','résultats')}${G.length>60?' · les 60 premiers':''}</p><div class="card">${G.slice(0,60).map(lexRang).join('')}</div>`:noResult();return}
   box.innerHTML=themesHome()}
 
 /* Documents complémentaires des fiches : liste branchée sur FICHE_PDFS (themes.js). Entrée : {n:clé dans PDFS, title, theme, fiche} */

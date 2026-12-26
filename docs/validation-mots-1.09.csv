@@ -1,0 +1,614 @@
+﻿id;hébreu;français;phonétique;univers;ensemble;genre;pluriel;statut
+d6-w2;לֶחֶם;pain;lèkhèm;food;noyau;m;;Confrontée à Pealim (forme voyellée et sens principal)
+d2-w4;מַיִם;eau;mayim;food;noyau;m;;Confrontée à Pealim (forme voyellée et sens principal)
+d6-w3;חָלָב;lait;’halav;food;noyau;m;;Noyau documenté, non revérifié en 1.09
+l10-w0;תַּפּוּחַ;pomme;tapouah’;food;noyau;m;תַּפּוּחִים;Noyau documenté, non revérifié en 1.09
+l24-w12;בָּנָנָה;banane;banana;food;noyau;f;בָּנָנוֹת;Voyelles retrouvées dans UniMorph (sens, genre, phonétique non revus)
+vocapessah-0-4;בֵּיצָה;œuf;bètsa;food;noyau;f;בֵּיצִים;Noyau documenté, non revérifié en 1.09
+l24-w19;גְּבִינָה;fromage;guevina;food;noyau;f;גְּבִינוֹת;Voyelles retrouvées dans UniMorph (sens, genre, phonétique non revus)
+mots-orez;אֹרֶז;riz;orèz;food;noyau;m;;Noyau documenté, non revérifié en 1.09
+l24-w8;עַגְבָנִיָּה;tomate;agvaniya;food;noyau;f;עַגְבָנִיּוֹת;Noyau documenté, non revérifié en 1.09
+d6-w0;קָפֶה;café;kafé;food;noyau;m;;Noyau documenté, non revérifié en 1.09
+l7-w4;פְּרִי;fruit;pri;food;extension;;;Voyelles retrouvées dans UniMorph (sens, genre, phonétique non revus)
+l7-w3;עוּגָה;gâteau;ouga;food;extension;;;À relire par un locuteur natif
+l18-w0;בָּשָׂר;viande;basar;food;extension;;;Voyelles retrouvées dans UniMorph (sens, genre, phonétique non revus)
+l18-w4;יְרָקוֹת;légumes;yérakot;food;extension;;;À relire par un locuteur natif
+l18-w7;מַשְׁקֶה;boisson;mashké;food;extension;;;Voyelles retrouvées dans UniMorph (sens, genre, phonétique non revus)
+l18-w8;אֲרוּחָה;repas;arouh'a;food;extension;;;À relire par un locuteur natif
+l24-w11;אֲבַטִּיחַ;pastèque;avatiah';food;extension;;;À relire par un locuteur natif
+l24-w20;עוֹף;poulet;of;food;extension;;;À relire par un locuteur natif
+l24-w22;פַּסְטָה;pâtes;pasta;food;extension;;;À relire par un locuteur natif
+l24-w23;חֶמְאָה;beurre;h'émea;food;extension;;;À relire par un locuteur natif
+l24-w24;יוֹגוּרְט;yaourt;yogourt;food;extension;;;À relire par un locuteur natif
+l24-w25;קֶמַח;farine;kémah';food;extension;;;À relire par un locuteur natif
+l24-w26;רִיבָּה;confiture;riba;food;extension;;;À relire par un locuteur natif
+l24-w27;עוּגִיּוֹת;biscuits;ougiyot;food;extension;;;À relire par un locuteur natif
+l30-w4;פְּרוּסָה;tranche;proussa;food;extension;;;À relire par un locuteur natif
+l30-w8;חֲבִיתָה;omelette;h'avita;food;extension;;;À relire par un locuteur natif
+l41-w0;מָנָה;plat;mana;food;extension;;;Voyelles retrouvées dans UniMorph (sens, genre, phonétique non revus)
+l41-w1;מָרָק;soupe;marak;food;extension;;;À relire par un locuteur natif
+l41-w3;קְצִיצָה;boulette;ketsitsa;food;extension;;;À relire par un locuteur natif
+l41-w14;יַיִן;vin;yayin;food;extension;;;À relire par un locuteur natif
+l46-w7;פִּיצָה;pizza;pitsa;food;extension;;;À relire par un locuteur natif
+l46-w8;סְפָּגֶטִי;spaghetti;spagéti;food;extension;;;À relire par un locuteur natif
+l46-w9;רוֹטֶב;sauce;rotév;food;extension;;;À relire par un locuteur natif
+vocalegumes-0-0;אֲפוּנָה;petits-pois;afouna;food;extension;;;À relire par un locuteur natif
+vocalegumes-0-1;אַסְפָּרָגוּס;asperge;asparagous;food;extension;;;À relire par un locuteur natif
+vocalegumes-0-2;אַרְטִישׁוֹק;artichaut;artishok;food;extension;;;À relire par un locuteur natif
+vocalegumes-0-3;אָבוֹקָדוֹ;avocat;avocado;food;extension;;;À relire par un locuteur natif
+vocalegumes-0-4;בְּרוֹקוֹלִי;brocoli;brocoli;food;extension;;;À relire par un locuteur natif
+vocalegumes-0-5;בָּצָל;oignon;batsal;food;extension;;;À relire par un locuteur natif
+vocalegumes-0-6;גֶּזֶר;carotte;guézer;food;extension;;;À relire par un locuteur natif
+vocalegumes-0-7;דְּלַעַת;potiron;dela'at;food;extension;;;À relire par un locuteur natif
+vocalegumes-0-8;זַנְגְּבִיל;gingembre;zaneguevil;food;extension;;;À relire par un locuteur natif
+vocalegumes-0-9;חָצִיל;aubergine;h'atsil;food;extension;;;À relire par un locuteur natif
+vocalegumes-0-12;חַסָּה;laitue;h'assa;food;extension;;;À relire par un locuteur natif
+vocalegumes-0-13;כְּרֵשָׁה;poireau;kresha;food;extension;;;À relire par un locuteur natif
+vocalegumes-0-16;כְּרוּבִית;chou-fleur;krouvit;food;extension;;;À relire par un locuteur natif
+vocalegumes-0-17;לֶפֶת;navet;lefet;food;extension;;;À relire par un locuteur natif
+vocalegumes-0-18;מְלָפְפוֹן;concombre;melaféfon;food;extension;;;À relire par un locuteur natif
+vocalegumes-0-20;סֶלֶק;betterave;selek;food;extension;;;À relire par un locuteur natif
+vocalegumes-0-21;סֶלֶרִי;céleri;seleri;food;extension;;;À relire par un locuteur natif
+vocalegumes-0-23;עֲדָשָׁה;lentille;adasha;food;extension;;;À relire par un locuteur natif
+vocalegumes-0-25;פִּטְרִיָּה;champignon;pitria;food;extension;;;À relire par un locuteur natif
+vocalegumes-0-26;פִּלְפֵּל;poivron;pilpel;food;extension;;;Voyelles retrouvées dans UniMorph (sens, genre, phonétique non revus)
+vocalegumes-0-28;פֶּטְרוֹזִילְיָה;persil;pétrozilia;food;extension;;;À relire par un locuteur natif
+vocalegumes-0-30;צְנוֹנִית;radis;tsnonit;food;extension;;;À relire par un locuteur natif
+vocalegumes-0-31;קִשּׁוּא;courgette;kishou;food;extension;;;À relire par un locuteur natif
+vocalegumes-0-34;שֻׁמָּר;fenouil;shoumar;food;extension;;;À relire par un locuteur natif
+vocalegumes-0-35;שׁוּם;ail;shoum;food;extension;;;Incertaine : sans voyelles
+vocalegumes-0-37;תִּירָס;maïs;tiras;food;extension;;;À relire par un locuteur natif
+vocalegumes-0-38;תֶּרֶד;épinard;tered;food;extension;;;À relire par un locuteur natif
+perote-0-0;מִשְׁמֵשׁ;abricot;mishmesh;food;extension;;;À relire par un locuteur natif
+perote-0-1;אֲנָנָס;ananas;ananas;food;extension;;;À relire par un locuteur natif
+perote-0-4;דֻּבְדְּבָן;cerise;douvdévan;food;extension;;;À relire par un locuteur natif
+perote-0-5;לִימוֹן;citron;limon;food;extension;;;À relire par un locuteur natif
+perote-0-6;תָּמָר;datte;tamar;food;extension;;;À relire par un locuteur natif
+perote-0-9;רִמּוֹן;grenade;rimon;food;extension;;;À relire par un locuteur natif
+perote-0-10;קִיוִי;kiwi;kiwi;food;extension;;;À relire par un locuteur natif
+perote-0-12;מַנְדָּרִינָה;mandarine;mane'darina;food;extension;;;À relire par un locuteur natif
+l5-w13;שֻׁלְחָן;table;shoulh’an;home;noyau;m;שֻׁלְחָנוֹת;Noyau documenté, non revérifié en 1.09
+d10-w2;כִּסֵּא;chaise;kissé;home;noyau;m;כִּסְּאוֹת;Voyelles retrouvées dans UniMorph (sens, genre, phonétique non revus)
+l5-w15;מִטָּה;lit;mita;home;noyau;f;מִטּוֹת;Noyau documenté, non revérifié en 1.09
+d4-w3;דֶּלֶת;porte;dèlèt;home;noyau;f;דְּלָתוֹת;Noyau documenté, non revérifié en 1.09
+l5-w5;חַלּוֹן;fenêtre;h’alon;home;noyau;m;חַלּוֹנוֹת;Noyau documenté, non revérifié en 1.09
+kitsurvie-3-20;מְנוֹרָה;lampe;menora;home;noyau;f;מְנוֹרוֹת;Voyelles retrouvées dans UniMorph (sens, genre, phonétique non revus)
+maison-0-16;מַפְתֵּחַ;clé;maftéah’;home;noyau;m;מַפְתְּחוֹת;Noyau documenté, non revérifié en 1.09
+l5-w12;סֵפֶר;livre;séfèr;home;noyau;m;סְפָרִים;Noyau documenté, non revérifié en 1.09
+kitsurvie-1-2;כּוֹס;verre;kos;home;noyau;f;כּוֹסוֹת;Noyau documenté, non revérifié en 1.09
+kitsurvie-1-4;צַלַּחַת;assiette;tsalah’at;home;noyau;f;צַלָּחוֹת;Noyau documenté, non revérifié en 1.09
+l30-w13;חֶדֶר;chambre, pièce;h'éder;home;extension;;;À relire par un locuteur natif
+l5-w14;כִּיסֵּא;chaise;kissé;home;extension;;;À relire par un locuteur natif
+maison-0-4;דִּירָה;appartement;dira;home;extension;;;Voyelles retrouvées dans UniMorph (sens, genre, phonétique non revus)
+maison-0-3;גִּנָּה;jardin;guina;home;extension;;;Voyelles retrouvées dans UniMorph (sens, genre, phonétique non revus)
+maison-0-10;חָצֵר;cour;h'atser;home;extension;;;À relire par un locuteur natif
+maison-0-12;כְּנִיסָה;entrée;knissa;home;extension;;;Voyelles retrouvées dans UniMorph (sens, genre, phonétique non revus)
+maison-0-14;מַדְרֵגוֹת;escalier;madrégot;home;extension;;;À relire par un locuteur natif
+maison-0-15;מַעֲלִית;ascenseur;ma'alit;home;extension;;;À relire par un locuteur natif
+maison-0-17;מִרְפֶּסֶת;balcon, terrasse;mirpésset;home;extension;;;À relire par un locuteur natif
+maison-0-18;מַרְתֵּף;cave;martef;home;extension;;;À relire par un locuteur natif
+maison-0-21;קוֹמָה;étage;koma;home;extension;;;À relire par un locuteur natif
+maison-0-23;קִיר;mur;kir;home;extension;;;À relire par un locuteur natif
+maison-0-24;רִצְפָּה;plancher;ritspa;home;extension;;;À relire par un locuteur natif
+maison-0-25;שִׁכּוּן;immeuble;shikoun;home;extension;;;À relire par un locuteur natif
+maison-0-27;שָׁכֵן;voisin;shakhen;home;extension;;;À relire par un locuteur natif
+maison-0-28;תִּקְרָה;plafond;tikra;home;extension;;;À relire par un locuteur natif
+maison-0-29;תְּרִיס;volet;tris;home;extension;;;À relire par un locuteur natif
+maison-0-37;מִטְבָּח;cuisine;mitbah';home;extension;;;À relire par un locuteur natif
+maison-0-38;מִסְדְּרוֹן;couloir;misdaron;home;extension;;;À relire par un locuteur natif
+maison-0-39;שֵׁרוּתִים;toilettes - WC;shéroutim;home;extension;;;À relire par un locuteur natif
+vocahashmal-0-16;מִקְלֶדֶת;clavier;mikledet;home;extension;;;À relire par un locuteur natif
+vocahashmal-0-18;מַקְפִּיא;congélateur;makpi;home;extension;;;Voyelles retrouvées dans UniMorph (sens, genre, phonétique non revus)
+vocahashmal-0-27;מַגְהֵץ;fer à repasser;mag'hets;home;extension;;;À relire par un locuteur natif
+vocahashmal-0-29;תַּנּוּר;four;tanour;home;extension;;;À relire par un locuteur natif
+vocahashmal-0-35;טוֹסְטֶר;grille-pain;tosster;home;extension;;;À relire par un locuteur natif
+vocahashmal-0-38;מַדְפֶּסֶת;imprimante;madepésset;home;extension;;;À relire par un locuteur natif
+vocahashmal-0-76;מְקָרֵר;réfrigérateur;mekarer;home;extension;;;À relire par un locuteur natif
+vocahashmal-0-91;טֶלֶוִיזְיָה;téléviseur;televizia;home;extension;;;À relire par un locuteur natif
+vocafe-0-37;כַּפִּית;petite cuillère;kapit;home;extension;;;À relire par un locuteur natif
+vocafe-0-44;מַפִּית;serviette;mapit;home;extension;;;À relire par un locuteur natif
+vocahygiene-0-7;מִבְרֶשֶׁת;brosse;mivréshet;home;extension;;;À relire par un locuteur natif
+vocahygiene-0-38;סְפוֹג;éponge;sfogue;home;extension;;;À relire par un locuteur natif
+vocahygiene-0-55;רְאִי;miroir;reï;home;extension;;;Voyelles retrouvées dans UniMorph (sens, genre, phonétique non revus)
+vocahygiene-0-60;מַסְרֵק;peigne;massrek;home;extension;;;À relire par un locuteur natif
+vocahygiene-0-69;סַבּוֹן;savon;sabon;home;extension;;;À relire par un locuteur natif
+vocahygiene-0-74;שַׁמְפּוּ;shampoing;shamepou;home;extension;;;À relire par un locuteur natif
+mada-9-1;כָּרִית;Coussin;karit;home;extension;;;À relire par un locuteur natif
+mada-13-4;סְדִינִים;Draps;sdinim;home;extension;;;À relire par un locuteur natif
+mada-19-0;שְׂמִיכָה;Couverture;smi'ha;home;extension;;;À relire par un locuteur natif
+vocabureau-0-47;מְגֵרָה;tiroir;meguera;home;extension;;;À relire par un locuteur natif
+maison-0-11;חַשְׁמַל;électricité;h'ashmal;home;extension;;;À relire par un locuteur natif
+d9-w0;אַבָּא;papa;aba;family;noyau;m;;Noyau documenté, non revérifié en 1.09
+d9-w1;אִמָּא;maman;ima;family;noyau;f;;Noyau documenté, non revérifié en 1.09
+d9-w4;אָח;frère;ah’;family;noyau;m;אַחִים;Noyau documenté, non revérifié en 1.09
+d9-w5;אָחוֹת;sœur;ah’ot;family;noyau;f;אֲחָיוֹת;Voyelles retrouvées dans UniMorph (sens, genre, phonétique non revus)
+d9-w2;בֵּן;fils;bén;family;noyau;m;בָּנִים;Noyau documenté, non revérifié en 1.09
+d9-w3;בַּת;fille (de quelqu’un);bat;family;noyau;f;בָּנוֹת;Voyelles retrouvées dans UniMorph (sens, genre, phonétique non revus)
+d9-w6;סַבָּא;grand-père;saba;family;noyau;m;;Noyau documenté, non revérifié en 1.09
+d9-w7;סַבְתָּא;grand-mère;savta;family;noyau;f;;Noyau documenté, non revérifié en 1.09
+vocaguil-0-24;תִּינוֹק;bébé;tinok;family;noyau;m;תִּינוֹקוֹת;Noyau documenté, non revérifié en 1.09
+d9-w8;יֶלֶד;garçon, enfant;yèlèd;family;noyau;m;יְלָדִים;Noyau documenté, non revérifié en 1.09
+l16-w4;מִשְׁפָּחָה;famille;mishpah'a;family;extension;;;Voyelles retrouvées dans UniMorph (sens, genre, phonétique non revus)
+famille-0-2;נִין;arrière-petit-fils;nin;family;extension;;;À relire par un locuteur natif
+famille-0-5;כַּלָּה;belle-fille;kala;family;extension;;;À relire par un locuteur natif
+famille-0-8;דּוֹדָנִים;cousins;dodanim;family;extension;;;À relire par un locuteur natif
+famille-0-9;יְלָדִים;enfants;yéladim;family;extension;;;À relire par un locuteur natif
+famille-0-16;חָתָן;gendre;h'atan;family;extension;;;À relire par un locuteur natif
+famille-0-20;בַּעַל;mari;baal;family;extension;;;Voyelles retrouvées dans UniMorph (sens, genre, phonétique non revus)
+famille-0-22;אַחְיָן;neveu;ah'yan;family;extension;;;À relire par un locuteur natif
+famille-0-23;אַחְיָנִית;nièce;ah'yanit;family;extension;;;À relire par un locuteur natif
+famille-0-24;דּוֹד;oncle;dod;family;extension;;;À relire par un locuteur natif
+famille-0-25;הוֹרִים;parents;horim;family;extension;;;À relire par un locuteur natif
+l16-w13;יַלְדָּה;fille;yalda;family;extension;;;À relire par un locuteur natif
+l7-w10;חָבֵר;ami;h'avér;family;extension;;;À relire par un locuteur natif
+l7-w11;חֲבֵרָה;amie;h'avéra;family;extension;;;À relire par un locuteur natif
+vocaguil-0-21;צָעִיר;jeune;tsa'ir;family;extension;;;À relire par un locuteur natif
+vocaguil-0-14;יַלְדוּת;enfance;yaldout;family;extension;;;À relire par un locuteur natif
+vocaguil-0-18;נְעוּרִים;adolescence;ne'ourim;family;extension;;;À relire par un locuteur natif
+vocaguil-0-11;זִקְנָה;vieillesse;zikna;family;extension;;;À relire par un locuteur natif
+2lettres-0-0;אָב;père;av;family;extension;;;À relire par un locuteur natif
+l16-w10;רָווּק;célibataire;ravouk;family;extension;;;À relire par un locuteur natif
+l16-w11;נָשׂוּי;marié;nasouï;family;extension;;;À relire par un locuteur natif
+l28-w4;הוֹרֶה;parent;horé;family;extension;;;À relire par un locuteur natif
+d6-w4;כֶּלֶב;chien;kèlèv;animals;noyau;m;כְּלָבִים;Noyau documenté, non revérifié en 1.09
+l42-w12;חָתוּל;chat;h’atoul;animals;noyau;m;חֲתוּלִים;Noyau documenté, non revérifié en 1.09
+d5-w3;סוּס;cheval;sous;animals;noyau;m;סוּסִים;Incertaine : sans voyelles
+animaux-0-55;פָּרָה;vache;para;animals;noyau;f;פָּרוֹת;Voyelles retrouvées dans UniMorph (sens, genre, phonétique non revus)
+d4-w1;דָּג;poisson;dag;animals;noyau;m;דָּגִים;Voyelles retrouvées dans UniMorph (sens, genre, phonétique non revus)
+animaux-0-39;צִפּוֹר;oiseau;tsipor;animals;noyau;f;צִפֳּרִים;Noyau documenté, non revérifié en 1.09
+animaux-0-34;אַרְיֵה;lion;aryé;animals;noyau;m;אֲרָיוֹת;Noyau documenté, non revérifié en 1.09
+animaux-0-29;פִּיל;éléphant;pil;animals;noyau;m;פִּילִים;Noyau documenté, non revérifié en 1.09
+animaux-0-12;כִּבְשָׂה;brebis;kivsa;animals;noyau;f;כְּבָשִׂים;Noyau documenté, non revérifié en 1.09
+mots-arnav;אַרְנָב;lapin;arnav;animals;noyau;m;אַרְנָבִים;Noyau documenté, non revérifié en 1.09
+animaux-0-0;דְּבוֹרָה;abeille;dvora;animals;extension;;;Voyelles retrouvées dans UniMorph (sens, genre, phonétique non revus)
+animaux-0-1;נֶשֶׁר;aigle;nésher;animals;extension;;;À relire par un locuteur natif
+animaux-0-2;חֲמוֹר;âne;h'amor;animals;extension;;;À relire par un locuteur natif
+animaux-0-6;עַכָּבִישׁ;araignée;akavish;animals;extension;;;À relire par un locuteur natif
+animaux-0-7;בַּת־יַעֲנָה;autruche;bat ya'ana;animals;extension;;;À relire par un locuteur natif
+animaux-0-8;לִוְיָתָן;baleine;livyatan;animals;extension;;;À relire par un locuteur natif
+animaux-0-10;אַיָּלָה;biche;ayala;animals;extension;;;À relire par un locuteur natif
+animaux-0-14;בַּרְוָז;canard;barvaz;animals;extension;;;À relire par un locuteur natif
+animaux-0-16;גָּמָל;chameau;gamal;animals;extension;;;Voyelles retrouvées dans UniMorph (sens, genre, phonétique non revus)
+animaux-0-19;עֵז;chèvre;ez;animals;extension;;;À relire par un locuteur natif
+animaux-0-22;חֲסִידָה;cigogne;h'assida;animals;extension;;;À relire par un locuteur natif
+animaux-0-23;חֲזִיר;cochon;h'azir;animals;extension;;;À relire par un locuteur natif
+animaux-0-24;יוֹנָה;colombe;yona;animals;extension;;;Voyelles retrouvées dans UniMorph (sens, genre, phonétique non revus)
+animaux-0-25;תַּרְנְגוֹל;coq;tarnegol;animals;extension;;;À relire par un locuteur natif
+animaux-0-26;תַּנִּין;crocodile;tanin;animals;extension;;;À relire par un locuteur natif
+animaux-0-27;דּוֹלְפִין;dauphin;dolfin;animals;extension;;;À relire par un locuteur natif
+animaux-0-30;נְמָלָה;fourmi;némala;animals;extension;;;À relire par un locuteur natif
+animaux-0-31;צְבִי;gazelle;tsvi;animals;extension;;;À relire par un locuteur natif
+animaux-0-32;גִ'ירָפָה;girafe;d'jirafa;animals;extension;;;À relire par un locuteur natif
+animaux-0-33;אַרְנֶבֶת;lapin;arnévet;animals;extension;;;À relire par un locuteur natif
+animaux-0-35;זְאֵב;loup;zéev;animals;extension;;;À relire par un locuteur natif
+animaux-0-36;זְבוּב;mouche;zvouv;animals;extension;;;À relire par un locuteur natif
+animaux-0-37;כֶּבֶשׂ;mouton;kéves;animals;extension;;;À relire par un locuteur natif
+animaux-0-38;אַוָּז;oie;avaz;animals;extension;;;À relire par un locuteur natif
+animaux-0-40;דֹּב;ours;dov;animals;extension;;;À relire par un locuteur natif
+animaux-0-41;נָמֵר;panthère;namer;animals;extension;;;À relire par un locuteur natif
+animaux-0-42;פַּרְפָּר;papillon;parpar;animals;extension;;;À relire par un locuteur natif
+animaux-0-45;תַּרְנְגֹלֶת;poule;tarnegolet;animals;extension;;;À relire par un locuteur natif
+vocacorps-0-46;רֹאשׁ;tête;rosh;body;noyau;m;רָאשִׁים;Voyelles retrouvées dans UniMorph (sens, genre, phonétique non revus)
+l33-w17;יָד;main;yad;body;noyau;f;יָדַיִם;Noyau documenté, non revérifié en 1.09
+i20-w18;רֶגֶל;jambe, pied;règèl;body;noyau;f;רַגְלַיִם;Noyau documenté, non revérifié en 1.09
+vocaoptique-0-125;עַיִן;œil;ayin;body;noyau;f;עֵינַיִם;Voyelles retrouvées dans UniMorph (sens, genre, phonétique non revus)
+i20-w4;אוֹזֶן;oreille;ozèn;body;noyau;f;אָזְנַיִם;Noyau documenté, non revérifié en 1.09
+vocacorps-0-4;אַף;nez;af;body;noyau;m;אַפִּים;Noyau documenté, non revérifié en 1.09
+vocacorps-0-40;פֶּה;bouche;pè;body;noyau;m;פִּיּוֹת;Noyau documenté, non revérifié en 1.09
+2lettres-0-91;שֵׁן;dent;shén;body;noyau;f;שִׁנַּיִם;Voyelles retrouvées dans UniMorph (sens, genre, phonétique non revus)
+vocacorps-0-5;אֶצְבַּע;doigt;ètsba;body;noyau;f;אֶצְבָּעוֹת;Voyelles retrouvées dans UniMorph (sens, genre, phonétique non revus)
+vocacorps-0-27;לֵב;cœur;lév;body;noyau;m;לְבָבוֹת;Noyau documenté, non revérifié en 1.09
+2lettres-0-24;גַּב;dos;gav;body;extension;;;À relire par un locuteur natif
+2lettres-0-31;דָּם;sang;dam;body;extension;;;Voyelles retrouvées dans UniMorph (sens, genre, phonétique non revus)
+vocacorps-0-6;בֹּהֶן;pouce;bohen;body;extension;;;À relire par un locuteur natif
+vocacorps-0-10;גַּבּוֹת;sourcils;gabot;body;extension;;;À relire par un locuteur natif
+vocacorps-0-11;גֻּלְגֹּלֶת;crâne;goulgolet;body;extension;;;Voyelles retrouvées dans UniMorph (sens, genre, phonétique non revus)
+vocacorps-0-12;גָּרוֹן;gorge;garon;body;extension;;;À relire par un locuteur natif
+vocacorps-0-13;וָרִיד;veine;varid;body;extension;;;À relire par un locuteur natif
+vocacorps-0-15;זְרוֹעַ;bras;zro'a;body;extension;;;À relire par un locuteur natif
+vocacorps-0-17;חָזֶה;poitrine;h'azé;body;extension;;;À relire par un locuteur natif
+vocacorps-0-18;טַבּוּר;nombril;tabour;body;extension;;;À relire par un locuteur natif
+vocacorps-0-22;כָּבֵד;foie;kaved;body;extension;;;À relire par un locuteur natif
+vocacorps-0-23;כִּלְיָה;rein;kilya;body;extension;;;À relire par un locuteur natif
+vocacorps-0-29;לָשׁוֹן;langue;lashon;body;extension;;;Voyelles retrouvées dans UniMorph (sens, genre, phonétique non revus)
+vocacorps-0-30;מָתְנַיִם;hanches, taille;motnayim;body;extension;;;À relire par un locuteur natif
+vocacorps-0-31;מֵצַח;front;métsah';body;extension;;;À relire par un locuteur natif
+vocacorps-0-32;מַרְפֵּק;coude;marpek;body;extension;;;À relire par un locuteur natif
+vocacorps-0-33;סַנְטֵר;menton;saneter;body;extension;;;À relire par un locuteur natif
+vocacorps-0-34;עוֹר;peau;or;body;extension;;;À relire par un locuteur natif
+vocacorps-0-37;עֶצֶב;nerf;etsev;body;extension;;;À relire par un locuteur natif
+vocacorps-0-38;עֶצֶם;os;etsem;body;extension;;;À relire par un locuteur natif
+vocacorps-0-41;פָּנִים;visage;panim;body;extension;;;À relire par un locuteur natif
+vocacorps-0-42;צַוָּאר;cou;tsavar;body;extension;;;À relire par un locuteur natif
+vocacorps-0-44;קֵבָה;estomac;kéva;body;extension;;;À relire par un locuteur natif
+vocacorps-0-45;קַרְסֹל;cheville;karsol;body;extension;;;À relire par un locuteur natif
+vocacorps-0-48;רֵאוֹת;poumons;ré'ot;body;extension;;;À relire par un locuteur natif
+vocacorps-0-49;רִיסִים;cils;rissim;body;extension;;;À relire par un locuteur natif
+vocacorps-0-51;שֵׂעָר;cheveu;sé'ar;body;extension;;;À relire par un locuteur natif
+vocacorps-0-55;שְׁרִיר;muscle;shrir;body;extension;;;Voyelles retrouvées dans UniMorph (sens, genre, phonétique non revus)
+l11-w4;בַּיִת;maison;bayit;places;noyau;m;בָּתִּים;Confrontée à Pealim (forme voyellée et sens principal)
+vocaroute-0-53;רְחוֹב;rue;reh’ov;places;noyau;m;רְחוֹבוֹת;Noyau documenté, non revérifié en 1.09
+l9-w10;חֲנוּת;magasin;h’anout;places;noyau;f;חֲנֻיּוֹת;Noyau documenté, non revérifié en 1.09
+d4-w0;גַּן;jardin;gan;places;noyau;m;גַּנִּים;Noyau documenté, non revérifié en 1.09
+d2-w3;יָם;mer;yam;places;noyau;m;יַמִּים;Noyau documenté, non revérifié en 1.09
+d7-w1;עִיר;ville;ir;places;noyau;f;עָרִים;Noyau documenté, non revérifié en 1.09
+mekomote-0-42;תַּחֲנָה;station, arrêt;tah’ana;places;noyau;f;תַּחֲנוֹת;Noyau documenté, non revérifié en 1.09
+l5-w7;אוֹטוֹבּוּס;bus;otobous;places;noyau;m;אוֹטוֹבּוּסִים;Noyau documenté, non revérifié en 1.09
+l5-w6;מְכוֹנִית;voiture;mekhonit;places;noyau;f;מְכוֹנִיּוֹת;Noyau documenté, non revérifié en 1.09
+l4-w12;רַכֶּבֶת;train;rakévèt;places;noyau;f;רַכָּבוֹת;Noyau documenté, non revérifié en 1.09
+mekomote-0-1;אִטְלִיז;boucherie;itliz;places;extension;;;À relire par un locuteur natif
+mekomote-0-2;אִצְטַדְיוֹן;stade;etstadion;places;extension;;;À relire par un locuteur natif
+mekomote-0-10;בְּרֵכָה;piscine;brékha;places;extension;;;À relire par un locuteur natif
+mekomote-0-11;בַּנְק;banque;bane'k;places;extension;;;À relire par un locuteur natif
+mekomote-0-17;דּוֹאַר;poste;do'ar;places;extension;;;À relire par un locuteur natif
+mekomote-0-20;יַרְקָן;primeur;yarkan;places;extension;;;À relire par un locuteur natif
+mekomote-0-24;מוּזֵאוֹן;musée;mouzé'on;places;extension;;;À relire par un locuteur natif
+mekomote-0-27;מַכֹּלֶת;épicerie;makolet;places;extension;;;À relire par un locuteur natif
+mekomote-0-28;מַרְכּוֹל;minimarket;markol;places;extension;;;À relire par un locuteur natif
+mekomote-0-29;מִרְפָּאָה;dispensaire;mirpé'a;places;extension;;;À relire par un locuteur natif
+mekomote-0-33;סוּפֶּרְמַרְקֶט;supermarché;soupermarket;places;extension;;;À relire par un locuteur natif
+mekomote-0-34;סַנְדְּלָרִיָּה;cordonnerie;sane'delarya;places;extension;;;À relire par un locuteur natif
+mekomote-0-37;קוֹלְנוֹעַ;cinéma;kolnoa;places;extension;;;À relire par un locuteur natif
+mekomote-0-39;קַנְיוֹן;centre commercial;kanyon;places;extension;;;À relire par un locuteur natif
+mekomote-0-50;תֵּאַטְרוֹן;théâtre;té'atron;places;extension;;;À relire par un locuteur natif
+l7-w8;מִסְעָדָה;restaurant;misada;places;extension;;;À relire par un locuteur natif
+l32-w8;מָלוֹן;hôtel;malon;places;extension;;;À relire par un locuteur natif
+l28-w7;חוֹף;plage;h'of;places;extension;;;Voyelles retrouvées dans UniMorph (sens, genre, phonétique non revus)
+basic-10-3;כִּכָּר;place;kikar;places;extension;;;À relire par un locuteur natif
+basic-10-5;שׁוּק;marché;shouk;places;extension;;;Incertaine : sans voyelles
+basic-10-6;עִירִיָּה;municipalité;iryia;places;extension;;;À relire par un locuteur natif
+basic-10-11;נָמֵל;port;namel;places;extension;;;À relire par un locuteur natif
+l48-w0;מוֹנִית;taxi;monit;places;extension;;;À relire par un locuteur natif
+l4-w11;מָטוֹס;avion;matos;places;extension;;;À relire par un locuteur natif
+vocaauto-0-26;צֹמֶת;carrefour;tsomet;places;extension;;;À relire par un locuteur natif
+vocaroute-0-65;מִדְרָכָה;trottoir;midrakha;places;extension;;;À relire par un locuteur natif
+vocaroute-0-46;כְּבִישׁ;route;kvish;places;extension;;;À relire par un locuteur natif
+vocaauto-0-73;מוּסָךְ;garage;moussakh;places;extension;;;À relire par un locuteur natif
+bitouah-0-7;מַשָּׂאִית;camion;masaït;places;extension;;;À relire par un locuteur natif
+vocatayaroute-0-12;בִּנְיָן;bâtiment;binyan;places;extension;;;À relire par un locuteur natif
+vocatayaroute-0-27;מִגְדָּל;tour;migdal;places;extension;;;Voyelles retrouvées dans UniMorph (sens, genre, phonétique non revus)
+vocatayaroute-0-28;מִגְדַּלּוֹר;phare;migdalor;places;extension;;;À relire par un locuteur natif
+vocatayaroute-0-31;מִנְהָרָה;tunnel;minehara;places;extension;;;À relire par un locuteur natif
+vocatayaroute-0-34;מְעָרָה;grotte;me'arra;places;extension;;;À relire par un locuteur natif
+vocatayaroute-0-36;מִפְעָל;usine;mif'al;places;extension;;;À relire par un locuteur natif
+mekomote-0-0;אוּנִיבֶרְסִיטָה;université;ouniversita;places;extension;;;À relire par un locuteur natif
+vocaauto-0-61;רַמְזוֹר;feu rouge;ramezor;places;extension;;;À relire par un locuteur natif
+vocaauto-0-110;גַּלְגַּל;roue;galgal;places;extension;;;À relire par un locuteur natif
+vocaauto-0-45;נָהָג;conducteur;nahague;places;extension;;;À relire par un locuteur natif
+vocaauto-0-86;נוֹסֵעַ;passager;nossé'a;places;extension;;;À relire par un locuteur natif
+sakana-0-0;שַׁגְרִירוּת;ambassade;shagrirout;places;extension;;;À relire par un locuteur natif
+l27-w0;מְדִינָה;pays, État;medina;places;extension;;;À relire par un locuteur natif
+l35-w3;אָדוֹם;rouge;adom;colors;noyau;adj;;Noyau documenté, non revérifié en 1.09
+l35-w0;כָּחוֹל;bleu;kah’ol;colors;noyau;adj;;Noyau documenté, non revérifié en 1.09
+l35-w6;יָרוֹק;vert;yarok;colors;noyau;adj;;Noyau documenté, non revérifié en 1.09
+l35-w5;צָהוֹב;jaune;tsahov;colors;noyau;adj;;Noyau documenté, non revérifié en 1.09
+l35-w2;לָבָן;blanc;lavan;colors;noyau;adj;;Noyau documenté, non revérifié en 1.09
+l35-w1;שָׁחוֹר;noir;shah’or;colors;noyau;adj;;Noyau documenté, non revérifié en 1.09
+l35-w8;כָּתוֹם;orange;katom;colors;noyau;adj;;Noyau documenté, non revérifié en 1.09
+l35-w4;וָרוֹד;rose;varod;colors;noyau;adj;;Noyau documenté, non revérifié en 1.09
+tseva-0-4;חוּם;marron;h’oum;colors;noyau;adj;;Incertaine : sans voyelles
+tseva-0-6;אָפוֹר;gris;afor;colors;noyau;adj;;Noyau documenté, non revérifié en 1.09
+tseva-0-2;תְּכֵלֶת;bleu ciel;tkhélet;colors;extension;;;À relire par un locuteur natif
+tseva-0-3;בּוֹרְדוֹ;bordeaux;bordo;colors;extension;;;À relire par un locuteur natif
+tseva-0-5;שָׁנִי;écarlate;shani;colors;extension;;;À relire par un locuteur natif
+tseva-0-7;אִינְדִּיגוֹ;indigo;indigo;colors;extension;;;À relire par un locuteur natif
+tseva-0-8;צָהֹב;jaune;tsahov;colors;extension;;;À relire par un locuteur natif
+tseva-0-9;עַרְמוֹנִי;marron;armoni;colors;extension;;;À relire par un locuteur natif
+tseva-0-11;כָּתֹם;orange;katom;colors;extension;;;À relire par un locuteur natif
+tseva-0-12;אַרְגָּמָן;pourpre;argaman;colors;extension;;;À relire par un locuteur natif
+tseva-0-13;וָרֹד;rose;varod;colors;extension;;;À relire par un locuteur natif
+tseva-0-14;אָדֹם;rouge;adom;colors;extension;;;À relire par un locuteur natif
+tseva-0-15;יָרֹק;vert;yarok;colors;extension;;;À relire par un locuteur natif
+tseva-0-16;סָגֹל;violet;sagol;colors;extension;;;À relire par un locuteur natif
+l4-w3;יָפֶה;beau;yafé;colors;extension;;;À relire par un locuteur natif
+l4-w5;טוֹב;bon;tov;colors;extension;;;À relire par un locuteur natif
+l4-w7;קָטָן;petit;katan;colors;extension;;;À relire par un locuteur natif
+l11-w21;טָעִים;délicieux;taʼim;colors;extension;;;À relire par un locuteur natif
+l16-w7;מְיוּחָד;spécial;meyouh'ad;colors;extension;;;À relire par un locuteur natif
+l16-w8;מְעַנְיֵין;intéressant;meanyen;colors;extension;;;À relire par un locuteur natif
+l16-w9;חָמוּד;mignon;h'amoud;colors;extension;;;À relire par un locuteur natif
+l28-w25;קָשֶׁה;difficile;kashé;colors;extension;;;À relire par un locuteur natif
+l42-w0;אָרוֹךְ;long;arokh;colors;extension;;;À relire par un locuteur natif
+l42-w15;נָקִי;propre;naki;colors;extension;;;À relire par un locuteur natif
+l42-w16;מְלוּכְלָךְ;sale;meloukhlakh;colors;extension;;;À relire par un locuteur natif
+l7-v2-0;אוֹכֵל;manger;okhel;actions;noyau;v;;Voyelles retrouvées dans UniMorph (sens, genre, phonétique non revus)
+l7-v3-0;שׁוֹתֶה;boire;shoté;actions;noyau;v;;Voyelles retrouvées dans UniMorph (sens, genre, phonétique non revus)
+mots-yashen;יָשֵׁן;dormir;yashén;actions;noyau;v;;Voyelles retrouvées dans UniMorph (sens, genre, phonétique non revus)
+l2-v0-0;קוֹרֵא;lire;koré;actions;noyau;v;;Voyelles retrouvées dans UniMorph (sens, genre, phonétique non revus)
+l2-v1-0;כּוֹתֵב;écrire;kotév;actions;noyau;v;;Voyelles retrouvées dans UniMorph (sens, genre, phonétique non revus)
+l7-v4-0;הוֹלֵךְ;marcher, aller;holékh;actions;noyau;v;;Voyelles retrouvées dans UniMorph (sens, genre, phonétique non revus)
+mots-rats;רָץ;courir;rats;actions;noyau;v;;Voyelles retrouvées dans UniMorph (sens, genre, phonétique non revus)
+l2-v2-0;יוֹשֵׁב;être assis;yoshév;actions;noyau;v;;Voyelles retrouvées dans UniMorph (sens, genre, phonétique non revus)
+l7-v7-0;מְדַבֵּר;parler;medabér;actions;noyau;v;;Voyelles retrouvées dans UniMorph (sens, genre, phonétique non revus)
+l30-v0-0;שָׁר;chanter;shar;actions;noyau;v;;Voyelles retrouvées dans UniMorph (sens, genre, phonétique non revus)
+l1-i0;לִלְמֹד;apprendre, étudier;lilmod;actions;extension;;;Voyelles retrouvées dans UniMorph (sens, genre, phonétique non revus)
+l1-i1;לָגוּר;habiter;lagour;actions;extension;;;Voyelles retrouvées dans UniMorph (sens, genre, phonétique non revus)
+l2-i0;לִקְרֹא;lire;likro;actions;extension;;;Voyelles retrouvées dans UniMorph (sens, genre, phonétique non revus)
+l2-i1;לִכְתֹּב;écrire;likhtov;actions;extension;;;Voyelles retrouvées dans UniMorph (sens, genre, phonétique non revus)
+l2-i2;לָשֶׁבֶת;s’asseoir;lashévet;actions;extension;;;Voyelles retrouvées dans UniMorph (sens, genre, phonétique non revus)
+l4-i0;לָטוּס;voler (en avion);latous;actions;extension;;;Voyelles retrouvées dans UniMorph (sens, genre, phonétique non revus)
+l4-i1;לִנְסֹעַ;voyager, partir;linsoa;actions;extension;;;À relire par un locuteur natif
+l4-i2;לַעֲשׂוֹת;faire;laassot;actions;extension;;;Voyelles retrouvées dans UniMorph (sens, genre, phonétique non revus)
+l4-i3;לְטַיֵּיל;se promener;letayel;actions;extension;;;À relire par un locuteur natif
+l5-i0;לִשְׁמֹעַ;entendre, écouter;lishmoa;actions;extension;;;Voyelles retrouvées dans UniMorph (sens, genre, phonétique non revus)
+l5-i1;לִרְאוֹת;voir;lirot;actions;extension;;;Voyelles retrouvées dans UniMorph (sens, genre, phonétique non revus)
+l5-i2;לַעֲבֹד;travailler;laavod;actions;extension;;;Voyelles retrouvées dans UniMorph (sens, genre, phonétique non revus)
+l5-i3;לָנוּחַ;se reposer;lanoua;actions;extension;;;Voyelles retrouvées dans UniMorph (sens, genre, phonétique non revus)
+l7-i0;לָקוּם;se lever;lakoum;actions;extension;;;Voyelles retrouvées dans UniMorph (sens, genre, phonétique non revus)
+l7-i1;לְהִתְרַחֵץ;se laver;lehitrah'ets;actions;extension;;;Voyelles retrouvées dans UniMorph (sens, genre, phonétique non revus)
+l7-i4;לָלֶכֶת;aller (à pied);lalékhét;actions;extension;;;Voyelles retrouvées dans UniMorph (sens, genre, phonétique non revus)
+l7-i5;לִרְצוֹת;vouloir;lirtsot;actions;extension;;;Voyelles retrouvées dans UniMorph (sens, genre, phonétique non revus)
+l7-i6;לָבוֹא;venir;lavo;actions;extension;;;Voyelles retrouvées dans UniMorph (sens, genre, phonétique non revus)
+l7-i7;לְדַבֵּר;parler;ledaber;actions;extension;;;Voyelles retrouvées dans UniMorph (sens, genre, phonétique non revus)
+l9-i0;לֶאֱהוֹב;aimer;léehov;actions;extension;;;À relire par un locuteur natif
+l9-i1;לְסַפֵּר;raconter;lesaper;actions;extension;;;Voyelles retrouvées dans UniMorph (sens, genre, phonétique non revus)
+l12-i1;לִפְתֹּחַ;ouvrir;liftoah';actions;extension;;;Voyelles retrouvées dans UniMorph (sens, genre, phonétique non revus)
+l17-i0;צָרִיךְ;devoir, avoir besoin;tsarikh;actions;extension;;;À relire par un locuteur natif
+l17-i1;יָכוֹל;pouvoir;yakhol;actions;extension;;;Voyelles retrouvées dans UniMorph (sens, genre, phonétique non revus)
+l18-i0;לִקְנוֹת;acheter;liknot;actions;extension;;;Voyelles retrouvées dans UniMorph (sens, genre, phonétique non revus)
+l18-i1;לִפְגֹּשׁ;rencontrer;lifgosh;actions;extension;;;Voyelles retrouvées dans UniMorph (sens, genre, phonétique non revus)
+l18-i2;לַחֲזוֹר;retourner, répéter;lah'azor;actions;extension;;;À relire par un locuteur natif
+l18-i3;לְהַזְמִין;inviter, commander;lehazmin;actions;extension;;;Voyelles retrouvées dans UniMorph (sens, genre, phonétique non revus)
+l18-i4;לְמַהֵר;se dépêcher;lemaher;actions;extension;;;Voyelles retrouvées dans UniMorph (sens, genre, phonétique non revus)
+l18-i5;לְסַדֵּר;ranger;lesadér;actions;extension;;;Voyelles retrouvées dans UniMorph (sens, genre, phonétique non revus)
+l18-i6;לְבַשֵּׁל;cuisiner;levashel;actions;extension;;;Voyelles retrouvées dans UniMorph (sens, genre, phonétique non revus)
+l20-i0;לָתֵת;donner;latét;actions;extension;;;Voyelles retrouvées dans UniMorph (sens, genre, phonétique non revus)
+l24-i1;לִמְכֹּר;vendre;limkor;actions;extension;;;Voyelles retrouvées dans UniMorph (sens, genre, phonétique non revus)
+l24-i2;לַעֲנוֹת;répondre;laanot;actions;extension;;;Voyelles retrouvées dans UniMorph (sens, genre, phonétique non revus)
+l24-i3;לַעֲלוֹת;monter, coûter;laalot;actions;extension;;;Voyelles retrouvées dans UniMorph (sens, genre, phonétique non revus)
+l24-i5;לְשַׁלֵּם;payer;leshalém;actions;extension;;;Voyelles retrouvées dans UniMorph (sens, genre, phonétique non revus)
+l24-i6;לְנַקּוֹת;nettoyer;lenakot;actions;extension;;;Voyelles retrouvées dans UniMorph (sens, genre, phonétique non revus)
+l28-i0;לְגַלּוֹת;découvrir;legalot;actions;extension;;;Voyelles retrouvées dans UniMorph (sens, genre, phonétique non revus)
+l28-i1;לְקַוּוֹת;espérer;lekavot;actions;extension;;;À relire par un locuteur natif
+l28-i4;לְהִתְרַגֵּל;s’habituer;lehitragél;actions;extension;;;Voyelles retrouvées dans UniMorph (sens, genre, phonétique non revus)
+l28-i5;לְהִשְׁתַּזֵּף;bronzer;lehishtazef;actions;extension;;;Voyelles retrouvées dans UniMorph (sens, genre, phonétique non revus)
+l30-i0;לָשִׁיר;chanter;lashir;actions;extension;;;Voyelles retrouvées dans UniMorph (sens, genre, phonétique non revus)
+l30-i1;לְהָעִיר;réveiller;lehair;actions;extension;;;Voyelles retrouvées dans UniMorph (sens, genre, phonétique non revus)
+l30-i2;לְהַגִּיעַ;arriver;lehaguia;actions;extension;;;Voyelles retrouvées dans UniMorph (sens, genre, phonétique non revus)
+l30-i3;לְהִתְעוֹרֵר;se réveiller;lehitorér;actions;extension;;;Voyelles retrouvées dans UniMorph (sens, genre, phonétique non revus)
+l30-i6;לְהִיכָּנֵס;entrer;lehikanés;actions;extension;;;À relire par un locuteur natif
+l32-i0;לְהַתְחִיל;commencer;lehath'il;actions;extension;;;Voyelles retrouvées dans UniMorph (sens, genre, phonétique non revus)
+l32-i1;לְסַיֵּם;terminer;lesayem;actions;extension;;;Voyelles retrouvées dans UniMorph (sens, genre, phonétique non revus)
+l32-i2;לְצַלֵּם;photographier;letsalém;actions;extension;;;Voyelles retrouvées dans UniMorph (sens, genre, phonétique non revus)
+l33-i0;לוֹמַר;dire;lomar;actions;extension;;;Voyelles retrouvées dans UniMorph (sens, genre, phonétique non revus)
+l33-i1;לִלְבֹּשׁ;porter (un vêtement);lilbosh;actions;extension;;;Voyelles retrouvées dans UniMorph (sens, genre, phonétique non revus)
+l33-i3;לִשְׁלֹחַ;envoyer;lishloah';actions;extension;;;Voyelles retrouvées dans UniMorph (sens, genre, phonétique non revus)
+l33-i4;לִרְחוֹץ;laver;lirh'ots;actions;extension;;;À relire par un locuteur natif
+l33-i5;לָדַעַת;savoir;ladaat;actions;extension;;;Voyelles retrouvées dans UniMorph (sens, genre, phonétique non revus)
+l35-i1;לִבְחוֹר;choisir;livh'or;actions;extension;;;À relire par un locuteur natif
+l35-i2;לְהַעֲדִיף;préférer;lehaadif;actions;extension;;;Voyelles retrouvées dans UniMorph (sens, genre, phonétique non revus)
+l35-i3;לְהָבִיא;apporter;lehavi;actions;extension;;;Voyelles retrouvées dans UniMorph (sens, genre, phonétique non revus)
+l35-i4;לָקַחַת;prendre;lakah'at;actions;extension;;;À relire par un locuteur natif
+l37-i0;לָצֵאת;sortir;latsét;actions;extension;;;Voyelles retrouvées dans UniMorph (sens, genre, phonétique non revus)
+l39-i0;לַחְגֹּג;fêter;lah'gog;actions;extension;;;À relire par un locuteur natif
+l39-i2;לְהַכִּיר;connaître;lehakir;actions;extension;;;Voyelles retrouvées dans UniMorph (sens, genre, phonétique non revus)
+l39-i3;לְפַטְפֵּט;papoter;lefatpét;actions;extension;;;À relire par un locuteur natif
+l41-i0;לְהַחְלִיט;décider;lehah'lit;actions;extension;;;Voyelles retrouvées dans UniMorph (sens, genre, phonétique non revus)
+l41-i1;לְהַגִּישׁ;servir;lehaguish;actions;extension;;;À relire par un locuteur natif
+l41-i2;לְהַמְתִּין;patienter;lehamtin;actions;extension;;;Voyelles retrouvées dans UniMorph (sens, genre, phonétique non revus)
+l41-i4;לְחַמֵּם;réchauffer;leh'amém;actions;extension;;;Voyelles retrouvées dans UniMorph (sens, genre, phonétique non revus)
+l41-i6;לֶאֱסֹף;ramasser;léésof;actions;extension;;;Voyelles retrouvées dans UniMorph (sens, genre, phonétique non revus)
+souhaits-0-25;שָׁלוֹם;paix (salut);shalom;greetings;extension;;;À relire par un locuteur natif
+d8-w1;תּוֹדָה;merci;toda;greetings;extension;;;Confrontée à Pealim (forme voyellée et sens principal)
+l1-w14;כֵּן;oui;kén;greetings;extension;;;Confrontée à Pealim (forme voyellée et sens principal)
+l1-w13;לֹא;non, ne… pas;lo;greetings;extension;;;À relire par un locuteur natif
+souhaits-0-22;סְלִיחָה;pardon;slih'a;greetings;extension;;;Voyelles retrouvées dans UniMorph (sens, genre, phonétique non revus)
+souhaits-0-26;בְּבַקָּשָׁה;s'il vous plait;bévakasha;greetings;extension;;;À relire par un locuteur natif
+souhaits-0-0;לְהִתְרָאוֹת;au revoir;léhitra'ot;greetings;extension;;;Voyelles retrouvées dans UniMorph (sens, genre, phonétique non revus)
+souhaits-0-5;בְּתֵאָבוֹן;bon appétit;bété'avon;greetings;extension;;;À relire par un locuteur natif
+souhaits-0-16;בְּרָכוֹת;félicitations;brakhot;greetings;extension;;;Voyelles retrouvées dans UniMorph (sens, genre, phonétique non revus)
+l37-w2;בְּסֵדֶר;d’accord;be-séder;greetings;extension;;;À relire par un locuteur natif
+l33-w30;בְּשִׂמְחָה;avec joie;be-simh'a;greetings;extension;;;À relire par un locuteur natif
+souhaits-0-23;סַבְלָנוּת;patience;savlanout;greetings;extension;;;À relire par un locuteur natif
+basic-0-10;הִנֵּה;voici;hiné;greetings;extension;;;À relire par un locuteur natif
+souhaits-0-1;לִבְרִיאוּת;à vos souhaits;livriout;greetings;extension;;;À relire par un locuteur natif
+souhaits-0-2;לְחַיִּים;à votre santé;leh'ayim;greetings;extension;;;À relire par un locuteur natif
+souhaits-0-20;תַּנְחוּמַי;condoléances;tan'h'oumaye;greetings;extension;;;À relire par un locuteur natif
+souhaits-0-19;אִחוּלַי;mes meilleurs voeux;ih'oulaye;greetings;extension;;;À relire par un locuteur natif
+misparim-0-0;אֶפֶס;0;éfes;numbers;extension;;;À relire par un locuteur natif
+misparim-0-1;אַחַת;1;ah'at;numbers;extension;;;À relire par un locuteur natif
+misparim-0-2;שְׁתַּיִם;2;shtayim;numbers;extension;;;À relire par un locuteur natif
+misparim-0-3;שָׁלוֹשׁ;3;shalosh;numbers;extension;;;Confrontée à Pealim (forme voyellée et sens principal)
+misparim-0-4;אַרְבַּע;4;arba;numbers;extension;;;Confrontée à Pealim (forme voyellée et sens principal)
+misparim-0-5;חָמֵשׁ;5;h'amesh;numbers;extension;;;Confrontée à Pealim (forme voyellée et sens principal)
+misparim-0-6;שֵׁשׁ;6;shesh;numbers;extension;;;Confrontée à Pealim (forme voyellée et sens principal)
+misparim-0-7;שֶׁבַע;7;shéva;numbers;extension;;;Confrontée à Pealim (forme voyellée et sens principal)
+misparim-0-8;שְׁמוֹנֶה;8;shmoné;numbers;extension;;;Confrontée à Pealim (forme voyellée et sens principal)
+misparim-0-9;תֵּשַׁע;9;tésha;numbers;extension;;;Confrontée à Pealim (forme voyellée et sens principal)
+misparim-0-10;עֶשֶׂר;10;esser;numbers;extension;;;Confrontée à Pealim (forme voyellée et sens principal)
+misparim-0-11;אַחַת עֶשְׂרֵה;11;ah'at éssré;numbers;extension;;;À relire par un locuteur natif
+misparim-0-12;שְׁתֵּים עֶשְׂרֵה;12;shtem éssré;numbers;extension;;;À relire par un locuteur natif
+misparim-0-13;שְׁלוֹשׁ עֶשְׂרֵה;13;shlosh éssré;numbers;extension;;;À relire par un locuteur natif
+misparim-0-14;אַרְבַּע עֶשְׂרֵה;14;arba éssré;numbers;extension;;;À relire par un locuteur natif
+misparim-0-15;חֲמֵשׁ עֶשְׂרֵה;15;h'amesh éssré;numbers;extension;;;À relire par un locuteur natif
+misparim-0-16;שֵׁשׁ עֶשְׂרֵה;16;shesh éssré;numbers;extension;;;À relire par un locuteur natif
+misparim-0-17;שְׁבַע עֶשְׂרֵה;17;shva éssré;numbers;extension;;;À relire par un locuteur natif
+misparim-0-18;שְׁמוֹנֶה עֶשְׂרֵה;18;shmoné éssré;numbers;extension;;;À relire par un locuteur natif
+misparim-0-19;תְּשַׁע עֶשְׂרֵה;19;tsha éssré;numbers;extension;;;À relire par un locuteur natif
+misparim-0-20;עֶשְׂרִים;20;éssrim;numbers;extension;;;À relire par un locuteur natif
+misparim-0-30;שְׁלוֹשִׁים;30;shloshim;numbers;extension;;;À relire par un locuteur natif
+misparim-0-31;אַרְבָּעִים;40;arba'im;numbers;extension;;;À relire par un locuteur natif
+misparim-0-32;חֲמִשִּׁים;50;h'amishim;numbers;extension;;;À relire par un locuteur natif
+misparim-0-33;שִׁשִּׁים;60;shishim;numbers;extension;;;À relire par un locuteur natif
+misparim-0-34;שִׁבְעִים;70;shiv'im;numbers;extension;;;À relire par un locuteur natif
+misparim-0-35;שְׁמוֹנִים;80;shmonim;numbers;extension;;;À relire par un locuteur natif
+misparim-0-36;תִּשְׁעִים;90;tish'im;numbers;extension;;;À relire par un locuteur natif
+misparim-0-37;מֵאָה;100;méa;numbers;extension;;;À relire par un locuteur natif
+misparim-0-38;מָאתַיִם;200;matayim;numbers;extension;;;À relire par un locuteur natif
+misparim-0-46;אֶלֶף;1000;élef;numbers;extension;;;À relire par un locuteur natif
+misparim-0-47;אַלְפַּיִם;2000;alpayim;numbers;extension;;;À relire par un locuteur natif
+misparim-0-60;מִילְיוֹן;1 000 000;milion;numbers;extension;;;À relire par un locuteur natif
+zmanime-0-1;רִאשׁוֹן;dimanche;rishon;numbers;extension;;;À relire par un locuteur natif
+l18-w11;יוֹם שֵׁנִי;lundi;yom shéni;numbers;extension;;;À relire par un locuteur natif
+zmanime-0-3;שְׁלִישִׁי;mardi;shlishi;numbers;extension;;;À relire par un locuteur natif
+zmanime-0-4;רְבִיעִי;mercredi;revii;numbers;extension;;;À relire par un locuteur natif
+zmanime-0-5;חֲמִישִׁי;jeudi;h'amishi;numbers;extension;;;À relire par un locuteur natif
+zmanime-0-6;שִׁשִּׁי;vendredi;shishi;numbers;extension;;;À relire par un locuteur natif
+zmanime-0-7;שַׁבָּת;samedi;shabat;numbers;extension;;;À relire par un locuteur natif
+zmanime-0-8;שִׁלְשׁוֹם;avant-hier;shilshom;numbers;extension;;;À relire par un locuteur natif
+zmanime-0-9;אֶתְמוֹל;hier;etmol;numbers;extension;;;À relire par un locuteur natif
+zmanime-0-10;הַיּוֹם;aujourd'hui;hayom;numbers;extension;;;À relire par un locuteur natif
+zmanime-0-11;מָחָר;demain;mah'ar;numbers;extension;;;À relire par un locuteur natif
+zmanime-0-12;מָחֳרָתַיִם;après-demain;moh'orotayim;numbers;extension;;;À relire par un locuteur natif
+zmanime-2-17;שָׁעָה;heure;sha'a;numbers;extension;;;À relire par un locuteur natif
+vocayamim-0-12;יוֹם־חוֹל;jour de la semaine;yom h'ol;numbers;extension;;;À relire par un locuteur natif
+vocayamim-0-13;סוֹף־שָׁבוּעַ;fin de semaine;sofshavoua;numbers;extension;;;À relire par un locuteur natif
+saisons-0-4;דַּקָּה;1 minute;daka;numbers;extension;;;À relire par un locuteur natif
+saisons-0-5;חֹדֶשׁ;1 mois;h'odesh;numbers;extension;;;À relire par un locuteur natif
+saisons-0-6;שְׁנִיָּה;1 seconde;shniya;numbers;extension;;;À relire par un locuteur natif
+saisons-0-7;שָׁבוּעַ;1 semaine;shavoua;numbers;extension;;;À relire par un locuteur natif
+l7-w0;בֹּקֶר;matin;boker;numbers;extension;;;À relire par un locuteur natif
+l7-w7;צָהֳרַיִם;midi, après-midi;tsohoraïm;numbers;extension;;;À relire par un locuteur natif
+l7-w1;מוּקְדָּם;tôt;moukdam;numbers;extension;;;À relire par un locuteur natif
+l28-w19;מְאוּחָר;tard;meouh'ar;numbers;extension;;;À relire par un locuteur natif
+l28-w11;פַּעַם;une fois;paam;numbers;extension;;;À relire par un locuteur natif
+l33-w9;בֶּגֶד;vêtement;béged;clothes;extension;;;À relire par un locuteur natif
+l33-w0;שִׂמְלָה;robe;simla;clothes;extension;;;Voyelles retrouvées dans UniMorph (sens, genre, phonétique non revus)
+l33-w2;חֲצָאִית;jupe;h'atsaʼit;clothes;extension;;;À relire par un locuteur natif
+l33-w4;חֻלְצָה;chemise, haut;h'oultsa;clothes;extension;;;À relire par un locuteur natif
+l33-w6;מִכְנָסַיִם;pantalon;mikhnasayim;clothes;extension;;;À relire par un locuteur natif
+l33-w7;נַעַל;chaussure;naʼal;clothes;extension;;;À relire par un locuteur natif
+l33-w14;מִידָּה;taille;mida;clothes;extension;;;À relire par un locuteur natif
+l24-w1;קְנִיּוֹת;courses;kniyot;shopping;extension;;;À relire par un locuteur natif
+l24-w7;שֶׁקֶל;shekel;shékel;shopping;extension;;;À relire par un locuteur natif
+l24-w6;מְזוּמָּן;espèces;mezouman;shopping;extension;;;À relire par un locuteur natif
+l35-w21;קוּפָּה;caisse;koupa;shopping;extension;;;À relire par un locuteur natif
+l24-w2;מוֹכֵר;vendeur;mokher;shopping;extension;;;Voyelles retrouvées dans UniMorph (sens, genre, phonétique non revus)
+banque-0-21;מְזֻמָּן;liquide;mézouman;shopping;extension;;;À relire par un locuteur natif
+habank-0-54;מַטְבֵּעַ;monnaie;matbéa;shopping;extension;;;Voyelles retrouvées dans UniMorph (sens, genre, phonétique non revus)
+banque-0-18;לִפְרֹט;faire de la monnaie;lifrot;shopping;extension;;;À relire par un locuteur natif
+banque-0-23;לִמְשֹׁךְ;retirer;limshokh;shopping;extension;;;Voyelles retrouvées dans UniMorph (sens, genre, phonétique non revus)
+banque-0-24;מְשִׁיכָה;retrait;méshikha;shopping;extension;;;Voyelles retrouvées dans UniMorph (sens, genre, phonétique non revus)
+banque-0-14;לְהַפְקִיד;déposer;léhafkid;shopping;extension;;;À relire par un locuteur natif
+banque-0-26;לַחְתֹּם;signer;lah'tom;shopping;extension;;;À relire par un locuteur natif
+habank-0-8;קֻפָּאִית;caissière;koupaït;shopping;extension;;;À relire par un locuteur natif
+habank-0-15;כַּסֶּפֶת;coffre-fort;kasséfet;shopping;extension;;;À relire par un locuteur natif
+habank-0-24;דֶּלְפֵּק;comptoir, guichet;delpek;shopping;extension;;;À relire par un locuteur natif
+habank-0-28;זְכוּת;crédit, avoir;zkhout;shopping;extension;;;À relire par un locuteur natif
+habank-0-74;הַעֲבָרָה;virement;ha'avara;shopping;extension;;;Voyelles retrouvées dans UniMorph (sens, genre, phonétique non revus)
+vocabank-0-43;כַּסְפּוֹמָט;distributeur billets;kassepomat;shopping;extension;;;À relire par un locuteur natif
+vocabank-0-107;שֹׁוִי;valeur;shovi;shopping;extension;;;À relire par un locuteur natif
+vocabank-0-89;לְהַלְווֹת;prêter;léhalevot;shopping;extension;;;À relire par un locuteur natif
+habank-0-5;בּוּרְסָה;bourse;bourssa;shopping;extension;;;À relire par un locuteur natif
+metiers-0-0;שַׂחְקָן;acteur;sah'kan;work;extension;;;À relire par un locuteur natif
+metiers-0-2;חַקְלַאי;agriculteur;h'aklaï;work;extension;;;À relire par un locuteur natif
+metiers-0-7;סַפְרָן;bibliothécaire;safran;work;extension;;;À relire par un locuteur natif
+metiers-0-8;צוֹרֵף;bijoutier;tsoref;work;extension;;;À relire par un locuteur natif
+metiers-0-9;קַצָּב;boucher;katsav;work;extension;;;À relire par un locuteur natif
+metiers-0-13;זַמָּר;chanteur;zamar;work;extension;;;À relire par un locuteur natif
+metiers-0-17;מְנַתֵּחַ;chirurgien;ménatéah';work;extension;;;À relire par un locuteur natif
+metiers-0-19;מַלְחִין;compositeur;mal'h'in;work;extension;;;À relire par un locuteur natif
+metiers-0-23;טַבָּח;cuisinier;tabah';work;extension;;;À relire par un locuteur natif
+metiers-0-27;רוֹפֵא;docteur;rofé;work;extension;;;Voyelles retrouvées dans UniMorph (sens, genre, phonétique non revus)
+metiers-0-34;שׁוֹמֵר;gardien;shomer;work;extension;;;Voyelles retrouvées dans UniMorph (sens, genre, phonétique non revus)
+metiers-0-41;מְהַנְדֵּס;ingénieur;mé'andes;work;extension;;;À relire par un locuteur natif
+metiers-0-45;עִתּוֹנַאי;journaliste;itonaï;work;extension;;;À relire par un locuteur natif
+metiers-0-51;מְכוֹנַאי;mécanicien;mékhonaï;work;extension;;;À relire par un locuteur natif
+metiers-0-52;נַגָּר;menuisier;nagar;work;extension;;;À relire par un locuteur natif
+metiers-0-54;מְנַגֵּן;musicien;ménaguen;work;extension;;;Voyelles retrouvées dans UniMorph (sens, genre, phonétique non revus)
+metiers-0-58;דַּיָּג;pêcheur;dayague;work;extension;;;À relire par un locuteur natif
+metiers-0-62;רוֹקֵחַ;pharmacien;rokéah';work;extension;;;À relire par un locuteur natif
+metiers-0-63;צַלָּם;photographe;tsalam;work;extension;;;À relire par un locuteur natif
+metiers-0-64;טַיָּס;pilote d'avion;tayas;work;extension;;;À relire par un locuteur natif
+metiers-0-66;אִינְסְטַלָּטוֹר;plombier;instalator;work;extension;;;À relire par un locuteur natif
+metiers-0-68;תּוֹכְנִיתָן;programmeur;tokh'nitan;work;extension;;;À relire par un locuteur natif
+metiers-0-81;וֵטֶרִינָר;vétérinaire;vétérinar;work;extension;;;À relire par un locuteur natif
+vocabureau-0-5;מִשְׂרָד;bureau (pièce);misrad;work;extension;;;À relire par un locuteur natif
+vocabureau-0-7;מַחְשְׁבוֹן;calculatrice;mah'shevon;work;extension;;;À relire par un locuteur natif
+vocabureau-0-26;פֶּתֶק;note;petek;work;extension;;;À relire par un locuteur natif
+vocabureau-0-32;מְנַקֵּב;perforeuse;menakev;work;extension;;;À relire par un locuteur natif
+vocabureau-0-39;יְשִׁיבָה;réunion;yeshiva;work;extension;;;Voyelles retrouvées dans UniMorph (sens, genre, phonétique non revus)
+fourniture-0-0;יוֹמָן;agenda;yoman;work;extension;;;À relire par un locuteur natif
+fourniture-0-4;מַחְבֶּרֶת;cahier;mah'béret;work;extension;;;À relire par un locuteur natif
+fourniture-0-10;עִפָּרוֹן;crayon;iparon;work;extension;;;À relire par un locuteur natif
+fourniture-0-17;מַחַק;gomme;mah'ak;work;extension;;;À relire par un locuteur natif
+saisons-0-16;סְתָיו;automne;stave;weather;extension;;;À relire par un locuteur natif
+saisons-0-19;עֲרָפֶל;brouillard;arafel;weather;extension;;;À relire par un locuteur natif
+saisons-0-22;בָּהִיר;clair;bahir;weather;extension;;;À relire par un locuteur natif
+saisons-0-25;בָּרָק;éclair;barak;weather;extension;;;À relire par un locuteur natif
+saisons-0-26;קַיִץ;été;kayits;weather;extension;;;À relire par un locuteur natif
+saisons-0-30;חֹרֶף;hiver;h'oref;weather;extension;;;À relire par un locuteur natif
+saisons-0-36;עֲנָנִים;nuages;ananim;weather;extension;;;À relire par un locuteur natif
+saisons-0-38;גֶּשֶׁם;pluie;guéshem;weather;extension;;;À relire par un locuteur natif
+saisons-0-40;אָבִיב;printemps;aviv;weather;extension;;;À relire par un locuteur natif
+saisons-0-43;שֶׁמֶשׁ;soleil;shémesh;weather;extension;;;À relire par un locuteur natif
+saisons-0-44;סוּפָה;tempête;soufa;weather;extension;;;À relire par un locuteur natif
+saisons-0-45;רַעַם;tonnerre;ra'am;weather;extension;;;À relire par un locuteur natif
+saisons-0-47;רוּחַ;vent;rou'ah';weather;extension;;;À relire par un locuteur natif
+l28-w15;לַחוּת;humidité;lah'out;weather;extension;;;À relire par un locuteur natif
+l37-w6;שָׂמֵחַ;content;saméah';emotions;extension;;;Voyelles retrouvées dans UniMorph (sens, genre, phonétique non revus)
+l11-w13;עָיֵף;fatigué;ayéf;emotions;extension;;;À relire par un locuteur natif
+l11-w15;צָמֵא;assoiffé;tsamé;emotions;extension;;;Voyelles retrouvées dans UniMorph (sens, genre, phonétique non revus)
+l11-w17;רָעֵב;affamé;raév;emotions;extension;;;Voyelles retrouvées dans UniMorph (sens, genre, phonétique non revus)
+l20-w5;חוֹלֶה;malade (masc.);h'olé;emotions;extension;;;Voyelles retrouvées dans UniMorph (sens, genre, phonétique non revus)
+l48-w6;עָסוּק;occupé;asouk;emotions;extension;;;À relire par un locuteur natif
+l35-w13;נוֹרָא;grave, terrible;nora;emotions;extension;;;À relire par un locuteur natif
+defauts-0-2;יְדִידוּת;amitié;yédidout;emotions;extension;;;À relire par un locuteur natif
+defauts-0-3;אַהֲבָה;amour;ahava;emotions;extension;;;Voyelles retrouvées dans UniMorph (sens, genre, phonétique non revus)
+defauts-0-6;אֹשֶׁר;bonheur;osher;emotions;extension;;;À relire par un locuteur natif
+defauts-0-19;כָּבוֹד;respect;kavod;emotions;extension;;;Voyelles retrouvées dans UniMorph (sens, genre, phonétique non revus)
+defauts-0-41;קִנְאָה;jalousie;kina;emotions;extension;;;Voyelles retrouvées dans UniMorph (sens, genre, phonétique non revus)
+defauts-0-69;שִׂנְאָה;haine;sin'a;emotions;extension;;;À relire par un locuteur natif
+vocamaladies-0-43;הִצְטַנְּנוּת;rhume;hitstanenout;emotions;extension;;;Voyelles retrouvées dans UniMorph (sens, genre, phonétique non revus)
+vocamaladies-0-48;הַחְלָמָה;guérison;hah'lama;emotions;extension;;;À relire par un locuteur natif
+vocamaladies-0-61;חָתָךְ;coupure;h'atakh;emotions;extension;;;À relire par un locuteur natif
+vocamaladies-0-65;כְּוִיָּה;brûlure;kviya;emotions;extension;;;À relire par un locuteur natif
+vocamaladies-0-68;לַחַץ;stress;lah'ats;emotions;extension;;;À relire par un locuteur natif
+vocamaladies-0-69;מִיגְרֶנָה;migraine;migrena;emotions;extension;;;À relire par un locuteur natif
+vocamaladies-0-100;פֶּצַע;blessure;petsa';emotions;extension;;;À relire par un locuteur natif
+vocamaladies-0-114;שִׁעוּל;toux;shi'oul;emotions;extension;;;À relire par un locuteur natif
+vocamaladies-0-116;שֶׁבֶר;fracture;shever;emotions;extension;;;À relire par un locuteur natif
+vocamaladies-0-121;שַׁפַּעַת;grippe;shapa'at;emotions;extension;;;À relire par un locuteur natif
+mada-0-0;אַבְחָנָה;diagnostic;Av'h'ana;emotions;extension;;;À relire par un locuteur natif
+mada-0-4;אַמְבּוּלַנְס;ambulance;amboulance;emotions;extension;;;À relire par un locuteur natif
+mada-12-0;נְשִׁימָה;respiration;néshima;emotions;extension;;;Voyelles retrouvées dans UniMorph (sens, genre, phonétique non revus)
+sakana-0-1;סַכָּנָה;danger;sakana;emotions;extension;;;À relire par un locuteur natif
+shote-0-2;אֲנִי;moi;ani;words;extension;;;À relire par un locuteur natif
+l1-w1;אַתָּה;tu (masc.);ata;words;extension;;;À relire par un locuteur natif
+l1-w2;אַתְּ;tu (fém.);at;words;extension;;;À relire par un locuteur natif
+l1-w3;הוּא;il;hou;words;extension;;;Incertaine : sans voyelles
+l1-w4;הִיא;elle;hi;words;extension;;;À relire par un locuteur natif
+shote-0-4;אֲנַחְנוּ;nous;anah'nou;words;extension;;;Confrontée à Pealim (forme voyellée et sens principal)
+l1-w6;אַתֶּם;vous (masc.);atem;words;extension;;;À relire par un locuteur natif
+l1-w7;אַתֶּן;vous (fém.);aten;words;extension;;;Confrontée à Pealim (forme voyellée et sens principal)
+2lettres-0-37;הֵם;ils, eux;hem;words;extension;;;À relire par un locuteur natif
+2lettres-0-38;הֵן;elles;hen;words;extension;;;À relire par un locuteur natif
+basic-3-0;אֵיפֹה;où;eyfo;words;extension;;;Confrontée à Pealim (forme voyellée et sens principal)
+basic-3-1;מָתַי;quand;mataye;words;extension;;;Confrontée à Pealim (forme voyellée et sens principal)
+basic-3-2;מָה;quoi;Ma;words;extension;;;À relire par un locuteur natif
+basic-3-3;אֵיךְ;comment;ekh;words;extension;;;À relire par un locuteur natif
+basic-3-4;כַּמָּה;combien;kama;words;extension;;;Confrontée à Pealim (forme voyellée et sens principal)
+basic-3-5;מִי;qui;Mi;words;extension;;;À relire par un locuteur natif
+basic-3-6;לָמָּה;pourquoi;Lama;words;extension;;;À relire par un locuteur natif
+basic-3-7;אֵיזֶה;quel;Eizé;words;extension;;;À relire par un locuteur natif
+basic-4-23;כְּלוּם;rien;kloum;words;extension;;;À relire par un locuteur natif
+basic-4-24;הַכֹּל;tout;hakol;words;extension;;;À relire par un locuteur natif
+basic-4-26;אוּלַי;peut-être;oulaye;words;extension;;;À relire par un locuteur natif
+l5-w0;יֵשׁ;il y a;yesh;words;extension;;;À relire par un locuteur natif
+l5-w1;אֵין;il n’y a pas;ein;words;extension;;;À relire par un locuteur natif
+basic-0-16;וְ־;et;ve;words;extension;;;À relire par un locuteur natif
+basic-0-11;אֲבָל;mais;aval;words;extension;;;À relire par un locuteur natif
+milote2-0-1;אוֹ;ou;o;words;extension;;;À relire par un locuteur natif
+vocacomment-7-5;כִּי;car;ki;words;extension;;;À relire par un locuteur natif
+vocacomment-11-2;אִם;si;im;words;extension;;;À relire par un locuteur natif
+vocacomment-9-1;כַּאֲשֶׁר;quand, lorsque;kaasher;words;extension;;;À relire par un locuteur natif
+milote2-0-3;אָז;alors;az;words;extension;;;À relire par un locuteur natif
+milote2-0-22;גַּם;aussi;gam;words;extension;;;À relire par un locuteur natif
+milote2-0-17;בְּלִי;sans;bli;words;extension;;;Voyelles retrouvées dans UniMorph (sens, genre, phonétique non revus)
+2lettres-0-70;עִם;avec;im;words;extension;;;À relire par un locuteur natif
+milote2-0-15;בֵּין;entre;ben;words;extension;;;À relire par un locuteur natif
+milote2-0-4;אֲחוֹרֵי;derrière;ah'orey;words;extension;;;À relire par un locuteur natif
+milote2-0-5;אַחֲרֵי;après;ah'arey;words;extension;;;À relire par un locuteur natif
+milote2-0-36;לִפְנֵי;devant;lifney;words;extension;;;À relire par un locuteur natif
+milote2-0-48;תַּחַת;sous;tah'at;words;extension;;;À relire par un locuteur natif
+milote2-0-32;לְיַד;près de;leyad;words;extension;;;À relire par un locuteur natif
+milote2-0-39;מֵאָז;depuis;meaz;words;extension;;;À relire par un locuteur natif
+milote2-0-42;נֶגֶד;contre;négued;words;extension;;;À relire par un locuteur natif
+milote2-0-43;עַד;jusqu'à;ad;words;extension;;;À relire par un locuteur natif
+vocacomment-3-4;רַק;seulement;rak;words;extension;;;À relire par un locuteur natif
+basic-0-14;עַכְשָׁו;maintenant;akhshav;words;extension;;;À relire par un locuteur natif
+l7-w16;הַרְבֵּה;beaucoup;harbé;words;extension;;;Voyelles retrouvées dans UniMorph (sens, genre, phonétique non revus)
+l46-w3;קְצָת;un peu;ktsat;words;extension;;;À relire par un locuteur natif
+l32-w18;יוֹתֵר;plus;yoter;words;extension;;;À relire par un locuteur natif
+l32-w20;שׁוּב;de nouveau;shouv;words;extension;;;Incertaine : sans voyelles
+l33-w16;תָּמִיד;toujours;tamid;words;extension;;;À relire par un locuteur natif
