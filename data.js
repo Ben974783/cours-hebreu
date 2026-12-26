@@ -5,7 +5,7 @@ const LESSONS=[
  rule:`<p>L’hébreu a <b>10 pronoms</b>. Le verbe au présent s’accorde avec le sujet en <b>genre</b> et en <b>nombre</b> : « tu » et « vous » ont une forme <span class="m">masculine</span> et une forme <span class="f">féminine</span>.</p>
  <div class="pron" style="margin:12px 0">
  <div><span class="he">אֲנִי</span><br><span class="tr">ani · je (m/f)</span></div>
- <div><span class="he">אֲנַחְנוּ</span><br><span class="tr">anakhnou · nous</span></div>
+ <div><span class="he">אֲנַחְנוּ</span><br><span class="tr">anah’nou · nous</span></div>
  <div><span class="he m">אַתָּה</span><br><span class="tr">ata · tu (m)</span></div>
  <div><span class="he f">אַתְּ</span><br><span class="tr">at · tu (f)</span></div>
  <div><span class="he m">אַתֶּם</span><br><span class="tr">atem · vous (m)</span></div>
@@ -22,13 +22,13 @@ const LESSONS=[
  ['תָּמִיר','מָה הֵם לוֹמְדִים?','ma hem lomdim ?','Qu’apprennent-ils ?'],
  ['נָדָב','הֵם לוֹמְדִים עִבְרִית.','hem lomdim ivrit.','Ils apprennent l’hébreu.'],
  ['תָּמִיר','נוֹעָה וְאָבִי, אֵיפֹה אַתֶּם לוֹמְדִים עִבְרִית?','Noa ve-Avi, eyfo atem lomdim ivrit ?','Noa et Avi, où apprenez-vous l’hébreu ?'],
- ['נוֹעָה וְאָבִי','אֲנַחְנוּ לוֹמְדִים עִבְרִית בְּתֵל אָבִיב.','anakhnou lomdim ivrit be-Tel Aviv.','Nous apprenons l’hébreu à Tel Aviv.'],
+ ['נוֹעָה וְאָבִי','אֲנַחְנוּ לוֹמְדִים עִבְרִית בְּתֵל אָבִיב.','anah’nou lomdim ivrit be-Tel Aviv.','Nous apprenons l’hébreu à Tel Aviv.'],
  ['נָדָב','נוֹעָה, אֵיפֹה אַתְּ גָּרָה?','Noa, eyfo at gara ?','Noa, où habites-tu ?'],
  ['נוֹעָה','אֲנִי גָּרָה בְּתֵל אָבִיב. אָבִי, אֵיפֹה אַתָּה גָּר?','ani gara be-Tel Aviv. Avi, eyfo ata gar ?','J’habite à Tel Aviv. Avi, où habites-tu ?'],
  ['אָבִי','גַּם אֲנִי גָּר בְּתֵל אָבִיב.','gam ani gar be-Tel Aviv.','Moi aussi j’habite à Tel Aviv.']],
  words:[
  ['אֲנִי','ani','je'],['אַתָּה','ata','tu (masc.)'],['אַתְּ','at','tu (fém.)'],['הוּא','hou','il'],['הִיא','hi','elle'],
- ['אֲנַחְנוּ','anakhnou','nous'],['אַתֶּם','atem','vous (masc.)'],['אַתֶּן','aten','vous (fém.)'],['הֵם','hem','ils'],['הֵן','hen','elles'],
+ ['אֲנַחְנוּ','anah’nou','nous'],['אַתֶּם','atem','vous (masc.)'],['אַתֶּן','aten','vous (fém.)'],['הֵם','hem','ils'],['הֵן','hen','elles'],
  ['גַּם','gam','aussi'],['אֵיפֹה','eyfo','où ?'],['בְּ','be-','dans, à, en'],['לֹא','lo','non, ne… pas'],['כֵּן','kén','oui'],
  ['עִבְרִית','ivrit','l’hébreu (langue)'],['תֵּל אָבִיב','Tel Aviv','Tel Aviv'],['תַּלְמִיד','talmid','élève (masc.)'],['תַּלְמִידָה','talmida','élève (fém.)'],
  ['זֶה','zé','c’est (masc.)'],['זֹאת','zot','c’est (fém.)'],['מִי','mi','qui ?'],['מָה','ma','quoi ?']],

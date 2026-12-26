@@ -48,8 +48,9 @@ const visite=async p=>{const mauvais=[];for(const r of ROUTES){await E(p,x=>go(x
  t('aucune erreur JavaScript',!p.errs.length,p.errs);await p.context().close()}
 /* ---- CSP ---- */
 {const p=await neuf();const csp=await E(p,()=>document.querySelector('meta[http-equiv="Content-Security-Policy"]').content);
- for(const d of["default-src 'self'","script-src 'self'","object-src 'none'","base-uri 'self'","form-action 'none'","frame-src 'none'"])t('CSP : '+d,csp.includes(d));
- t('CSP : connexions limitées à l’application et à Gemini',/connect-src 'self' https:\/\/generativelanguage\.googleapis\.com wss:\/\/generativelanguage\.googleapis\.com;/.test(csp));
+ for(const d of["default-src 'self'","script-src 'self' https://accounts.google.com/gsi/client;","object-src 'none'","base-uri 'self'","form-action 'none'","frame-src https://accounts.google.com/gsi/;"])t('CSP : '+d,csp.includes(d));
+/* 1.12 : seules ouvertures ajoutées, celles de la connexion Google et de Drive ; la liste reste exacte */
+ t('CSP : connexions limitées à l’application, Google Drive, la connexion Google et Gemini',/connect-src 'self' https:\/\/www\.googleapis\.com https:\/\/accounts\.google\.com\/gsi\/ https:\/\/generativelanguage\.googleapis\.com wss:\/\/generativelanguage\.googleapis\.com;/.test(csp));
  const r=await E(p,async()=>{const v=[];document.addEventListener('securitypolicyviolation',e=>v.push(e.violatedDirective));const s=document.createElement('script');s.textContent='window.__inj=1';document.body.appendChild(s);const i=document.createElement('img');i.setAttribute('onerror','window.__inj=2');i.src='nexiste.png';document.body.appendChild(i);let f=true;try{await fetch('https://example.com/?x=1')}catch(e){f=false}await new Promise(o=>setTimeout(o,500));return{inj:window.__inj,f,v}});
  t('CSP : script injecté, gestionnaire en ligne et envoi ailleurs bloqués',!r.inj&&!r.f&&r.v.length>=2,r);await p.context().close()}
 /* ---- aucune boîte native ouverte par un contenu ---- */

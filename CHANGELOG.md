@@ -1,5 +1,14 @@
 # Versions
-En ligne : **1.11** (numéro interne 111) depuis le 26 décembre 2026.
+En ligne : **1.12** (numéro interne 112) depuis le 26 décembre 2026.
+
+## 1.12 — 26 décembre 2026
+
+- **Synchronisation Google Drive** (facultative, gratuite, sans serveur) : un profil par compte Google, deux sauvegardes au plus dans le Drive de chacun, fusion entre appareils, reprise après coupure, restauration avec aperçu. Identifiant client renseigné (`gconfig.js`) ; application Google en mode Test (comptes inscrits, accord à renouveler tous les 7 jours).
+- **Pastille d'état** sur l'accueil ; écran Réglages › Synchronisation Google Drive.
+- **Mise à jour** : un bouton « Nouvelle version prête » apparaît ; rien ne se recharge tout seul.
+- **Niveaux** : le pourcentage acquis est écrit en toutes lettres.
+- **Phonétique** : « anakhnou » devient « anah’nou » partout, comme le référentiel (même prononciation).
+- Guides : `docs/google-cloud.md`, `docs/guide-famille.md`, `docs/synchronisation.md`.
 
 ## 1.11 — 26 décembre 2026
 

@@ -59,6 +59,7 @@ function route0(){
     if(p[0]==='prof')pfDraw();if(p[0]==='ecrire')pwDraw();window.scrollTo(0,0);const t=$('#app h1');if(t){t.tabIndex=-1;t.focus({preventScroll:true})}return}
   if(p[0]==='carnet'){view={tab:'rev'};$('#app').dataset.w='read';renderNav();$('#app').innerHTML=rCarnet();window.scrollTo(0,0);const t=$('#app h1');if(t){t.tabIndex=-1;t.focus({preventScroll:true})}return}
   if(p[0]==='seance'||p[0]==='competences'||p[0]==='conjuguer'||p[0]==='pro'||p[0]==='prononcer'||ctEcr(p[0])){view={tab:p[0]==='pro'?'course':p[0]==='prononcer'||p[0]==='cle'?'today':ctEcr(p[0])?'set':'rev'};$('#app').dataset.w='read';renderNav();$('#app').innerHTML=p[0]==='seance'?rSeance():p[0]==='competences'?rCompetences():p[0]==='conjuguer'?rConj():p[0]==='prononcer'?rPron():ctEcr(p[0])?ctEcr(p[0])():rPro(p[1]);window.scrollTo(0,0);const t=$('#app h1');if(t){t.tabIndex=-1;t.focus({preventScroll:true})}return}
+  if(p[0]==='sync'){view={tab:'set'};$('#app').dataset.w='read';renderNav();$('#app').innerHTML=rSync();window.scrollTo(0,0);const t=$('#app h1');if(t){t.tabIndex=-1;t.focus({preventScroll:true})}return}
   if(p[0]==='sons'){view={tab:'set'};$('#app').dataset.w='read';renderNav();$('#app').innerHTML=rSons();window.scrollTo(0,0);const t=$('#app h1');if(t){t.tabIndex=-1;t.focus({preventScroll:true})}return}
   if(p[0]==='pdf'){const n=+p[1];view={tab:'course',pdf:n};$('#app').dataset.w='pdf';renderNav();$('#app').innerHTML=rPdf(n);window.scrollTo(0,0);pdfMount(n);return}
   if(p[0]==='cours'){v={tab:'course'};if(p[1]==='faux')v.faux=true;
@@ -205,11 +206,16 @@ document.addEventListener('keydown',e=>{if(!Q||Q.locked||e.ctrlKey||e.metaKey||e
 applySettings();
 if('serviceWorker'in navigator){addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
   /* ancienne version effacée seulement quand la nouvelle est complète et que plus rien n'utilise l'ancienne */
+  /* nouvelle version prête : on le dit, sans jamais recharger tout seul */
+  const avait=!!navigator.serviceWorker.controller;
+  navigator.serviceWorker.addEventListener('controllerchange',()=>{if(!avait||document.getElementById('maj'))return;const b=document.createElement('button');b.id='maj';b.type='button';b.className='btn maj';b.dataset.act='reload';b.textContent='Nouvelle version prête : mettre à jour';document.body.appendChild(b)});
+  document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&navigator.onLine!==false)navigator.serviceWorker.getRegistration().then(r=>r&&r.update()).catch(()=>{})});
   const propre=()=>{const c=navigator.serviceWorker.controller;if(c)c.postMessage({t:'propre',v:APP_V.n})};navigator.serviceWorker.addEventListener('controllerchange',propre);addEventListener('load',()=>setTimeout(propre,4000))}
 /* page et scripts de versions différentes (mise à jour en cours de diffusion) : un seul rechargement, puis on continue */
 (()=>{const s=document.querySelector('script[src^="version.js"]'),v=s&&/v=(\d+)/.exec(s.src);try{if(v&&v[1]!==APP_V.n&&sessionStorage.getItem('hebreu-maj')!==v[1]){sessionStorage.setItem('hebreu-maj',v[1]);location.reload()}}catch(e){}})();
 if(!location.hash)history.replaceState(null,'','#/');
 route();
+if(PROFIL)packLoad(['centre','sync']).then(()=>syDemarre(),()=>{});
 
 /* QCM : la zone de lecture suit la hauteur visible (clavier ouvert) */
 (function(){const vv=window.visualViewport;if(!vv)return;const r=document.documentElement.style;

@@ -45,7 +45,7 @@ function rSettings(){
   <div id="off-slot"></div>
   <section class="card" aria-labelledby="g-prof"><h2 id="g-prof">Le prof (conversation)</h2><div class="stack pf-set">${pfG()}${pfSettings()}</div></section>
   <section class="card" aria-labelledby="g3"><h2 id="g3">Mes données</h2><div class="list">
-  ${[['sauvegardes','Sauvegardes et autres appareils',bkInfo().replace(/<\/?b>/g,'')],['telechargements','Contenus téléchargés','PDF des leçons, par niveau'],['confidentialite','Sécurité et confidentialité','Micro, clé Gemini, données envoyées'],['diagnostic','Diagnostic','Vérifier l’application']].map(x=>`<a class="item" href="#/${x[0]}"><span class="grow"><b>${x[1]}</b><br><span class="muted small">${esc(x[2])}</span></span><span class="chev" aria-hidden="true">›</span></a>`).join('')}</div></section>
+  ${[['sync','Synchronisation Google Drive','Ta progression sur tous tes appareils'],['sauvegardes','Sauvegardes et autres appareils',bkInfo().replace(/<\/?b>/g,'')],['telechargements','Contenus téléchargés','PDF des leçons, par niveau'],['confidentialite','Sécurité et confidentialité','Micro, clé Gemini, données envoyées'],['diagnostic','Diagnostic','Vérifier l’application']].map(x=>`<a class="item" href="#/${x[0]}"><span class="grow"><b>${x[1]}</b><br><span class="muted small">${esc(x[2])}</span></span><span class="chev" aria-hidden="true">›</span></a>`).join('')}</div></section>
   ${IS_IOS?`<details class="card help"><summary>Limiter d’autres applis (iPhone)</summary><p class="muted small" style="margin-top:8px">Une page web ne peut pas bloquer d’autres apps. Temps d’écran le fait : Réglages › Temps d’écran › Limites d’app › Ajouter une limite, puis « Bloquer à la fin de la limite ».</p></details>`:''}
   <p class="muted small">Hébreu au quotidien · cours « À cours d’hébreu – Faux débutants ».<br><b>Version ${esc(APP_NOM)}</b> du ${esc(APP_V.d)}.</p></div>`}
 function validateImport(o){
@@ -74,12 +74,12 @@ async function doImport(file){
       actions:bk?[{v:'ici',l:'Celle de cet appareil',primary:1},{v:'bk',l:'Celle de la sauvegarde'},{v:'no',l:'Annuler la restauration'}]:[{v:'ici',l:'La garder',primary:1},{v:'bk',l:'L’abandonner'},{v:'no',l:'Annuler la restauration'}]});
     if(c!=='ici'&&c!=='bk')return;garde=c==='ici'?ici:bk}
   /* la copie de l'état actuel est obligatoire, et ce qui est écrit est relu avant d'annoncer une réussite */
-  const nv=r==='merge'?mergeProg(S,d):n;if(r==='merge')nv.set=S.set;nv.resume=garde||null;
+  const nv=r==='merge'?mergeProg(S,d):n;if(r!=='merge')nv.raz=Date.now();if(r==='merge')nv.set=S.set;nv.resume=garde||null;
   const res=poseProgression(nv);if(!res.ok){toast(res.msg);return}storageCorrupt=false;
   applySettings();toast((r==='merge'?'Progressions fusionnées.':'Progression restaurée.')+' L’état précédent est gardé : Réglages › Sauvegardes › « Annuler la dernière restauration ».');go('#/')}
 function undoImport(){let o;try{o=jsonSur(localStorage.getItem(KEY+'-avant-restauration')||'null')}catch(e){o=null}
   if(!o||!o.data){toast('Aucune restauration à annuler.');return}S=normalise(o.data);if(!save()){toast('L’enregistrement a échoué : la copie est gardée.');return}try{localStorage.removeItem(KEY+'-avant-restauration')}catch(e){}applySettings();toast('Progression d’avant la restauration remise en place.');go('#/')}
-const BK='hebreu-bk';
+const BK='hebreu-bk'+PSUF;
 function bkGet(){try{return localStorage.getItem(BK)||''}catch(e){return''}}
 function bkInfo(){const t=bkGet();if(!t)return'Dernière sauvegarde : <b>aucune</b>.';const d=Math.floor((Date.now()-new Date(t))/864e5);return'Dernière sauvegarde : <b>'+(d<1?'aujourd’hui':d===1?'hier':'il y a '+d+' jours')+'</b>.'}
 function bkDue(){if(counts().mots<10&&!Object.keys(S.done).length)return false;const t=bkGet();if(!t)return(S.days&&Object.keys(S.days).length>=3);return(Date.now()-new Date(t))/864e5>=14&&(S.last||'')>t.slice(0,10)}
@@ -117,6 +117,6 @@ async function doReset(){
   const c=counts();
   const r=await ask({title:'Effacer ta progression ?',body:`<p>Seront effacés de cet appareil :</p><ul><li>${plural(c.mots,'mot vu','mots vus')} et leurs dates de révision</li><li>${plural(c.lecons,'leçon terminée','leçons terminées')} et ${plural(c.tests,'test réussi','tests réussis')}</li><li>ta série de ${plural(S.streak,'jour','jours')} et ton historique</li>${S.resume?'<li>la séance en pause</li>':''}</ul><p>Tes réglages d’affichage et d’audio sont conservés. <b>Pense à exporter une sauvegarde avant.</b></p>`,
     actions:[{v:'ok',l:'Effacer ma progression',danger:1,primary:1},{v:'no',l:'Annuler'}]});
-  if(r!=='ok')return;const set=S.set,nv=fresh();nv.set=set;const x=poseProgression(nv);if(!x.ok){toast(x.msg);return}try{localStorage.removeItem(K_SEC);localStorage.removeItem(K_COR)}catch(e){}toast('Progression effacée. « Annuler la dernière restauration » la rétablit tant que tu ne restaures rien d’autre.');go('#/')}
+  if(r!=='ok')return;const set=S.set,nv=fresh();nv.set=set;nv.raz=Date.now();const x=poseProgression(nv);if(!x.ok){toast(x.msg);return}try{localStorage.removeItem(K_SEC);localStorage.removeItem(K_COR)}catch(e){}toast('Progression effacée. « Annuler la dernière restauration » la rétablit tant que tu ne restaures rien d’autre.');go('#/')}
 const applySettings=()=>{const r=document.documentElement;r.dataset.size=S.set.size||'m';r.dataset.hefont=S.set.hefont==='serif'?'serif':'sans';const t=S.set.theme;if(t==='light'||t==='dark')r.dataset.theme=t;else r.removeAttribute('data-theme')};
 document.addEventListener('click',e=>{const b=e.target.closest('[data-aller]');if(!b)return;const h=document.getElementById(b.dataset.aller);if(!h)return;h.tabIndex=-1;h.scrollIntoView({block:'start'});h.focus({preventScroll:true})});
