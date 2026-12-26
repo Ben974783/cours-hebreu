@@ -74,8 +74,8 @@ for(const[nomNav,moteur]of[['Chromium',chromium],['WebKit',webkit]].filter(x=>M.
   const ph=await p.evaluate(async()=>{const mots=Object.keys(MOTS).flatMap(u=>mL(u)),avec=mots.filter(w=>MOTS_PHOTOS[w.k]),ko=[];
     for(let i=0;i<avec.length;i+=20)await Promise.all(avec.slice(i,i+20).map(async w=>{const r=await fetch(MOTS_PHOTOS[w.k]);if(!r.ok)return ko.push(w.k);try{const b=await createImageBitmap(await r.blob());if(b.width!==256||b.height!==256)ko.push(w.k)}catch(e){ko.push(w.k)}}));
     return{mots:mots.length,avec:avec.length,uniques:new Set(mots.map(w=>w.k)).size,ko,sans:mots.filter(w=>!MOTS_PHOTOS[w.k]).map(w=>w.fr).sort()}});
-  t(N+'600 mots : 598 photos, toutes décodées en 256 × 256',ph.mots===600&&ph.uniques===600&&ph.avec===598&&!ph.ko.length,ph);
-  t(N+'sans photo : « robe » et « courses » seulement, en carte texte',ph.sans.join()==='courses,robe'&&await p.evaluate(()=>/mw-mot/.test(motsImg(mL('clothes').find(w=>w.fr==='robe'),1))),ph.sans);
+  t(N+'600 mots : 600 photos, toutes décodées en 256 × 256',ph.mots===600&&ph.uniques===600&&ph.avec===600&&!ph.ko.length,ph);
+  t(N+'mot sans photo : carte texte lisible',await p.evaluate(()=>{const w=mL('clothes').find(w=>w.fr==='robe'),s=MOTS_PHOTOS[w.k];delete MOTS_PHOTOS[w.k];const h=motsImg(w,1);MOTS_PHOTOS[w.k]=s;return/mw-mot/.test(h)}));
   t(N+'parenté : la traduction reste écrite sous la photo',await p.evaluate(()=>/>frère<\/span>/.test(motsImg(mw('family','ah'),1))&&!/<span aria-hidden/.test(motsImg(mw('food','lehem'),1))));
   t(N+'photo introuvable : remplacée par le dessin, lisible',await p.evaluate(()=>new Promise(r=>{const d=document.createElement('div');const s=MOTS_PHOTOS.kafe;MOTS_PHOTOS.kafe='photos/v1/food/absente.webp';d.innerHTML=motsImg(mw('food','kafe'),1);MOTS_PHOTOS.kafe=s;d.querySelector('img').loading='eager';document.body.append(d);setTimeout(()=>{r(!!d.querySelector('svg[aria-label="café"]')&&!d.querySelector('img'));d.remove()},1500)})));
   for(let i=err.length-1;i>=0;i--)if(/404/.test(err[i]))err.splice(i,1); /* 404 provoqué par le test précédent */
