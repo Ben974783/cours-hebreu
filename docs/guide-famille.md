@@ -6,6 +6,7 @@
 - **Ordinateur** : Chrome → icône d'installation dans la barre d'adresse (ou utiliser le site tel quel).
 
 ## Se connecter (chacun avec SON compte Google)
+L'application Google est en mode « Test » : chaque adresse doit être ajoutée dans Audience › Utilisateurs tests. Un avertissement de Google s'affiche à la première connexion, et l'accord est à redonner tous les 7 jours.
 Réglages → Synchronisation Google Drive → « Se connecter avec Google ». S'il y a déjà une progression sur l'appareil, l'application demande à qui elle est : ne répondre « C'est la mienne » que si c'est vrai.
 
 ## Appareil partagé
