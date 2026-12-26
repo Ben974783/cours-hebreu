@@ -69,7 +69,16 @@ for(const[nomNav,moteur]of[['Chromium',chromium],['WebKit',webkit]].filter(x=>M.
   await aller(p,'#/');await p.reload();await p.waitForTimeout(1200);
   t(N+'après rechargement : progression et mot ajouté retrouvés',await p.evaluate(a=>JSON.stringify(S.prog['mots-food'].seen)===a&&!!ITEMS['mots-orez'],avant));
   await p.evaluate(()=>{S.set.noaOn=false;save()});await aller(p,'#/mots/food');await aller(p,'#/mots/food/imgmot');t(N+'Noa désactivée : les jeux fonctionnent',await p.$('.noa-cote')===null&&(await jouer(p,true))==='imgmot:ok');
-  t(N+'image manquante : la carte reste lisible',await p.evaluate(()=>{const s=MOTS_DESSINS.kafe;delete MOTS_DESSINS.kafe;const h=motsImg(mw('food','kafe'),1);MOTS_DESSINS.kafe=s;return/aria-label="café"/.test(h)}));
+  /* photos : table et fichiers d'accord, chaque image se décode, repli si une photo ne se charge pas, traduction sous les images ambiguës */
+  await aller(p,'#/mots/family');await p.waitForSelector('.mw-grid');
+  const ph=await p.evaluate(async()=>{const mots=Object.keys(MOTS).flatMap(u=>mL(u)),avec=mots.filter(w=>MOTS_PHOTOS[w.k]),ko=[];
+    for(let i=0;i<avec.length;i+=20)await Promise.all(avec.slice(i,i+20).map(async w=>{const r=await fetch(MOTS_PHOTOS[w.k]);if(!r.ok)return ko.push(w.k);try{const b=await createImageBitmap(await r.blob());if(b.width!==256||b.height!==256)ko.push(w.k)}catch(e){ko.push(w.k)}}));
+    return{mots:mots.length,avec:avec.length,uniques:new Set(mots.map(w=>w.k)).size,ko,sans:mots.filter(w=>!MOTS_PHOTOS[w.k]).map(w=>w.fr).sort()}});
+  t(N+'600 mots : 598 photos, toutes décodées en 256 × 256',ph.mots===600&&ph.uniques===600&&ph.avec===598&&!ph.ko.length,ph);
+  t(N+'sans photo : « robe » et « courses » seulement, en carte texte',ph.sans.join()==='courses,robe'&&await p.evaluate(()=>/mw-mot/.test(motsImg(mL('clothes').find(w=>w.fr==='robe'),1))),ph.sans);
+  t(N+'parenté : la traduction reste écrite sous la photo',await p.evaluate(()=>/>frère<\/span>/.test(motsImg(mw('family','ah'),1))&&!/<span aria-hidden/.test(motsImg(mw('food','lehem'),1))));
+  t(N+'photo introuvable : remplacée par le dessin, lisible',await p.evaluate(()=>new Promise(r=>{const d=document.createElement('div');const s=MOTS_PHOTOS.kafe;MOTS_PHOTOS.kafe='photos/v1/food/absente.webp';d.innerHTML=motsImg(mw('food','kafe'),1);MOTS_PHOTOS.kafe=s;d.querySelector('img').loading='eager';document.body.append(d);setTimeout(()=>{r(!!d.querySelector('svg[aria-label="café"]')&&!d.querySelector('img'));d.remove()},1500)})));
+  for(let i=err.length-1;i>=0;i--)if(/404/.test(err[i]))err.splice(i,1); /* 404 provoqué par le test précédent */
   t(N+'aucune erreur JavaScript',!err.length,err.slice(0,4));await c.close();
   /* sans voix hébraïque */
   const c2=await b.newContext({serviceWorkers:'block'}),p2=await c2.newPage(),e2=[];p2.on('pageerror',e=>e2.push(e.message));
@@ -117,6 +126,9 @@ for(const[nomNav,moteur]of[['Chromium',chromium],['WebKit',webkit]].filter(x=>M.
   t(N+'audio et séances : aucune erreur JavaScript',!e3.length,e3);await c3.close();await b.close()}
 /* hors ligne, avec le service worker */
 {const b=await chromium.launch(),c=await b.newContext(),p=await c.newPage();await p.goto(URL);await p.waitForFunction(()=>navigator.serviceWorker.controller,null,{timeout:30000}).catch(()=>{});await p.waitForTimeout(1500);
+  /* un thème ouvert en ligne garde ses photos, y compris celles qui n'étaient pas à l'écran */
+  await p.evaluate(()=>{location.hash='#/mots/food'});await p.waitForTimeout(5000);
+  t('les 68 photos du thème sont mises en réserve à son ouverture',await p.evaluate(async()=>(await (await caches.open('photos-v1')).keys()).length===68));
   await c.setOffline(true);await p.goto(URL+'#/mots/food');await p.waitForTimeout(2000);
-  t('hors ligne : le parcours et ses dessins s’ouvrent',await p.evaluate(()=>document.querySelectorAll('.mw-tile svg').length===10&&getComputedStyle(document.querySelector('.mw-grid')).display==='grid'));await b.close()}
+  t('hors ligne : le parcours et ses photos s’ouvrent',await p.evaluate(()=>document.querySelectorAll('.mw-tile img').length>=10&&[...document.querySelectorAll('.mw-tile img')].slice(0,10).every(i=>i.complete&&i.naturalWidth===256)&&getComputedStyle(document.querySelector('.mw-grid')).display==='grid'));await b.close()}
 console.log(`${n-ko}/${n} contrôles réussis`);process.exit(ko?1:0)})();

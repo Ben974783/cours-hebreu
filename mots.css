@@ -3,6 +3,11 @@
 .mw-univ,.mw-jeux,.mw-grid,.mw-opts,.mw-mem{display:grid;gap:var(--e3);grid-template-columns:repeat(2,minmax(0,1fr))}
 .mw-u.off{border-style:dashed;box-shadow:none}.mw-mini{display:flex;gap:var(--e2);margin-bottom:var(--e2)}.mw-mini .mw-img{width:44px;height:44px}
 .mw-img{width:120px;height:120px;max-width:100%;object-fit:contain;display:block;margin:0 auto}
+/* photo, avec la traduction dessous quand l'image seule prêterait à confusion */
+.mw-photo{display:flex;flex-direction:column;align-items:center;gap:2px;overflow:hidden}
+.mw-photo img{flex:1;min-height:0;aspect-ratio:1;max-width:100%;object-fit:cover;border-radius:12px;background:#f1efec}
+.mw-photo>span{font-size:var(--fs-s);line-height:1.15;text-align:center;font-weight:600;max-height:2.4em;overflow:hidden}
+.mw-mini .mw-photo>span,.mw-tile .mw-photo>span{display:none}
 .mw-tile{display:flex;flex-direction:column;align-items:center;gap:2px;padding:var(--e3);border:1px solid var(--line);border-radius:16px;background:var(--surface);color:var(--fg);font:inherit;min-height:44px}
 .mw-tile .mw-img{width:84px;height:84px}.mw-tile .he{font-size:1.5rem}.mw-star{color:var(--warn);letter-spacing:2px}
 .mw-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--e2);margin:0}

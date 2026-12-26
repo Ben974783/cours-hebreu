@@ -13,7 +13,7 @@ const PACK_FILES={
   conj:['dico_conj.js','dico_plus.js','dico.js','verbes_gen.js','conjug.js'],
   voix:['prof_fiab.js','prof_ia.js','prof_voix.js','prof_ecrit.js','prononcer.js'],
   centre:['centre.js'],
-  mots:['mots_data.js','mots_data2.js','mots_ext.js','mots_dessins.js','mots.js']};
+  mots:['mots_data.js','mots_data2.js','mots_ext.js','mots_dessins.js','mots_photos.js','mots.js']};
 if(typeof module!=='undefined')module.exports={FILES:PACK_FILES};
 /* PACK_ALL : contenus (mots et leçons) ; PACK_OUT : outils */
 const PACK_OUT=['ateliers','conj','voix','centre','mots'],PACK_ALL=Object.keys(PACK_FILES).filter(k=>!PACK_OUT.includes(k)),PACK_OK=new Set(),PACK_WAIT={};
@@ -52,8 +52,13 @@ function packsOfRoute(h){const{p,q}=parse(h),lv=id=>{if(/^[tf]-/.test(id||''))re
     case'bilan-prof':return['voix'].concat(lv(((S.prof&&S.prof.last)||{}).l));
     default:return[]}}
 const packsFor=h=>packMissing([...new Set([...packsOfState(),...packsOfRoute(h)])]);
-/* écran d'attente, et message si un fichier manque (première utilisation hors connexion) */
-function packWait(h,list){const a=document.getElementById('app');a.dataset.w='read';a.setAttribute('aria-busy','true');
-  const t=setTimeout(()=>{if(a.getAttribute('aria-busy'))a.innerHTML='<div class="pk-wait" role="status"><span class="pk-spin" aria-hidden="true"></span>Chargement du contenu…</div>'},150);
-  packLoad(list).then(()=>{clearTimeout(t);a.removeAttribute('aria-busy');if((location.hash||'#/')===h||!location.hash)route()},()=>{clearTimeout(t);a.removeAttribute('aria-busy');
-    a.innerHTML='<div class="card stack" role="alert"><h1>Contenu indisponible</h1><p>Un fichier de l’application n’a pas pu être chargé. Ta progression est intacte. Vérifie ta connexion, puis réessaie.</p><button class="btn" data-act="reload">Réessayer</button></div>'})}
+/* écran d'attente. Chaque navigation annule l'attente précédente : sans cela, un changement de rubrique pendant un chargement
+   laissait « Chargement du contenu… » par-dessus le nouvel écran, sans fin. Fichier manquant : une relance automatique, puis un message. */
+let PACK_TOUR=0,PACK_T=[];
+function packStop(){PACK_TOUR++;PACK_T.forEach(clearTimeout);PACK_T=[];document.getElementById('app').removeAttribute('aria-busy')}
+function packRelance(){try{if(navigator.onLine===false||Date.now()-(+sessionStorage.getItem('hebreu-relance')||0)<60000)return false;sessionStorage.setItem('hebreu-relance',Date.now())}catch(e){return false}location.reload();return true}
+function packWait(h,list){const a=document.getElementById('app');packStop();const tour=PACK_TOUR,btn='<button class="btn" data-act="reload">Réessayer</button>';a.dataset.w='read';a.setAttribute('aria-busy','true');
+  PACK_T=[setTimeout(()=>a.innerHTML='<div class="pk-wait" role="status"><span class="pk-spin" aria-hidden="true"></span>Chargement du contenu…</div>',150),
+    setTimeout(()=>a.insertAdjacentHTML('beforeend','<div class="card stack"><p>Le chargement est anormalement long. Ta progression est intacte.</p>'+btn+'</div>'),12000)];
+  packLoad(list).then(()=>{if(tour===PACK_TOUR)route()},()=>{if(tour!==PACK_TOUR)return;packStop();if(packRelance())return;
+    a.innerHTML='<div class="card stack" role="alert"><h1>Contenu indisponible</h1><p>Un fichier de l’application n’a pas pu être chargé. Ta progression est intacte. Vérifie ta connexion, puis réessaie.</p>'+btn+'</div>'})}

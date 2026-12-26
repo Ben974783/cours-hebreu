@@ -65,7 +65,10 @@ function rMotsHub(){const total=MOTS_UNIVERS.reduce((n,u)=>n+mL(u.id).length,0);
   MOTS_UNIVERS.forEach(u=>{if(u.bientot){h+=`<div class="card mw-u off"><b>${esc(u.t)}</b><br><span class="muted small">En préparation</span></div>`;return}
     const s=mStats(u.id);h+=`<a class="card mw-u" href="#/mots/${u.id}"><span class="mw-mini">${mL(u.id).slice(3,6).map(w=>motsImg(w)).join('')}</span><b>${esc(u.t)}</b><br><span class="muted small">${s.dec}/${s.n} découverts · ${s.mai} maîtrisés</span></a>`});
   return h+'</div></div>'}
-function rMotsUnivers(u){const U=mu(u),p=mP(u),s=mStats(u),c=mConseil(u);
+/* hors-ligne : ouvrir un thème met ses photos en réserve (par quatre ; rien sans service worker ni en « économiseur de données ») */
+function motsGarde(u){if(!navigator.serviceWorker||!navigator.serviceWorker.controller||(navigator.connection&&navigator.connection.saveData))return;
+  const l=mL(u).map(w=>MOTS_PHOTOS[w.k]).filter(Boolean);const suite=()=>{const x=l.shift();if(x)fetch(x).then(r=>r.blob()).then(suite,suite)};for(let i=0;i<4;i++)suite()}
+function rMotsUnivers(u){const U=mu(u),p=mP(u),s=mStats(u),c=mConseil(u);motsGarde(u);
   const comp=[[s.rec>=5,'Reconnaître 5 mots'],[s.ph>=3,'Construire une phrase (3 fois)'],[!!p.t.ok1,p.t.part&&!p.t.ok1?'Réussir le test de l’univers (validation partielle, sans audio)':'Réussir le test de l’univers'],[!!p.t.ok2,'Confirmé à une autre séance']];
   let h=`<div class="top"><a class="back" href="#/mots">‹ Mes mots</a><h1>${esc(U.t)}</h1></div><div class="stack mw">
   <a class="card cur" href="#/mots/${u}/${c.h}" data-mw="go"><span class="q-label">Conseillé</span><br><b>${esc(c.t)}</b><br><span class="muted small">${esc(c.d)}</span></a>
@@ -73,7 +76,7 @@ function rMotsUnivers(u){const U=mu(u),p=mP(u),s=mStats(u),c=mConseil(u);
   <dl class="mw-stats">${[[s.dec+'/'+s.n,'découverts'],[s.rec,'reconnus'],[s.mai,'maîtrisés'],[s.rev,'à revoir'],[s.ph,'phrases construites'],[p.xp,'points']].map(([v,t])=>`<div><dt>${t}</dt><dd>${v}</dd></div>`).join('')}</dl>
   <div class="card"><b>Compétences</b><ul class="mw-comp">${comp.slice(0,MOTS[u].length?4:1).map(([ok,t])=>`<li class="${ok?'ok':''}"><span aria-hidden="true">${ok?'✓':'○'}</span> ${esc(t)}<span class="sr-only">${ok?' : acquis':' : à venir'}</span></li>`).join('')}</ul></div>
   <h2>Les mots</h2><div class="mw-grid">${mL(u).filter((w,i)=>!w.s||i<MOTS[u].length+10||p.seen.includes(w.k)).map(w=>{const n=mEtoiles(u,w.k),vu=p.seen.includes(w.k);return`<button type="button" class="mw-tile" data-say="${esc(w.he)}" aria-label="${esc(w.fr)}, écouter">${motsImg(w)}<span class="he" lang="he" dir="rtl">${esc(w.he)}</span><span class="small">${vu?esc(w.fr):'à découvrir'}</span><span class="mw-star" aria-label="${plural(n,'étoile','étoiles')} sur 3">${'★'.repeat(n)}${'☆'.repeat(3-n)}</span></button>`}).join('')}</div>
-  ${mPlus(u).length?`<p class="muted small">Seuls les mots découverts sont affichés au-delà des premiers. ${mPlus(u).length} mots de ce thème viennent du vocabulaire de l’application, sans dessin ni nouvelle vérification : ils ne comptent pas dans le test noté.</p>`:''}
+  ${mPlus(u).length?`<p class="muted small">Seuls les mots découverts sont affichés au-delà des premiers. ${mPlus(u).length} mots de ce thème viennent du vocabulaire de l’application, sans nouvelle vérification linguistique, même illustrés d’une photo : ils ne comptent pas dans le test noté.</p>`:''}
   <h2>Les jeux</h2><div class="mw-jeux">${Object.entries(MJ).filter(([g])=>MOTS[u].length||!MPHR.includes(g)).map(([g,[t,d]])=>g==='scene'?[g,mu(u).scene,d]:[g,t,d]).map(([g,t,d])=>`<a class="card" href="#/mots/${u}/${g}" data-mw="go"><b>${esc(t)}</b><br><span class="muted small">${esc(d)}</span></a>`).join('')}</div>
   ${MOTS[u].length?`<a class="btn ghost" href="#/mots/${u}/test" data-mw="go">Test de maîtrise</a>`:''}`;
   if(p.t.ok1||p.t.part)h+=`<a class="btn ghost" href="#/niveaux/faux">Continuer vers le niveau Faux débutant</a>`;
