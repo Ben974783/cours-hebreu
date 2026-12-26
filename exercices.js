@@ -209,17 +209,18 @@ function finishQ(){
   const q=Q;Q=null;AIDE=null;S.resume=null;DEBMODE=!!(q.ctx&&q.ctx.deb);
   const total=q.ok+q.ko;const pct=total?Math.round(100*q.ok/total):0;const c=q.ctx;
   const dup=S.hist.some(h=>h.sid===q.sid);
-  let msg='',next='';
-  if(!dup){
+  let msg='',next='',neufs=[];
+  if(!dup){lvSync(0);
     if(c.kind==='lesson'){const L=LESSONS.find(l=>l.id===c.ref);
       if(pct>=70){S.done[c.ref]=1;seedItems(L.itemIds);msg='Leçon validée.'}else msg='Il faut au moins 70 % pour valider la leçon. Relis la règle, puis réessaie.'}
     if(c.kind==='deb'){const L=debById(c.ref);if(pct>=70){S.done[c.ref]=1;seedItems(L.itemIds);msg='Leçon validée.'}else msg='Il faut au moins 70 % pour valider la leçon. Relis la leçon, puis réessaie.'}
     if(c.kind==='int'){const L=interById(c.ref);if(pct>=70){S.done[c.ref]=1;seedItems(L.itemIds);msg='Leçon validée.'}else msg='Il faut au moins 70 % pour valider la leçon. Relis la leçon, puis réessaie.'}
     if(c.kind==='debtest'){if(pct>=70){S.done['debtest'+c.ref]=1;msg='Test du module réussi.'}else msg='Test non validé (70 % requis). Relis les leçons du module, puis réessaie.'}
     if(c.kind==='test'){if(pct>=70){S.done['test'+c.ref]=1;msg='Test du module réussi.'}else msg='Test non validé (70 % requis). Relis les leçons du module, puis réessaie.'}
+    neufs=lvSync(Date.now());
     recordSession({sid:q.sid,kind:c.kind,ref:c.ref,label:c.label,pct,ok:q.ok,ko:q.ko});save()}
   const errs=q.errs;const nd=due().length;LASTERRS=errs.map(e=>e.id).filter(Boolean);
-  let h=`<div class="res"><div class="q-label">${esc(c.label)} · séance terminée</div><h1 tabindex="-1" id="bilan-h" class="big">${pct} %</h1>
+  let h=`<div class="res">${neufs.map(lvFete).join('')}<div class="q-label">${esc(c.label)} · séance terminée</div><h1 tabindex="-1" id="bilan-h" class="big">${pct} %</h1>
   <p>${plural(q.first,'réussite','réussites')} du premier coup sur ${q.mainN-(q.xt||0)} · ${plural(q.ko,'erreur','erreurs')}${q.ko?' (reposées dans la séance)':''}</p>
   ${msg?`<p class="verdict"><b>${msg}</b></p>`:''}
   ${c.kind==='lesson'&&pct>=70?`<p class="muted small">« Leçon validée » veut dire que tu as compris le contenu. Les mots, eux, reviennent en révision à J+1, J+3, J+7 puis J+21 : ils ne sont acquis qu’après plusieurs réussites.</p>`:''}
@@ -241,7 +242,7 @@ function finishQ(){
   if(/^(lesson|deb|int)$/.test(c.kind)&&pct>=70)h+=`<a class="btn ghost" href="#/scenes?l=${c.ref}">Parler de cette leçon avec le prof</a>`;
   h+=`</div></div>`;
   $('#app').dataset.w='read';$('#app').innerHTML=h;curHash='#/bilan';if(location.hash!=='#/bilan')history.replaceState(null,'','#/bilan');renderNav();window.scrollTo(0,0);
-  const b=$('#bilan-h');if(b)b.focus({preventScroll:true});announce('Séance terminée. '+pct+' pour cent.')}
+  const b=$('#bilan-h');if(b)b.focus({preventScroll:true});announce(neufs.map(i=>'Félicitations, niveau '+levelById(i).name+' validé. ').join('')+'Séance terminée. '+pct+' pour cent.')}
 function pauseQuiz(){if(Q){persist();Q=null}AIDE=null}
 
 /* ========== SÉANCES ========== */

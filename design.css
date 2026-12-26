@@ -542,3 +542,16 @@ html.clavier #pf-artw:has(~ .pf-log) .noa-conv>:not(img):not(.noa-toile){display
 .ped-3{grid-template-columns:repeat(4,minmax(0,1fr))}
 .set-nav{display:flex;flex-wrap:wrap;gap:8px}.set-nav .fchip{min-height:44px}
 #g1,#g2,#g-prof,#g3{scroll-margin-top:16px}
+/* niveaux validés et trophées */
+.home-lv>.list{margin-top:var(--e3)}
+.lv-h{display:flex;flex-wrap:wrap;gap:4px 8px;align-items:center}.lvrow .lv-d{display:block}.lvrow .bar{margin:6px 0 4px;max-width:none}.lvl .bar{max-width:none}
+.item.lvrow.lv-ok{border-inline-start-color:var(--good-2)}.lvrow.lv-ok,.card.lv-ok{background:var(--good-bg)}.card.lv-ok,.lvl.lv-ok{border:2px solid var(--good-2)}.lv-ok .pill.good{background:var(--surface)}
+.lvl.lv-cours{border-color:var(--accent)}
+.lv-fete{position:relative;overflow:hidden;text-align:center;border:2px solid var(--good-2);background:var(--good-bg);margin-bottom:16px}
+.lv-grande{font-size:3.5rem;line-height:1.2;animation:lv-pop .7s cubic-bezier(.2,1.5,.4,1) both}
+.lv-conf i{position:absolute;top:-10px;width:8px;height:12px;border-radius:2px;background:var(--accent);opacity:0;pointer-events:none;animation:lv-pluie 1.8s ease-in forwards}
+.lv-conf i:nth-child(3n){background:var(--good-2)}.lv-conf i:nth-child(3n+1){background:#C26A1F}
+.lv-conf i:nth-child(1){left:3%;animation-delay:0.35s}.lv-conf i:nth-child(2){left:11%;animation-delay:0.10s}.lv-conf i:nth-child(3){left:19%;animation-delay:0.45s}.lv-conf i:nth-child(4){left:27%;animation-delay:0.20s}.lv-conf i:nth-child(5){left:35%;animation-delay:0.55s}.lv-conf i:nth-child(6){left:43%;animation-delay:0.30s}.lv-conf i:nth-child(7){left:51%;animation-delay:0.05s}.lv-conf i:nth-child(8){left:59%;animation-delay:0.40s}.lv-conf i:nth-child(9){left:67%;animation-delay:0.15s}.lv-conf i:nth-child(10){left:75%;animation-delay:0.50s}.lv-conf i:nth-child(11){left:83%;animation-delay:0.25s}.lv-conf i:nth-child(12){left:91%;animation-delay:0.00s}
+@keyframes lv-pop{from{transform:scale(.2) rotate(-20deg);opacity:0}to{transform:none;opacity:1}}
+@keyframes lv-pluie{0%{opacity:1;transform:none}100%{opacity:0;transform:translateY(240px) rotate(320deg)}}
+@media (prefers-reduced-motion:reduce){.lv-grande{animation:none}.lv-conf{display:none}}

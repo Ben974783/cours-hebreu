@@ -22,7 +22,7 @@ const plural=(n,a,b)=>n+' '+(n>1?b:a);
  hist   : 40 dernières séances terminées (ajouté : bilan du jour)                            */
 const KEY='hebreu-quotidien-v1';
 const DEFAULT_SET={nik:true,tr:true,rate:0.8,size:'m',hefont:'sans',theme:'auto',autoq:false,saym:'nik',saymV:2,parG:'m',profV:'v',profVer:2};
-const fresh=()=>({items:{},done:{},streak:0,last:'',days:{},set:Object.assign({},DEFAULT_SET),prog:{},resume:null,hist:[],placement:null,fav:[],favd:[],prof:null,ped:null,ver:3});
+const fresh=()=>({items:{},done:{},streak:0,last:'',days:{},set:Object.assign({},DEFAULT_SET),prog:{},resume:null,hist:[],placement:null,fav:[],favd:[],trophees:{},prof:null,ped:null,ver:3});
 /* ver : format de la progression. 2 = V84 à V86, 3 = V87 (compétences, verbes, compteur r des mots acquis). Un format plus ancien se lit sans perte ;
    la V86 relit aussi le format 3, en ignorant les champs qu'elle ne connaît pas. */
 const VER=3;
@@ -42,6 +42,7 @@ function normalise(p){
   const o=fresh();if(!p||typeof p!=='object')return o;
   o.items=filtre(p.items,(k,v)=>ID_OK.test(k)&&obj(v)&&Number.isInteger(v.b)&&v.b>=0&&v.b<=4&&Number.isFinite(v.d));
   o.done=filtre(p.done,(k,v)=>ID_OK.test(k)&&!!v);
+  o.trophees=filtre(p.trophees,(k,v)=>ID_OK.test(k)&&Number.isFinite(v)&&v>=0);
   if(Number.isFinite(p.streak))o.streak=Math.max(0,Math.min(36500,Math.floor(p.streak)));
   if(typeof p.last==='string')o.last=p.last;
   o.days=filtre(p.days,(k,v)=>/^\d{4}-\d\d-\d\d$/.test(k)&&Number.isFinite(v));
@@ -74,7 +75,7 @@ function save(){if(GELE)return false;
     localStorage.setItem(KEY,JSON.stringify(S));REV=Math.max(r,REV)+1;localStorage.setItem(K_REV,String(REV));if(!storageOK){storageOK=true;storageErr='';alerteEcriture()}return true}
   catch(e){storageOK=false;storageErr=e&&(e.name==='QuotaExceededError'||e.code===22||e.code===1014)?'plein':'bloque';alerteEcriture();return false}}
 function reunir(){let o;try{o=jsonSur(localStorage.getItem(KEY)||'null')}catch(e){return}if(!obj(o)||!obj(o.items)||typeof mergeProg!=='function')return;
-  const m=mergeProg(S,o);['items','done','days','streak','last','prog','hist','fav','favd','ped'].forEach(k=>{S[k]=m[k]});if(!S.resume&&m.resume&&!Q)S.resume=m.resume}
+  const m=mergeProg(S,o);['items','done','days','streak','last','prog','hist','fav','favd','ped','trophees'].forEach(k=>{S[k]=m[k]});if(!S.resume&&m.resume&&!Q)S.resume=m.resume}
 /* bandeau permanent tant que l'enregistrement échoue */
 function alerteEcriture(){let e=document.getElementById('sto-al');if(storageOK){if(e)e.remove();return}
   if(e&&e.dataset.t===storageErr)return;if(!e){e=document.createElement('div');e.id='sto-al';e.className='sto-al';e.setAttribute('role','alert');document.body.insertBefore(e,document.body.firstChild)}

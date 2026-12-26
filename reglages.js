@@ -105,6 +105,7 @@ function mergeProg(a,b){/* a = appareil, b = sauvegarde ; garde le meilleur des 
   for(const[k,v]of Object.entries(n.prog)){const c=o.prog[k];if(c&&/^mots-/.test(k)){o.prog[k]=motsFusion(c,v);continue}if(!c||((v.seen||[]).length>(c.seen||[]).length))o.prog[k]=v}
   const seen=new Set(o.hist.map(h=>JSON.stringify(h)));n.hist.forEach(h=>{if(!seen.has(JSON.stringify(h)))o.hist.push(h)});o.hist=o.hist.sort((x,y)=>(x.day||'')<(y.day||'')?-1:1).slice(-40);
   if(!o.placement&&n.placement)o.placement=n.placement;
+  for(const[k,v]of Object.entries(n.trophees)){const c=o.trophees[k];if(!c||(v&&v<c))o.trophees[k]=v}
   o.prof=pfMerge(o.prof,n.prof);
   o.ped=pedMerge(o.ped,n.ped);
   if(!o.resume&&n.resume)o.resume=n.resume;
