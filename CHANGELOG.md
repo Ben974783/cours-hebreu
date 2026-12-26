@@ -1,6 +1,14 @@
 # Versions
 En ligne : **1.09** (numéro interne 109) depuis le 26 décembre 2026.
 
+## 1.10 — en préparation, non publiée
+
+- **Niveaux validés** : « Mes niveaux » sur l'accueil (validé, en cours, non commencé, barre, date), même marquage dans Apprendre et sur l'écran du niveau.
+- **Critère** : toutes les leçons validées et tous les tests de module réussis (critères inchangés). Une leçon seulement consultée ne compte pas.
+- **Trophées** : félicitations à la première validation, accès au niveau suivant, trophée conservé (sauvegarde, restauration, hors ligne).
+- **Progression existante** : un niveau déjà terminé est marqué validé, sans date inventée.
+- **Poids de l'accueil** : +6 Ko ; référence de `tests/ref_perf.json` portée de 887 à 942 Ko.
+
 ## 1.09 — 26 décembre 2026
 
 - **Navigation** : toucher l'onglet de la rubrique en cours ramène à son accueil (« Apprendre » depuis une leçon, « Accueil » depuis les scènes).

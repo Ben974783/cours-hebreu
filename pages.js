@@ -40,12 +40,12 @@ function rToday(){
   const nd=nextDue(),hn=hardIds().length;
   let warn='',hero='',sec='';
   const heroCard=(t,sub,btn,he,extra)=>`<section class="hero-blue" aria-labelledby="hb-t"><div class="hb-row"><span class="hb-ic">${svgI('book')}</span><div class="grow"><h2 id="hb-t">${esc(t)}</h2><p class="hb-sub">${esc(sub)}</p></div>${he?`<span class="hb-he he" lang="he" dir="rtl" aria-hidden="true">${esc(H(he))}</span>`:''}</div>${btn}${extra||''}</section>`;
-  const lvNow=levelNow(),rs=lvNow&&lvNow!=='faux'?levelResume(lvNow):null;
+  lvSync(0);const lvNow=levelNow(),lvR=lvRec(),rs=lvR&&(lvR!=='faux'||lvR!==lvNow)?lvReprise(lvR):null;
   if(ri){const c=ri.ctx;const r=S.resume;const wd=r&&r.qs&&r.qs.map(q=>typeof q.item==='string'?q.item:null).find(Boolean);
     hero=heroCard('Reprendre l’exercice',c.label+' · '+ri.text,`<button class="btn hb-btn" data-act="resumeq">Continuer</button>`,sigWord(wd)||'',`<button class="linkbtn hb-link" data-act="drop">Abandonner cette séance</button>`)}
   else if(fresh0&&nl){const obj=OBJ[nl.id]?'Tu apprends à '+OBJ[nl.id]+'.':nl.sub;
     hero=heroCard('Commencer ma première leçon','Leçon '+nl.n+' · '+nl.title,`<a class="btn hb-btn" href="#/cours/${nl.id}">Commencer</a>`,nl.words[0]?nl.words[0][0]:'',`<p class="hb-note">${esc(obj)}</p>`)}
-  else if(rs){hero=heroCard(rs.lbl==='Reprendre'?'Reprendre ma leçon':'Continuer mon parcours',levelById(lvNow).name+' · '+rs.line,`<a class="btn hb-btn" href="${rs.href}">Continuer</a>`,'')}
+  else if(rs){hero=heroCard(lvR!==lvNow?'Prochaine étape recommandée':rs.lbl==='Reprendre'?'Reprendre ma leçon':'Continuer mon parcours',levelById(lvR).name+' · '+rs.line,`<a class="btn hb-btn" href="${rs.href}">${lvR!==lvNow?rs.lbl:'Continuer'}</a>`,'')}
   else if(lp){const s0=(S.prog[lp.id]&&S.prog[lp.id].sec)||DEF_SEC;const sl=SECS.find(s=>s[0]===s0);
     hero=heroCard('Reprendre ma leçon','Leçon '+lp.n+' · '+lp.title+(sl&&s0!==DEF_SEC?' · '+sl[1]:''),`<a class="btn hb-btn" href="#/cours/${lp.id}/${s0}">Continuer</a>`,lp.words[0]?lp.words[0][0]:'')}
   else if(nl){const obj=OBJ[nl.id]?'Tu apprends à '+OBJ[nl.id]+'.':nl.sub;
@@ -53,7 +53,7 @@ function rToday(){
   else hero=heroCard('Toutes les leçons disponibles sont faites','Les modules suivants arrivent.',`<a class="btn hb-btn" href="#/cours">Voir les niveaux</a>`,'');
   const rev=!kn?'':d?`<section class="rev-card" aria-labelledby="rc-t"><span class="rc-ic">${svgI('rev')}</span><div class="grow"><h2 id="rc-t">Révision du jour</h2><p>${plural(d,'mot','mots')} à revoir${d>15?' · 15 par séance':''}</p></div><button class="btn small pill-btn" data-act="review">Commencer</button></section>`
     :`<section class="rev-card calm" aria-labelledby="rc-t"><span class="rc-ic">${svgI('check')}</span><div class="grow"><h2 id="rc-t">Révision du jour</h2><p>Rien à réviser${nd?` · prochaine ${dayLabel(nd.day)} (${plural(nd.n,'mot','mots')})`:''}</p></div></section>`;
-  const lv=lvNow||'faux',L=levelById(lv),st=lvStats(L),pct=st.total?Math.round(100*st.done/st.total):0;
+  const lv=lvR||lvNow||'faux',L=levelById(lv),st=lvStats(L),pct=st.total?Math.round(100*st.done/st.total):0;
   const progCard=fresh0?'':`<a class="prog-card" href="#/reviser" aria-label="Voir ma progression : ${esc(L.name)}, ${pct} %"><div class="pc-h"><h2>Ta progression</h2><b class="pc-pct">${pct} %</b></div>
     <div class="bar good" role="img" aria-label="${st.done} leçons terminées sur ${st.total}"><i style="width:${pct}%"></i></div>
     <dl class="pc-stats"><div><dt>leçons terminées</dt><dd>${st.done}</dd></div><div><dt>mots vus</dt><dd>${kn}</dd></div><div><dt>ton niveau</dt><dd class="pc-lv">${esc(L.name)}</dd></div></dl></a>`;
@@ -68,13 +68,13 @@ function rToday(){
     if(!pfCfg())sec+=`<a class="sline calm" href="#/cle"><span>Prof IA non configuré sur cet appareil</span><b>Facultatif</b><span class="chev" aria-hidden="true">›</span></a>`}
   return`<header class="appbar home"><div class="ab-row"><p class="ab-brand">Hébreu au quotidien</p><a class="ab-set" href="#/reglages" aria-label="Réglages">${svgI('set')}</a></div></header>
   <div class="home stack">${warn}<div class="greet"><h1><span>Shalom !</span> <span class="he pf-sh" lang="he" dir="rtl" aria-hidden="true">${esc(H('שָׁלוֹם'))}</span></h1><p class="muted">${n?'<span class="pill good">✓ Objectif du jour atteint</span> Tu peux t’arrêter là, la suite est facultative.':'Continue ton apprentissage de l’hébreu à ton rythme.'}</p></div>
-  <div class="h-a">${hero}${rev}${kn?pedDurees():''}${acts}</div><div class="h-b">${imgCarte()}${pfHome()}</div><div class="h-c">${progCard}${outils}</div>${sec?`<div class="tsec">${sec}</div>`:''}</div>`}
+  <div class="h-a">${hero}${rev}${kn?pedDurees():''}${acts}</div><div class="h-b">${imgCarte()}${pfHome()}</div><div class="h-c">${progCard}${fresh0?'':lvTableau()}${outils}</div>${sec?`<div class="tsec">${sec}</div>`:''}</div>`}
 
 /* ========== COURS ========== */
 const openMods=new Set();
 function rCourse(){
   const nl=nextLesson();const cur=nl?modOf(nl.id):null;const lp=lessonInProgress()||nl;
-  let h=`<div class="top"><a class="back" href="#/cours">‹ Niveaux</a><h1>Faux débutant</h1></div><div class="stack">`;
+  let h=`<div class="top"><a class="back" href="#/cours">‹ Niveaux</a><h1>Faux débutant</h1></div><div class="stack">`+lvBandeau('faux');
   {const pl=placementOf();if(pl)h+=`<p class="note-gen">Point de départ conseillé par le test : <b>module ${pl.mod}</b>. Les modules précédents restent consultables ; ils ne sont pas marqués comme terminés.</p>`}
   if(lp){const m=modOf(lp.id);h+=`<a class="card cur" href="#/cours/${lp.id}"><span class="q-label">${lessonStatus(lp.id)==='doing'?'Leçon en cours':'À faire ensuite'}</span><br><b>${m?'Module '+m.n+' · ':''}Leçon ${lp.n} · ${esc(lp.title)}</b></a>`}
   MODULES.filter(m=>m.test&&modDone(m)&&!S.done['test'+m.n]).forEach(m=>{h+=`<button class="card cur" data-act="test" data-n="${m.n}"><span class="q-label">Test prêt</span><br><b>Test du module ${m.n} · ${esc(m.t)}</b></button>`});

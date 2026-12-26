@@ -148,7 +148,7 @@ const heWrap=t=>esc(t).replace(/([\u0590-\u05FF]+)/g,'<span class="he" lang="he"
 const hv=(s,c='')=>`<span class="he ${c}" lang="he" dir="rtl">${esc(s)}</span>`;
 function rDebutant(){
   const nl=debNext(),n=debDoneN();
-  let h=`<div class="top"><a class="back" href="#/cours">‹ Niveaux</a><h1>Débutant</h1></div><div class="stack" style="--lv:#C26A1F">
+  let h=`<div class="top"><a class="back" href="#/cours">‹ Niveaux</a><h1>Débutant</h1></div><div class="stack" style="--lv:#C26A1F">${lvBandeau('debutant')}
    <p class="note-gen"><b>Contenu en attente de validation.</b> L’hébreu, la transcription et les consignes de ce niveau n’ont pas encore été relus : signale-moi toute erreur.</p>
    <p>Ici, on apprend à <b>lire</b> : les lettres, les sons, puis tes premiers mots. Le nikoud (les voyelles) est toujours affiché dans ce niveau.</p>
    <a class="card" href="#/mots"><span class="q-label">Sans connaître l’alphabet</span><br><b>Mes premiers mots avec Noa</b><br><span class="muted small">Images, sons et premières phrases</span></a>`;
