@@ -1,6 +1,10 @@
 # Versions
 En ligne : **1.10** (numéro interne 110) depuis le 26 décembre 2026.
 
+## 1.11 — en préparation, non publiée
+
+- **Professeur à l’oral** : le bouton « Bilan » est aussi en bas, avec les commandes du micro. Il n’était qu’en haut de l’écran, hors de vue dès que la conversation s’allongeait.
+
 ## 1.10 — 26 décembre 2026
 
 - **Niveaux validés** : « Mes niveaux » sur l'accueil (validé, en cours, non commencé, barre, date), même marquage dans Apprendre et sur l'écran du niveau.
