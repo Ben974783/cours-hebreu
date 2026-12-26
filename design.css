@@ -555,3 +555,11 @@ html.clavier #pf-artw:has(~ .pf-log) .noa-conv>:not(img):not(.noa-toile){display
 @keyframes lv-pop{from{transform:scale(.2) rotate(-20deg);opacity:0}to{transform:none;opacity:1}}
 @keyframes lv-pluie{0%{opacity:1;transform:none}100%{opacity:0;transform:translateY(240px) rotate(320deg)}}
 @media (prefers-reduced-motion:reduce){.lv-grande{animation:none}.lv-conf{display:none}}
+/* synchronisation */
+.sy-puce{display:inline-flex;align-items:center;gap:8px;align-self:flex-start;min-height:44px;padding:0 14px;border:1px solid var(--line);border-radius:999px;background:var(--surface);color:var(--fg);font-weight:600;font-size:.86rem;text-decoration:none}
+.sy-puce span{width:10px;height:10px;border-radius:50%;background:var(--muted)}.sy-vert span{background:var(--good-2)}.sy-bleu span{background:var(--accent)}.sy-orange span{background:var(--warn)}.sy-rouge span{background:var(--bad)}
+.sy-qui{display:flex;gap:12px;align-items:center;overflow-wrap:anywhere}.sy-qui img{border-radius:50%}
+.sy-dl{display:grid;grid-template-columns:1fr auto;gap:6px 12px;margin:0;font-size:.9rem}.sy-dl dt{color:var(--muted)}.sy-dl dd{margin:0;text-align:end;font-weight:600}
+.sy-pb{border:2px solid var(--bad)}
+.maj{position:fixed;left:16px;right:16px;bottom:calc(84px + env(safe-area-inset-bottom,0px));z-index:5;max-width:420px;margin:0 auto}
+#app[data-w="quiz"]~.maj,html.clavier .maj{display:none}

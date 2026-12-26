@@ -67,7 +67,7 @@ function rToday(){
   else{if(bkDue()||!bkGet()&&kn)sec+=`<a class="sline${bkDue()?'':' calm'}" href="#/sauvegardes"><span>Sauvegarder ma progression</span><b>${bkGet()?'Dernière il y a plus de 2 semaines':'Jamais sauvegardée'}</b><span class="chev" aria-hidden="true">›</span></a>`;
     if(!pfCfg())sec+=`<a class="sline calm" href="#/cle"><span>Prof IA non configuré sur cet appareil</span><b>Facultatif</b><span class="chev" aria-hidden="true">›</span></a>`}
   return`<header class="appbar home"><div class="ab-row"><p class="ab-brand">Hébreu au quotidien</p><a class="ab-set" href="#/reglages" aria-label="Réglages">${svgI('set')}</a></div></header>
-  <div class="home stack">${warn}<div class="greet"><h1><span>Shalom !</span> <span class="he pf-sh" lang="he" dir="rtl" aria-hidden="true">${esc(H('שָׁלוֹם'))}</span></h1><p class="muted">${n?'<span class="pill good">✓ Objectif du jour atteint</span> Tu peux t’arrêter là, la suite est facultative.':'Continue ton apprentissage de l’hébreu à ton rythme.'}</p></div>
+  <div class="home stack">${warn}${PROFIL?typeof syPuce==='function'?syPuce():'<a class="sy-puce" id="sy-ind" href="#/sync">Synchronisation</a>':''}<div class="greet"><h1><span>Shalom !</span> <span class="he pf-sh" lang="he" dir="rtl" aria-hidden="true">${esc(H('שָׁלוֹם'))}</span></h1><p class="muted">${n?'<span class="pill good">✓ Objectif du jour atteint</span> Tu peux t’arrêter là, la suite est facultative.':'Continue ton apprentissage de l’hébreu à ton rythme.'}</p></div>
   <div class="h-a">${hero}${rev}${kn?pedDurees():''}${acts}</div><div class="h-b">${imgCarte()}${pfHome()}</div><div class="h-c">${progCard}${fresh0?'':lvTableau()}${outils}</div>${sec?`<div class="tsec">${sec}</div>`:''}</div>`}
 
 /* ========== COURS ========== */

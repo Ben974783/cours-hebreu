@@ -1,6 +1,15 @@
 # Versions
 En ligne : **1.11** (numéro interne 111) depuis le 26 décembre 2026.
 
+## 1.12 — en préparation, non publiée
+
+- **Synchronisation Google Drive** (facultative, gratuite, sans serveur) : un profil par compte Google, deux sauvegardes au plus dans le Drive de chacun, fusion entre appareils, reprise après coupure, restauration avec aperçu. Inactive tant que l'identifiant client n'est pas renseigné (`gconfig.js`).
+- **Pastille d'état** sur l'accueil ; écran Réglages › Synchronisation Google Drive.
+- **Mise à jour** : un bouton « Nouvelle version prête » apparaît ; rien ne se recharge tout seul.
+- **Niveaux** : le pourcentage acquis est écrit en toutes lettres.
+- **Phonétique** : « anakhnou » devient « anah’nou » partout, comme le référentiel (même prononciation).
+- Guides : `docs/google-cloud.md`, `docs/guide-famille.md`, `docs/synchronisation.md`.
+
 ## 1.11 — 26 décembre 2026
 
 - **Professeur à l’oral** : le bouton « Bilan » est aussi en bas, avec les commandes du micro. Il n’était qu’en haut de l’écran, hors de vue dès que la conversation s’allongeait.

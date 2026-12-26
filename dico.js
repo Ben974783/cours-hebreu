@@ -3,9 +3,9 @@
 const DQ={q:'',t:'all',g:'',b:'',nb:'',more:50};
 const dkey=s=>strip(String(s)).replace(/[\s־-]/g,'');
 const PR_PRES=[['הוּא · אֲנִי · אַתָּה','masc. sing.'],['הִיא · אֲנִי · אַתְּ','fém. sing.'],['הֵם · אֲנַחְנוּ · אַתֶּם','masc. plur.'],['הֵן · אֲנַחְנוּ · אַתֶּן','fém. plur.']];
-const PR_PAST=[['אֲנִי','ani','je'],['אַתָּה','ata','tu (m.)'],['אַתְּ','at','tu (f.)'],['הוּא','hou','il'],['הִיא','hi','elle'],['אֲנַחְנוּ','anakhnou','nous'],['אַתֶּם','atem','vous (m.)'],['אַתֶּן','aten','vous (f.)'],['הֵם / הֵן','hem / hen','ils / elles']];
-const PR_FUT=[['אֲנִי','ani','je'],['אַתָּה','ata','tu (m.)'],['אַתְּ','at','tu (f.)'],['הוּא','hou','il'],['הִיא','hi','elle'],['אֲנַחְנוּ','anakhnou','nous'],['אַתֶּם / אַתֶּן','atem / aten','vous'],['הֵם / הֵן','hem / hen','ils / elles']];
-const PR_PRES2=[['אֲנִי · אַתָּה · הוּא','ani · ata · hou','je, tu, il (m.)'],['אֲנִי · אַתְּ · הִיא','ani · at · hi','je, tu, elle (f.)'],['אֲנַחְנוּ · אַתֶּם · הֵם','anakhnou · atem · hem','nous, vous, ils (m.)'],['אֲנַחְנוּ · אַתֶּן · הֵן','anakhnou · aten · hen','nous, vous, elles (f.)']];
+const PR_PAST=[['אֲנִי','ani','je'],['אַתָּה','ata','tu (m.)'],['אַתְּ','at','tu (f.)'],['הוּא','hou','il'],['הִיא','hi','elle'],['אֲנַחְנוּ','anah’nou','nous'],['אַתֶּם','atem','vous (m.)'],['אַתֶּן','aten','vous (f.)'],['הֵם / הֵן','hem / hen','ils / elles']];
+const PR_FUT=[['אֲנִי','ani','je'],['אַתָּה','ata','tu (m.)'],['אַתְּ','at','tu (f.)'],['הוּא','hou','il'],['הִיא','hi','elle'],['אֲנַחְנוּ','anah’nou','nous'],['אַתֶּם / אַתֶּן','atem / aten','vous'],['הֵם / הֵן','hem / hen','ils / elles']];
+const PR_PRES2=[['אֲנִי · אַתָּה · הוּא','ani · ata · hou','je, tu, il (m.)'],['אֲנִי · אַתְּ · הִיא','ani · at · hi','je, tu, elle (f.)'],['אֲנַחְנוּ · אַתֶּם · הֵם','anah’nou · atem · hem','nous, vous, ils (m.)'],['אֲנַחְנוּ · אַתֶּן · הֵן','anah’nou · aten · hen','nous, vous, elles (f.)']];
 
 /* construit les formes du passé et du futur à partir des formes de base */
 const sp=s=>{const i=s.indexOf('|');return[s.slice(0,i),s.slice(i+1)]};

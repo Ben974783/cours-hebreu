@@ -1,0 +1,118 @@
+/* Synchronisation Google Drive avec un Google SIMULÉ (aucun compte réel, aucun appel à Google) : profils, rotation, plusieurs appareils,
+   conflits, hors ligne, pannes. Données d'essai seulement. Usage : node tests/sync.js [url] */
+const {chromium}=require('playwright');const URL0=process.argv[2]||'http://localhost:8123/index.html';
+const G={fichiers:[],n:0,rev:0,panne:null,appels:[]};
+const COMPTES={A:{permissionId:'1001',emailAddress:'a@exemple.test',displayName:'Alice Essai'},B:{permissionId:'2002',emailAddress:'b@exemple.test',displayName:'Boaz Essai'},C:{permissionId:'3003',emailAddress:'c@exemple.test',displayName:'Carmel Essai'}};
+const GIS=`window.google={accounts:{oauth2:{hasGrantedAllScopes:()=>true,initTokenClient:c=>({requestAccessToken:()=>{const k=localStorage.getItem('essai-compte')||'A';setTimeout(()=>c.callback({access_token:'jeton-'+k,expires_in:3600}),20)}})}}};`;
+const cors={'access-control-allow-origin':'*','access-control-allow-headers':'*','access-control-allow-methods':'GET,POST,PATCH'};
+const json=(r,o,s=200)=>r.fulfill({status:s,headers:cors,contentType:'application/json',body:JSON.stringify(o)});
+async function drive(route){
+  const q=route.request(),u=new URL(q.url()),m=q.method(),k=(q.headers().authorization||'').replace('Bearer jeton-','');
+  if(m==='OPTIONS')return route.fulfill({status:204,headers:cors});
+  G.appels.push(m+' '+u.pathname);
+  if(G.panne){const p=G.panne(m,u,k);if(p==='coupe')return route.abort();if(p)return json(route,{error:{errors:[{reason:p.r}]}},p.s)}
+  if(!COMPTES[k])return json(route,{error:{}},401);
+  const miens=()=>G.fichiers.filter(f=>f.k===k),vu=f=>({id:f.id,name:f.name,createdTime:f.ct,modifiedTime:f.mt,headRevisionId:f.rev,appProperties:f.ap});
+  const id=u.pathname.split('/files/')[1],f=id&&miens().find(x=>x.id===id),marque=x=>{x.rev='r'+(++G.rev);x.mt=new Date().toISOString()};
+  const neuf=o=>{const x={k,id:'f'+(++G.n),name:o.name,ap:o.appProperties,parents:o.parents,mime:o.mimeType,texte:'',ct:new Date(Date.now()+G.n).toISOString()};marque(x);G.fichiers.push(x);return x};
+  if(u.pathname.endsWith('/about'))return json(route,{user:COMPTES[k]});
+  if(u.pathname.startsWith('/upload/')){
+    if(m==='PATCH'){if(!f)return json(route,{},404);f.texte=q.postData();marque(f);return json(route,{id:f.id})}
+    const b=q.postData().split('\r\n\r\n'),meta=JSON.parse(b[1].split('\r\n--')[0]),x=neuf(meta);x.texte=b[2].slice(0,b[2].lastIndexOf('\r\n--'));return json(route,{id:x.id})}
+  if(id){if(!f)return json(route,{},404);if(m==='PATCH'){Object.assign(f,{trashed:JSON.parse(q.postData()).trashed});return json(route,{id:f.id})}return route.fulfill({status:200,headers:cors,contentType:'application/json',body:f.texte})}
+  if(m==='POST')return json(route,{id:neuf(JSON.parse(q.postData())).id});
+  const roles=[...u.searchParams.get('q').matchAll(/value='(\w+)'/g)].map(x=>x[1]);
+  return json(route,{files:miens().filter(x=>!x.trashed&&roles.includes(x.ap&&x.ap.hq)).map(vu)})}
+let ko=0,nb=0;const t=(n,ok,d)=>{nb++;if(!ok)ko++;console.log((ok?'ok   ':'ÉCHEC ')+n+(ok?'':' → '+JSON.stringify(d)))};
+const err=[];let b;
+async function appareil(compte){
+  const c=await b.newContext({viewport:{width:393,height:852},serviceWorkers:'block'});
+  await c.addInitScript(k=>{window.SY_DELAI=150;window.SY_PAUSE=5;if(!localStorage.getItem('essai-compte'))localStorage.setItem('essai-compte',k)},compte);
+  await c.route('**/gconfig.js*',r=>r.fulfill({contentType:'text/javascript',body:"const G_CLIENT='essai.apps.googleusercontent.com';"}));
+  await c.route('https://accounts.google.com/**',r=>r.fulfill({contentType:'text/javascript',body:GIS}));
+  await c.route('https://www.googleapis.com/**',drive);
+  const p=await c.newPage();p.on('pageerror',e=>err.push(e.message));p.on('console',m=>{if(/Content Security Policy|Refused/.test(m.text()))err.push(m.text())});
+  await p.goto(URL0);await p.waitForTimeout(700);return p}
+const va=async(p,h)=>{await p.evaluate(h=>{location.hash='#/x';location.hash=h},h);await p.waitForTimeout(500)};
+const calme=async p=>{await p.waitForTimeout(400);await p.waitForFunction(()=>typeof SY!=='undefined'&&!SY.cours,null,{timeout:15000}).catch(()=>{});await p.waitForTimeout(250)};
+const sync=async(p,choix)=>{await p.evaluate(c=>{clearTimeout(SY.t);return syLance(c)},choix);await calme(p)};
+const etat=p=>p.evaluate(()=>({e:SY.etat,m:SY.msg,pb:SY.pb&&SY.pb.pb,n:syAttente(),done:Object.keys(S.done).sort(),profil:PROFIL}));
+/* valide des leçons sans déclencher l'envoi automatique */
+const apprend=(p,...ids)=>p.evaluate(ids=>{const a=syMeta().auto;syPose({auto:false});ids.forEach(i=>S.done['essai'+i]=1);save();syPose({auto:a})},ids);
+const connecte=async(p,reponse)=>{await va(p,'#/sync');await p.waitForTimeout(500);const nav=p.waitForEvent('load',{timeout:8000}).catch(()=>null);
+  await p.click('[data-sy=connexion]');if(reponse){await p.click('dialog[open] [data-v='+reponse+'], dialog[open] button:has-text("'+({oui:'C’est la mienne',non:'Ce n’est pas la mienne'})[reponse]+'")')}await nav;await p.waitForTimeout(900);await calme(p);await va(p,'#/sync')};
+const de=k=>G.fichiers.filter(f=>f.k===k&&!f.trashed&&f.mime!=='application/vnd.google-apps.folder');
+const lu=(k,role)=>{const f=de(k).find(x=>x.ap.hq===role);return f&&JSON.parse(f.texte)};
+const nLecons=o=>o?Object.keys(o.data.done).length:-1;
+(async()=>{b=await chromium.launch();
+/* 1. premier appareil, progression locale rattachée au compte */
+const pc=await appareil('A');await pc.evaluate(()=>{S.done[DEB[0].id]=1;S.done[DEB[1].id]=1;save()});
+await connecte(pc,'oui');let e=await etat(pc);
+t('rattachement de la progression locale au profil A',e.profil==='1001'&&e.done.length===2,e);
+t('synchronisé seulement après écriture relue',e.e==='ok'&&nLecons(lu('A','actuelle'))===2,e);
+t('dossier unique et un seul fichier au départ',G.fichiers.filter(f=>f.ap.hq==='dossier').length===1&&de('A').length===1,de('A').map(f=>f.name));
+const tout=await pc.evaluate(()=>JSON.stringify(localStorage));
+t('jeton jamais dans localStorage ni dans les fichiers Drive',!tout.includes('jeton-')&&!G.fichiers.some(f=>f.texte.includes('jeton-')));
+t('copie de sécurité de la progression sans compte',/avant-google/.test(tout));
+/* 2. vingt sauvegardes successives */
+for(let i=2;i<22;i++){await apprend(pc,i);await sync(pc)}
+t('20 sauvegardes : toujours deux fichiers exactement',de('A').length===2&&de('A').map(f=>f.name).sort().join()==='sauvegarde_actuelle.json,sauvegarde_precedente.json',de('A').map(f=>f.name));
+t('actuelle = dernière, précédente = avant-dernière',nLecons(lu('A','actuelle'))===22&&nLecons(lu('A','precedente'))===21,[nLecons(lu('A','actuelle')),nLecons(lu('A','precedente'))]);
+let av=G.fichiers.map(f=>f.rev).join();G.appels=[];await sync(pc);
+t('données inchangées : aucune rotation, un seul appel',G.fichiers.map(f=>f.rev).join()===av&&G.appels.length===1,G.appels);
+/* 3. nouvel appareil vide */
+const tel=await appareil('A');await connecte(tel);e=await etat(tel);
+t('nouvel appareil : progression récupérée',e.done.length===22&&e.e==='ok',e);
+/* 4. modifications des deux côtés */
+await apprend(pc,22);await apprend(tel,23);await sync(pc);await sync(tel);await sync(pc);
+let a=await etat(pc),c=await etat(tel);t('deux appareils modifiés : les deux réussites conservées',a.done.length===24&&c.done.length===24,[a.done.length,c.done.length]);
+/* écritures simultanées */
+await apprend(pc,24);await apprend(tel,25);await Promise.all([sync(pc),sync(tel)]);await sync(pc);await sync(tel);await sync(pc);
+a=await etat(pc);c=await etat(tel);t('écritures simultanées : rien de perdu, deux fichiers',a.done.length===26&&c.done.length===26&&de('A').length===2,[a.done.length,c.done.length,de('A').length]);
+/* 5. hors ligne */
+await pc.context().setOffline(true);await apprend(pc,26);await sync(pc);e=await etat(pc);t('hors ligne : état gris, changement en attente',e.e==='hors'&&e.n>0,e);
+await pc.context().setOffline(false);await calme(pc);await sync(pc);e=await etat(pc);t('retour du réseau : envoyé',e.e==='ok'&&e.n===0&&nLecons(lu('A','actuelle'))===27,e);
+/* 6. pannes */
+await apprend(pc,27);av=nLecons(lu('A','actuelle'));
+for(const[nom,p,attendu]of[['Drive indisponible',()=>({s:503,r:'backendError'}),'erreur'],['Drive plein',(m)=>m!=='GET'&&{s:403,r:'storageQuotaExceeded'},'erreur'],['quota dépassé',()=>({s:429,r:'rateLimitExceeded'}),'erreur'],['autorisation expirée',()=>({s:401,r:'authError'}),'auth']]){
+  await pc.evaluate(()=>{const j=JSON.parse(sessionStorage.getItem('hebreu-jeton'))||{t:'jeton-A',pid:PROFIL};j.exp=Date.now()+3e6;sessionStorage.setItem('hebreu-jeton',JSON.stringify(j))});
+  G.panne=p;await sync(pc);G.panne=null;e=await etat(pc);t(nom+' : signalé, progression locale gardée, sauvegarde intacte',e.e===attendu&&e.done.length===28&&nLecons(lu('A','actuelle'))===av,e)}
+await pc.evaluate(()=>sessionStorage.setItem('hebreu-jeton',JSON.stringify({t:'jeton-A',pid:PROFIL,exp:Date.now()+3e6})));
+G.panne=(m,u)=>m==='PATCH'&&u.pathname.startsWith('/upload/')&&G.fichiers.some(f=>u.pathname.endsWith(f.id)&&f.ap.hq==='actuelle')&&'coupe';
+await sync(pc);G.panne=null;t('coupure pendant la rotation : une sauvegarde valide reste',nLecons(lu('A','actuelle'))===av&&nLecons(lu('A','precedente'))===av&&(await etat(pc)).e!=='ok');
+await sync(pc);t('nouvel essai : terminé',(await etat(pc)).e==='ok'&&nLecons(lu('A','actuelle'))===28);
+/* 7. sauvegarde actuelle corrompue */
+const fa=de('A').find(f=>f.ap.hq==='actuelle');fa.texte='{"abime';fa.rev='r'+(++G.rev);await apprend(pc,28);await sync(pc);e=await etat(pc);
+t('actuelle corrompue : erreur, rien d’écrasé, précédente proposée',e.e==='erreur'&&e.pb==='abime'&&fa.texte==='{"abime'&&!!(await pc.evaluate(()=>(va=>document.querySelector('[data-sy=restaure][data-r=precedente]'))())),e);
+await sync(pc,'ici');t('réparation volontaire depuis cet appareil',(await etat(pc)).e==='ok'&&nLecons(lu('A','actuelle'))===29);
+/* 8. restauration de la précédente */
+await va(pc,'#/sync');const prec=nLecons(lu('A','precedente'));await pc.click('[data-sy=restaure][data-r=precedente]');await pc.waitForSelector('dialog[open]');
+t('aperçu avant restauration',/leçon/.test(await pc.innerText('dialog[open]')));await pc.click('dialog[open] button:has-text("Remplacer")');await calme(pc);
+e=await etat(pc);t('précédente restaurée puis envoyée',e.done.length===prec&&e.e==='ok'&&nLecons(lu('A','actuelle'))===prec,[e,prec]);
+await sync(tel);c=await etat(tel);t('l’autre appareil (sans changement) suit la restauration',c.done.length===prec,c);
+/* 9. réinitialisation volontaire contre nouveautés : on demande */
+await pc.evaluate(()=>{const set=S.set,nv=fresh();nv.set=set;nv.raz=Date.now();S=nv;save()});await sync(pc);
+await apprend(tel,40);await sync(tel);c=await etat(tel);t('réinitialisation + nouveautés ailleurs : décision demandée, rien écrasé',c.pb==='conflit'&&c.done.length===prec+1&&nLecons(lu('A','actuelle'))===0,c);
+await sync(tel,'drive');c=await etat(tel);t('choix « version de Drive » respecté',c.done.length===0&&c.e==='ok',c);
+/* 10. familles : trois comptes, même appareil */
+await apprend(pc,0,1,2);await sync(pc);
+await pc.evaluate(()=>localStorage.setItem('essai-compte','B'));await va(pc,'#/sync');await apprend(pc,3);
+await pc.context().setOffline(true);await apprend(pc,4);await pc.context().setOffline(false);
+let nav=pc.waitForEvent('load');await pc.click('[data-sy=changer]');await nav;await pc.waitForTimeout(900);await calme(pc);e=await etat(pc);
+t('compte B : profil vide, aucune donnée de A',e.profil==='2002'&&e.done.length===0,e);
+await apprend(pc,10);await sync(pc);t('B écrit dans son propre Drive',nLecons(lu('B','actuelle'))===1&&!('essai10' in lu('A','actuelle').data.done),[nLecons(lu('B','actuelle')),nLecons(lu('A','actuelle'))]);
+await va(pc,'#/sync');nav=pc.waitForEvent('load');await pc.click('[data-sy=profil][data-id="1001"]');await nav;await pc.waitForTimeout(900);await calme(pc);e=await etat(pc);
+t('retour au profil A : changements en attente conservés',e.profil==='1001'&&e.done.length===5&&e.e==='auth',e);
+await pc.evaluate(()=>localStorage.setItem('essai-compte','A'));await va(pc,'#/sync');await pc.waitForTimeout(400);await pc.click('[data-sy=connexion]');await calme(pc);
+t('après reconnexion : envoyés dans le Drive de A seulement',nLecons(lu('A','actuelle'))===5&&nLecons(lu('B','actuelle'))===1);
+const cc=await appareil('C');await connecte(cc);e=await etat(cc);t('compte C : isolé',e.profil==='3003'&&e.done.length===0&&de('C').length===1,e);
+t('jamais plus de deux fichiers par compte',['A','B','C'].every(k=>de(k).length<=2),['A','B','C'].map(k=>de(k).length));
+/* 11. déconnexion */
+await va(cc,'#/sync');nav=cc.waitForEvent('load');await cc.click('[data-sy=sortir]');await nav;await cc.waitForTimeout(700);
+t('déconnexion : sans compte, jeton effacé',await cc.evaluate(()=>PROFIL===''&&!sessionStorage.getItem('hebreu-jeton')));
+/* 12. affichage */
+await va(pc,'#/');t('pastille sur l’accueil',/Synchronisé|attente/.test(await pc.innerText('#sy-ind')));
+await pc.setViewportSize({width:320,height:640});await pc.emulateMedia({colorScheme:'dark'});
+for(const h of['#/','#/sync','#/reglages']){await va(pc,h);t('pas de débordement à 320 px '+h,await pc.evaluate(()=>document.documentElement.scrollWidth<=320))}
+await va(pc,'#/sync');await pc.screenshot({path:require('os').tmpdir()+'/sync.png',fullPage:true});
+t('aucune erreur JavaScript ni blocage de sécurité',!err.length,err.slice(0,4));console.log((nb-ko)+'/'+nb+' contrôles réussis');await b.close();process.exit(ko?1:0)})().catch(e=>{console.log('ARRÊT',e.message.slice(0,600),err.slice(0,3));process.exit(1)});

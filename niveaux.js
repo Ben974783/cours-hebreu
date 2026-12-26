@@ -103,7 +103,7 @@ function lvReprise(id){const e=lvEtat(id),r=levelResume(id);
 const lvCoupe='<span aria-hidden="true">🏆 </span>';
 const lvPill=e=>e.etat==='ok'?`<span class="pill good">${lvCoupe}Niveau validé</span>`:e.etat==='cours'?'<span class="pill">En cours</span>':'<span class="pill soon">Non commencé</span>';
 const lvDate=e=>e.date?'Validé le '+new Date(e.date).toLocaleDateString('fr-FR',{day:'numeric',month:'long',year:'numeric'}):'Date de validation non disponible';
-const lvDetail=e=>`${e.nl} / ${e.l} leçons validées${e.t?` · ${e.nt} / ${e.t} tests réussis`:''}${e.etat==='ok'?' · '+lvDate(e)+(e.done<e.total?' · nouveautés à découvrir':''):''}`;
+const lvDetail=e=>`${e.etat==='ok'?100:e.pct} % acquis · ${e.nl} / ${e.l} leçons validées${e.t?` · ${e.nt} / ${e.t} tests réussis`:''}${e.etat==='ok'?' · '+lvDate(e)+(e.done<e.total?' · nouveautés à découvrir':''):''}`;
 const lvBarre=(l,e)=>`<span class="bar sm${e.etat==='ok'?' good':''}" role="img" aria-label="${esc(l.name)} : ${e.done} étapes réussies sur ${e.total}"><i style="width:${e.etat==='ok'?100:e.pct}%"></i></span>`;
 const lvLigne=l=>{const e=lvEtat(l.id);return`<a class="item lvrow lv-${e.etat}" href="${lvGo(l.id)}" style="--lv:${l.color}" data-lv="${l.id}"><span class="grow"><span class="lv-h"><b>${esc(l.name)}</b> ${lvPill(e)}</span>${lvBarre(l,e)}<span class="muted small lv-d">${lvDetail(e)}</span></span><span class="chev" aria-hidden="true">›</span></a>`};
 function lvTableau(){lvSync(0);const n=LEVELS.filter(l=>lvEtat(l.id).etat==='ok').length;

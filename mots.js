@@ -7,7 +7,7 @@ const MDIM={v:'Reconnaissance visuelle',e:'Compréhension orale',l:'Lecture sans
 const MDIM_DE={imgmot:'v',ecoute:'e',motimg:'l',lettres:'r',trou:'c',phrase:'c'};
 let MQ=null;/* séance en cours */
 /* le son : préférence mémorisée sur cet appareil seulement (le silence d'un téléphone ne concerne pas les autres) */
-const MSON='hebreu-mots-son',MREP='hebreu-mots-seance',MDUR='hebreu-mots-duree';
+const MSON='hebreu-mots-son',MREP='hebreu-mots-seance'+PSUF,MDUR='hebreu-mots-duree'+PSUF;
 const mLs=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k);v===null?localStorage.removeItem(k):localStorage.setItem(k,v)}catch(e){return null}};
 const mSonOk=()=>mVoix()&&!(MQ&&MQ.muet);
 /* Sans son, chaque question d'écoute devient un exercice écrit ou visuel sur le même mot (la séance garde sa longueur) ;
