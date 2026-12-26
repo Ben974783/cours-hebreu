@@ -193,7 +193,7 @@ function syProfil(id){const C=syLit('hebreu-comptes',{a:'',l:[]});if(id&&!C.l.so
 
 /* ---------- écran et pastille ---------- */
 const SY_ET={ok:['vert','Synchronisé'],sync:['bleu','Synchronisation…'],attente:['orange','Changements en attente'],hors:['gris','Hors ligne'],auth:['orange','Reconnexion Google'],erreur:['rouge','Synchronisation : à vérifier']};
-const syPuce=()=>{const[c,t]=SY_ET[SY.etat]||SY_ET.attente;return`<a class="sy-puce sy-${c}" id="sy-ind" href="#/sync" role="status"><span aria-hidden="true"></span>${t}</a>`};
+const syPuce=()=>{const[c,t]=SY_ET[SY.etat]||SY_ET.attente;return`<a class="sy-puce sy-${c}" id="sy-ind" href="#/sync" aria-live="polite"><span aria-hidden="true"></span>${t}</a>`};
 const syDate=d=>d?new Date(d).toLocaleString('fr-FR',{dateStyle:'medium',timeStyle:'short'}):'aucune';
 function syDessine(){const p=document.getElementById('sy-ind');if(p)p.outerHTML=syPuce();const z=document.getElementById('sy-z');if(z)z.innerHTML=syCorps()}
 function syCorps(){
