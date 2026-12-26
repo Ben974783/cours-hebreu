@@ -30,4 +30,17 @@ for(let serie=1;serie<=3;serie++){const{c,p,err}=await ouvrir(lent);
 {const{c,p}=await ouvrir();for(const h of['#/cours','#/vocab','#/reglages','#/mots']){await fin(p,h);await p.focus('a.skip');await p.keyboard.press('Enter');await p.waitForTimeout(300);
     const x=await p.evaluate(()=>({h:location.hash,dedans:document.querySelector('#app').contains(document.activeElement)}));t(`« Aller au contenu » sur ${h} : reste sur la page, focus dans le contenu`,x.h===h&&x.dedans,x)}
   await c.close()}
+/* les cinq onglets depuis chaque sous-page : l'adresse ET l'écran doivent suivre, même si l'onglet est déjà « actif » */
+{const{c,p,err}=await ouvrir();await p.evaluate(()=>packAll());const ids=await p.evaluate(()=>({l:LESSONS[0].id,d:DEB[0].id,i:INTER[0].id,t:THEMES[0].id,f:FICHES[0].id,a:ATELIERS[0].id}));
+  const PAGES=['#/cours/'+ids.l,'#/cours/'+ids.l+'/dialog','#/cours/faux','#/debutant','#/debutant/'+ids.d,'#/inter','#/inter/'+ids.i,'#/plus','#/avance','#/niveaux','#/vocab/mots','#/vocab/pdf','#/vocab/t/'+ids.t,'#/vocab/f/'+ids.f,'#/dico',
+    '#/ateliers','#/atelier/'+ids.a,'#/conjuguer','#/scenes','#/libre','#/bilan-prof','#/erreurs','#/prononcer','#/cle','#/reglages','#/sons','#/sauvegardes','#/telechargements','#/diagnostic','#/confidentialite','#/reviser','#/competences','#/carnet','#/seance','#/pro','#/mots','#/mots/food','#/noa'];
+  const fautes=[];let clics=0;
+  for(const de of PAGES){for(let i=0;i<5;i++){await fin(p,de);const a=p.locator('#nav a').nth(i);if(!await a.isVisible())continue;const href=await a.getAttribute('href');await a.click();clics++;await p.waitForTimeout(150);
+      const x=await p.evaluate(()=>({h:location.hash||'#/',cur:(document.querySelector('#nav a[aria-current]')||{getAttribute:()=>null}).getAttribute('href'),texte:document.querySelector('#app').innerHTML.slice(0,4000)}));
+      await fin(p,'#/sons');await fin(p,href);const ref=await p.evaluate(()=>(document.querySelector('#app h1')||{}).textContent||'');await fin(p,de);await a.click();await p.waitForTimeout(250);
+      const titre=await p.evaluate(()=>(document.querySelector('#app h1')||{}).textContent||'');
+      if(x.h!==href||x.cur!==href||titre!==ref)fautes.push({de,href,h:x.h,cur:x.cur,titre,ref})}}
+  t(`onglets depuis ${PAGES.length} sous-pages (${clics} clics) : la bonne page s'affiche`,clics>100&&!fautes.length,fautes.slice(0,4));
+  await fin(p,'#/cours');await p.evaluate(()=>window.scrollTo(0,600));await p.click('#nav a[href="#/cours"]');await p.waitForTimeout(900);t('onglet de la page déjà ouverte : remonte en haut',await p.evaluate(()=>scrollY===0&&location.hash==='#/cours'));
+  t('sous-pages : aucune erreur JavaScript',!err.length,err.slice(0,4));await c.close()}
 await b.close();console.log(`${n-ko}/${n} contrôles réussis`);process.exit(ko?1:0)})();

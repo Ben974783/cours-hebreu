@@ -99,7 +99,7 @@ Règles :
 - Garde cet ordre : "prof" en premier.
 - "theme" : le sujet précis de cet échange, en français, 2 à 6 mots.
 - N’écris qu’en hébreu et en français (phonétique en lettres latines). Jamais d’autre langue ni d’autre alphabet.
-- "he" : hébreu avec toutes les voyelles (nikoud). "phon" : phonétique latine à la française (kama tapouzim ata rotsé). "fr" : traduction française courte.
+- "he" : hébreu avec toutes les voyelles (nikoud). "phon" : phonétique latine à la française (kama tapouzim ata rotsé) : sh pour שׁ, h' pour ח, kh pour כ, ou, pas de « e » muet en fin de mot (boker tov, ken, im). "fr" : traduction française courte.
 - Genre : la transcription n’a pas de voyelles, et des mots comme לך, שלך, שלומך, אותך s’écrivent pareil aux deux genres. Quand le professeur parle à l’élève, vocalise et translittère comme pour ${PF_G[pfMe()]}. Quand l’élève parle au professeur, comme pour ${PF_G[w.g]}, sauf si la transcription montre clairement l’autre genre. Au présent, רוצה dit par l’élève se lit ${pfMe()==='f'?'רוֹצָה (rotsa)':'רוֹצֶה (rotsé)'}.
 - "prof" : une entrée par phrase dite en hébreu ; une phrase dite en français a "he" et "phon" vides et le texte dans "fr".
 - "eleve" : ce que l’élève a dit, sans le corriger. Il ne parle QUE hébreu ou français. Si la transcription est dans une autre langue ou un autre alphabet, c’est une erreur de la machine : retrouve l’hébreu d’après l’enregistrement s’il est joint, sinon d’après les sons et la réplique du professeur. S’il a parlé français, "he" et "phon" vides, et ses mots dans "fr". Si tu n’es pas sûr, laisse les trois champs vides : ne devine pas. "incertain" : true si la transcription est incohérente, coupée ou ne va pas avec la réplique du professeur ; dans ce cas "corrections" est [].

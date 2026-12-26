@@ -113,7 +113,8 @@ function toTop(){const b=matchMedia('(prefers-reduced-motion: reduce)').matches?
   document.querySelectorAll('#app *').forEach(el=>{if(el.scrollTop>0&&/(auto|scroll)/.test(getComputedStyle(el).overflowY))el.scrollTo({top:0,behavior:b})});
   window.scrollTo({top:0,behavior:b});const t=$('#app h1');if(t){t.tabIndex=-1;t.focus({preventScroll:true})}}
 document.addEventListener('click',async e=>{
-  const nv=e.target.closest('#nav a[aria-current="page"]');if(nv){e.preventDefault();toTop();return}
+  /* remonter seulement si la page de l'onglet est déjà affichée */
+  const nv=e.target.closest('#nav a[aria-current="page"]');if(nv&&nv.getAttribute('href')===(location.hash||'#/')){e.preventDefault();toTop();return}
   const aj=e.target.closest('a[data-jump]');if(aj){e.preventDefault();const dm0=aj.closest('details')||document.getElementById('ltocm');if(dm0)dm0.open=false;const t=document.getElementById('sec-'+aj.dataset.jump);if(t){t.scrollIntoView({block:'start',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});const hh=t.querySelector('h2');if(hh){hh.tabIndex=-1;hh.focus({preventScroll:true})}const nh=aj.getAttribute('href');history.replaceState(null,'',nh);curHash=nh}return}
   const a0=e.target.closest('a[data-ret]');if(a0)retId=a0.dataset.ret;
   const b=e.target.closest('button,input[type=checkbox]');if(!b)return;

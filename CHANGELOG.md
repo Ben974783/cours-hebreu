@@ -1,5 +1,16 @@
 # Versions
-En ligne : **1.05** (numéro interne 105) depuis le 25 décembre 2026.
+En ligne : **1.09** (numéro interne 109) depuis le 26 décembre 2026.
+
+## 1.09 — 26 décembre 2026
+
+- **Navigation** : toucher l'onglet de la rubrique en cours ramène à son accueil (« Apprendre » depuis une leçon, « Accueil » depuis les scènes).
+- **Phonétique** : un seul référentiel d'écriture (`docs/phonetique.md`), cartes de mots comprises. Aucune prononciation changée.
+- **Vocabulaire** : 613 entrées (600 + nombres 6 et 11 à 19, « lundi », « tu » et « vous » au féminin, repris des leçons).
+- **Recherche** : les entrées identiques sont montrées une fois, avec toutes leurs sources ; aucune donnée fusionnée.
+- **Images** : calendriers « hier » et « avant-hier » corrigés ; légende ajoutée sous « plage » et « supermarché » ; cartes composées pour les nombres ajoutés et « lundi ».
+- **Révision** : « à revoir » commence par les mots les plus en retard, « renforcer » par les moins avancés.
+- **Libellé** : « Ouvrir le PDF dans le navigateur ».
+- **Validation linguistique** : état mot par mot dans `docs/validation-mots-1.09.csv` ; la majorité reste à relire par un locuteur natif.
 
 ## 1.08 — 26 décembre 2026
 

@@ -1,5 +1,5 @@
 /* Lecteur PDF intégré : titre, « Fermer » toujours visible, pages continues, zoom (boutons + pincement),
-   recours « Ouvrir le PDF dans Safari ». Fermer revient à la même section et à la même position. */
+   recours « Ouvrir le PDF dans le navigateur ». Fermer revient à la même section et à la même position. */
 const PDFV={ret:null,open:false,pushed:false,doc:null,zoom:1,cur:1,obs:null,token:0};
 let pdfjsPromise=null;
 /* V88 : PDF.js 6 (version « legacy », pour les navigateurs un peu anciens). Module chargé à la demande. */
@@ -13,12 +13,12 @@ function rPdf(n){
   if(!url)return`<div class="pdfv"><header class="pdfbar"><button class="btn small" data-act="pdfclose">‹ Fermer</button><h1>PDF introuvable</h1></header><div class="pdfmsg card stack"><p>Ce document n’existe pas.</p><button class="btn" data-act="pdfclose">Retour</button></div></div>`;
   return`<div class="pdfv" id="pdfv" role="region" aria-label="Lecteur PDF">
   <header class="pdfbar"><button class="btn small close" data-act="pdfclose" aria-label="Fermer le PDF et revenir au cours">‹ Fermer</button><h1 id="pdft" tabindex="-1">${esc(pdfTitle(n))}</h1>
-   <a class="btn ghost small safari" href="${url}" target="_blank" rel="noopener" aria-label="Ouvrir le PDF dans Safari"><span class="long">Ouvrir le PDF dans Safari</span><span class="short">Safari ↗</span></a></header>
+   <a class="btn ghost small safari" href="${url}" target="_blank" rel="noopener" aria-label="Ouvrir le PDF dans le navigateur"><span class="long">Ouvrir le PDF dans le navigateur</span><span class="short">Safari ↗</span></a></header>
   <div class="pdftools" role="toolbar" aria-label="Zoom et pages"><button class="btn ghost small" data-act="pdfz" data-d="-1" aria-label="Réduire le zoom">−</button><span id="pdfzl" class="zl" aria-live="polite">100 %</span><button class="btn ghost small" data-act="pdfz" data-d="1" aria-label="Agrandir le zoom">+</button>
    <button class="btn ghost small" data-act="pdfz" data-d="0">Ajuster</button><span class="grow"></span><button class="btn ghost small" data-act="pdfp" data-d="-1" aria-label="Page précédente">‹</button><span id="pdfpl" class="zl">1</span><button class="btn ghost small" data-act="pdfp" data-d="1" aria-label="Page suivante">›</button></div>
   <div class="pdfscroll" id="pdfscroll" tabindex="0" aria-label="Pages du document"><p id="pdfload" class="muted pdfmsg" role="status">Chargement du document…</p></div></div>`}
 function pdfFail(n){const b=$('#pdfscroll');if(!b)return;
-  b.innerHTML=`<div class="pdfmsg card stack" role="alert"><h2>Le lecteur intégré n’a pas pu ouvrir ce document.</h2><p class="muted">Tu peux l’ouvrir dans Safari, puis revenir ici avec le bouton Retour.</p><a class="btn" href="${PDFS[n]}" target="_blank" rel="noopener">Ouvrir le PDF dans Safari</a><button class="btn ghost" data-act="pdfclose">Retour à l’écran précédent</button></div>`}
+  b.innerHTML=`<div class="pdfmsg card stack" role="alert"><h2>Le lecteur intégré n’a pas pu ouvrir ce document.</h2><p class="muted">Tu peux l’ouvrir dans le navigateur, puis revenir ici avec le bouton Retour.</p><a class="btn" href="${PDFS[n]}" target="_blank" rel="noopener">Ouvrir le PDF dans le navigateur</a><button class="btn ghost" data-act="pdfclose">Retour à l’écran précédent</button></div>`}
 async function pdfMount(n){
   const my=++PDFV.token;PDFV.open=true;PDFV.zoom=1;PDFV.cur=1;if(PDFV.obs){PDFV.obs.disconnect();PDFV.obs=null}
   const box=$('#pdfscroll');if(!box)return;const t=$('#pdft');if(t)t.focus({preventScroll:true});

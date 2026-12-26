@@ -50,6 +50,10 @@ const R=await p.evaluate(async()=>{await packAll();const R=[],t=(n,ok,d)=>R.push
   /* réponses du professeur IA inattendues */
   let pb=null;for(const v of [null,undefined,1,'x',[],[{}],{prof:'x'},{prof:[null,{he:3}]},{corrections:'x'}])try{pfForme(v);pfPh(v&&v.prof);pfCorr(v)}catch(e){pb=[v,String(e)]}
   t('réponses IA mal formées : aucune exception',!pb,pb);
+  /* recherche : doublons regroupés, rien n'est fusionné */
+  const avant=Object.keys(ITEMS).length,G=lexGroupes(Object.keys(ITEMS));t('recherche : chaque entrée reste dans un groupe',G.reduce((n,g)=>n+g.length,0)===avant&&Object.keys(ITEMS).length===avant);
+  t('recherche : un groupe n’a qu’une traduction et un hébreu (au vav près)',G.every(g=>g.every(i=>lexCle(ITEMS[i])===lexCle(ITEMS[g[0]]))));
+  t('recherche : orthographe pleine et défective groupées, genres séparés',lexCle({he:'אָדוֹם',fr:'rouge'})===lexCle({he:'אָדֹם',fr:'rouge'})&&lexCle({he:'אַתָּה',fr:'tu'})!==lexCle({he:'אַתְּ',fr:'tu'}));
   return R});
 R.forEach(([n,ok,d])=>console.log((ok?'ok   ':'ÉCHEC ')+n+(ok?'':' → '+d)));
 const ko=R.filter(x=>!x[1]).length;console.log(R.length-ko+'/'+R.length+' contrôles réussis','erreurs JS',err.length,err.slice(0,3));await b.close();process.exit(ko||err.length?1:0)})();

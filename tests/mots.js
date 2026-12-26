@@ -74,7 +74,8 @@ for(const[nomNav,moteur]of[['Chromium',chromium],['WebKit',webkit]].filter(x=>M.
   const ph=await p.evaluate(async()=>{const mots=Object.keys(MOTS).flatMap(u=>mL(u)),avec=mots.filter(w=>MOTS_PHOTOS[w.k]),ko=[];
     for(let i=0;i<avec.length;i+=20)await Promise.all(avec.slice(i,i+20).map(async w=>{const r=await fetch(MOTS_PHOTOS[w.k]);if(!r.ok)return ko.push(w.k);try{const b=await createImageBitmap(await r.blob());if(b.width!==256||b.height!==256)ko.push(w.k)}catch(e){ko.push(w.k)}}));
     return{mots:mots.length,avec:avec.length,uniques:new Set(mots.map(w=>w.k)).size,ko,sans:mots.filter(w=>!MOTS_PHOTOS[w.k]).map(w=>w.fr).sort()}});
-  t(N+'600 mots : 600 photos, toutes décodées en 256 × 256',ph.mots===600&&ph.uniques===600&&ph.avec===600&&!ph.ko.length,ph);
+  t(N+'613 mots : 611 photos, toutes décodées en 256 × 256',ph.mots===613&&ph.uniques===613&&ph.avec===611&&!ph.ko.length,ph);
+  t(N+'séries complètes : 0 à 20, les sept jours, « tu » et « vous » aux deux genres',await p.evaluate(()=>{const nb=mL('numbers').map(w=>w.fr),w=mL('words').map(w=>w.fr);return[...Array(21).keys()].every(i=>nb.includes(String(i)))&&['dimanche','lundi','mardi','mercredi','jeudi','vendredi','samedi'].every(j=>nb.includes(j))&&['tu (masc.)','tu (fém.)','vous (masc.)','vous (fém.)'].every(x=>w.includes(x))}));
   t(N+'mot sans photo : carte texte lisible',await p.evaluate(()=>{const w=mL('clothes').find(w=>w.fr==='robe'),s=MOTS_PHOTOS[w.k];delete MOTS_PHOTOS[w.k];const h=motsImg(w,1);MOTS_PHOTOS[w.k]=s;return/mw-mot/.test(h)}));
   t(N+'parenté : la traduction reste écrite sous la photo',await p.evaluate(()=>/>frère<\/span>/.test(motsImg(mw('family','ah'),1))&&!/<span aria-hidden/.test(motsImg(mw('food','lehem'),1))));
   t(N+'photo introuvable : remplacée par le dessin, lisible',await p.evaluate(()=>new Promise(r=>{const d=document.createElement('div');const s=MOTS_PHOTOS.kafe;MOTS_PHOTOS.kafe='photos/v1/food/absente.webp';d.innerHTML=motsImg(mw('food','kafe'),1);MOTS_PHOTOS.kafe=s;d.querySelector('img').loading='eager';document.body.append(d);setTimeout(()=>{r(!!d.querySelector('svg[aria-label="café"]')&&!d.querySelector('img'));d.remove()},1500)})));
@@ -115,9 +116,9 @@ for(const[nomNav,moteur]of[['Chromium',chromium],['WebKit',webkit]].filter(x=>M.
   await p3.goto(URL+'#/mots/food/s1');await p3.reload();await p3.waitForSelector('[data-mw=vu]');await p3.click('[data-mw=vu]');await p3.click('[data-mw=vu]');const m=(await etat()).w;
   await p3.reload();await p3.waitForSelector('[data-mw=vu]');let r=await etat();t(N+'reprise après fermeture : même séance, même endroit',r.i===2&&r.w===m,r);
   await p3.click('[data-mw=recommence]');t(N+'reprise : on peut recommencer',(await etat()).i===0);
-  /* les 600 mots */
+  /* les 613 mots */
   await p3.evaluate(()=>{location.hash='#/mots'});await p3.waitForTimeout(600);
-  t(N+'600 entrées distinctes en 16 thèmes (ni doublon d’identifiant ni de mot)',await p3.evaluate(()=>{const l=MOTS_UNIVERS.flatMap(u=>mL(u.id)),b=w=>w.he.replace(/[\u0591-\u05c7]/g,'').trim();return MOTS_UNIVERS.length===16&&l.length===600&&new Set(l.map(motsId)).size===600&&new Set(l.map(b)).size===600&&l.every(w=>ITEMS[motsId(w)]&&w.he&&w.tr&&w.fr)}),await p3.evaluate(()=>MOTS_UNIVERS.flatMap(u=>mL(u.id)).length));
+  t(N+'613 entrées distinctes en 16 thèmes (ni doublon d’identifiant ni de mot)',await p3.evaluate(()=>{const l=MOTS_UNIVERS.flatMap(u=>mL(u.id)),b=w=>w.he.replace(/[\u0591-\u05c7]/g,'').trim();return MOTS_UNIVERS.length===16&&l.length===613&&new Set(l.map(motsId)).size===613&&new Set(l.map(b)).size===613&&l.every(w=>ITEMS[motsId(w)]&&w.he&&w.tr&&w.fr)}),await p3.evaluate(()=>MOTS_UNIVERS.flatMap(u=>mL(u.id)).length));
   t(N+'aucun défilement horizontal sur la carte des thèmes',await p3.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
   t(N+'mots repris : hors du test noté et des phrases',await p3.evaluate(()=>['food','numbers','words'].every(u=>['test','phrase','trou','scene','dialogue'].every(g=>mFaire(u,g).qs.every(q=>!mw(u,q.w).s)))));
   t(N+'pas deux réponses identiques parmi les choix',await p3.evaluate(()=>MOTS_UNIVERS.every(u=>mL(u.id).every(w=>{const o=[w,...mAutres(u.id,w,3)];return new Set(o.map(x=>x.fr)).size===o.length&&new Set(o.map(x=>x.he)).size===o.length}))));
