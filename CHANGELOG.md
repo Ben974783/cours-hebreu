@@ -1,5 +1,9 @@
 # Versions
-En ligne : **1.10** (numéro interne 110) depuis le 26 décembre 2026.
+En ligne : **1.11** (numéro interne 111) depuis le 26 décembre 2026.
+
+## 1.11 — 26 décembre 2026
+
+- **Professeur à l’oral** : le bouton « Bilan » est aussi en bas, avec les commandes du micro. Il n’était qu’en haut de l’écran, hors de vue dès que la conversation s’allongeait.
 
 ## 1.10 — 26 décembre 2026
 

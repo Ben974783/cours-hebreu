@@ -68,7 +68,9 @@ for(const [w,h,n] of [[393,852,'iPhone'],[820,1180,'iPad'],[1280,800,'Ordinateur
  await p.click('.pf-hero .btn');await p.waitForTimeout(200);t(n+' · échanges conservés',await p.locator('.pf-b').count()>=4);
  await p.click('[data-pf-start]');await p.waitForTimeout(1000);t(n+' · consigne de reprise',/Nous reprenons/.test(M.setups[2].systemInstruction.parts[0].text));
  const jour0=await p.evaluate(()=>sessionsToday());await tour('כן','יופי. מה עוד?');await tour('תודה','בבקשה!');
- await p.click('.pf-top [data-pf-bilan]');await p.waitForTimeout(500);const bt=await p.textContent('#app');
+ await p.evaluate(()=>window.scrollTo(0,document.body.scrollHeight));await p.waitForTimeout(200);
+ t(n+' · « Bilan » visible à l’écran en bas de la conversation',await p.evaluate(()=>{const e=document.querySelector('.pf-dock [data-pf-bilan]');if(!e)return false;const r=e.getBoundingClientRect();return r.top>=0&&r.bottom<=innerHeight&&e.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2))}));
+ await p.click('.pf-dock [data-pf-bilan]');await p.waitForTimeout(500);const bt=await p.textContent('#app');
  t(n+' · bilan : erreur, mot nouveau, 3 phrases',/shalosh/.test(bt)&&/shouk, marché/.test(bt)&&await p.locator('.pf-phr>div').count()===3,bt);t(n+' · bilan : erreur dédoublonnée',await p.locator('.pf-l').count()===1);t(n+' · pas de débordement (bilan)',await larg());await shot('bilan');
  t(n+' · séance comptée dans la journée',await p.evaluate(()=>sessionsToday())===jour0+1);t(n+' · erreur enregistrée',await p.evaluate(()=>S.prof.err.length===1));
  await p.reload();await p.waitForTimeout(500);await p.evaluate(()=>packAll());t(n+' · erreurs conservées après rechargement',await p.evaluate(()=>S.prof.err.length===1&&S.prof.last.phr.length===3));
