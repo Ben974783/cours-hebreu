@@ -85,7 +85,8 @@ function bkInfo(){const t=bkGet();if(!t)return'Dernière sauvegarde : <b>aucune<
 function bkDue(){if(counts().mots<10&&!Object.keys(S.done).length)return false;const t=bkGet();if(!t)return(S.days&&Object.keys(S.days).length>=3);return(Date.now()-new Date(t))/864e5>=14&&(S.last||'')>t.slice(0,10)}
 async function doExport(){
   if(!await centreOk())return;
-  const name='hebreu-sauvegarde-'+dayKey()+'.json',txt=JSON.stringify(await faitSauvegarde(S),null,1);
+  const o=await faitSauvegarde(S);if(!o.controle){toast('Sauvegarde impossible : ce navigateur ne peut pas calculer son contrôle d’intégrité.');return}if(PROFIL)o.profil=PROFIL;
+  const name='hebreu-sauvegarde-'+dayKey()+'.json',txt=JSON.stringify(o,null,1);
   const file=typeof File==='function'?new File([txt],name,{type:'application/json'}):null;let done=false;
   if(file&&navigator.canShare&&navigator.canShare({files:[file]})){
     try{await navigator.share({files:[file],title:'Sauvegarde Hébreu au quotidien'});done=true}catch(e){if(e&&e.name==='AbortError')return}}

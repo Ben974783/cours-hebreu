@@ -43,6 +43,7 @@ const connecte=async(p,reponse)=>{await va(p,'#/sync');await p.waitForTimeout(50
   await p.click('[data-sy=connexion]');if(reponse){await p.click('dialog[open] [data-v='+reponse+'], dialog[open] button:has-text("'+({oui:'C’est la mienne',non:'Ce n’est pas la mienne'})[reponse]+'")')}await nav;await p.waitForTimeout(900);await calme(p);await va(p,'#/sync')};
 const de=k=>G.fichiers.filter(f=>f.k===k&&!f.trashed&&f.mime!=='application/vnd.google-apps.folder');
 const lu=(k,role)=>{const f=de(k).find(x=>x.ap.hq===role);return f&&JSON.parse(f.texte)};
+const fic2=role=>de('A').find(f=>f.ap.hq===role);
 const nLecons=o=>o?Object.keys(o.data.done).length:-1;
 (async()=>{b=await chromium.launch();
 /* 1. premier appareil, progression locale rattachée au compte */
@@ -127,6 +128,25 @@ t('migration demandée : réunie, réécrite avec empreinte, précédente intact
 actu.texte='{"abime';actu.rev='r'+(++G.rev);prec.texte='{"abime aussi';await apprend(x,n++);await sync(x);await va(x,'#/sync');
 t('actuelle et précédente abîmées : dit clairement, rien d’écrit',actu.texte==='{"abime'&&prec.texte==='{"abime aussi'&&/Aucune sauvegarde précédente vérifiée/.test(await x.innerText('.sy-pb')));
 await x.click('.sy-pb [data-c=ici]');await calme(x);t('remplacement demandé : la sauvegarde actuelle redevient vérifiable',/^[0-9a-f]{64}$/.test(JSON.parse(actu.texte).controle));
+/* 1.18 : actuelle disparue, précédente plus riche que l'appareil */
+await apprend(x,n++);await sync(x);
+{const p=JSON.parse(prec.texte);p.data.done.seulementPrecedente=1;p.controle=await x.evaluate(d=>empreinte(d),p.data);prec.texte=JSON.stringify(p)}
+fic('actuelle').trashed=true;await apprend(x,n++);await sync(x);e=await etat(x);
+t('actuelle absente, précédente plus complète : rien n’est écrit sans demander',e.pb==='abime'&&!fic2('actuelle'),e);
+await va(x,'#/sync');await x.click('.sy-pb [data-c=fusion]');await calme(x);e=await etat(x);
+t('réunir avec la précédente : rien n’est perdu, actuelle recréée',e.done.includes('seulementPrecedente')&&!!fic2('actuelle')&&!!JSON.parse(fic2('actuelle').texte).data.done.seulementPrecedente,e);
+/* première vérification après mise à jour, révision inchangée */
+{const g=fic('precedente'),bon=g.texte;g.texte='{"abime';await x.evaluate(()=>syPose({ctl:0}));const n0=G.appels.length;await sync(x);await va(x,'#/sync');
+ t('après mise à jour : les deux fichiers sont relus même sans changement',G.appels.length-n0>1&&/précédente n’a pas passé le contrôle/.test(await x.innerText('#sy-z')));
+ const n1=G.appels.length;await sync(x);t('ensuite : révision déjà vérifiée, un seul appel',G.appels.length-n1===1,G.appels.slice(n1));g.texte=bon}
+/* désactivation de la synchronisation automatique */
+{await va(x,'#/sync');await x.evaluate(()=>{window.SY_DELAI=600;S.done.essaiAuto=1;save()});await x.click('[data-sy-auto]');const n0=G.appels.length;await x.waitForTimeout(1200);
+ t('désactivation : l’envoi programmé est annulé',G.appels.length===n0,G.appels.slice(n0));
+ await x.evaluate(()=>syPlanifie(100));await x.waitForTimeout(1000);t('désactivée : un déclenchement programmé relit le réglage',G.appels.length===n0);
+ await x.click('[data-sy=maintenant]');await calme(x);t('désactivée : la synchronisation manuelle reste possible',!!JSON.parse(fic2('actuelle').texte).data.done.essaiAuto)}
+/* écriture refusée par Drive */
+{const sa=fic2('actuelle').texte;G.panne=(m,u)=>m==='PATCH'&&u.pathname.startsWith('/upload/')?{s:403,r:'forbidden'}:0;await x.evaluate(()=>{window.SY_DELAI=150});await apprend(x,n++);await sync(x);e=await etat(x);G.panne=null;
+ t('écriture Drive refusée : signalée, fichier et appareil intacts',e.e==='erreur'&&fic2('actuelle').texte===sa&&e.done.includes('essaiAuto'),e)}
 t('toujours deux fichiers au plus',de('A').length<=2,de('A').length);await x.context().close()}
 /* 11. déconnexion */
 await va(cc,'#/sync');nav=cc.waitForEvent('load');await cc.click('[data-sy=sortir]');await nav;await cc.waitForTimeout(700);

@@ -43,7 +43,9 @@ const R=await p.evaluate(async()=>{await packAll();const R=[],t=(n,ok,d)=>R.push
   S=normalise(M);const f=await faitSauvegarde(S),fich=o=>new File([JSON.stringify(o)],'s.json');
   let L=await litSauvegarde(fich(f));t('sauvegarde : aller-retour identique, sans avertissement',!L.err&&!L.avis.length&&JSON.stringify(L.n.items)===JSON.stringify(S.items),L.err||L.avis);
   L=await litSauvegarde(fich({items:{[a]:{b:1,d:1,seen:1}},done:{l1:1}}));t('ancien fichier sans enveloppe toujours lisible',!L.err&&L.n.items[a]&&L.n.done.l1,L.err);
-  const g=JSON.parse(JSON.stringify(f));g.data.streak=99;L=await litSauvegarde(fich(g));t('fichier modifié à la main : signalé',L.avis&&L.avis.some(x=>/intégrité/.test(x)),L.avis);
+  const g=JSON.parse(JSON.stringify(f));g.data.streak=99;L=await litSauvegarde(fich(g));t('fichier modifié à la main : refusé',/intégrité/.test(L.err||''),L.err||L.avis);
+  const v3=JSON.parse(JSON.stringify(f));delete v3.controle;L=await litSauvegarde(fich(v3));t('sauvegarde actuelle sans empreinte : refusée',/absent/.test(L.err||''),L.err||L.avis);
+  v3.version=2;L=await litSauvegarde(fich(v3));t('ancienne sauvegarde sans empreinte : signalée, jamais restaurée sans confirmation',!L.err&&L.avis.some(x=>/sans empreinte/.test(x)),L.err||L.avis);
   const h=JSON.parse(JSON.stringify(f));h.version=99;delete h.controle;L=await litSauvegarde(fich(h));t('sauvegarde d’une version future : signalée',L.avis&&L.avis.some(x=>/plus récente/.test(x)),L.avis);
   for(const[nom,txt]of[['vide',''],['tronquée',JSON.stringify(f).slice(0,80)],['tableau','[1]'],['autre chose','{"x":1}']]){L=await litSauvegarde(new File([txt],'s.json'));t('sauvegarde '+nom+' : refusée avec un message',typeof L.err==='string'&&L.err.length>5,L)}
   localStorage.setItem('hebreu-gemini','CLE-FICTIVE-DE-TEST-0000');t('la clé n’entre pas dans la sauvegarde',!JSON.stringify(await faitSauvegarde(S)).includes('CLE-FICTIVE'));localStorage.removeItem('hebreu-gemini');

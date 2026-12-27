@@ -3,8 +3,8 @@
    Demande l'historique Git complet (CI : fetch-depth 0). Chromium seulement ; ne remplace pas un essai sur iPhone. Usage : node tests/migration.js */
 const {chromium}=require('playwright'),fs=require('fs');
 const {extraire,serveur,ROOT}=require('./serveur_bascule');
-const PROD='b8c5cc8'; /* 1.16 en ligne : à changer à chaque publication */
-const VERSIONS=[['V84','0ff8921'],['V86','90f1221'],['V87','5f2a9be'],['V88','8450432'],['V90','78bb622'],['V92','8ca08e7'],['V94','398d97f'],['V95','b02295b'],['V98','2de4a37'],['V99','9c35aa2'],['V100','1ecc479'],['V101','df464d1'],['V102','ae14aec'],['V103','572f8f0'],['V104','2a2d69f'],['V105','371fc43'],['V106','5a976ea'],['V107','594c108'],['V108','8129000'],['V109','f826023'],['V110','f62cf92'],['V111','282bff5'],['V112','7007844'],['V113','e9dd782'],['V114','a615e5b'],['V115','71335bf'],['V116',PROD]];
+const PROD='9b1000b'; /* 1.17 en ligne : à changer à chaque publication */
+const VERSIONS=[['V84','0ff8921'],['V86','90f1221'],['V87','5f2a9be'],['V88','8450432'],['V90','78bb622'],['V92','8ca08e7'],['V94','398d97f'],['V95','b02295b'],['V98','2de4a37'],['V99','9c35aa2'],['V100','1ecc479'],['V101','df464d1'],['V102','ae14aec'],['V103','572f8f0'],['V104','2a2d69f'],['V105','371fc43'],['V106','5a976ea'],['V107','594c108'],['V108','8129000'],['V109','f826023'],['V110','f62cf92'],['V111','282bff5'],['V112','7007844'],['V113','e9dd782'],['V114','a615e5b'],['V115','71335bf'],['V116','b8c5cc8'],['V117',PROD]];
 let ko=0,n=0;const t=(nom,ok,d)=>{n++;if(!ok)ko++;console.log((ok?'ok   ':'ÉCHEC ')+nom+(ok||d===undefined?'':' → '+JSON.stringify(d).slice(0,300)))};
 const attend=ms=>new Promise(r=>setTimeout(r,ms));
 /* ce qui ne doit jamais disparaître ni reculer */

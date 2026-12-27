@@ -5,7 +5,9 @@
    - Fusion à trois voies (dernier état commun, appareil, Drive). Détails et limites : docs/synchronisation.md. */
 const SY_API='https://www.googleapis.com/drive/v3/',SY_UP='https://www.googleapis.com/upload/drive/v3/',SY_PORTEE='https://www.googleapis.com/auth/drive.file';
 const SY_DOSSIER='Hébreu au quotidien',SY_NOMS={actuelle:'sauvegarde_actuelle.json',precedente:'sauvegarde_precedente.json'};
-const SY={etat:'attente',msg:'',cours:null,encore:false,t:0,vu:0,choix:null,dossier:'',client:null,gis:null};
+/* à augmenter quand le contrôle change : la première synchronisation relit alors les deux fichiers, révision inchangée ou non */
+const SY_CTL=118;
+const SY={avis:'',etat:'attente',msg:'',cours:null,encore:false,t:0,vu:0,choix:null,dossier:'',client:null,gis:null};
 const syLit=(k,d)=>{try{const v=JSON.parse(localStorage.getItem(k));return v==null?d:v}catch(e){return d}};
 const syEcrit=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v));return true}catch(e){return false}};
 const syMeta=()=>Object.assign({auto:true},syLit(KEY+'-sync',{}));
@@ -114,17 +116,21 @@ async function syTour(choix){
   const doublons=[...de('actuelle').slice(1),...de('precedente').slice(1)];
   const m=syMeta(),L=syCopie(S),base=m.base?syCopie(m.base):null;
   /* rien de neuf des deux côtés : un seul appel */
-  if(fa&&base&&!choix&&!doublons.length&&fa.headRevisionId===m.hr&&syPareil(L,base))return{ok:true,inchange:true};
+  if(fa&&base&&!choix&&m.ctl===SY_CTL&&!doublons.length&&fa.headRevisionId===m.hr&&syPareil(L,base))return{ok:true,inchange:true};
   let A=await syLis(fa);const P=!A||!A.ok?await syLis(fp):null;
   if(A&&A.bloque)return{pb:'bloque',raison:A.raison};
+  SY.avis='';
+  if(m.ctl!==SY_CTL&&fp&&A&&A.ok){const V=await syLis(fp);if(!V.ok)SY.avis='La sauvegarde précédente n’a pas passé le contrôle ('+V.raison+'). Elle sera remplacée au prochain changement.'}
   /* sauvegarde d'avant le contrôle obligatoire : rien sans décision ; « migre » réunit (rien n'est retiré) puis réécrit avec empreinte */
   const migre=choix==='migre'&&!!(A&&A.ancienne);
   if(A&&A.ancienne&&!migre&&choix!=='ici')return{pb:'ancienne',drive:resumeProg(A.d),ici:resumeProg(L),date:A.date,precedente:!!(P&&P.ok)};
   if(A&&!A.ok&&!migre&&choix!=='ici')return{pb:'abime',raison:A.raison,precedente:!!(P&&P.ok)};
-  if(!fa&&P&&P.ok&&!choix&&syVide(L))return{pb:'abime',raison:'sauvegarde actuelle absente',precedente:true};
+  /* actuelle disparue : on n'écrit pas sans demander si la précédente contient quelque chose que l'appareil n'a pas */
+  if(!fa&&P&&P.ok&&!choix&&(syVide(L)||!syPareil(syCopie(mergeProg(syCopie(L),P.d)),L)))return{pb:'abime',raison:'sauvegarde actuelle absente',precedente:true};
   /* le fichier refusé qui va être remplacé est d'abord gardé sur l'appareil */
   if(A&&!A.ok&&!syEcrit(KEY+'-drive-ecarte',{t:Date.now(),texte:A.txt}))throw syErr('place');
-  const R=A&&(A.ok||migre)?A.d:null;let res=L;
+  if(migre&&!syEcrit(KEY+'-avant-synchro',{t:Date.now(),data:L}))throw syErr('place');
+  const R=A&&(A.ok||migre)?A.d:null;let res=!R&&choix==='fusion'&&P&&P.ok?mergeProg(syCopie(L),P.d):L;
   if(R){
     const perdu=m.rid&&A.sync.rid!==m.rid&&!(A.sync.ancetres||[]).includes(m.rid);
     if(migre)res=mergeProg(L,R);
@@ -136,8 +142,9 @@ async function syTour(choix){
     else{res=syFusion(base,L,R);if(!res)return{pb:'conflit',drive:resumeProg(R),ici:resumeProg(L),date:A.date}}}
   /* un doublon n'est mis à la corbeille que s'il a été vérifié et réuni */
   const reunis=[];for(const f of doublons){const D=await syLis(f);if(D&&D.ok){res=mergeProg(res,D.d);reunis.push(f)}}
+  if(reunis.length<doublons.length)SY.avis='Un fichier en double n’a pas passé le contrôle : il reste dans ton Drive, sans être utilisé.';
   res=syCopie(res);
-  const fini=async(rid,hr,dA,dP)=>{syApplique(L,res);syPose({base:res,rid,hr,dA,dP:dP||m.dP||null});
+  const fini=async(rid,hr,dA,dP)=>{syApplique(L,res);syPose({base:res,rid,hr,dA,dP:dP||m.dP||null,ctl:SY_CTL});if(migre)syPose({migre:new Date().toISOString()});
     for(const f of reunis)await syApi(SY_API+'files/'+f.id+'?fields=id',{method:'PATCH',headers:{'Content-Type':'application/json'},body:'{"trashed":true}'});
     return{ok:true}};
   if(R&&!migre&&syPareil(res,R))return fini(A.sync.rid,fa.headRevisionId,A.date,fp&&fp.modifiedTime);
@@ -158,12 +165,12 @@ const SY_MSG={auth:'Reconnexion Google nécessaire.',hors:'Hors connexion : les 
   indispo:'Google Drive est momentanément indisponible.',integrite:'Ce navigateur ne peut pas calculer l’empreinte de contrôle : rien n’est lu ni écrit dans Drive.',place:'Pas assez de place pour garder une copie du fichier à remplacer : rien n’a changé.',verif:'L’écriture n’a pas pu être vérifiée. La sauvegarde précédente est gardée.'};
 function syEtat(etat,msg){SY.etat=etat;SY.msg=msg||'';syDessine()}
 /* une seule synchronisation à la fois */
-function syLance(choix){
+function syLance(choix,manuel){manuel=manuel||!!choix;
   if(!PROFIL||!G_CLIENT)return Promise.resolve();
   if(SY.cours){SY.encore=true;return SY.cours}
   if(navigator.onLine===false){syEtat('hors',SY_MSG.hors);return Promise.resolve()}
   if(!syJeton()){syEtat('auth',SY_MSG.auth);return Promise.resolve()}
-  if(syOccupe()){syPlanifie(30000);syEtat('attente','Envoi après la séance en cours.');return Promise.resolve()}
+  if(syOccupe()){syPlanifie(30000,manuel);syEtat('attente','Envoi après la séance en cours.');return Promise.resolve()}
   if(GELE)return Promise.resolve();
   syEtat('sync');
   return SY.cours=(async()=>{
@@ -173,7 +180,8 @@ function syLance(choix){
       else{SY.pb=r.encore?{pb:'conflit'}:r;syEtat('erreur',r.encore?'Un autre appareil écrit en même temps. Réessaie dans un instant.':r.pb==='abime'||r.pb==='ancienne'||r.pb==='bloque'?'La sauvegarde Drive n’a pas passé le contrôle. Ta progression sur cet appareil est intacte.':'Une décision est nécessaire.')}}
     catch(e){syEtat(e.code==='auth'?'auth':e.code==='hors'?'hors':'erreur',SY_MSG[e.code]||'Synchronisation interrompue. Ta progression reste sur cet appareil.')}
     finally{SY.cours=null;if(SY.encore){SY.encore=false;if(SY.etat==='ok'||SY.etat==='attente')syPlanifie(3000)}}})()}
-function syPlanifie(ms){clearTimeout(SY.t);SY.t=setTimeout(()=>syLance(),window.SY_DELAI!=null?window.SY_DELAI:ms)}
+/* le réglage est relu au moment du déclenchement ; seul un envoi demandé à la main s'en passe */
+function syPlanifie(ms,manuel){clearTimeout(SY.t);SY.t=setTimeout(()=>{if(manuel||syMeta().auto)syLance('',manuel)},window.SY_DELAI!=null?window.SY_DELAI:ms)}
 /* appelé par save() */
 function syncNote(){if(!PROFIL||SY.applique||!syMeta().auto)return;if(SY.etat==='ok'&&syAttente())syEtat('attente');syPlanifie(8000)}
 
@@ -218,12 +226,12 @@ function syCorps(){
   const profils=autres.length||PROFIL?`<section class="card stack"><h2>Profils sur cet appareil</h2>${autres.map(x=>`<button type="button" class="btn ghost" data-sy="profil" data-id="${esc(x.id)}">${esc(x.nom||x.email)}</button>`).join('')}${PROFIL?'<button type="button" class="btn ghost" data-sy="profil" data-id="">Sans compte</button>':''}</section>`:'';
   if(!u)return`<section class="card stack"><p>Connecte ton compte Google personnel : ta progression sera copiée dans <b>ton</b> Drive, dossier « ${SY_DOSSIER} ».</p><p class="muted small">L’application ne voit que les fichiers qu’elle crée.</p><button type="button" class="btn" data-sy="connexion">Se connecter avec Google</button></section>${profils}`;
   const choix=pb&&(pb.pb==='premiere'||pb.pb==='conflit')&&pb.drive?`<section class="card stack sy-pb" role="alert"><h2>${pb.pb==='premiere'?'Une sauvegarde existe déjà':'Deux versions différentes'}</h2><p>Drive (${syDate(pb.date)}) : ${plural(pb.drive.mots,'mot','mots')}, ${plural(pb.drive.lecons,'leçon','leçons')}.<br>Cet appareil : ${plural(pb.ici.mots,'mot','mots')}, ${plural(pb.ici.lecons,'leçon','leçons')}.</p><button type="button" class="btn" data-sy="choix" data-c="fusion">Réunir les deux</button><button type="button" class="btn ghost" data-sy="choix" data-c="drive">Garder la version de Drive</button><button type="button" class="btn ghost" data-sy="choix" data-c="ici">Garder cet appareil</button></section>`
-    :pb&&pb.pb==='abime'?`<section class="card stack sy-pb" role="alert"><h2>Sauvegarde actuelle inutilisable</h2><p>${esc(pb.raison)}. Ta progression sur cet appareil est intacte.</p>${pb.precedente?'<button type="button" class="btn" data-sy="restaure" data-r="precedente">Voir la sauvegarde précédente</button>':'<p class="small">Aucune sauvegarde précédente vérifiée n’est disponible.</p>'}<button type="button" class="btn ghost" data-sy="choix" data-c="ici">Remplacer par cet appareil</button></section>`
+    :pb&&pb.pb==='abime'?`<section class="card stack sy-pb" role="alert"><h2>Sauvegarde actuelle inutilisable</h2><p>${esc(pb.raison)}. Ta progression sur cet appareil est intacte.</p>${pb.precedente?'<button type="button" class="btn" data-sy="restaure" data-r="precedente">Voir la sauvegarde précédente</button><button type="button" class="btn ghost" data-sy="choix" data-c="fusion">Réunir avec la précédente</button>':'<p class="small">Aucune sauvegarde précédente vérifiée n’est disponible.</p>'}<button type="button" class="btn ghost" data-sy="choix" data-c="ici">Remplacer par cet appareil</button></section>`
     :pb&&pb.pb==='ancienne'?`<section class="card stack sy-pb" role="alert"><h2>Sauvegarde sans empreinte de contrôle</h2><p>Son intégrité ne peut pas être vérifiée. Elle n’est ni utilisée ni supprimée sans ton accord.</p><p>Drive (${syDate(pb.date)}) : ${plural(pb.drive.mots,'mot','mots')}, ${plural(pb.drive.lecons,'leçon','leçons')}.<br>Cet appareil : ${plural(pb.ici.mots,'mot','mots')}, ${plural(pb.ici.lecons,'leçon','leçons')}.</p><button type="button" class="btn" data-sy="choix" data-c="migre">Les chiffres sont justes : réunir et sécuriser</button>${pb.precedente?'<button type="button" class="btn ghost" data-sy="restaure" data-r="precedente">Voir la sauvegarde précédente</button>':''}<button type="button" class="btn ghost" data-sy="choix" data-c="ici">Remplacer par cet appareil</button></section>`
     :pb&&pb.pb==='bloque'?`<section class="card sy-pb" role="alert"><p>${esc(pb.raison)}.</p></section>`:'';
   return`<section class="card stack"><div class="sy-qui">${u.photo?`<img src="${esc(u.photo)}" alt="" width="44" height="44" referrerpolicy="no-referrer">`:''}<div><b>${esc(u.nom)}</b><br><span class="muted small">${esc(u.email)}</span></div></div>
     <p>${syPuce()}</p>${SY.msg?`<p class="small" role="status">${esc(SY.msg)}</p>`:''}
-    <dl class="sy-dl"><dt>Connexion</dt><dd>${syJeton()?'autorisée pour cet onglet':'à renouveler'}</dd><dt>Dernière synchronisation confirmée</dt><dd>${syDate(m.last)}</dd><dt>Sauvegarde actuelle</dt><dd>${syDate(m.dA)}</dd><dt>Sauvegarde précédente</dt><dd>${syDate(m.dP)}</dd><dt>Changements en attente</dt><dd>${n}</dd></dl>
+    <dl class="sy-dl"><dt>Connexion</dt><dd>${syJeton()?'autorisée pour cet onglet':'à renouveler'}</dd><dt>Dernière synchronisation confirmée</dt><dd>${syDate(m.last)}</dd><dt>Sauvegarde actuelle</dt><dd>${syDate(m.dA)}</dd><dt>Sauvegarde précédente</dt><dd>${syDate(m.dP)}</dd><dt>Changements en attente</dt><dd>${n}</dd>${m.migre?`<dt>Reprise sans empreinte</dt><dd>${syDate(m.migre)} : le contenu d’avant n’a pas pu être vérifié</dd>`:''}</dl>${SY.avis?`<p class="warn-t small" role="status">⚠ ${esc(SY.avis)}</p>`:''}
     ${syJeton()?'<button type="button" class="btn" data-sy="maintenant">Synchroniser maintenant</button>':'<button type="button" class="btn" data-sy="connexion">Se reconnecter et synchroniser</button>'}
     <label class="switch"><span>Synchronisation automatique</span><input type="checkbox" data-sy-auto ${m.auto?'checked':''}></label>
     <a class="btn ghost" href="${SY.dossier?'https://drive.google.com/drive/folders/'+encodeURIComponent(SY.dossier):'https://drive.google.com/drive/my-drive'}" target="_blank" rel="noopener">Ouvrir mon Google Drive</a></section>
@@ -242,8 +250,8 @@ async function syRestaure(role){
   applySettings();SY.pb=null;toast('Progression restaurée.');await syLance('ici')}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-sy]');if(!b)return;const a=b.dataset.sy;
   if(a==='connexion')syConnecte();else if(a==='changer')syConnecte(true);else if(a==='sortir')syProfil('');else if(a==='profil')syProfil(b.dataset.id);
-  else if(a==='maintenant')syLance();else if(a==='choix'){SY.pb=null;syLance(b.dataset.c)}else if(a==='restaure')syRestaure(b.dataset.r)});
-document.addEventListener('change',e=>{if(!e.target.hasAttribute('data-sy-auto'))return;syPose({auto:e.target.checked});if(e.target.checked)syLance()});
+  else if(a==='maintenant')syLance('',true);else if(a==='choix'){SY.pb=null;syLance(b.dataset.c)}else if(a==='restaure')syRestaure(b.dataset.r)});
+document.addEventListener('change',e=>{if(!e.target.hasAttribute('data-sy-auto'))return;syPose({auto:e.target.checked});if(e.target.checked)return void syLance();clearTimeout(SY.t);SY.encore=false;if(SY.cours)toast('L’échange en cours se termine ; plus aucun envoi automatique ensuite.')});
 function syDemarre(){if(!PROFIL||!G_CLIENT)return;
   syGis().catch(()=>{});
   if(syMeta().auto)syLance();else syEtat(syAttente()?'attente':'auth');

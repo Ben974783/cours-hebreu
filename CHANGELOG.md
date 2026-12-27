@@ -1,5 +1,11 @@
 # Versions
-En ligne : **1.17** (numéro interne 117) depuis le 27 décembre 2026.
+En ligne : **1.18** (numéro interne 118) depuis le 27 décembre 2026.
+
+## 1.18 — 27 décembre 2026
+- Sauvegardes par fichier : un fichier actuel dont l'empreinte est absente ou fausse est refusé ; un ancien fichier sans empreinte demande une confirmation ; alerte si le fichier vient d'un autre compte Google.
+- Drive : première synchronisation après mise à jour qui relit les deux fichiers ; « Réunir avec la précédente » si l'actuelle manque ou est abîmée ; anomalies signalées.
+- Synchronisation automatique désactivée : les envois programmés sont annulés.
+- Accueil : « Mes leçons restantes » juste sous le titre des parcours.
 
 ## 1.17 — 27 décembre 2026
 - Accueil : logo et titre descendus sous la barre d'état ; « Synchronisé » à droite, sur la même ligne.
