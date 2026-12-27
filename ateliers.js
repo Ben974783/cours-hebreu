@@ -15,12 +15,13 @@ function atxQs(kind,it){
     const he=/[א-ת]/.test(q[1][0]);
     return{t:'lire',lab:'« '+it.t+' » · '+q[0],big:'',optHe:he,item:{id:null,he:it.he,fr:q[3],tr:''},opts}})}
 function atxVocQs(){
-  return shuffle(MEDIA_VOC).slice(0,8).map(w=>{const oth=shuffle(MEDIA_VOC.filter(x=>x[2]!==w[2])).slice(0,3);
+  const mots=atFrais('voc',MEDIA_VOC,w=>w[0]).slice(0,8);atNote('voc',mots.map(w=>w[0]));
+  return shuffle(mots).map(w=>{const oth=shuffle(MEDIA_VOC.filter(x=>x[2]!==w[2])).slice(0,3);
     return{t:'lire',lab:'Que veut dire ce mot ?',big:w[0],say:w[0],item:{id:null,he:w[0],fr:w[2],tr:w[1]},opts:shuffle([{txt:w[2],ok:true},...oth.map(x=>({txt:x[2],ok:false}))])}})}
 function atxStart(kind,id){
   const X=ATX[kind];if(!X)return;let qs=[],label=ATELIERS.find(a=>a.id===kind).t;
   if(id==='voc'){qs=atxVocQs();label+=' · vocabulaire'}
-  else if(id==='mix'){const per=[];X.data().filter(atxOpen).forEach(it=>shuffle(atxQs(kind,it)).slice(0,4).forEach(q=>per.push(q)));qs=shuffle(per).slice(0,10)}
+  else if(id==='mix'){const per=[],pris=[];atFrais(kind,X.data().filter(atxOpen),it=>it.id).forEach(it=>{if(per.length>=10)return;pris.push(it.id);shuffle(atxQs(kind,it)).slice(0,4).forEach(q=>per.push(q))});atNote(kind,pris);qs=shuffle(per.slice(0,10))}
   else{const it=X.data().find(x=>x.id===id);if(!it)return;qs=atxQs(kind,it);label+=' · '+it.t}
   if(!qs.length){toast('Pas encore de question disponible à ton niveau.');return}
   startQuiz(qs,{kind:'atelier',ref:kind,label})}

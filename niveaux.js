@@ -80,12 +80,57 @@ function levelNow(){
   if(interDoneN(INTERA))return'avance';if(interDoneN(INTERP))return'interplus';if(interDoneN())return'inter';if(debDoneN())return'debutant';
   if(Object.keys(S.done).length)return'faux';
   return null}
-function levelResume(id){
-  if(id==='faux'){const L=lessonInProgress()||nextLesson();if(!L)return null;const m=modOf(L.id);
-    return{href:'#/cours/'+L.id,lbl:(lessonStatus(L.id)==='doing'?'Reprendre':'Continuer'),line:(m?'Module '+m.n+' · ':'')+'Leçon '+L.n+' · '+L.title}}
-  if(id==='debutant'){const L=debNext();return L?{href:'#/debutant/'+L.id,lbl:'Continuer',line:'Leçon '+L.n+' · '+L.title}:null}
-  const pl=id==='interplus',av=id==='avance',L=interNext(av?INTERA:pl?INTERP:INTER);
-  return L?{href:'#/'+(av?'avance':pl?'plus':'inter')+'/'+L.id,lbl:'Continuer',line:'Leçon '+L.n+' · '+L.title}:null}
+/* ---------- suivi des leçons et des tests d'un niveau (affichage seulement : aucun critère de validation n'est changé) ---------- */
+const lvNiv=id=>id==='debutant'?{mods:DEB_MODULES,by:debById,tk:'debtest',R:'debutant'}:id==='faux'?{mods:MODULES,by:lessonById,tk:'test',R:'cours'}:{mods:id==='inter'?INTER_MODULES:id==='interplus'?PLUS_MODULES:AVANCE_MODULES,by:interById,tk:'',R:id==='inter'?'inter':id==='interplus'?'plus':'avance'};
+/* leçons et tests dans l'ordre pédagogique */
+function lvPas(id){const N=lvNiv(id),out=[];N.mods.forEach(m=>{if(m.soon)return;const ls=(m.lessons||[]).map(N.by).filter(Boolean);
+  ls.forEach(L=>out.push({k:L.id,type:'l',L,m,soon:!!L.soon,href:'#/'+N.R+'/'+L.id}));
+  if(N.tk&&(id!=='faux'||m.test))out.push({k:N.tk+m.n,type:'t',m,tk:N.tk,ready:ls.every(l=>S.done[l.id])})});return out}
+/* dernière leçon ouverte (date de consultation, sinon dernière séance) */
+function lvDernier(id){const l=lvPas(id).filter(x=>x.type==='l'&&!x.soon);let d=null,t=0;l.forEach(x=>{const p=S.prog[x.k];if(p&&p.t>t){t=p.t;d=x}});
+  if(!d)for(const h of S.hist.slice().reverse()){d=l.find(x=>x.k===h.ref)||null;if(d)break}return d}
+function lvSt(it,dern){if(S.done[it.k])return'ok';if(it.soon||it.type==='t'&&!it.ready)return'ver';const c=S.resume&&S.resume.ctx;
+  if(it.type==='t')return c&&c.kind===it.tk&&c.ref==it.m.n?'cours':S.hist.some(h=>h.kind===it.tk&&h.ref==it.m.n)?'finir':'non';
+  return c&&c.ref===it.k||dern&&dern.k===it.k?'cours':S.prog[it.k]||S.hist.some(h=>h.ref===it.k)?'finir':'non'}
+const LV_ST={ok:['good','✓ Validé'],cours:['warn','En cours'],finir:['warn','À terminer'],non:['','Non commencé'],ver:['soon','🔒 Verrouillé']};
+const lvEtiq=s=>`<span class="pill ${LV_ST[s][0]}">${LV_ST[s][1]}</span>`;
+/* prochaine étape : la première leçon non validée dans l'ordre (à partir du point de départ choisi, s'il existe), puis le premier test prêt */
+function lvNext(id){const p=lvPas(id);if(id==='faux'){const L=nextLesson();if(L)return p.find(x=>x.k===L.id)||null}
+  return p.find(x=>x.type==='l'&&!x.soon&&!S.done[x.k])||p.find(x=>x.type==='t'&&x.ready&&!S.done[x.k])||null}
+const LVF={};
+const LV_FILTRES=[['all','Toutes les leçons'],['manque','Manquantes'],['finir','À terminer'],['non','Non commencées'],['ok','Validées'],['tests','Tests de module']];
+const lvNom=x=>x.type==='l'?'Leçon '+x.L.n+' · '+x.L.title:'Test du module '+x.m.n+' · '+x.m.t;
+function lvReste(id){const p=lvPas(id).filter(x=>!x.soon&&!S.done[x.k]),l=p.filter(x=>x.type==='l').length,t=p.length-l;
+  return{l,t,txt:p.length?'Il te reste '+[l?plural(l,'leçon','leçons'):'',t?plural(t,'test','tests'):''].filter(Boolean).join(' et ')+' à valider.':'Tout est validé ✓'}}
+function lvSuivi(id){const nx=lvNext(id),d=lvDernier(id),f=LVF[id]||'all',r=lvReste(id);
+  let h=`<section class="card stack lv-suivi" aria-label="Suivi du niveau"><p><b>${r.txt}</b></p>`;
+  if(nx){const c=`<span class="q-label">Prochaine étape recommandée</span><br><b>${esc(lvNom(nx))}</b>`;
+    h+=nx.type==='l'?`<a class="card cur lv-nx" href="${nx.href}">${c}</a>`:`<button type="button" class="card cur lv-nx" data-act="${nx.tk}" data-n="${nx.m.n}">${c}</button>`}
+  if(d)h+=`<a class="btn ghost lv-dern" href="${d.href}">Reprendre ma dernière leçon<span class="muted small">Leçon ${d.L.n} · ${esc(d.L.title)}</span></a>`;
+  return h+`<div class="chips lv-f" role="group" aria-label="Filtrer les leçons">${LV_FILTRES.map(x=>`<button type="button" class="fchip" data-act="lvf" data-lv="${id}" data-f="${x[0]}" aria-pressed="${f===x[0]}">${x[1]}</button>`).join('')}</div></section>`}
+/* liste filtrée, à plat ; '' quand le filtre est « Toutes les leçons » */
+function lvListe(id){const f=LVF[id]||'all';if(f==='all')return'';const d=lvDernier(id);
+  const l=lvPas(id).filter(x=>!x.soon).map(x=>[x,lvSt(x,d)]).filter(([x,s])=>f==='tests'?x.type==='t':f==='manque'?s!=='ok':f==='finir'?s==='cours'||s==='finir':f==='non'?s==='non':s==='ok');
+  if(!l.length)return`<p class="card muted lv-vide" role="status">${f==='tests'&&!lvNiv(id).tk?'Ce niveau n’a pas de test de module.':'Aucune leçon ni aucun test dans cette liste.'}</p>`;
+  return`<p class="muted small" role="status">${plural(l.length,'élément','éléments')}, dans l’ordre du programme.</p><div class="card list lv-liste">${l.map(([x,s])=>{
+    const c=`<span class="num ${s==='ok'?'done':''}">${x.type==='l'?x.L.n:'✎'}</span><span class="grow"><b>${esc(x.type==='l'?x.L.title:'Test du module '+x.m.n)}</b><br><span class="muted small">Module ${x.m.n} · ${esc(x.m.t)}</span></span>${lvEtiq(s)}`;
+    return x.type==='l'?`<a class="item" href="${x.href}" data-lid="${x.k}">${c}</a>`:s==='ver'?`<div class="item locked">${c}</div>`:`<button type="button" class="item" data-act="${x.tk}" data-n="${x.m.n}">${c}</button>`}).join('')}</div>`}
+/* bouton permanent au bas de chaque leçon */
+const lvTout=id=>`<div class="lv-tout"><a class="btn ghost" href="${lvGo(id)}" data-lvtout="${id}">Voir toutes les leçons du niveau</a></div>`;
+document.addEventListener('click',e=>{const a=e.target.closest('[data-lvtout]');if(a)LVF[a.dataset.lvtout]='all';const f=e.target.closest('[data-lvf]');if(f&&f.tagName==='A')LVF[f.dataset.lv||levelNow()||'faux']=f.dataset.lvf});
+/* consultation d'une leçon : sert seulement à « En cours » et « Reprendre ma dernière leçon » */
+function lvVu(id){const p=S.prog[id]||(S.prog[id]={seen:[]});p.t=Date.now();save()}
+function lvRetour(){if(!retId)return;const e=document.querySelector(`[data-lid="${retId}"]`);retId=null;if(!e)return;const d=e.closest('details');if(d)d.open=true;e.scrollIntoView({block:'center'});e.focus({preventScroll:true})}
+
+/* ---------- Mes premiers mots avec Noa : mise en avant (sans charger les mots) ---------- */
+const MOTS_TOTAL=613,MOTS_THEMES=16; /* vérifiés par tests/suivi.js */
+function noaVedette(){let d=0,m=0;for(const k in S.prog)if(/^mots-/.test(k)){const p=S.prog[k];d+=(p.seen||[]).length;m+=Object.values(p.w||{}).filter(e=>e&&e.ok6).length}
+  d=Math.min(d,MOTS_TOTAL);
+  return`<a class="card nv-card noa-carte" href="#/mots">${noaOn()?NOA_RENDUS['2d'].html('compact',noaTenue(''),'accueil'):''}<span class="grow"><b>Mes premiers mots avec Noa</b><span class="muted small">${MOTS_TOTAL} mots · ${MOTS_THEMES} thèmes · pour tous les niveaux</span><span class="muted small"><span lang="he" dir="rtl">בּוֹא נִלְמַד יַחַד!</span> Apprenons ensemble !</span><span class="bar sm good" role="img" aria-label="${d} mots découverts sur ${MOTS_TOTAL}"><i style="width:${Math.round(100*d/MOTS_TOTAL)}%"></i></span><span class="small">${d} découverts · ${m} maîtrisés</span></span><span class="chev" aria-hidden="true">›</span></a>`}
+
+function levelResume(id){const x=lvNext(id);if(!x)return null;
+  if(x.type==='t')return{href:lvGo(id),lbl:'Continuer',line:'Test du module '+x.m.n+' à passer'};
+  return{href:x.href,lbl:S.prog[x.k]?'Reprendre':'Continuer',line:(id==='faux'?'Module '+x.m.n+' · ':'')+'Leçon '+x.L.n+' · '+x.L.title}}
 /* Niveau validé : toutes ses leçons validées et tous ses tests de module réussis (critères existants, 70 %). Une leçon consultée ne compte pas.
    S.trophees {niveau : date, ou 0 si inconnue} : un trophée obtenu reste, même si du contenu est ajouté ensuite. */
 const lvContenu=id=>id==='debutant'?{l:DEB,t:DEB_MODULES.map(m=>'debtest'+m.n)}:id==='faux'?{l:LESSONS,t:MODULES.filter(m=>m.test).map(m=>'test'+m.n)}:{l:id==='inter'?INTER:id==='interplus'?INTERP:INTERA,t:[]};
@@ -107,7 +152,9 @@ const lvDetail=e=>`${e.etat==='ok'?100:e.pct} % acquis · ${e.nl} / ${e.l} leço
 const lvBarre=(l,e)=>`<span class="bar sm${e.etat==='ok'?' good':''}" role="img" aria-label="${esc(l.name)} : ${e.done} étapes réussies sur ${e.total}"><i style="width:${e.etat==='ok'?100:e.pct}%"></i></span>`;
 const lvLigne=l=>{const e=lvEtat(l.id);return`<a class="item lvrow lv-${e.etat}" href="${lvGo(l.id)}" style="--lv:${l.color}" data-lv="${l.id}"><span class="grow"><span class="lv-h"><b>${esc(l.name)}</b> ${lvPill(e)}</span>${lvBarre(l,e)}<span class="muted small lv-d">${lvDetail(e)}</span></span><span class="chev" aria-hidden="true">›</span></a>`};
 function lvTableau(){lvSync(0);const n=LEVELS.filter(l=>lvEtat(l.id).etat==='ok').length;
-  return`<section class="card home-lv" aria-labelledby="lvs-t"><h2 id="lvs-t">Mes niveaux</h2><p class="muted small">${n} sur ${LEVELS.length} ${n>1?'validés':'validé'}. Un niveau est validé quand toutes ses leçons et tous ses tests de module sont réussis.</p><div class="list">${LEVELS.map(lvLigne).join('')}</div></section>`}
+  return`<section class="card home-lv" aria-labelledby="lvs-t"><h2 id="lvs-t">Mes niveaux et trophées</h2><p class="muted small">${n} sur ${LEVELS.length} ${n>1?'validés':'validé'}. Un niveau est validé quand toutes ses leçons et tous ses tests de module sont réussis.</p><div class="list">${LEVELS.map(lvLigne).join('')}</div>${lvRestantes()}<a class="btn ghost" href="#/niveaux">Voir mon parcours complet</a></section>`}
+function lvRestantes(){const id=lvRec()||levelNow()||'faux',r=lvReste(id);
+  return`<a class="item lv-rest" href="${lvGo(id)}" data-lv="${id}" data-lvf="manque"><span class="grow"><b>Mes leçons restantes · ${esc(levelById(id).name)}</b><br><span class="muted small">${r.txt}</span></span><span class="chev" aria-hidden="true">›</span></a>`}
 const lvBandeau=id=>{lvSync(0);const e=lvEtat(id);return e.etat!=='ok'?'':`<section class="card lv-ok"><p><b>${lvCoupe}Niveau validé</b></p><p class="muted small">${lvDate(e)}. Tu peux revoir toutes les leçons : ta validation reste acquise.</p></section>`};
 function lvFete(id){const l=levelById(id),s=levelById(lvRec());
   return`<section class="card lv-fete" aria-labelledby="fete-${id}"><div class="lv-conf" aria-hidden="true">${'<i></i>'.repeat(12)}</div><div class="lv-grande" aria-hidden="true">🏆</div><h2 id="fete-${id}">Félicitations ! Niveau ${esc(l.name)} validé</h2><p class="small">Ton trophée est conservé dans « Mes niveaux ».</p>${s?`<a class="btn" href="${lvGo(s.id)}">Passer au niveau suivant : ${esc(s.name)}</a>`:'<p class="small">Tu as validé les cinq niveaux.</p>'}</section>`}
@@ -120,7 +167,7 @@ function rLevels(){
      <div class="lvl-body stack"><h2 id="lv-${l.id}">${esc(l.name)}</h2><p>${lvPill(e)}</p><p class="lvl-sub">${esc(l.sub)}</p><p>${esc(l.help)}</p>
      <p class="muted small">${esc(st.line)}</p>${lvBarre(l,e)}<p class="muted small">${lvDetail(e)}</p>
      <div class="lvl-act"><a class="btn" href="${lvGo(l.id)}">${e.etat==='ok'?'Revoir les leçons':act(l)}</a><a class="btn ghost" href="#/niveaux/${l.id}">Voir le programme</a></div></div></article>`};
-  let h=`<div class="top"><h1>Apprendre</h1></div>${crsTabs('p')}<div class="stack">`;
+  let h=`<div class="top"><h1>Apprendre</h1></div>${crsTabs('p')}<div class="stack">${noaVedette()}`;
   if(rs)h+=`<a class="card cur resume" href="${rs.href}"><span class="q-label">Prochaine étape recommandée · ${esc(rs.lbl)} · ${esc(nowL.name)}</span><br><b>${esc(rs.line)}</b></a>`;
   const findCard=`<section class="card2 find stack" aria-labelledby="find-t"><h2 id="find-t">Trouver mon niveau</h2><p>Un test facultatif de quelques minutes te propose un point de départ. Tu peux aussi choisir ton parcours directement.</p><a class="btn" href="#/niveaux/test">${pl?'Refaire le test':'Faire le test'}</a>
    ${pl?`<p class="muted small">Point de départ actuel : <b>Faux débutant · module ${pl.mod}</b>. Tes leçons, mots et révisions ne changent pas si tu refais le test.</p><button class="linkbtn" data-act="plclear">Retirer mon point de départ</button>`:''}</section>`;
@@ -293,6 +340,7 @@ function ptRedraw(){const b=$('#ptbox');if(!b)return;b.innerHTML=ptHtml();const 
 /* ---------- Actions (appelées depuis app.js) ---------- */
 function lvAct(a,b){
   switch(a){
+   case'lvf':{LVF[b.dataset.lv]=b.dataset.f;route();const x=document.querySelector(`[data-f="${b.dataset.f}"]`);if(x){x.scrollIntoView({block:'start'});x.focus({preventScroll:true})}return true}
    case'ptstart':ptStart();$('#app').innerHTML=rTest();{const h=$('#ptq-h');if(h)h.focus({preventScroll:true})}return true;
    case'ptans':ptAnswer(+b.dataset.i,'ans');ptRedraw();return true;
    case'ptdk':ptAnswer(0,'dk');ptRedraw();return true;
@@ -334,16 +382,22 @@ function atAvail(){
   return{tenses,verbs,preview}}
 const atSel=U=>{const s=(S.set.atT||['pres','past','fut']).filter(k=>U.tenses[k]);return s.length?s:['pres']};
 const atVk=U=>{const v=S.set.atV||'all';return v==='all'||U.verbs.some(e=>e.k===v)?v:'all'};
+/* Ateliers : ce qui a été travaillé récemment passe après le reste. Mémoire propre au profil, sur cet appareil. */
+const atVusCle=()=>'hebreu-atelier-vus'+PSUF;
+const atVus=()=>{try{const v=JSON.parse(localStorage.getItem(atVusCle()));return v&&typeof v==='object'?v:{}}catch(e){return{}}};
+/* jamais vus d'abord (au hasard), puis les plus anciens */
+function atFrais(kind,list,cle){const v=atVus()[kind],l=Array.isArray(v)?v:[];return shuffle(list).sort((a,b)=>l.lastIndexOf(cle(a))-l.lastIndexOf(cle(b)))}
+function atNote(kind,cles){const v=atVus(),k=[...new Set(cles)];v[kind]=(Array.isArray(v[kind])?v[kind]:[]).filter(x=>!k.includes(x)).concat(k).slice(-600);try{localStorage.setItem(atVusCle(),JSON.stringify(v))}catch(e){}}
 function verbQs(){
   const U=atAvail(),ts=atSel(U),vk=atVk(U),list=vk==='all'?U.verbs:U.verbs.filter(e=>e.k===vk),pool=[];
-  list.forEach(e=>{const name=e.fr.split(',')[0],base=[];
+  atFrais('verbes',list,e=>e.k).forEach(e=>{if(pool.length>=10)return;const name=e.fr.split(',')[0],base=[];
     const add=(tense,forms,pr,lab)=>{const uniq=[];const seen=new Set();forms.forEach((x,j)=>{if(!seen.has(x)){seen.add(x);uniq.push(j)}});
       const pf={'présent':'p','passé':'a','futur':'f'}[tense];
       forms.forEach((a,i)=>{if(cjNv(e.k,pf+i))return;const oth=uniq.filter(j=>forms[j]!==a);if(oth.length<3)return;
         const grid=tense==='présent'&&forms.length===4,ch=(grid?[0,1,2,3]:[...shuffle(oth).slice(0,3),i]).sort((x,y)=>x-y);
-        base.push({t:'fill',f:{s:pr[i]+' ___',a,o:ch.filter(j=>j!==i).map(j=>forms[j]),fr:name+' · '+tense+' · '+lab[i]},fix:grid?'grid':'order',opts:ch.map(j=>({txt:forms[j],ok:j===i}))})})};
+        base.push({t:'fill',f:{s:pr[i]+' ___',a,o:ch.filter(j=>j!==i).map(j=>forms[j]),fr:name+' · '+tense+' · '+lab[i]},fix:grid?'grid':'order',opts:ch.map(j=>({txt:forms[j],ok:j===i})),vk:e.k})})};
     if(ts.includes('pres')&&e.pres&&e.pres.length===4)add('présent',e.pres.map(x=>x[0]),['הוּא','הִיא','הֵם','הֵן'],['il','elle','ils','elles']);
     if(e.c){if(ts.includes('past'))add('passé',conjPast(e.c).map(x=>x[0]),PR_PAST.map(x=>x[0]),PR_PAST.map(x=>x[2]));
       if(ts.includes('fut'))add('futur',conjFut(e.c).map(x=>x[0]),PR_FUT.map(x=>x[0]),PR_FUT.map(x=>x[2]))}
     shuffle(base).slice(0,list.length>3?3:10).forEach(q=>pool.push(q))});
-  return shuffle(pool).slice(0,10)}
+  const q=pool.slice(0,10);atNote('verbes',q.map(x=>x.vk));return shuffle(q)}

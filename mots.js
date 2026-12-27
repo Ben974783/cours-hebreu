@@ -61,7 +61,7 @@ function mConseil(u){const p=mP(u),s=mStats(u),ss=mSeances(u);
   return{h:'scene',t:'Retourne dans la cuisine',d:'Univers terminé, bravo'}}
 
 /* ---------- écrans d'accueil du parcours ---------- */
-function rMotsHub(){const total=MOTS_UNIVERS.reduce((n,u)=>n+mL(u.id).length,0);let h=`<div class="top"><a class="back" href="#/debutant">‹ Débutant</a><h1>Mes premiers mots avec Noa</h1></div><div class="stack mw">
+function rMotsHub(){const total=MOTS_UNIVERS.reduce((n,u)=>n+mL(u.id).length,0);let h=`<div class="top"><h1>Mes premiers mots avec Noa</h1></div>${vocabTabs('noa')}<div class="stack mw">
   <p>Des images, des sons et de vraies phrases. <b>Aucune lettre à connaître</b> pour commencer.</p>
   <a class="card" href="#/debutant"><span class="q-label">En parallèle</span><br><b>Apprendre à lire l’hébreu</b><br><span class="muted small">Les lettres et les voyelles, leçon par leçon</span></a>
   <h2>${total} mots en ${MOTS_UNIVERS.length} thèmes</h2><div class="mw-univ">`;

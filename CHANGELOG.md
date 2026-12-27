@@ -1,5 +1,13 @@
 # Versions
-En ligne : **1.12** (numéro interne 112) depuis le 26 décembre 2026.
+En ligne : **1.13** (numéro interne 113) depuis le 27 décembre 2026.
+
+## 1.13 — 27 décembre 2026
+
+- **Mes premiers mots avec Noa** : carte sur l'accueil et dans Apprendre, onglet « Avec Noa » dans Mots.
+- **Cinq niveaux** : statut de chaque leçon et test, filtres, nombre restant, « Reprendre ma dernière leçon », « Voir toutes les leçons du niveau » dans chaque leçon, retour à la même place.
+- La prochaine étape proposée est la première leçon non validée dans l'ordre.
+- **Ateliers** : les verbes (et les scènes des séances mélangées) récemment travaillés passent après les autres.
+- Critères de validation et progression inchangés.
 
 ## 1.12 — 26 décembre 2026
 

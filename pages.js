@@ -33,7 +33,6 @@ function tCard(o){
   return`<section class="tcard ${o.cls||''}" aria-labelledby="tc-t"><span class="tc-he he" lang="he" dir="rtl" aria-hidden="true">${esc(H(o.he||''))}</span>
   <p class="eyebrow">${esc(o.eyebrow)}</p><h2 id="tc-t">${esc(o.title)}</h2>${o.text?`<p class="tc-text">${esc(o.text)}</p>`:''}${o.extra||''}<div class="tc-act">${o.btn}</div></section>`}
 /* carte « Apprendre avec Noa » : débuter par l'image ou par l'alphabet (la leçon à l'oral a sa propre carte) */
-const imgCarte=()=>`<section class="card home-img" aria-labelledby="hi-t">${noaCarte()}<h2 id="hi-t">Débutant complet ?</h2><a class="sline" href="#/mots"><span>Mes premiers mots, en images</span><b>${noaOn()?'Avec Noa':'80 mots'}</b><span class="chev" aria-hidden="true">›</span></a><a class="sline calm" href="#/debutant"><span>Apprendre à lire l’alphabet</span><b>Niveau Débutant</b><span class="chev" aria-hidden="true">›</span></a></section>`;
 function rToday(){
   const kn=knownIds().length,n=sessionsToday(),d=due().length,nl=nextLesson(),ri=resumeInfo(),lp=lessonInProgress();
   const fresh0=!kn&&!Object.keys(S.done).length&&!S.resume&&!Object.keys(S.prog).length;
@@ -46,11 +45,13 @@ function rToday(){
   else if(fresh0&&nl){const obj=OBJ[nl.id]?'Tu apprends à '+OBJ[nl.id]+'.':nl.sub;
     hero=heroCard('Commencer ma première leçon','Leçon '+nl.n+' · '+nl.title,`<a class="btn hb-btn" href="#/cours/${nl.id}">Commencer</a>`,nl.words[0]?nl.words[0][0]:'',`<p class="hb-note">${esc(obj)}</p>`)}
   else if(rs){hero=heroCard(lvR!==lvNow?'Prochaine étape recommandée':rs.lbl==='Reprendre'?'Reprendre ma leçon':'Continuer mon parcours',levelById(lvR).name+' · '+rs.line,`<a class="btn hb-btn" href="${rs.href}">${lvR!==lvNow?rs.lbl:'Continuer'}</a>`,'')}
-  else if(lp){const s0=(S.prog[lp.id]&&S.prog[lp.id].sec)||DEF_SEC;const sl=SECS.find(s=>s[0]===s0);
+  else if(lp&&(!nl||lp.id===nl.id)){const s0=(S.prog[lp.id]&&S.prog[lp.id].sec)||DEF_SEC;const sl=SECS.find(s=>s[0]===s0);
     hero=heroCard('Reprendre ma leçon','Leçon '+lp.n+' · '+lp.title+(sl&&s0!==DEF_SEC?' · '+sl[1]:''),`<a class="btn hb-btn" href="#/cours/${lp.id}/${s0}">Continuer</a>`,lp.words[0]?lp.words[0][0]:'')}
   else if(nl){const obj=OBJ[nl.id]?'Tu apprends à '+OBJ[nl.id]+'.':nl.sub;
-    hero=heroCard('Leçon suivante','Leçon '+nl.n+' · '+nl.title,`<a class="btn hb-btn" href="#/cours/${nl.id}">Commencer la leçon ${nl.n}</a>`,nl.words[0]?nl.words[0][0]:'',`<p class="hb-note">${esc(obj)}</p>`)}
+    hero=heroCard(Object.keys(S.done).length?'Prochaine étape recommandée':'Leçon suivante','Leçon '+nl.n+' · '+nl.title,`<a class="btn hb-btn" href="#/cours/${nl.id}">Commencer la leçon ${nl.n}</a>`,nl.words[0]?nl.words[0][0]:'',`<p class="hb-note">${esc(obj)}</p>`)}
   else hero=heroCard('Toutes les leçons disponibles sont faites','Les modules suivants arrivent.',`<a class="btn hb-btn" href="#/cours">Voir les niveaux</a>`,'');
+  const dl=fresh0?null:lvDernier(lvR||lvNow||'faux');
+  if(dl&&!ri&&!hero.includes('href="'+dl.href))hero+=`<a class="btn ghost lv-dern" href="${dl.href}">Reprendre ma dernière leçon<span class="muted small">Leçon ${dl.L.n} · ${esc(dl.L.title)}</span></a>`;
   const rev=!kn?'':d?`<section class="rev-card" aria-labelledby="rc-t"><span class="rc-ic">${svgI('rev')}</span><div class="grow"><h2 id="rc-t">Révision du jour</h2><p>${plural(d,'mot','mots')} à revoir${d>15?' · 15 par séance':''}</p></div><button class="btn small pill-btn" data-act="review">Commencer</button></section>`
     :`<section class="rev-card calm" aria-labelledby="rc-t"><span class="rc-ic">${svgI('check')}</span><div class="grow"><h2 id="rc-t">Révision du jour</h2><p>Rien à réviser${nd?` · prochaine ${dayLabel(nd.day)} (${plural(nd.n,'mot','mots')})`:''}</p></div></section>`;
   const lv=lvR||lvNow||'faux',L=levelById(lv),st=lvStats(L),pct=st.total?Math.round(100*st.done/st.total):0;
@@ -68,7 +69,7 @@ function rToday(){
     if(!pfCfg())sec+=`<a class="sline calm" href="#/cle"><span>Prof IA non configuré sur cet appareil</span><b>Facultatif</b><span class="chev" aria-hidden="true">›</span></a>`}
   return`<header class="appbar home"><div class="ab-row"><p class="ab-brand">Hébreu au quotidien</p><a class="ab-set" href="#/reglages" aria-label="Réglages">${svgI('set')}</a></div></header>
   <div class="home stack">${warn}${PROFIL?typeof syPuce==='function'?syPuce():'<a class="sy-puce" id="sy-ind" href="#/sync">Synchronisation</a>':''}<div class="greet"><h1><span>Shalom !</span> <span class="he pf-sh" lang="he" dir="rtl" aria-hidden="true">${esc(H('שָׁלוֹם'))}</span></h1><p class="muted">${n?'<span class="pill good">✓ Objectif du jour atteint</span> Tu peux t’arrêter là, la suite est facultative.':'Continue ton apprentissage de l’hébreu à ton rythme.'}</p></div>
-  <div class="h-a">${hero}${rev}${kn?pedDurees():''}${acts}</div><div class="h-b">${imgCarte()}${pfHome()}</div><div class="h-c">${progCard}${fresh0?'':lvTableau()}${outils}</div>${sec?`<div class="tsec">${sec}</div>`:''}</div>`}
+  <div class="h-a">${hero}${noaVedette()}${rev}${kn?pedDurees():''}${acts}</div><div class="h-b">${fresh0?'':lvTableau()}${pfHome()}</div><div class="h-c">${progCard}${outils}</div>${sec?`<div class="tsec">${sec}</div>`:''}</div>`}
 
 /* ========== COURS ========== */
 const openMods=new Set();
@@ -76,18 +77,18 @@ function rCourse(){
   const nl=nextLesson();const cur=nl?modOf(nl.id):null;const lp=lessonInProgress()||nl;
   let h=`<div class="top"><a class="back" href="#/cours">‹ Niveaux</a><h1>Faux débutant</h1></div><div class="stack">`+lvBandeau('faux');
   {const pl=placementOf();if(pl)h+=`<p class="note-gen">Point de départ conseillé par le test : <b>module ${pl.mod}</b>. Les modules précédents restent consultables ; ils ne sont pas marqués comme terminés.</p>`}
-  if(lp){const m=modOf(lp.id);h+=`<a class="card cur" href="#/cours/${lp.id}"><span class="q-label">${lessonStatus(lp.id)==='doing'?'Leçon en cours':'À faire ensuite'}</span><br><b>${m?'Module '+m.n+' · ':''}Leçon ${lp.n} · ${esc(lp.title)}</b></a>`}
-  MODULES.filter(m=>m.test&&modDone(m)&&!S.done['test'+m.n]).forEach(m=>{h+=`<button class="card cur" data-act="test" data-n="${m.n}"><span class="q-label">Test prêt</span><br><b>Test du module ${m.n} · ${esc(m.t)}</b></button>`});
-  MODULES.forEach(m=>{
+  const liste=lvListe('faux'),dern=lvDernier('faux');h+=lvSuivi('faux')+liste;
+  if(!liste){MODULES.filter(m=>m.test&&modDone(m)&&!S.done['test'+m.n]).forEach(m=>{h+=`<button class="card cur" data-act="test" data-n="${m.n}"><span class="q-label">Test prêt</span><br><b>Test du module ${m.n} · ${esc(m.t)}</b></button>`})}
+  if(!liste)MODULES.forEach(m=>{
     if(m.soon){h+=`<div class="card"><div class="row"><span class="num">${m.n}</span><div class="grow"><h2>${esc(m.t)}</h2><p class="muted small">${esc(m.soon)} · bientôt</p></div></div></div>`;return}
     const nd=m.lessons.filter(l=>S.done[l]).length;const testReady=m.test&&modDone(m)&&!S.done['test'+m.n];const isOpen=openMods.has(m.n)||(cur&&cur.n===m.n);
     h+=`<details class="card mod ${cur&&cur.n===m.n?'now':''}" data-mod="${m.n}" ${isOpen?'open':''}><summary><span class="num ${modDone(m)&&(!m.test||S.done['test'+m.n])?'done':''}">${m.n}</span><span class="grow"><b>${esc(m.t)}</b>${cur&&cur.n===m.n?' <span class="pill warn">En cours</span>':''}<br><span class="muted small">${nd} leçon${nd>1?'s':''} sur ${m.lessons.length}${m.test?' · test '+(S.done['test'+m.n]?'réussi':'à passer'):''}</span><span class="bar sm" role="img" aria-label="${nd} leçons terminées sur ${m.lessons.length}"><i style="width:${Math.round(100*nd/m.lessons.length)}%"></i></span></span></summary><div class="list">`;
     h+=m.lessons.map(id=>{const L=lessonById(id);const st=lessonStatus(id);const dueN=S.done[id]?L.itemIds.filter(i=>S.items[i]&&S.items[i].d<=Date.now()).length:0;
-      return`<a class="item" href="#/cours/${id}" data-lid="${id}"><span class="num ${st==='done'?'done':''}">${L.n}</span><span class="grow"><b>${esc(L.title)}</b><br><span class="muted small">${esc(L.sub)}</span>${dueN?`<br><span class="small warn-t">${plural(dueN,'mot','mots')} à revoir</span>`:''}</span><span class="pill ${st==='done'?'good':st==='doing'?'warn':''}">${st==='done'?'✓ ':''}${STATUS_LBL[st]}</span><span class="chev" aria-hidden="true">›</span></a>`}).join('');
+      return`<a class="item" href="#/cours/${id}" data-lid="${id}"><span class="num ${st==='done'?'done':''}">${L.n}</span><span class="grow"><b>${esc(L.title)}</b><br><span class="muted small">${esc(L.sub)}${st==='skip'?' · avant ton point de départ':''}</span>${dueN?`<br><span class="small warn-t">${plural(dueN,'mot','mots')} à revoir</span>`:''}</span>${lvEtiq(lvSt({k:id,type:'l'},dern))}<span class="chev" aria-hidden="true">›</span></a>`}).join('');
     if(m.test){const ok=modDone(m),first=m.lessons.find(l=>!S.done[l]);const pn=TEST_PDF[m.n];
       const desc=`Test du module · 8 phrases à écrire ou remettre en ordre, tirées des leçons ${m.lessons.map(l=>lessonById(l).n).join(', ')}.${pn?' Source : leçon '+pn+' du PDF original.':''}`;
-      h+=ok?`<button class="item" data-act="test" data-n="${m.n}"><span class="num ${S.done['test'+m.n]?'done':''}">${S.done['test'+m.n]?'✓':'✎'}</span><span class="grow"><b>Test du module ${m.n}</b><br><span class="muted small">${esc(desc)}</span></span><span class="pill ${S.done['test'+m.n]?'good':'warn'}">${S.done['test'+m.n]?'✓ Réussi':'Prêt'}</span></button>`
-        :`<a class="item locked" href="#/cours/${first}"><span class="num">🔒</span><span class="grow"><b>Test du module ${m.n}</b><br><span class="muted small">Se débloque quand les ${m.lessons.length} leçons du module sont terminées. Prochaine : leçon ${lessonById(first).n}.${pn?' Source : leçon '+pn+' du PDF original.':''}</span></span><span class="pill">Verrouillé</span></a>`}
+      h+=ok?`<button class="item" data-act="test" data-n="${m.n}"><span class="num ${S.done['test'+m.n]?'done':''}">${S.done['test'+m.n]?'✓':'✎'}</span><span class="grow"><b>Test du module ${m.n}</b><br><span class="muted small">${esc(desc)}</span></span>${lvEtiq(lvSt({k:'test'+m.n,type:'t',tk:'test',m,ready:true}))}</button>`
+        :`<a class="item locked" href="#/cours/${first}"><span class="num">🔒</span><span class="grow"><b>Test du module ${m.n}</b><br><span class="muted small">Se débloque quand les ${m.lessons.length} leçons du module sont terminées. Prochaine : leçon ${lessonById(first).n}.${pn?' Source : leçon '+pn+' du PDF original.':''}</span></span>${lvEtiq('ver')}</a>`}
     h+=`</div></details>`});
   const ks=Object.keys(PDFS).map(Number).filter(n=>n<100).sort((a,b)=>a-b);
   h+=`<details class="card mod" data-mod="pdf"><summary><span class="num">PDF</span><span class="grow"><b>Documents PDF originaux</b><br><span class="muted small">Les ${ks.length} leçons « Faux débutants », à lire telles quelles</span></span></summary><div class="list">`+ks.map(n=>{const L=LESSONS.find(x=>x.n===n);const tm=Object.keys(TEST_PDF).find(k=>TEST_PDF[k]===n);
@@ -122,7 +123,7 @@ function rLesson(id,tab){
     if(k==='res')h+=sec(k,'Ressources',`<div class="card stack res-card">
       ${pdfUrl(L.n)?`<a class="btn ghost" href="#/pdf/${L.n}" data-pid="lesson-pdf">📄 Lire le PDF original de la leçon</a><p class="muted small">Le PDF s’ouvre dans l’application ; « Fermer » te ramène ici, au même endroit.</p>`:'<p class="muted small">Pas de PDF pour cette leçon.</p>'}</div>`)});
   h+=vidCard(id,L.title);
-  return h+`</div></div>`}
+  return h+`</div></div>${lvTout('faux')}`}
 /* après affichage : arrivée à la bonne section, suivi de la lecture */
 let lessonObs=null;
 function lessonMount(id,tab,explicit){
@@ -145,7 +146,7 @@ const matchQ=(k,q)=>{const t=nrm(q).split(' ').filter(Boolean);return t.every(x=
 function srcLabel(it){if(typeof INTER!=='undefined'){const I=interAll().find(l=>l.id===it.src);if(I)return interLvName(I)+' · leçon '+I.n}if(typeof DEB!=='undefined'){const D=DEB.find(l=>l.id===it.src);if(D)return'Débutant · leçon '+D.n}const L=LESSONS.find(l=>l.id===it.src);if(L)return'Leçon '+L.n;const F=FICHES.find(f=>f.id===it.src);return F?F.title:''}
 function itemRow(id){const it=ITEMS[id];const st=itemState(id);
   return`<div class="wrow mw"><div class="grow"><b>${esc(it.fr)}</b><br>${trHtml(it.tr)}<div class="mw-meta">${itemPills(id)}<span class="muted small">${esc(srcLabel(it))}</span></div></div>${heHtml(it.he)}${spk(it.he)}</div>`}
-function vocabTabs(sub){return`<div class="tabs seg4" role="tablist" aria-label="Vocabulaire"><a class="tab" role="tab" href="#/vocab" aria-selected="${!sub}">Vie quotidienne</a><a class="tab" role="tab" href="#/vocab/mots" aria-selected="${sub==='mots'}">Mes mots</a><a class="tab" role="tab" href="#/dico" aria-selected="${sub==='dico'}">Dictionnaire</a><a class="tab" role="tab" href="#/vocab/pdf" aria-selected="${sub==='pdf'}">PDF</a></div>`}
+function vocabTabs(sub){return`<div class="tabs seg4 seg5" role="tablist" aria-label="Vocabulaire"><a class="tab" role="tab" href="#/mots" aria-selected="${sub==='noa'}">Avec Noa</a><a class="tab" role="tab" href="#/vocab" aria-selected="${!sub}">Vie quotidienne</a><a class="tab" role="tab" href="#/vocab/mots" aria-selected="${sub==='mots'}">Mes mots</a><a class="tab" role="tab" href="#/dico" aria-selected="${sub==='dico'}">Dictionnaire</a><a class="tab" role="tab" href="#/vocab/pdf" aria-selected="${sub==='pdf'}">PDF</a></div>`}
 const searchBox=(ph,scope)=>`<div class="search"><label class="sr-only" for="q">Rechercher</label><input id="q" type="search" inputmode="search" autocomplete="off" placeholder="${ph}" aria-describedby="qscope" value="${esc(memo.q)}"></div><p class="qscope muted small" id="qscope">${scope}</p>`;
 function rVocab(sub){
   let h=`<div class="top"><h1>Mots</h1></div>${vocabTabs(sub)}`;
