@@ -669,3 +669,32 @@ html.clavier:has(#app[data-w="quiz"]) #nav{display:none}
 @media (min-width:900px){html:has(#app[data-w="quiz"]) #app{margin-inline:auto;left:216px}}
 @media (min-width:1100px){#app[data-w="wide"] .rev-page>.rv-serie,#app[data-w="wide"] .rev-page>.rv-acts{grid-column:1/-1;justify-self:stretch}#app[data-w="wide"] .rev-page>.rv-serie{justify-self:start}}
 @media (min-width:1000px) and (max-width:1199px){#app[data-w="wide"] .home .acts{grid-template-columns:1fr}#app[data-w="wide"] .home .act{min-height:0}}
+/* 1.15 : exercices sur téléphone, moins de défilement */
+@media (max-width:899px) and (max-height:820px){
+ html:not(.clavier) #app[data-w="quiz"] .noa-cote{margin:2px 0;gap:8px;font-size:var(--fs-s)}
+ html:not(.clavier) #app[data-w="quiz"] .noa-cote .noa-vivant{width:44px;height:44px;border-radius:50%}
+ html:not(.clavier) #app[data-w="quiz"] .q-wrap{gap:6px;padding:6px 2px}
+ html:not(.clavier) #app[data-w="quiz"] .q-card{padding:8px 10px;gap:2px}
+ html:not(.clavier) #app[data-w="quiz"] .q-card .q-label{font-size:1rem;line-height:1.3}
+ html:not(.clavier) #app[data-w="quiz"] .opts{gap:6px}
+ html:not(.clavier) #app[data-w="quiz"] .opts:not(.vfq) .opt{min-height:44px;padding-top:4px;padding-bottom:4px;gap:0;line-height:1.35}
+ html:not(.clavier) #app[data-w="quiz"] #nx{min-height:0}
+ html:not(.clavier) #app[data-w="quiz"] #nx .stick{padding:6px 0}
+}
+/* iPad en portrait : mêmes resserrements */
+@media (min-width:700px) and (orientation:portrait) and (max-height:1200px){
+ html:not(.clavier) #app[data-w="quiz"] .noa-cote .noa-vivant{width:56px;height:56px;border-radius:50%}
+ html:not(.clavier) #app[data-w="quiz"] .q-card{padding:10px 12px;gap:4px}
+ html:not(.clavier) #app[data-w="quiz"] .opts:not(.vfq) .opt{min-height:48px;padding-top:6px;padding-bottom:6px;gap:0;line-height:1.35}
+}
+/* paysage (iPad, Mac) : la question à gauche, les réponses et le retour à droite */
+@media (min-width:900px) and (orientation:landscape){
+ html:not(.clavier) #app[data-w="quiz"]{width:min(1040px,calc(100% - 216px))}
+ html:not(.clavier) #app[data-w="quiz"] .noa-cote{margin:2px auto;font-size:var(--fs-s)}
+ html:not(.clavier) #app[data-w="quiz"] .noa-cote .noa-vivant{width:56px;height:56px;border-radius:50%}
+ html:not(.clavier) #app[data-w="quiz"] .q-wrap:has(>.q-card):has(>.opts,>.mw-opts,>.mw-ans,>.mw-scene){display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:repeat(5,max-content) 1fr;grid-auto-flow:row dense;column-gap:20px;row-gap:8px}
+ html:not(.clavier) #app[data-w="quiz"] .q-wrap:has(>.q-card):has(>.opts,>.mw-opts,>.mw-ans,>.mw-scene)>*{grid-column:2;margin:0;width:100%;max-width:none}
+ html:not(.clavier) #app[data-w="quiz"] .q-wrap:has(>.q-card):has(>.opts,>.mw-opts,>.mw-ans,>.mw-scene)>.q-card{grid-column:1;grid-row:span 6;align-self:start}
+ html:not(.clavier) #app[data-w="quiz"] .opts:not(.vfq) .opt{min-height:48px;padding-top:6px;padding-bottom:6px;gap:0;line-height:1.35}
+ html:not(.clavier) #app[data-w="quiz"] .mw-opts{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
