@@ -1,5 +1,5 @@
 # Versions
-En ligne : **1.16** (numéro interne 116) depuis le 27 décembre 2026.
+En ligne : **1.17** (numéro interne 117) depuis le 27 décembre 2026.
 
 ## 1.16 — 27 décembre 2026
 - Google Drive : empreinte SHA-256 obligatoire avant toute restauration ou fusion ; structure, version et compte vérifiés ; fichier refusé : rien n'est écrasé sans décision et une copie est gardée sur l'appareil.
