@@ -71,6 +71,18 @@ await va('#/cours/faux');t('programme : deux reprises distinctes',await p.locato
 t('programme : filtres comptés',await p.evaluate(()=>[...document.querySelectorAll('.lv-f .fchip')].every(b=>/\(\d+\)$/.test(b.textContent))));
 const manq=await p.evaluate(()=>{const s=JSON.stringify(S.placement);S.placement={level:'faux',mod:6,d:Date.now()};const r=[lvManque('faux').L.n,nextLesson().n];S.placement=JSON.parse(s);return r});
 t('première leçon manquante : avant le point de départ',manq[0]===L.n3&&manq[1]>manq[0],manq);
+/* 1.16 : statuts des modules, sélection, titres */
+await p.setViewportSize({width:1280,height:800});await va('#/x');await va('#/plus');await p.waitForSelector('.md-b');
+const st=()=>p.evaluate(()=>[...document.querySelectorAll('.md-b')].map(b=>({sel:b.getAttribute('aria-current')==='true',role:b.getAttribute('role'),tag:b.tagName,pill:(b.querySelector('.pill')||{}).textContent||''})));
+let m=await st();t('module recommandé sans activité : « Non commencé », jamais « En cours »',m.length>2&&m.every(x=>x.pill==='Non commencé'),m.slice(0,3));
+await p.locator('.md-b').nth(1).focus();await p.keyboard.press('Enter');m=await st();
+t('module choisi au clavier : identifié, toujours « Non commencé »',m[1].sel&&m.filter(x=>x.sel).length===1&&m[1].pill==='Non commencé',m.slice(0,3));
+t('les modules restent des boutons pour les lecteurs d’écran',m.every(x=>x.tag==='BUTTON'&&!x.role)&&await p.getAttribute('.md-nav','role')==='group');
+await p.evaluate(()=>{S.prog[INTERP[0].id]={seen:[],t:Date.now()};INTERP.slice(5,10).forEach(l=>S.done[l.id]=1);save()});await va('#/x');await va('#/plus');await p.waitForSelector('.md-b');m=await st();
+t('activité réelle : « En cours » ; module entièrement réussi : « Validé »',m[0].pill==='En cours'&&m[1].pill==='✓ Validé',m.slice(0,3));
+await p.evaluate(()=>{delete S.prog[INTERP[0].id];INTERP.slice(5,10).forEach(l=>delete S.done[l.id]);save()});
+for(const x of['#/debutant','#/cours/faux','#/inter','#/plus','#/avance']){await va('#/x');await va(x);
+  t(x+' : le nom du niveau n’est affiché qu’une fois en titre',await p.evaluate(()=>{const h=document.querySelector('#app h1').textContent.trim();return[...document.querySelectorAll('#app h1,#app h2')].filter(e=>e.textContent.trim()===h&&e.offsetParent).length===1&&!!document.querySelector('#app .back')&&document.querySelectorAll('.lv-f .fchip').length===6}))}
 /* écrans */
 for(const[w,hh]of[[320,640],[390,844],[820,1180],[1280,800]]){await p.setViewportSize({width:w,height:hh});const d=[];
   for(const x of['#/','#/niveaux','#/debutant','#/cours/faux','#/inter','#/vocab','#/mots']){await va(x);if(await p.evaluate(()=>document.documentElement.scrollWidth>innerWidth))d.push(x)}

@@ -33,7 +33,7 @@ function filAriane(app,h){
 
 function lvHead(id){
   const L=levelById(id);if(!L)return'';const st=lvStats(L),pct=st.total?Math.round(100*st.done/st.total):0;
-  return`<section class="lv-head" aria-labelledby="lvh-t"><div class="row"><span class="lvh-ic">${svgI('chart')}</span><div class="grow"><h2 id="lvh-t">${esc(L.name)}</h2><p class="muted small">${st.done} / ${st.total} leçons terminées</p></div><b class="pc-pct">${pct} %</b></div>
+  return`<section class="lv-head" aria-label="Avancement du niveau ${esc(L.name)}"><div class="row"><span class="lvh-ic">${svgI('chart')}</span><div class="grow"><p class="lv-n">${st.done} / ${st.total} leçons terminées</p></div><b class="pc-pct">${pct} %</b></div>
   <div class="bar good" role="img" aria-label="${st.done} leçons terminées sur ${st.total}"><i style="width:${pct}%"></i></div>
   </section>`}
 

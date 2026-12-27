@@ -1,6 +1,14 @@
 # Versions
 En ligne : **1.15** (numéro interne 115) depuis le 27 décembre 2026.
 
+## 1.16 — à publier
+- Google Drive : empreinte SHA-256 obligatoire avant toute restauration ou fusion ; structure, version et compte vérifiés ; fichier refusé : rien n'est écrasé sans décision et une copie est gardée sur l'appareil.
+- Sauvegarde sans empreinte : signalée avec ses chiffres, utilisée seulement sur demande. Un doublon non vérifié n'est plus mis à la corbeille.
+- Accueil resserré, niveaux et trophées placés avant le rappel des leçons restantes ; carte Noa avec un portrait plus grand et « Ouvrir le parcours ».
+- Pages de niveau : le nom du niveau n'est plus affiché deux fois.
+- Modules : « En cours » seulement après une activité réelle ; « Non commencé » en gris, « Validé » avec une coche ; module choisi en bleu.
+- Accessibilité : les modules restent des boutons pour les lecteurs d'écran ; focus visible.
+
 ## 1.15 — 27 décembre 2026
 - Exercices « Mes premiers mots » sur iPhone : Noa et la photo plus petites, mots proposés sur deux colonnes, « Continuer » toujours visible.
 - Son coupé : plus de message répété à chaque question ; une petite icône en haut permet de le remettre. Sans voix hébraïque, l'avertissement n'apparaît qu'une fois.

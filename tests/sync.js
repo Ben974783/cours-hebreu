@@ -107,6 +107,27 @@ await pc.evaluate(()=>localStorage.setItem('essai-compte','A'));await va(pc,'#/s
 t('après reconnexion : envoyés dans le Drive de A seulement',nLecons(lu('A','actuelle'))===5&&nLecons(lu('B','actuelle'))===1);
 const cc=await appareil('C');await connecte(cc);e=await etat(cc);t('compte C : isolé',e.profil==='3003'&&e.done.length===0&&de('C').length===1,e);
 t('jamais plus de deux fichiers par compte',['A','B','C'].every(k=>de(k).length<=2),['A','B','C'].map(k=>de(k).length));
+/* 1.16 : intégrité obligatoire */
+{const x=await appareil('A');await x.evaluate(()=>localStorage.setItem('essai-compte','A'));await connecte(x);await sync(x);await apprend(x,40);await sync(x);await apprend(x,41);await sync(x);
+const fic=role=>de('A').find(f=>f.ap.hq===role),actu=fic('actuelle'),prec=fic('precedente'),saine=actu.texte,sainePrec=prec.texte;
+const pose=async(texte,i)=>{actu.texte=texte;actu.rev='r'+(++G.rev);await apprend(x,i);await sync(x);return etat(x)};
+const mod=fn=>{const o=JSON.parse(saine);fn(o);return JSON.stringify(o)};
+t('nouvelle sauvegarde : empreinte SHA-256 de 64 caractères, et elle correspond',await x.evaluate(async s=>{const o=JSON.parse(s);return/^[0-9a-f]{64}$/.test(o.controle)&&await empreinte(o.data)===o.controle},saine));
+let n=50;for(const[nom,texte,pb]of[['contenu modifié',mod(o=>{o.data.done.pirate=1}),'abime'],['fichier tronqué',saine.slice(0,saine.length>>1),'abime'],['structure incomplète',mod(o=>{delete o.data.items}),'abime'],['version absente',mod(o=>{delete o.version}),'abime'],
+  ['empreinte fausse',mod(o=>{o.controle='0'.repeat(64)}),'abime'],['autre compte',mod(o=>{o.sync.profil='2002'}),'bloque'],['version plus récente',mod(o=>{o.version=999}),'bloque']]){
+  const avant=await x.evaluate(()=>Object.keys(S.done).length),e=await pose(texte,n++);
+  t('refus '+nom+' : rien d’écrit, précédente et appareil intacts',e.pb===pb&&actu.texte===texte&&prec.texte===sainePrec&&e.done.length===avant+1&&!e.done.includes('pirate'),e)}
+await va(x,'#/sync');t('autre compte ou version récente : pas de bouton « Remplacer »',!(await x.$('.sy-pb [data-c=ici]')));
+/* sans empreinte */
+const ancienne=mod(o=>{delete o.controle;o.data.done.essaiAncienne=1});let e=await pose(ancienne,n++);await va(x,'#/sync');
+t('sans empreinte : signalée, ni fusionnée ni remplacée',e.pb==='ancienne'&&actu.texte===ancienne&&prec.texte===sainePrec&&!e.done.includes('essaiAncienne')&&/intégrité ne peut pas être vérifiée/.test(await x.innerText('.sy-pb')),e);
+await x.click('.sy-pb [data-c=migre]');await calme(x);e=await etat(x);const neuve=JSON.parse(actu.texte);
+t('migration demandée : réunie, réécrite avec empreinte, précédente intacte, copie gardée',e.e!=='erreur'&&e.done.includes('essaiAncienne')&&/^[0-9a-f]{64}$/.test(neuve.controle)&&!!neuve.data.done.essaiAncienne&&prec.texte===sainePrec&&await x.evaluate(()=>/essaiAncienne/.test(localStorage.getItem(KEY+'-drive-ecarte'))),e);
+/* les deux fichiers inutilisables */
+actu.texte='{"abime';actu.rev='r'+(++G.rev);prec.texte='{"abime aussi';await apprend(x,n++);await sync(x);await va(x,'#/sync');
+t('actuelle et précédente abîmées : dit clairement, rien d’écrit',actu.texte==='{"abime'&&prec.texte==='{"abime aussi'&&/Aucune sauvegarde précédente vérifiée/.test(await x.innerText('.sy-pb')));
+await x.click('.sy-pb [data-c=ici]');await calme(x);t('remplacement demandé : la sauvegarde actuelle redevient vérifiable',/^[0-9a-f]{64}$/.test(JSON.parse(actu.texte).controle));
+t('toujours deux fichiers au plus',de('A').length<=2,de('A').length);await x.context().close()}
 /* 11. déconnexion */
 await va(cc,'#/sync');nav=cc.waitForEvent('load');await cc.click('[data-sy=sortir]');await nav;await cc.waitForTimeout(700);
 t('déconnexion : sans compte, jeton effacé',await cc.evaluate(()=>PROFIL===''&&!sessionStorage.getItem('hebreu-jeton')));
