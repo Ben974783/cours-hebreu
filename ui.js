@@ -7,21 +7,35 @@ function decorate(){
   const app=document.getElementById('app');if(!app||app.dataset.w==='quiz')return;
   pfLessonTop();
   const h=(location.hash||'#/').split('?')[0];
+  filAriane(app,h);
   if(TOP_HASH.test(h)&&h!=='#/'){
     const top=app.querySelector(':scope>.top,:scope>.page-top');
     if(top&&!top.classList.contains('appbar')){top.classList.add('appbar');
       if(!/reglages/.test(h))top.insertAdjacentHTML('beforeend',`<a class="ab-set" href="#/reglages" aria-label="Réglages">${svgI('set')}</a>`)}}
   /* pages d'un niveau : carte d'avancement en tête */
   const lv=h==='#/cours/faux'?'faux':h==='#/inter'?'inter':h==='#/plus'?'interplus':h==='#/avance'?'avance':h==='#/debutant'?'debutant':null;
-  if(lv){const top=app.querySelector('.top');if(top&&!app.querySelector('.lv-head')){top.insertAdjacentHTML('afterend',lvHead(lv));
-    /* la carte « Prochaine étape » remplace la carte de reprise qui menait au même endroit */
-    const go=app.querySelector('.lv-head .lvh-go');if(go)app.querySelectorAll('a.card.cur').forEach(c=>{if(c.getAttribute('href')===go.getAttribute('href'))c.hidden=true})}}}
+  if(lv){const top=app.querySelector('.top');if(top&&!app.querySelector('.lv-head')){top.insertAdjacentHTML('afterend',lvHead(lv));}}}
+
+/* fil d'Ariane des sous-pages, construit à partir de l'adresse et du titre affiché */
+const FIL_LV={'cours/faux':['faux','#/cours/faux'],cours:['faux','#/cours/faux'],debutant:['debutant','#/debutant'],inter:['inter','#/inter'],plus:['interplus','#/plus'],avance:['avance','#/avance']};
+function filAriane(app,h){
+  if(app.querySelector(':scope .fil'))return;const p=h.replace(/^#\//,'').split('/').filter(Boolean),t=app.querySelector('h1');if(!p.length||!t)return;
+  let c=null;const a=p[0];
+  if(a==='cours'&&p[1]==='faux')c=[['Apprendre','#/cours']];
+  else if(FIL_LV[a]&&p[1]){const[id,u]=FIL_LV[a],L=levelById(id);c=[['Apprendre','#/cours'],[L?L.name:'Niveau',u]]}
+  else if(FIL_LV[a]&&a!=='cours')c=[['Apprendre','#/cours']];
+  else if(a==='niveaux'&&p[1]||a==='pro'||a==='atelier')c=a==='atelier'?[['Apprendre','#/cours'],['Ateliers','#/ateliers']]:[['Apprendre','#/cours']];
+  else if(a==='vocab'&&(p[1]==='t'||p[1]==='f')||a==='mots'&&p[1]||a==='dico'&&p[1])c=[['Mots','#/vocab']].concat(a==='mots'?[['Avec Noa','#/mots']]:a==='dico'?[['Dictionnaire','#/dico']]:[]);
+  else if(['seance','competences','conjuguer','carnet'].includes(a))c=[['Réviser','#/reviser']];
+  else if(['noa','sauvegardes','telechargements','diagnostic','confidentialite','cle','sync','sons'].includes(a))c=[['Réglages','#/reglages']];
+  if(!c)return;const top=t.closest('.top,.page-top')||t;
+  top.insertAdjacentHTML('beforebegin',`<nav class="fil" aria-label="Fil d’Ariane"><ol>${c.map(x=>`<li><a href="${x[1]}">${esc(x[0])}</a></li>`).join('')}<li aria-current="page">${esc(t.textContent.trim())}</li></ol></nav>`)}
 
 function lvHead(id){
-  const L=levelById(id);if(!L)return'';const st=lvStats(L),pct=st.total?Math.round(100*st.done/st.total):0,rs=levelResume(id);
+  const L=levelById(id);if(!L)return'';const st=lvStats(L),pct=st.total?Math.round(100*st.done/st.total):0;
   return`<section class="lv-head" aria-labelledby="lvh-t"><div class="row"><span class="lvh-ic">${svgI('chart')}</span><div class="grow"><h2 id="lvh-t">${esc(L.name)}</h2><p class="muted small">${st.done} / ${st.total} leçons terminées</p></div><b class="pc-pct">${pct} %</b></div>
   <div class="bar good" role="img" aria-label="${st.done} leçons terminées sur ${st.total}"><i style="width:${pct}%"></i></div>
-  ${rs?`<a class="lvh-go" href="${rs.href}"><span class="grow"><span class="muted small">${esc(rs.lbl==='Reprendre'?'En cours':'Prochaine étape')}</span><br><b>${esc(rs.line)}</b></span><span class="btn small pill-btn">Continuer</span></a>`:''}</section>`}
+  </section>`}
 
 /* Écran « Réviser » : révision du jour, cartes, activité de la semaine, points à consolider */
 function weekActivity(){
@@ -35,6 +49,9 @@ function rReviser(){
   const wk=weekActivity(),mx=Math.max(3,...wk.map(x=>x.n)),tot=wk.reduce((s,x)=>s+x.n,0);
   let h=`<div class="top"><h1>Réviser</h1></div><div class="stack rev-page">`;
   if(!kn)return h+`<section class="card stack"><h2>Rien à réviser pour l’instant</h2><p class="muted">Les mots arrivent ici dès ta première leçon ou ton premier exercice.</p><a class="btn" href="#/cours">Commencer une leçon</a></section>${parCard()}</div>`;
+  const err=ped().err.filter(e=>ITEMS[e.id]).length;
+  h+=`<p class="pill gold rv-serie">${lvCoupe}Série : ${plural(S.streak||0,'jour','jours')}</p>
+  <div class="rv-acts" role="group" aria-label="Que réviser ?"><button type="button" class="rv-a" data-act="review" ${d.length?'':'disabled'}><b>${d.length}</b>À réviser aujourd’hui</button><button type="button" class="rv-a gold" data-act="hard" ${hard.length?'':'disabled'}><b>${hard.length}</b>Mots difficiles</button><a class="rv-a red" href="#/carnet"><b>${err}</b>Revoir mes erreurs</a></div>`;
   h+=d.length?`<section class="hero-blue" aria-labelledby="rv-t"><div class="hb-row"><span class="hb-ic">${svgI('rev')}</span><div class="grow"><h2 id="rv-t">Révision du jour</h2><p class="hb-sub">${plural(d.length,'mot','mots')} à revoir${d.length>15?' · 15 par séance':''}</p></div></div>
     <button class="btn hb-btn" data-act="review">Commencer</button><button class="linkbtn hb-link" data-act="revcards">Réviser en cartes (« À revoir » / « Je connais »)</button></section>`
     :`<section class="rev-card calm" aria-labelledby="rv-t"><span class="rc-ic">${svgI('check')}</span><div class="grow"><h2 id="rv-t">Révision du jour</h2><p>Rien à réviser${nd?` · prochaine ${dayLabel(nd.day)} (${plural(nd.n,'mot','mots')})`:''}</p></div></section>`;

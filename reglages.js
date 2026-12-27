@@ -23,9 +23,9 @@ function rSons(){
   <section class="card stack"><h2>Mots</h2><p class="muted small">Pour les mots entiers, la voix choisit seule la prononciation : c’est ici qu’un écart peut rester.</p>${SONS_W.map(row).join('')}</section></div>`}
 function rSettings(){
   const c=counts();setTimeout(async()=>{const e=document.getElementById('off-slot');if(e)e.outerHTML=await rOffline()},0);
-  return`<div class="top"><h1>Réglages</h1></div><div class="stack">
+  return`<div class="top"><h1>Réglages</h1></div><div class="stack"><p class="muted">Choisis ce qui te convient.</p>
   <nav class="set-nav" aria-label="Rubriques">${[['g1','Affichage'],['g2','Audio'],['g-prof','Noa et le prof'],['g3','Données et sécurité']].map(x=>`<button type="button" class="fchip" data-aller="${x[0]}">${x[1]}</button>`).join('')}</nav>
-  <section class="card" aria-labelledby="g1"><h2 id="g1">Affichage</h2>
+  <section class="card" aria-labelledby="g1"><h2 id="g1"><span class="h-ic">${svgI('set')}</span>Affichage</h2>
   <fieldset class="switch theme-set"><legend>Apparence<br><span class="muted small">Le choix est appliqué tout de suite</span></legend><div class="seg" role="radiogroup">${[['auto','Suivre l’appareil'],['light','Clair'],['dark','Sombre']].map(x=>`<label class="segi"><input type="radio" name="s-theme" value="${x[0]}" ${(S.set.theme||'auto')===x[0]?'checked':''}><span>${x[1]}</span></label>`).join('')}</div></fieldset>
   <label class="switch"><span>Voyelles (nikoud)<br><span class="muted small">Les points sous les lettres</span></span><input type="checkbox" id="s-nik" ${S.set.nik?'checked':''}></label>
   <label class="switch"><span>Phonétique<br><span class="muted small">Prononciation en lettres latines</span></span><input type="checkbox" id="s-tr" ${S.set.tr?'checked':''}></label>
@@ -34,7 +34,7 @@ function rSettings(){
   <label class="switch"><span>Police de l’hébreu<br><span class="muted small">Moderne (sans empattement) ou classique (Frank Ruhl)</span></span><select id="s-hefont"><option value="sans" ${S.set.hefont!=='serif'?'selected':''}>Moderne</option><option value="serif" ${S.set.hefont==='serif'?'selected':''}>Classique</option></select></label>
   <div class="switch"><span>Noa<br><span class="muted small">Professeure virtuelle et dressing</span></span><a class="btn ghost small" href="#/noa">Ouvrir</a></div>
   <div class="switch"><span>Aperçu</span><span>${heHtml('שָׁלוֹם, מָה שְׁלוֹמְךָ?')}</span></div></section>
-  <section class="card" aria-labelledby="g2"><h2 id="g2">Audio</h2>
+  <section class="card" aria-labelledby="g2"><h2 id="g2"><span class="h-ic">${svgI('mic')}</span>Audio</h2>
   <p class="small voice-st" id="voice-status" role="status">${esc(voiceStatusText())}</p>
   <label class="switch"><span>Lire après une bonne réponse<br><span class="muted small">Prononce le mot dans les quiz. « Écouter » reste disponible partout.</span></span><input type="checkbox" id="s-autoq" ${S.set.autoq?'checked':''}></label>
   <label class="switch"><span>Vitesse de la voix<br><span class="muted small">Plus lent = plus clair</span></span><select id="s-rate"><option value="0.6" ${S.set.rate==0.6?'selected':''}>Lent</option><option value="0.8" ${S.set.rate==0.8?'selected':''}>Normal</option><option value="1" ${S.set.rate==1?'selected':''}>Rapide</option></select></label>
@@ -43,8 +43,8 @@ function rSettings(){
   <div class="switch"><span>Tester la voix</span><button class="spk wide" data-say="שָׁלוֹם, מָה שְׁלוֹמְךָ? אֲנִי לוֹמֵד עִבְרִית בְּתֵל אָבִיב." aria-pressed="false">${SPK}<span class="spk-t">Écouter</span></button></div>
   <details class="help"><summary>Obtenir une voix plus naturelle</summary>${IS_IOS?`<ol class="steps"><li>Réglages › Accessibilité › Contenu énoncé › Voix › Hébreu.</li><li>Télécharge la version « Améliorée » ou « Premium » si elle est proposée.</li><li>Reviens ici, ferme et rouvre la page, puis choisis-la dans « Voix ».</li></ol>`:`<p class="muted small" style="margin-top:8px">Les voix viennent de ton appareil. Dans les réglages de synthèse vocale de ton système, installe une voix hébraïque, puis recharge cette page. Les noms de menus varient selon l’appareil.</p>`}</details></section>
   <div id="off-slot"></div>
-  <section class="card" aria-labelledby="g-prof"><h2 id="g-prof">Le prof (conversation)</h2><div class="stack pf-set">${pfG()}${pfSettings()}</div></section>
-  <section class="card" aria-labelledby="g3"><h2 id="g3">Mes données</h2><div class="list">
+  <section class="card" aria-labelledby="g-prof"><h2 id="g-prof"><span class="h-ic">${svgI('today')}</span>Le prof (conversation)</h2><div class="stack pf-set">${pfG()}${pfSettings()}</div></section>
+  <section class="card" aria-labelledby="g3"><h2 id="g3"><span class="h-ic">${svgI('drive')}</span>Mes données</h2><div class="list">
   ${[['sync','Synchronisation Google Drive','Ta progression sur tous tes appareils'],['sauvegardes','Sauvegardes et autres appareils',bkInfo().replace(/<\/?b>/g,'')],['telechargements','Contenus téléchargés','PDF des leçons, par niveau'],['confidentialite','Sécurité et confidentialité','Micro, clé Gemini, données envoyées'],['diagnostic','Diagnostic','Vérifier l’application']].map(x=>`<a class="item" href="#/${x[0]}"><span class="grow"><b>${x[1]}</b><br><span class="muted small">${esc(x[2])}</span></span><span class="chev" aria-hidden="true">›</span></a>`).join('')}</div></section>
   ${IS_IOS?`<details class="card help"><summary>Limiter d’autres applis (iPhone)</summary><p class="muted small" style="margin-top:8px">Une page web ne peut pas bloquer d’autres apps. Temps d’écran le fait : Réglages › Temps d’écran › Limites d’app › Ajouter une limite, puis « Bloquer à la fin de la limite ».</p></details>`:''}
   <p class="muted small">Hébreu au quotidien · cours « À cours d’hébreu – Faux débutants ».<br><b>Version ${esc(APP_NOM)}</b> du ${esc(APP_V.d)}.</p></div>`}

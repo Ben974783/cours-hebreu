@@ -13,9 +13,9 @@ await p.evaluate(()=>{[0,1,4,9].forEach(i=>S.done[LESSONS[i].id]=1);S.prog[LESSO
 const avant=await p.evaluate(()=>JSON.stringify([S.done,S.trophees]));
 await va('#/reglages');await va('#/');
 let h=await txt(),L=await p.evaluate(()=>({n3:LESSONS[2].n,id3:LESSONS[2].id,id13:LESSONS[12].id,n13:LESSONS[12].n}));
-t('accueil : la première leçon manquante est proposée, pas la leçon plus loin',h.includes('Prochaine étape recommandée')&&await p.locator(`.h-a .hb-btn[href*="/${L.id3}"]`).count()===1,h.slice(0,300));
-t('accueil : bouton distinct « Reprendre ma dernière leçon »',await p.locator(`.h-a .lv-dern[href="#/cours/${L.id13}"]`).count()===1);
-t('accueil : Noa, 613 mots, 16 thèmes, progression',await p.locator('.h-a .nv-card[href="#/mots"]').count()===1&&/613 mots · 16 thèmes/.test(h)&&/0 découverts · 0 maîtrisés/.test(h));
+t('accueil : la première leçon manquante est proposée, pas la leçon plus loin',h.includes('Prochaine étape recommandée')&&await p.locator(`.h-go .hb-btn[href*="/${L.id3}"]`).count()===1,h.slice(0,300));
+t('accueil : bouton distinct « Reprendre ma dernière leçon »',await p.locator(`.h-go .lv-dern[href="#/cours/${L.id13}"]`).count()===1);
+t('accueil : Noa, 613 mots, 16 thèmes, progression',await p.locator('.h-top .nv-card[href="#/mots"]').count()===1&&/613 mots · 16 thèmes/.test(h)&&/0 découverts · 0 maîtrisés/.test(h));
 t('accueil : niveaux et trophées, parcours complet, leçons restantes',/Mes niveaux et trophées/.test(h)&&/Voir mon parcours complet/.test(h)&&/Mes leçons restantes/.test(h));
 await p.screenshot({path:'/tmp/suivi-accueil.png',fullPage:true});
 const niveaux=[['debutant','#/debutant'],['faux','#/cours/faux'],['inter','#/inter'],['interplus','#/plus'],['avance','#/avance']];
@@ -57,6 +57,20 @@ const tir=await p.evaluate(()=>{S.set.atAll=true;S.set.atV='all';const n=atAvail
 const tous=tir.s.flat();t('ateliers : 8 séances de verbes sans reprendre un verbe',tir.q===10&&new Set(tous).size===tous.length&&tir.s.every(x=>x.length>=3),{n:tir.n,tous:tous.length,uniques:new Set(tous).size});
 await p.evaluate(()=>{S.set.atAll=false});
 const peu=await p.evaluate(()=>{const s=[];for(let i=0;i<4;i++)s.push(verbQs().length);return{n:atAvail().verbs.length,s}});t('ateliers : toujours des questions avec peu de verbes ouverts',peu.s.every(x=>x>0),peu);
+/* refonte : cinq menus, menu pendant un exercice, deux reprises distinctes */
+await va('#/');t('cinq menus visibles sur téléphone, dans l’ordre',await p.evaluate(()=>[...document.querySelectorAll('#nav a')].filter(a=>a.offsetParent!==null||getComputedStyle(a).display!=='none').map(a=>a.textContent.trim()).join())==='Accueil,Apprendre,Réviser,Mots,Réglages');
+await p.evaluate(()=>startQuiz(lessonQs(LESSONS[1].id),{kind:'lesson',ref:LESSONS[1].id,label:'Essai'}));await p.waitForTimeout(400);
+await p.click('#nav a[href="#/vocab"]');await p.waitForTimeout(300);
+t('exercice : le menu demande confirmation',await p.evaluate(()=>document.querySelector('#dlg').open&&location.hash==='#/quiz'));
+await p.click('#dlg button[value="stay"]');await p.waitForTimeout(200);
+t('exercice : « Rester » ne change rien',await p.evaluate(()=>location.hash==='#/quiz'&&!!Q&&Q.i===0));
+await p.click('#nav a[href="#/vocab"]');await p.click('#dlg button[value="pause"]');await p.waitForTimeout(600);
+t('exercice : « Mettre en pause » garde la séance',await p.evaluate(()=>location.hash==='#/vocab'&&!Q&&!!S.resume&&S.resume.ctx.ref===LESSONS[1].id));
+await p.evaluate(()=>{S.resume=null;save()});
+await va('#/cours/faux');t('programme : deux reprises distinctes',await p.locator('.lv-duo .lv-dern').count()===1&&await p.locator('.lv-duo .lv-nx').count()===1);
+t('programme : filtres comptés',await p.evaluate(()=>[...document.querySelectorAll('.lv-f .fchip')].every(b=>/\(\d+\)$/.test(b.textContent))));
+const manq=await p.evaluate(()=>{const s=JSON.stringify(S.placement);S.placement={level:'faux',mod:6,d:Date.now()};const r=[lvManque('faux').L.n,nextLesson().n];S.placement=JSON.parse(s);return r});
+t('première leçon manquante : avant le point de départ',manq[0]===L.n3&&manq[1]>manq[0],manq);
 /* écrans */
 for(const[w,hh]of[[320,640],[390,844],[820,1180],[1280,800]]){await p.setViewportSize({width:w,height:hh});const d=[];
   for(const x of['#/','#/niveaux','#/debutant','#/cours/faux','#/inter','#/vocab','#/mots']){await va(x);if(await p.evaluate(()=>document.documentElement.scrollWidth>innerWidth))d.push(x)}

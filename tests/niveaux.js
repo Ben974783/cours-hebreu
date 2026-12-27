@@ -27,7 +27,7 @@ await p.reload();await p.waitForTimeout(900);t('rechargement : trophée conserv�
 await va('#/');let x=await app();t('accueil : niveau validé, date, et niveaux non commencés',x.includes('Mes niveaux')&&x.includes('Niveau validé')&&x.includes('Validé le')&&x.includes('Non commencé'),x.slice(0,300));
 t('accueil : prochaine étape recommandée',x.toLowerCase().includes('prochaine étape recommandée'));
 t('cinq barres de progression',(await p.$$('.home-lv .bar')).length===5);
-await va('#/cours');x=await app();t('Apprendre : validé visible et étape suivante',x.includes('Niveau validé')&&x.toLowerCase().includes('prochaine étape recommandée')&&!!(await p.$('.lvrow.lv-ok')),x.slice(0,300));
+await va('#/cours');x=await app();t('Apprendre : validé visible et étape suivante',x.includes('Niveau validé')&&x.toLowerCase().includes('prochaine étape recommandée')&&!!(await p.$('.lvl.lv-ok')),x.slice(0,300));
 await va('#/debutant');t('niveau acquis : bandeau et leçons toujours ouvertes',!!(await p.$('.card.lv-ok'))&&!!(await p.$('a[href^="#/debutant/"]')));
 /* sauvegarde, effacement, restauration */
 const R=await p.evaluate(async()=>{await packLoad(['centre']);const f=JSON.stringify(await faitSauvegarde(S)),L=await litSauvegarde(new File([f],'s.json'));
