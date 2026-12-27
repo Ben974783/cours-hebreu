@@ -53,7 +53,7 @@
  #app[data-w="quiz"] .mw.q-wrap>[data-mw=valide]:has(~.mw-fb){display:none}
  #app[data-w="quiz"] .mw .q-card .bigq{font-size:calc(1.7rem*var(--he-scale));line-height:1.5;margin:0}
  #app[data-w="quiz"] .mw .q-card p{margin:0}
- #app[data-w="quiz"] .mw .q-card .btn,#app[data-w="quiz"] .mw .q-card .spk{min-height:40px}
+ #app[data-w="quiz"] .mw .q-card .btn,#app[data-w="quiz"] .mw .q-card .spk{min-height:44px}
  #app[data-w="quiz"] .mw .opts:not(.two) .opt{padding-top:4px;padding-bottom:4px;gap:0;line-height:1.35}
  #app[data-w="quiz"] .mw .opts .opt>span[lang=he]{font-size:calc(1.3rem*var(--he-scale));line-height:1.5}
  #app[data-w="quiz"] .mw .opt .tr{line-height:1.25;margin:0}
