@@ -18,8 +18,12 @@ const visite=async p=>{const mauvais=[];for(const r of ROUTES){await E(p,x=>go(x
    Object.assign(d,{last:z,fav:[z],favd:[z],hist:[{ref:'l1',label:z,kind:z,day:z,pct:50,t:Date.now()}],ped:Object.assign(d.ped||{},ped),resume:{ctx:{label:z,kind:'lecon',ref:'l1'},mainN:1,i:0,qs:[{t:'type',item:'l1-w0',prompt:z}],redo:[]},
    prof:{err:[{faux:z,juste:z,juste_he:z,phrase_he:z,phrase_fr:z,expl:z,cat:z,l:'l1',d:Date.now(),n:1}],last:{l:'l1',s:z,bilan:{resume:z,bien:[z],revoir:[z],mots:[{he:z,fr:z}]},t:Date.now(),d:z},cur:{l:'l1',s:z,q:1,w:[z],lines:[{w:'p',raw:z,he:z},{w:'e',raw:z,he:z}]},gard:{},dit:{l1:[z]}}});
    d.set.voice=z;d.set.profC=z;d.set.profP=z;return d},PIEGE);
- const f=path.join(TMP,'piege.json');fs.writeFileSync(f,JSON.stringify({app:'hebreu-quotidien',version:3,exportedAt:PIEGE,appV:PIEGE,data}));
- await E(p,()=>go('#/sauvegardes'));await w(p,200);await p.setInputFiles('#imp',f);await p.waitForSelector('#dlg[open]');t('sauvegarde piégée : aperçu sans injection',await sain(p));await p.click('#dlg button[value=rep]');await w(p,400);
+ const f=path.join(TMP,'piege.json');const env={app:'hebreu-quotidien',version:3,exportedAt:PIEGE,appV:PIEGE,data};fs.writeFileSync(f,JSON.stringify(env));
+ await E(p,()=>go('#/sauvegardes'));await w(p,200);await p.setInputFiles('#imp',f);await w(p,400);
+ t('sauvegarde sans empreinte : refusée, rien n’est modifié',!await p.$('#dlg[open]')&&!(await E(p,()=>JSON.stringify(S).includes('data-xss'))));
+ /* fichier hostile mais cohérent : l'empreinte n'est pas une signature, l'affichage doit résister */
+ fs.writeFileSync(f,JSON.stringify(Object.assign(env,{controle:require('crypto').createHash('sha256').update(JSON.stringify(data)).digest('hex')})));
+ await p.setInputFiles('#imp',f);await p.waitForSelector('#dlg[open]');t('sauvegarde piégée : aperçu sans injection',await sain(p));await p.click('#dlg button[value=rep]');await w(p,400);
  t('sauvegarde piégée : le texte piégé a bien été enregistré (le test porte sur l’affichage)',await E(p,()=>JSON.stringify(S).includes('data-xss')));
  const m=await visite(p);t('sauvegarde piégée : aucun HTML injecté sur '+ROUTES.length+' écrans',!m.length,m);await p.reload();await w(p,500);t('sauvegarde piégée : après rechargement',await sain(p));await p.context().close()}
 /* ---- réponses hostiles de l'IA, et clé introuvable hors de son emplacement ---- */
