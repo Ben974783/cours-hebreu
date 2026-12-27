@@ -100,6 +100,7 @@ for(const[nomNav,moteur]of[['Chromium',chromium],['WebKit',webkit]].filter(x=>M.
   await p3.click('[data-mw=son]');t(N+'audio : réactivé, la question redevient orale',(await etat()).g===e0.g);
   await p3.click('[data-mw=passe]');await p3.click('[data-mw=sanstout]');e1=await etat();
   t(N+'audio : toute la séance sans son, même longueur',e1.n===e0.n&&e1.w===e0.w&&!/ecoute/.test(e1.g)&&!(await p3.evaluate(()=>localStorage.getItem('hebreu-mots-son'))),e1);
+  t(N+'audio : son coupé, aucun message répété, une petite icône pour le remettre',await p3.evaluate(()=>!document.querySelector('.mw-son')&&document.querySelectorAll('[data-mw=son]').length===1&&!!document.querySelector('.top [data-mw=son][aria-label]')));
   await p3.click('.opt[data-i="'+await p3.evaluate(()=>MQ.qs[0].o.indexOf(MQ.qs[0].w))+'"]');
   t(N+'audio : l’exercice de remplacement ne valide pas la compréhension orale',await p3.evaluate(()=>{const w=S.prog['mots-food'].w[MQ.qs[0].w];return!!w.d.v&&!w.d.e}));
   await p3.evaluate(()=>document.dispatchEvent(new CustomEvent('voix-echec')));await p3.click('[data-mw=suite]');await p3.click('[data-mw=son]');
@@ -124,6 +125,16 @@ for(const[nomNav,moteur]of[['Chromium',chromium],['WebKit',webkit]].filter(x=>M.
   t(N+'pas deux réponses identiques parmi les choix',await p3.evaluate(()=>MOTS_UNIVERS.every(u=>mL(u.id).every(w=>{const o=[w,...mAutres(u.id,w,3)];return new Set(o.map(x=>x.fr)).size===o.length&&new Set(o.map(x=>x.he)).size===o.length}))));
   const joue=[];for(const u of['numbers','words','greetings']){await p3.evaluate(u=>{location.hash='#/mots/'+u},u);await p3.waitForTimeout(400);await p3.evaluate(u=>{MQ=null;location.hash=`#/mots/${u}/s1`},u);await p3.waitForTimeout(500);const x=await finir(p3,60);joue.push(x.length>8&&await p3.evaluate(()=>MQ.i>=MQ.qs.length))}
   t(N+'séance d’un thème sans dessin jouée jusqu’au bout',joue.every(Boolean),joue);
+  /* 1.15 : sur iPhone, iPad et Mac, question, réponses et « Continuer » tiennent à l'écran */
+  for(const[l,h]of[[390,664],[390,750],[768,954],[820,1106],[1024,698],[1180,750],[1440,790]]){await p3.setViewportSize({width:l,height:h});const trop=[];
+    for(const g of['motimg','imgmot','ecoute','trou','lettres','phrase','dialogue','scene']){
+      await p3.evaluate(()=>{MQ=null;location.hash='#/mots/food'});await p3.waitForTimeout(80);await p3.evaluate(g=>{location.hash='#/mots/food/'+g},g);await p3.waitForSelector('.mw.q-wrap .q-card');await p3.waitForTimeout(150);
+      const depasse=()=>p3.evaluate(()=>{const n=document.getElementById('nav'),r=n.getBoundingClientRect(),lim=getComputedStyle(n).display!=='none'&&r.top>innerHeight/2?r.top:innerHeight,w=document.querySelector('.q-wrap'),bas=Math.max(...[...w.querySelectorAll('button,.q-card,.mw-fb')].map(e=>e.getBoundingClientRect().bottom));
+        return Math.round(Math.max(bas-lim,w.scrollHeight-w.clientHeight,document.documentElement.scrollWidth-innerWidth))});
+      const avant=await depasse();if(avant>1)trop.push(g+' question '+avant);
+      if(g!=='scene'){await jouer(p3,false).catch(()=>{});}}
+    t(N+l+'×'+h+' : les jeux tiennent sans défiler',!trop.length,trop)}
+  await p3.setViewportSize({width:375,height:667});
   t(N+'audio et séances : aucune erreur JavaScript',!e3.length,e3);await c3.close();await b.close()}
 /* hors ligne, avec le service worker */
 {const b=await chromium.launch(),c=await b.newContext(),p=await c.newPage();await p.goto(URL);await p.waitForFunction(()=>navigator.serviceWorker.controller,null,{timeout:30000}).catch(()=>{});await p.waitForTimeout(1500);

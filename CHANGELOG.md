@@ -1,5 +1,10 @@
 # Versions
-En ligne : **1.14** (numéro interne 114) depuis le 27 décembre 2026.
+En ligne : **1.15** (numéro interne 115) depuis le 27 décembre 2026.
+
+## 1.15 — 27 décembre 2026
+- Exercices « Mes premiers mots » sur iPhone : Noa et la photo plus petites, mots proposés sur deux colonnes, « Continuer » toujours visible.
+- Son coupé : plus de message répété à chaque question ; une petite icône en haut permet de le remettre. Sans voix hébraïque, l'avertissement n'apparaît qu'une fois.
+- iPad et Mac en paysage : la question à gauche, les réponses et la correction à droite ; resserrements aussi en portrait et dans les exercices des leçons.
 
 ## 1.14 — 27 décembre 2026
 - Nouvelle présentation sur toutes les pages : palette bleu nuit, bleu royal, turquoise et doré, logo de l’application, cartes et titres harmonisés, thème sombre assorti.
