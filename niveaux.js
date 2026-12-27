@@ -93,7 +93,7 @@ function lvSt(it,dern){if(S.done[it.k])return'ok';if(it.soon||it.type==='t'&&!it
   if(it.type==='t')return c&&c.kind===it.tk&&c.ref==it.m.n?'cours':S.hist.some(h=>h.kind===it.tk&&h.ref==it.m.n)?'finir':'non';
   return c&&c.ref===it.k||dern&&dern.k===it.k?'cours':S.prog[it.k]||S.hist.some(h=>h.ref===it.k)?'finir':'non'}
 const LV_ST={ok:['good','✓ Validé'],cours:['warn','En cours'],finir:['warn','À terminer'],non:['','Non commencé'],ver:['soon','🔒 Verrouillé']};
-const lvEtiq=s=>`<span class="pill ${LV_ST[s][0]}">${LV_ST[s][1]}</span>`;
+const lvEtiq=s=>`<span class="pill st-${s} ${LV_ST[s][0]}">${LV_ST[s][1]}</span>`;
 /* prochaine étape : la première leçon non validée dans l'ordre (à partir du point de départ choisi, s'il existe), puis le premier test prêt */
 function lvNext(id){const p=lvPas(id);if(id==='faux'){const L=nextLesson();if(L)return p.find(x=>x.k===L.id)||null}
   return p.find(x=>x.type==='l'&&!x.soon&&!S.done[x.k])||p.find(x=>x.type==='t'&&x.ready&&!S.done[x.k])||null}
@@ -102,15 +102,19 @@ const LV_FILTRES=[['all','Toutes les leçons'],['manque','Manquantes'],['finir',
 const lvNom=x=>x.type==='l'?'Leçon '+x.L.n+' · '+x.L.title:'Test du module '+x.m.n+' · '+x.m.t;
 function lvReste(id){const p=lvPas(id).filter(x=>!x.soon&&!S.done[x.k]),l=p.filter(x=>x.type==='l').length,t=p.length-l;
   return{l,t,txt:p.length?'Il te reste '+[l?plural(l,'leçon','leçons'):'',t?plural(t,'test','tests'):''].filter(Boolean).join(' et ')+' à valider.':'Tout est validé ✓'}}
-function lvSuivi(id){const nx=lvNext(id),d=lvDernier(id),f=LVF[id]||'all',r=lvReste(id);
+/* première étape non validée dans l'ordre du programme, sans tenir compte du point de départ ni sauter un prérequis */
+function lvManque(id){const p=lvPas(id).filter(x=>!x.soon&&!S.done[x.k]);return p.find(x=>x.type==='l')||p.find(x=>x.ready)||null}
+const lvFiltre=(f,x,s)=>f==='all'||(f==='tests'?x.type==='t':f==='manque'?s!=='ok':f==='finir'?s==='cours'||s==='finir':f==='non'?s==='non':s==='ok');
+function lvSuivi(id){const nx=lvNext(id),m=lvManque(id),d=lvDernier(id),f=LVF[id]||'all',r=lvReste(id);
+  const pas=lvPas(id).filter(x=>!x.soon).map(x=>[x,lvSt(x,d)]);
+  const bt=(x,cls,titre)=>{const c=`${titre}<span>${esc(lvNom(x))}</span>`;return x.type==='l'?`<a class="btn ${cls}" href="${x.href}">${c}</a>`:`<button type="button" class="btn ${cls}" data-act="${x.tk}" data-n="${x.m.n}">${c}</button>`};
   let h=`<section class="card stack lv-suivi" aria-label="Suivi du niveau"><p><b>${r.txt}</b></p>`;
-  if(nx){const c=`<span class="q-label">Prochaine étape recommandée</span><br><b>${esc(lvNom(nx))}</b>`;
-    h+=nx.type==='l'?`<a class="card cur lv-nx" href="${nx.href}">${c}</a>`:`<button type="button" class="card cur lv-nx" data-act="${nx.tk}" data-n="${nx.m.n}">${c}</button>`}
-  if(d)h+=`<a class="btn ghost lv-dern" href="${d.href}">Reprendre ma dernière leçon<span class="muted small">Leçon ${d.L.n} · ${esc(d.L.title)}</span></a>`;
-  return h+`<div class="chips lv-f" role="group" aria-label="Filtrer les leçons">${LV_FILTRES.map(x=>`<button type="button" class="fchip" data-act="lvf" data-lv="${id}" data-f="${x[0]}" aria-pressed="${f===x[0]}">${x[1]}</button>`).join('')}</div></section>`}
+  if(d||m)h+=`<div class="lv-duo">${d?bt({type:'l',L:d.L,href:d.href},'lv-dern','Reprendre ma dernière leçon'):''}${m?bt(m,'ghost lv-nx',m.type==='l'?'Reprendre ma première leçon manquante':'Passer mon premier test manquant'):''}</div>`;
+  if(nx&&m&&nx.k!==m.k)h+=nx.type==='l'?`<a class="linkbtn lv-pl" href="${nx.href}">Depuis mon point de départ : ${esc(lvNom(nx))}</a>`:'';
+  return h+`<div class="chips lv-f" role="group" aria-label="Filtrer les leçons">${LV_FILTRES.map(x=>`<button type="button" class="fchip" data-act="lvf" data-lv="${id}" data-f="${x[0]}" aria-pressed="${f===x[0]}">${x[1]} (${pas.filter(([p,s])=>x[0]==='all'?p.type==='l':lvFiltre(x[0],p,s)).length})</button>`).join('')}</div></section>`}
 /* liste filtrée, à plat ; '' quand le filtre est « Toutes les leçons » */
 function lvListe(id){const f=LVF[id]||'all';if(f==='all')return'';const d=lvDernier(id);
-  const l=lvPas(id).filter(x=>!x.soon).map(x=>[x,lvSt(x,d)]).filter(([x,s])=>f==='tests'?x.type==='t':f==='manque'?s!=='ok':f==='finir'?s==='cours'||s==='finir':f==='non'?s==='non':s==='ok');
+  const l=lvPas(id).filter(x=>!x.soon).map(x=>[x,lvSt(x,d)]).filter(([x,s])=>lvFiltre(f,x,s));
   if(!l.length)return`<p class="card muted lv-vide" role="status">${f==='tests'&&!lvNiv(id).tk?'Ce niveau n’a pas de test de module.':'Aucune leçon ni aucun test dans cette liste.'}</p>`;
   return`<p class="muted small" role="status">${plural(l.length,'élément','éléments')}, dans l’ordre du programme.</p><div class="card list lv-liste">${l.map(([x,s])=>{
     const c=`<span class="num ${s==='ok'?'done':''}">${x.type==='l'?x.L.n:'✎'}</span><span class="grow"><b>${esc(x.type==='l'?x.L.title:'Test du module '+x.m.n)}</b><br><span class="muted small">Module ${x.m.n} · ${esc(x.m.t)}</span></span>${lvEtiq(s)}`;
@@ -146,36 +150,34 @@ function lvReprise(id){const e=lvEtat(id),r=levelResume(id);
   if(e.etat==='non')return{href:lvGo(id),lbl:'Commencer',line:levelById(id).sub};
   return r||{href:lvGo(id),lbl:'Continuer',line:'Test de module à passer'}}
 const lvCoupe='<span aria-hidden="true">🏆 </span>';
-const lvPill=e=>e.etat==='ok'?`<span class="pill good">${lvCoupe}Niveau validé</span>`:e.etat==='cours'?'<span class="pill">En cours</span>':'<span class="pill soon">Non commencé</span>';
+const lvPill=e=>e.etat==='ok'?`<span class="pill gold">${lvCoupe}Niveau validé</span>`:e.etat==='cours'?'<span class="pill st-cours">En cours</span>':'<span class="pill soon st-non">Non commencé</span>';
 const lvDate=e=>e.date?'Validé le '+new Date(e.date).toLocaleDateString('fr-FR',{day:'numeric',month:'long',year:'numeric'}):'Date de validation non disponible';
 const lvDetail=e=>`${e.etat==='ok'?100:e.pct} % acquis · ${e.nl} / ${e.l} leçons validées${e.t?` · ${e.nt} / ${e.t} tests réussis`:''}${e.etat==='ok'?' · '+lvDate(e)+(e.done<e.total?' · nouveautés à découvrir':''):''}`;
 const lvBarre=(l,e)=>`<span class="bar sm${e.etat==='ok'?' good':''}" role="img" aria-label="${esc(l.name)} : ${e.done} étapes réussies sur ${e.total}"><i style="width:${e.etat==='ok'?100:e.pct}%"></i></span>`;
-const lvLigne=l=>{const e=lvEtat(l.id);return`<a class="item lvrow lv-${e.etat}" href="${lvGo(l.id)}" style="--lv:${l.color}" data-lv="${l.id}"><span class="grow"><span class="lv-h"><b>${esc(l.name)}</b> ${lvPill(e)}</span>${lvBarre(l,e)}<span class="muted small lv-d">${lvDetail(e)}</span></span><span class="chev" aria-hidden="true">›</span></a>`};
+const LV_IC={debutant:'book',faux:'course',inter:'sprout',interplus:'chart',avance:'peak'};
+const lvIc=(l,e)=>`<span class="lv-ic">${svgI(e.etat==='ok'?'trophy':LV_IC[l.id]||'course')}</span>`;
+const lvLigne=l=>{const e=lvEtat(l.id);return`<a class="item lvrow lv-${e.etat}" href="${lvGo(l.id)}" data-lv="${l.id}">${lvIc(l,e)}<span class="grow"><span class="lv-h"><b>${esc(l.name)}</b> ${lvPill(e)}</span>${lvBarre(l,e)}<span class="muted small lv-d">${lvDetail(e)}</span></span><span class="chev" aria-hidden="true">›</span></a>`};
 function lvTableau(){lvSync(0);const n=LEVELS.filter(l=>lvEtat(l.id).etat==='ok').length;
-  return`<section class="card home-lv" aria-labelledby="lvs-t"><h2 id="lvs-t">Mes niveaux et trophées</h2><p class="muted small">${n} sur ${LEVELS.length} ${n>1?'validés':'validé'}. Un niveau est validé quand toutes ses leçons et tous ses tests de module sont réussis.</p><div class="list">${LEVELS.map(lvLigne).join('')}</div>${lvRestantes()}<a class="btn ghost" href="#/niveaux">Voir mon parcours complet</a></section>`}
+  return`<section class="card home-lv" aria-labelledby="lvs-t"><h2 id="lvs-t">Mes niveaux et trophées</h2><p class="muted small">${n} sur ${LEVELS.length} ${n>1?'validés':'validé'}. Un niveau est validé quand toutes ses leçons et tous ses tests de module sont réussis.</p><div class="list">${LEVELS.map(lvLigne).join('')}</div><a class="btn ghost" href="#/niveaux">Voir mon parcours complet</a></section>`}
 function lvRestantes(){const id=lvRec()||levelNow()||'faux',r=lvReste(id);
   return`<a class="item lv-rest" href="${lvGo(id)}" data-lv="${id}" data-lvf="manque"><span class="grow"><b>Mes leçons restantes · ${esc(levelById(id).name)}</b><br><span class="muted small">${r.txt}</span></span><span class="chev" aria-hidden="true">›</span></a>`}
 const lvBandeau=id=>{lvSync(0);const e=lvEtat(id);return e.etat!=='ok'?'':`<section class="card lv-ok"><p><b>${lvCoupe}Niveau validé</b></p><p class="muted small">${lvDate(e)}. Tu peux revoir toutes les leçons : ta validation reste acquise.</p></section>`};
 function lvFete(id){const l=levelById(id),s=levelById(lvRec());
   return`<section class="card lv-fete" aria-labelledby="fete-${id}"><div class="lv-conf" aria-hidden="true">${'<i></i>'.repeat(12)}</div><div class="lv-grande" aria-hidden="true">🏆</div><h2 id="fete-${id}">Félicitations ! Niveau ${esc(l.name)} validé</h2><p class="small">Ton trophée est conservé dans « Mes niveaux ».</p>${s?`<a class="btn" href="${lvGo(s.id)}">Passer au niveau suivant : ${esc(s.name)}</a>`:'<p class="small">Tu as validé les cinq niveaux.</p>'}</section>`}
 function rLevels(){
-  const pl=placementOf();const started=Object.keys(S.done).length||Object.keys(S.prog).length||knownIds().length;
+  const pl=placementOf();
   lvSync(0);const rec=lvRec(),now=rec||levelNow(),nowL=now&&levelById(now),rs=rec&&lvReprise(rec);
-  const act=l=>{const open=l.status==='open';return open?((l.id==='debutant'?debDoneN():l.id==='inter'?interDoneN():l.id==='interplus'?interDoneN(INTERP):l.id==='avance'?interDoneN(INTERA):started)?'Reprendre':'Commencer'):'À venir'};
   const full=l=>{const st=lvStats(l),e=lvEtat(l.id);
-    return`<article class="card lvl lv-${e.etat}" style="--lv:${l.color}" aria-labelledby="lv-${l.id}"><div class="lvl-bar" aria-hidden="true"></div>
-     <div class="lvl-body stack"><h2 id="lv-${l.id}">${esc(l.name)}</h2><p>${lvPill(e)}</p><p class="lvl-sub">${esc(l.sub)}</p><p>${esc(l.help)}</p>
-     <p class="muted small">${esc(st.line)}</p>${lvBarre(l,e)}<p class="muted small">${lvDetail(e)}</p>
-     <div class="lvl-act"><a class="btn" href="${lvGo(l.id)}">${e.etat==='ok'?'Revoir les leçons':act(l)}</a><a class="btn ghost" href="#/niveaux/${l.id}">Voir le programme</a></div></div></article>`};
+    return`<article class="card lvl lv-${e.etat}" data-lv="${l.id}" aria-labelledby="lv-${l.id}"><div class="lvl-body stack"><div class="lvl-head">${lvIc(l,e)}<div class="grow"><h2 id="lv-${l.id}">${esc(l.name)}</h2><p class="muted small">${esc(l.sub)}</p></div>${lvPill(e)}</div>
+     <div class="lv-pc">${lvBarre(l,e)}<b>${e.etat==='ok'?100:e.pct} %</b></div><p class="muted small">${esc(st.line)} · ${lvDetail(e)}</p>
+     <div class="lvl-act"><a class="btn${l.id===now?'':' ghost'}" href="${lvGo(l.id)}">Voir le programme</a><a class="linkbtn" href="#/niveaux/${l.id}">Objectifs et prérequis</a></div></div></article>`};
   let h=`<div class="top"><h1>Apprendre</h1></div>${crsTabs('p')}<div class="stack">${noaVedette()}`;
   if(rs)h+=`<a class="card cur resume" href="${rs.href}"><span class="q-label">Prochaine étape recommandée · ${esc(rs.lbl)} · ${esc(nowL.name)}</span><br><b>${esc(rs.line)}</b></a>`;
-  const findCard=`<section class="card2 find stack" aria-labelledby="find-t"><h2 id="find-t">Trouver mon niveau</h2><p>Un test facultatif de quelques minutes te propose un point de départ. Tu peux aussi choisir ton parcours directement.</p><a class="btn" href="#/niveaux/test">${pl?'Refaire le test':'Faire le test'}</a>
+  const findCard=`<section class="card2 find stack" aria-labelledby="find-t"><h2 id="find-t">Trouver mon niveau</h2><p>Un test facultatif de quelques minutes te propose un point de départ. Tu peux aussi choisir ton parcours directement.</p><a class="btn ghost" href="#/niveaux/test">${pl?'Refaire le test':'Faire le test'}</a>
    ${pl?`<p class="muted small">Point de départ actuel : <b>Faux débutant · module ${pl.mod}</b>. Tes leçons, mots et révisions ne changent pas si tu refais le test.</p><button class="linkbtn" data-act="plclear">Retirer mon point de départ</button>`:''}</section>`;
-  if(nowL){
-    h+=full(nowL);
-    h+=`<details class="card lv-others" ${LEVELS.some(l=>l.id!==now&&lvEtat(l.id).etat==='ok')?'open':''}><summary><b>Autres niveaux</b><span class="muted small"> · ${LEVELS.length-1}</span></summary><div class="list">${LEVELS.filter(l=>l.id!==now).map(lvLigne).join('')}</div></details>`;
-    h+=`<a class="item lvrow" href="#/niveaux/test"><span class="grow"><b>Trouver mon niveau</b><br><span class="muted small">${pl?'Point de départ : module '+pl.mod+' · refaire le test':'Test facultatif de quelques minutes'}</span></span><span class="chev" aria-hidden="true">›</span></a>`}
-  else{h+=findCard+`<div class="levels">`+LEVELS.map(full).join('')+`</div>`}
+  if(!nowL)h+=findCard;
+  h+=`<h2 class="sec-t">Mes parcours</h2><div class="stack levels">${LEVELS.map(full).join('')}</div>`;
+  if(nowL)h+=findCard;
   h+=`<a class="item lvrow" href="#/pro"><span class="grow"><b>Hébreu professionnel</b><br><span class="muted small">12 situations de travail, à tout niveau</span></span><span class="chev" aria-hidden="true">›</span></a>`;
   return h+`</div>`}
 function rAteliers(){

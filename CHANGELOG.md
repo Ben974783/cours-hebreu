@@ -1,6 +1,14 @@
 # Versions
 En ligne : **1.13** (numéro interne 113) depuis le 27 décembre 2026.
 
+## 1.14 — en préparation, non publiée
+- Nouvelle présentation sur toutes les pages : palette bleu nuit, bleu royal, turquoise et doré, logo de l’application, cartes et titres harmonisés, thème sombre assorti.
+- Menu à cinq entrées sur tous les appareils (Réglages compris sur téléphone). Pendant un exercice il reste accessible ; le toucher demande confirmation et met la séance en pause.
+- Accueil : reprise et « Mes premiers mots avec Noa » côte à côte, leçons restantes, cinq parcours, révision du jour. Apprendre : les cinq parcours avec « Voir le programme ».
+- Programme d’un niveau : « Reprendre ma dernière leçon » et « Reprendre ma première leçon manquante », filtres avec leurs nombres. Fil d’Ariane sur ordinateur.
+- Réviser : série, révisions du jour, mots difficiles, erreurs. Thèmes de Noa avec barre de découverte. Réglages avec repères visuels.
+- Aucune donnée, clé de stockage, règle de validation, sauvegarde ni synchronisation modifiée.
+
 ## 1.13 — 27 décembre 2026
 
 - **Mes premiers mots avec Noa** : carte sur l'accueil et dans Apprendre, onglet « Avec Noa » dans Mots.

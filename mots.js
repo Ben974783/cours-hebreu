@@ -66,7 +66,7 @@ function rMotsHub(){const total=MOTS_UNIVERS.reduce((n,u)=>n+mL(u.id).length,0);
   <a class="card" href="#/debutant"><span class="q-label">En parallèle</span><br><b>Apprendre à lire l’hébreu</b><br><span class="muted small">Les lettres et les voyelles, leçon par leçon</span></a>
   <h2>${total} mots en ${MOTS_UNIVERS.length} thèmes</h2><div class="mw-univ">`;
   MOTS_UNIVERS.forEach(u=>{if(u.bientot){h+=`<div class="card mw-u off"><b>${esc(u.t)}</b><br><span class="muted small">En préparation</span></div>`;return}
-    const s=mStats(u.id);h+=`<a class="card mw-u" href="#/mots/${u.id}"><span class="mw-mini">${mL(u.id).slice(3,6).map(w=>motsImg(w)).join('')}</span><b>${esc(u.t)}</b><br><span class="muted small">${s.dec}/${s.n} découverts · ${s.mai} maîtrisés</span></a>`});
+    const s=mStats(u.id);h+=`<a class="card mw-u" href="#/mots/${u.id}"><span class="mw-mini">${mL(u.id).slice(3,6).map(w=>motsImg(w)).join('')}</span><b>${esc(u.t)}</b><br><span class="muted small">${s.dec}/${s.n} découverts · ${s.mai} maîtrisés</span><span class="bar sm" role="img" aria-label="${s.dec} mots découverts sur ${s.n}"><i style="width:${s.n?Math.round(100*s.dec/s.n):0}%"></i></span></a>`});
   return h+'</div></div>'}
 /* hors-ligne : ouvrir un thème met ses photos en réserve (par quatre ; rien sans service worker ni en « économiseur de données ») */
 function motsGarde(u){if(!navigator.serviceWorker||!navigator.serviceWorker.controller||(navigator.connection&&navigator.connection.saveData))return;

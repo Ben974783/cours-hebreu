@@ -8,7 +8,7 @@ for(const vp of [{w:393,h:852,n:'iPhone'},{w:820,h:1180,n:'iPad'},{w:1280,h:800,
  await p.goto(URL);await p.waitForTimeout(500);await p.evaluate(()=>packAll());
  await p.evaluate(()=>{LESSONS[0].itemIds.forEach((id,i)=>S.items[id]={b:i%5,d:i%2?Date.now()-1000:Date.now()+9e8,seen:1,k:i%4===0?2:0});S.done.l1=1;save();go('#/')});await p.waitForTimeout(300);
  const tabs=await p.evaluate(()=>[...document.querySelectorAll('#nav a')].filter(a=>getComputedStyle(a).display!=='none').map(a=>a.textContent.trim()));
- const exp=vp.w>=900?['Accueil','Apprendre','Réviser','Mots','Réglages']:['Accueil','Apprendre','Réviser','Mots'];
+ const exp=['Accueil','Apprendre','Réviser','Mots','Réglages']; /* cinq menus sur tous les appareils depuis la 1.14 */
  t(vp.n+' · onglets visibles',JSON.stringify(tabs)===JSON.stringify(exp),tabs.join(', '));
  if(vp.w<900)t(vp.n+' · réglages accessibles depuis la barre de titre',await p.evaluate(()=>!!document.querySelector('.appbar .ab-set[href="#/reglages"]')));
  await p.evaluate(()=>go('#/reviser'));await p.waitForTimeout(300);

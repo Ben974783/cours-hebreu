@@ -50,6 +50,10 @@ function rToday(){
   else if(nl){const obj=OBJ[nl.id]?'Tu apprends à '+OBJ[nl.id]+'.':nl.sub;
     hero=heroCard(Object.keys(S.done).length?'Prochaine étape recommandée':'Leçon suivante','Leçon '+nl.n+' · '+nl.title,`<a class="btn hb-btn" href="#/cours/${nl.id}">Commencer la leçon ${nl.n}</a>`,nl.words[0]?nl.words[0][0]:'',`<p class="hb-note">${esc(obj)}</p>`)}
   else hero=heroCard('Toutes les leçons disponibles sont faites','Les modules suivants arrivent.',`<a class="btn hb-btn" href="#/cours">Voir les niveaux</a>`,'');
+  /* avancement réel : la séance en pause, sinon les parties déjà lues de la leçon proposée */
+  {let pc=null;if(ri){if(S.resume&&S.resume.qs&&S.resume.qs.length)pc=Math.round(100*(S.resume.i||0)/S.resume.qs.length)}
+    else{const id=(/href="#\/cours\/(l\d+)/.exec(hero)||[])[1],L=id&&lessonById(id),p=id&&S.prog[id];if(L&&p&&p.seen&&p.seen.length){const sc=lessonSecs(L);pc=Math.round(100*sc.filter(t=>p.seen.includes(t[0])).length/sc.length)}}
+    if(pc!==null)hero=hero.replace('</div></div>',`</div></div><div class="hb-prog"><span class="bar sm" role="img" aria-label="${pc} % parcourus"><i style="width:${pc}%"></i></span>${pc} %</div>`)}
   const dl=fresh0?null:lvDernier(lvR||lvNow||'faux');
   if(dl&&!ri&&!hero.includes('href="'+dl.href))hero+=`<a class="btn ghost lv-dern" href="${dl.href}">Reprendre ma dernière leçon<span class="muted small">Leçon ${dl.L.n} · ${esc(dl.L.title)}</span></a>`;
   const rev=!kn?'':d?`<section class="rev-card" aria-labelledby="rc-t"><span class="rc-ic">${svgI('rev')}</span><div class="grow"><h2 id="rc-t">Révision du jour</h2><p>${plural(d,'mot','mots')} à revoir${d>15?' · 15 par séance':''}</p></div><button class="btn small pill-btn" data-act="review">Commencer</button></section>`
@@ -69,7 +73,7 @@ function rToday(){
     if(!pfCfg())sec+=`<a class="sline calm" href="#/cle"><span>Prof IA non configuré sur cet appareil</span><b>Facultatif</b><span class="chev" aria-hidden="true">›</span></a>`}
   return`<header class="appbar home"><div class="ab-row"><p class="ab-brand">Hébreu au quotidien</p><a class="ab-set" href="#/reglages" aria-label="Réglages">${svgI('set')}</a></div></header>
   <div class="home stack">${warn}${PROFIL?typeof syPuce==='function'?syPuce():'<a class="sy-puce" id="sy-ind" href="#/sync">Synchronisation</a>':''}<div class="greet"><h1><span>Shalom !</span> <span class="he pf-sh" lang="he" dir="rtl" aria-hidden="true">${esc(H('שָׁלוֹם'))}</span></h1><p class="muted">${n?'<span class="pill good">✓ Objectif du jour atteint</span> Tu peux t’arrêter là, la suite est facultative.':'Continue ton apprentissage de l’hébreu à ton rythme.'}</p></div>
-  <div class="h-a">${hero}${noaVedette()}${rev}${kn?pedDurees():''}${acts}</div><div class="h-b">${fresh0?'':lvTableau()}${pfHome()}</div><div class="h-c">${progCard}${outils}</div>${sec?`<div class="tsec">${sec}</div>`:''}</div>`}
+  <div class="h-top"><div class="h-go">${hero}</div>${noaVedette()}</div><div class="h-a">${lvRestantes()}${lvTableau()}${rev}</div><div class="h-b">${kn?pedDurees():''}${acts}${pfHome()}${progCard}${outils}</div>${sec?`<div class="tsec">${sec}</div>`:''}</div>`}
 
 /* ========== COURS ========== */
 const openMods=new Set();
