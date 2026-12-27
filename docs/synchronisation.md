@@ -27,3 +27,11 @@ Trois versions comparées : dernier état commun, appareil, Drive. Les nouveaut�
 
 ## Tests
 `node tests/sync.js` : Google **simulé** (52 contrôles). Aucun test avec un vrai compte Google ni un vrai appareil n'a été fait.
+
+## 1.18
+
+- Fichiers manuels : empreinte obligatoire au format 3 ; les formats antérieurs ne sont restaurés ou fusionnés qu'après confirmation. L'empreinte détecte un fichier abîmé ou modifié, ce n'est pas une signature.
+- `SY_CTL` : tant que l'appareil n'a pas réussi une synchronisation avec cette version, le raccourci « révision inchangée » est ignoré et la précédente est contrôlée.
+- Actuelle absente et précédente plus complète que l'appareil : aucune écriture sans choix.
+- Reprise d'un fichier Drive sans empreinte : datée et affichée ; la nouvelle empreinte ne vérifie pas le passé.
+

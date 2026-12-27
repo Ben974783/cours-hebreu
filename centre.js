@@ -19,7 +19,11 @@ async function litSauvegarde(file){
   try{o=jsonSur(txt)}catch(e){return{err:'Ce fichier n’est pas un JSON valide.'}}
   const err=validateImport(o);if(err)return{err};
   const env=obj(o.data)&&o.app==='hebreu-quotidien',d=env?o.data:o,avis=[],n=normalise(d);
-  if(env&&typeof o.controle==='string'&&o.controle){const e=await empreinte(d);if(e&&e!==o.controle)avis.push('Le contenu ne correspond plus à son contrôle d’intégrité : fichier abîmé ou modifié à la main.')}
+  /* empreinte obligatoire depuis le format 3 ; les fichiers plus anciens ne passent que sur confirmation */
+  if(env&&o.controle){const e=await empreinte(d);if(!e)return{err:'Fichier refusé : ce navigateur ne peut pas vérifier son contrôle d’intégrité.'};if(e!==o.controle)return{err:'Fichier refusé : son contrôle d’intégrité ne correspond pas (abîmé ou modifié).'}}
+  else if(env&&o.version===VER)return{err:'Fichier refusé : son contrôle d’intégrité est absent.'};
+  else avis.push('Ancienne sauvegarde sans empreinte : son intégrité ne peut pas être vérifiée. Compare les nombres avant de confirmer, puis crée une nouvelle sauvegarde.');
+  if(env&&o.profil&&PROFIL&&o.profil!==PROFIL)avis.push('Cette sauvegarde vient d’un autre compte Google : vérifie que c’est bien la tienne.');
   if(env&&Number.isFinite(o.version)&&o.version>VER)avis.push('Créée par une version plus récente de l’application : certains éléments peuvent être ignorés.');
   const brut=resumeProg(d),net=resumeProg(n);if(brut.mots>net.mots)avis.push(plural(brut.mots-net.mots,'mot écarté','mots écartés')+' : enregistrement incorrect.');
   if(obj(o.compte)&&o.compte.mots!==brut.mots)avis.push('Le nombre de mots annoncé ne correspond pas au contenu.');
