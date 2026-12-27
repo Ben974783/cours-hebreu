@@ -1,6 +1,10 @@
 # Versions
 En ligne : **1.17** (numéro interne 117) depuis le 27 décembre 2026.
 
+## 1.17 — 27 décembre 2026
+- Accueil : logo et titre descendus sous la barre d'état ; « Synchronisé » à droite, sur la même ligne.
+- « 1 maîtrisé » au singulier sur la carte Noa.
+
 ## 1.16 — 27 décembre 2026
 - Google Drive : empreinte SHA-256 obligatoire avant toute restauration ou fusion ; structure, version et compte vérifiés ; fichier refusé : rien n'est écrasé sans décision et une copie est gardée sur l'appareil.
 - Sauvegarde sans empreinte : signalée avec ses chiffres, utilisée seulement sur demande. Un doublon non vérifié n'est plus mis à la corbeille.
