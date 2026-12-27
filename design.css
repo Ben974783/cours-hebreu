@@ -740,3 +740,10 @@ html.clavier:has(#app[data-w="quiz"]) #nav{display:none}
  .home .nv-card{padding:10px 12px}.home .nv-card .noa-compact{width:88px;height:96px}.home .nv-card .grow{gap:1px}
  #app .home .home-lv .item.lvrow{padding-block:6px}#app .home .home-lv>.list{margin-top:6px;gap:6px}
 }
+/* 1.17 : en-tête de l'accueil sous la barre d'état, synchronisation à droite */
+.appbar.home .ab-row{flex-wrap:wrap;gap:6px 8px}
+.appbar.home .ab-row>.sy-puce{margin-inline-start:auto;align-self:center;flex:1 1 130px;max-width:max-content;justify-content:center;line-height:1.2;padding:0 12px}
+@media (max-width:899px){
+ #app header.appbar.home{padding-top:calc(env(safe-area-inset-top,0px) + 22px);padding-bottom:10px}
+ #app .appbar.home .ab-brand{flex:0 0 auto;white-space:nowrap}
+}
