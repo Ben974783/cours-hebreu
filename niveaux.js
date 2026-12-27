@@ -94,6 +94,8 @@ function lvSt(it,dern){if(S.done[it.k])return'ok';if(it.soon||it.type==='t'&&!it
   return c&&c.ref===it.k||dern&&dern.k===it.k?'cours':S.prog[it.k]||S.hist.some(h=>h.ref===it.k)?'finir':'non'}
 const LV_ST={ok:['good','✓ Validé'],cours:['warn','En cours'],finir:['warn','À terminer'],non:['','Non commencé'],ver:['soon','🔒 Verrouillé']};
 const lvEtiq=s=>`<span class="pill st-${s} ${LV_ST[s][0]}">${LV_ST[s][1]}</span>`;
+/* statut d'un module : seule une activité réelle le dit « En cours » ; le sélectionner ou le recommander ne suffit pas */
+function lvModule(id,n,d){const s=lvPas(id).filter(x=>x.m.n===n&&!x.soon).map(x=>lvSt(x,d));return!s.length?'':' '+lvEtiq(s.every(x=>x==='ok')?'ok':s.every(x=>x==='non'||x==='ver')?'non':'cours')}
 /* prochaine étape : la première leçon non validée dans l'ordre (à partir du point de départ choisi, s'il existe), puis le premier test prêt */
 function lvNext(id){const p=lvPas(id);if(id==='faux'){const L=nextLesson();if(L)return p.find(x=>x.k===L.id)||null}
   return p.find(x=>x.type==='l'&&!x.soon&&!S.done[x.k])||p.find(x=>x.type==='t'&&x.ready&&!S.done[x.k])||null}
@@ -130,7 +132,7 @@ function lvRetour(){if(!retId)return;const e=document.querySelector(`[data-lid="
 const MOTS_TOTAL=613,MOTS_THEMES=16; /* vérifiés par tests/suivi.js */
 function noaVedette(){let d=0,m=0;for(const k in S.prog)if(/^mots-/.test(k)){const p=S.prog[k];d+=(p.seen||[]).length;m+=Object.values(p.w||{}).filter(e=>e&&e.ok6).length}
   d=Math.min(d,MOTS_TOTAL);
-  return`<a class="card nv-card noa-carte" href="#/mots">${noaOn()?NOA_RENDUS['2d'].html('compact',noaTenue(''),'accueil'):''}<span class="grow"><b>Mes premiers mots avec Noa</b><span class="muted small">${MOTS_TOTAL} mots · ${MOTS_THEMES} thèmes · pour tous les niveaux</span><span class="muted small"><span lang="he" dir="rtl">בּוֹא נִלְמַד יַחַד!</span> Apprenons ensemble !</span><span class="bar sm good" role="img" aria-label="${d} mots découverts sur ${MOTS_TOTAL}"><i style="width:${Math.round(100*d/MOTS_TOTAL)}%"></i></span><span class="small">${d} découverts · ${m} maîtrisés</span></span><span class="chev" aria-hidden="true">›</span></a>`}
+  return`<a class="card nv-card noa-carte" href="#/mots">${noaOn()?NOA_RENDUS['2d'].html('compact',noaTenue(''),'accueil'):''}<span class="grow"><b>Mes premiers mots avec Noa</b><span class="muted small">${MOTS_TOTAL} mots · ${MOTS_THEMES} thèmes · pour tous les niveaux</span><span class="muted small"><span lang="he" dir="rtl">בּוֹא נִלְמַד יַחַד!</span> Apprenons ensemble !</span><span class="bar sm good" role="img" aria-label="${d} mots découverts sur ${MOTS_TOTAL}"><i style="width:${Math.round(100*d/MOTS_TOTAL)}%"></i></span><span class="small nv-n">${d} découverts · ${m} maîtrisés</span><span class="nv-go">Ouvrir le parcours <span aria-hidden="true">›</span></span></span></a>`}
 
 function levelResume(id){const x=lvNext(id);if(!x)return null;
   if(x.type==='t')return{href:lvGo(id),lbl:'Continuer',line:'Test du module '+x.m.n+' à passer'};

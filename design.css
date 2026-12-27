@@ -698,3 +698,45 @@ html.clavier:has(#app[data-w="quiz"]) #nav{display:none}
  html:not(.clavier) #app[data-w="quiz"] .opts:not(.vfq) .opt{min-height:48px;padding-top:6px;padding-bottom:6px;gap:0;line-height:1.35}
  html:not(.clavier) #app[data-w="quiz"] .mw-opts{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
+/* 1.16 : statuts des modules, carte Noa, accueil resserré */
+.lv-head .lv-n{margin:0;font-weight:700}.lv-head{gap:8px;padding:12px 14px}.lvh-ic{width:40px;height:40px}
+.pill.st-non{background:var(--bg);border:1px solid var(--line);color:var(--muted)}
+.pill.st-ok{background:var(--good-bg);color:var(--good)}.pill.st-ok:not(:empty){white-space:nowrap}
+.md-b:focus-visible,details.mod>summary:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+#app>.stack>details.mod.now:not([open]){border:1px solid var(--line);background:var(--surface)}
+#app>.stack>details.mod[open]{border:2px solid var(--accent)}
+.lvl-head{flex-wrap:wrap}.lvl-head .grow{flex:1 1 9rem}
+.nv-card.noa-carte{gap:14px;padding:12px;align-items:center}
+.nv-card .noa-compact{width:96px;height:96px;border-radius:20px;overflow:hidden;margin:0}
+.nv-card .noa-compact img{width:100%;height:100%;object-fit:cover}
+.nv-card .grow{gap:3px}.nv-card b{font-size:1.12rem;line-height:1.3}.nv-card .muted.small{line-height:1.35}
+.nv-card .bar{height:9px;margin:3px 0 0}.nv-card .nv-n{font-weight:700}
+.nv-card .nv-go{color:var(--accent);font-weight:800}
+@media (max-width:699px){
+ .home{gap:10px}.home .greet h1{font-size:1.55rem}.home .greet p{margin-top:0;font-size:var(--fs-s)}
+ .home .hero-blue{padding:12px 14px;gap:8px;border-radius:18px}.home .hero-blue h2{font-size:1.12rem;line-height:1.3;margin:0}
+ .home .hero-blue .hb-ic{width:40px;height:40px}.home .hero-blue .hb-btn{min-height:44px}.home .hero-blue .hb-note{margin:0;font-size:.82rem}
+ .h-top{gap:10px}.home .h-a{gap:8px}
+ .home .lv-rest{padding:8px 12px}
+ .home-lv h2{margin:0;font-size:1.1rem}.home-lv>p{margin:2px 0 0;font-size:.82rem;line-height:1.35}.home-lv>.list{margin-top:8px;gap:8px}
+ .home-lv .item.lvrow{padding:8px 10px;gap:10px}.home-lv .lvrow .bar{margin:4px 0 2px}.home-lv .lvrow .lv-d{font-size:.8rem;line-height:1.3}
+ .home-lv .lv-ic{width:36px;height:36px}
+}
+@media (max-width:699px){
+ header.appbar.home{margin-bottom:0;padding-bottom:0}.home{padding-top:0;margin-top:0}
+ .home .nv-card{padding:10px;gap:10px}.home .nv-card .noa-compact{width:84px;height:104px;border-radius:16px}
+ .home .nv-card b{font-size:1.04rem;line-height:1.25}.home .nv-card .grow{gap:2px}.home .nv-card .muted.small{font-size:.8rem;line-height:1.3}.home .nv-card .small{font-size:.82rem}.home .nv-card .nv-go{line-height:1.3}
+}
+@media (max-width:699px){
+ #app .home .hero-blue .hb-btn{min-height:44px;padding-block:8px}
+ #app .home .home-lv>.list{margin-top:6px;gap:6px}#app .home .home-lv .item.lvrow{padding-block:6px}#app .home .home-lv .lvrow .bar{margin:3px 0 1px}
+}
+/* les niveaux passent avant le rappel des leçons restantes, à toutes les largeurs */
+.home .h-a{display:flex;flex-direction:column}.home .h-a>.lv-rest{order:1}.home .h-a>.lv-rest~*:not(.home-lv){order:2}
+.home-lv{display:flex;flex-direction:column}.home-lv>p{order:1;margin-top:8px}.home-lv>.btn{order:2}
+@media (min-width:700px) and (max-height:900px){
+ header.appbar.home{margin-bottom:0;padding-bottom:0}.home{gap:10px;padding-top:0;margin-top:0}.home .greet p{margin-top:0}
+ #app .home .hero-blue{padding:12px 16px;gap:8px}#app .home .hero-blue .hb-btn{min-height:44px}
+ .home .nv-card{padding:10px 12px}.home .nv-card .noa-compact{width:88px;height:96px}.home .nv-card .grow{gap:1px}
+ #app .home .home-lv .item.lvrow{padding-block:6px}#app .home .home-lv>.list{margin-top:6px;gap:6px}
+}

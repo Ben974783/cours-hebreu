@@ -99,12 +99,12 @@ function mdLayout(ret){
   if(!sel&&mdSel[key]!=null)sel=mods.find(m=>(m.dataset.mod||String(mods.indexOf(m)))===mdSel[key]);
   if(!sel)sel=mods.find(m=>m.classList.contains('now'))||mods[0];
   const split=document.createElement('div');split.className='md-split';
-  const nav=document.createElement('div');nav.className='md-nav';nav.setAttribute('role','list');nav.setAttribute('aria-label','Modules');
+  const nav=document.createElement('div');nav.className='md-nav';nav.setAttribute('role','group');nav.setAttribute('aria-label','Modules');
   const pane=document.createElement('div');pane.className='md-pane';pane.setAttribute('aria-live','polite');
   const id=m=>m.dataset.mod||String(mods.indexOf(m));
   mods.forEach(m=>{const sm=m.querySelector('summary');
     const b=document.createElement('button');b.type='button';b.className='md-b';b.dataset.mdk=id(m);b.innerHTML=sm?sm.innerHTML:'Module';
-    b.setAttribute('role','listitem');if(m===sel)b.setAttribute('aria-current','true');nav.appendChild(b);
+    if(m===sel)b.setAttribute('aria-current','true');nav.appendChild(b);
     const sec=document.createElement('section');sec.className='md-sec';sec.dataset.mdk=id(m);sec.hidden=m!==sel;
     const t=document.createElement('h2');t.className='md-h';t.innerHTML=sm?(sm.querySelector('b')?sm.querySelector('b').innerHTML:''):'';sec.appendChild(t);
     [...m.children].filter(c=>c.tagName!=='SUMMARY').forEach(c=>sec.appendChild(c));pane.appendChild(sec);m.remove()});

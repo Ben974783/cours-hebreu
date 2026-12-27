@@ -8,6 +8,9 @@ Sans compte : clés d'origine du navigateur. Avec compte : `hebreu-quotidien-v1@
 ## Fichiers
 Dossier « Hébreu au quotidien » ; `sauvegarde_actuelle.json` et `sauvegarde_precedente.json`, retrouvés par `appProperties`. Chaque fichier : format de sauvegarde, version de l'application, profil, révision, filiation, appareil, date, empreinte d'intégrité.
 
+## Contrôle d'intégrité (1.16)
+Avant toute fusion ou restauration : structure, version, compte, puis empreinte SHA-256 de `data`, obligatoire. L'empreinte détecte un fichier abîmé ou modifié ; ce n'est pas une signature. Fichier refusé : rien n'est écrit sans décision, et le fichier remplacé est d'abord gardé sur l'appareil (`-drive-ecarte`). Sauvegarde sans empreinte : proposée à l'utilisateur, avec ses chiffres ; « réunir et sécuriser » fusionne sans rien retirer, réécrit avec empreinte et ne touche pas à la précédente. Un doublon non vérifié n'est pas mis à la corbeille.
+
 ## Rotation
 Lire l'actuelle → la contrôler → la copier dans la précédente et relire → vérifier que personne n'a écrit → écrire l'actuelle → relire. Rien n'est écrit si rien n'a changé. Un fichier en double créé par deux appareils en même temps est fusionné puis mis à la corbeille.
 
@@ -23,4 +26,4 @@ Trois versions comparées : dernier état commun, appareil, Drive. Les nouveaut�
 - Les PDF, photos et audio ne sont pas copiés dans Drive (ils font partie de l'application).
 
 ## Tests
-`node tests/sync.js` : Google **simulé** (38 contrôles). Aucun test avec un vrai compte Google ni un vrai appareil n'a été fait.
+`node tests/sync.js` : Google **simulé** (52 contrôles). Aucun test avec un vrai compte Google ni un vrai appareil n'a été fait.
