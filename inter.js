@@ -48,11 +48,11 @@ function rInter(lvl){
   let h=`<div class="top"><a class="back" href="#/niveaux">‹ Niveaux</a><h1>${NM}</h1></div><div class="stack" style="--lv:${COL}">${lvBandeau(av?'avance':plus?'interplus':'inter')}
    <p class="note-gen"><b>Contenu en attente de validation.</b> L’hébreu vient des PDF « À cours d’hébreu · ${av?'Avancés':'Intermédiaires'} ». Les traductions françaises des textes, les consignes et les exercices ont été rédigés pour l’app : signale-moi toute erreur. ${tot} leçon${tot>1?'s':''} ${tot<TOT?'sur '+TOT+' sont disponibles pour l’instant.':'sont disponibles.'}</p>
    <p>${av?'Ici, on lit des textes de société et d’actualité, on enrichit son vocabulaire (verbes en tous binyanim, noms, expressions) et on s’entraîne à traduire.':'Ici, on lit des textes et des dialogues, on enrichit son vocabulaire et on travaille la grammaire (participe passé, prépositions déclinées, racines, passé).'}</p>`;
-  if(nl)h+=`<a class="card cur" href="#/${R}/${nl.id}"><span class="q-label">${n?'À faire ensuite':'Pour commencer'}</span><br><b>Leçon ${nl.n} · ${esc(nl.title)}</b></a>`;
-  MODS.forEach(m=>{const ls=m.lessons.map(interById),rd=ls.filter(l=>!l.soon),nd=rd.filter(l=>S.done[l.id]).length;const cur=nl&&m.lessons.includes(nl.id);
+  const lid=av?'avance':plus?'interplus':'inter',liste=lvListe(lid),dern=lvDernier(lid);h+=lvSuivi(lid)+liste;
+  if(!liste)MODS.forEach(m=>{const ls=m.lessons.map(interById),rd=ls.filter(l=>!l.soon),nd=rd.filter(l=>S.done[l.id]).length;const cur=nl&&m.lessons.includes(nl.id);
     h+=`<details class="card mod ${cur?'now':''}" ${cur?'open':''}><summary><span class="num ${rd.length&&nd===rd.length?'done':''}">${m.n}</span><span class="grow"><b>${esc(m.t)}</b>${cur?' <span class="pill warn">En cours</span>':''}<br><span class="muted small">${esc(m.sub)}${rd.length?' · '+nd+'/'+rd.length+' leçons':''}</span></span></summary>
     ${ls.map(l=>l.soon?`<div class="item locked"><span class="num">${l.n}</span><span class="grow"><b>${esc(l.title)}</b><br><span class="muted small">${(!plus&&!av&&l.n===8)?'En attente du PDF':'À venir'}</span></span><a class="small" href="#/pdf/${(av?300:plus?200:100)+l.n}">PDF</a></div>`
-      :`<a class="item" href="#/${R}/${l.id}"><span class="num ${S.done[l.id]?'done':''}">${l.n}</span><span class="grow"><b>${esc(l.title)}</b><br><span class="muted small">${heWrap(H(l.he))}</span></span><span class="chev" aria-hidden="true">›</span></a>`).join('')}</details>`});
+      :`<a class="item" href="#/${R}/${l.id}" data-lid="${l.id}"><span class="num ${S.done[l.id]?'done':''}">${l.n}</span><span class="grow"><b>${esc(l.title)}</b><br><span class="muted small">${heWrap(H(l.he))}</span></span>${lvEtiq(lvSt({k:l.id,type:'l'},dern))}<span class="chev" aria-hidden="true">›</span></a>`).join('')}</details>`});
   return h+`<a class="btn ghost" href="#/niveaux/${av?"avance":R==="plus"?"interplus":"inter"}">Voir le programme</a></div>`}
 
 function iRow(he,fr,forms){if(he.length>16)return`<div class="ipara"><p class="itx he" lang="he" dir="rtl">${esc(H(he))}</p>${spk(he)}<p class="muted">${esc(fr)}</p></div>`;return`<div class="wrow"><span class="he big" lang="he" dir="rtl">${esc(H(he))}</span><div class="grow"><b>${esc(fr)}</b>${forms?`<br><span class="he small" lang="he" dir="rtl">${esc(H(forms))}</span>`:''}</div>${spk(he)}</div>`}
@@ -89,6 +89,7 @@ const iColLegend=`<p class="ileg small" id="ileg"><span class="cv-ms">verbe m. s
 function iPara(t){return`<div class="ipara"><p class="itx he" lang="he" dir="rtl">${brk(esc(H(t[0])))}</p>${spk(t[0])}<p class="ifr muted">${esc(t[1])}</p></div>`}
 function rIntLesson(id){
   const L=interById(id);if(!L)return`<div class="top"><a class="back" href="#/inter">‹ Intermédiaire</a><h1>Leçon introuvable</h1></div>`;
+  lvVu(id);
   const next=interArr(L)[interArr(L).indexOf(L)+1],R=interRoute(L),NM=interLvName(L);
   let h=`<div class="top"><a class="back" href="#/${R}">‹ ${NM}</a><h1>Leçon ${L.n} · ${esc(L.title)}</h1></div><div class="stack" id="intpage">`;
   if(L.soon)return h+`<section class="card stack"><p>${(L.lv==='inter'&&L.n===8)?'Cette leçon sera ajoutée quand le PDF correspondant sera disponible.':'Cette leçon est en préparation.'}</p></section><a class="btn ghost" href="#/pdf/${interPdfN(L)}">Lire le PDF original</a><a class="btn ghost" href="#/${R}">Retour au niveau</a></div>`;

@@ -34,7 +34,7 @@ function syFusion(b,l,r){
   o.done=syTable(b.done,l.done,r.done,()=>1);
   o.days=syTable(b.days,l.days,r.days,(x,y,z)=>Math.max(0,x+y-(z||0)));
   o.trophees=syTable(b.trophees,l.trophees,r.trophees,(x,y)=>x&&y?Math.min(x,y):x||y);
-  o.prog=syTable(b.prog,l.prog,r.prog,(x,y,z,k)=>/^mots-/.test(k)?motsFusion(x,y):(y.seen||[]).length>(x.seen||[]).length?y:x);
+  o.prog=syTable(b.prog,l.prog,r.prog,(x,y,z,k)=>/^mots-/.test(k)?motsFusion(x,y):(y.seen||[]).length>(x.seen||[]).length||(y.seen||[]).length===(x.seen||[]).length&&y.t>x.t?y:x);
   o.fav=syEnsemble(b.fav,l.fav,r.fav);o.favd=syEnsemble(b.favd,l.favd,r.favd);
   const h=new Map();[...l.hist,...r.hist].forEach(e=>h.set(e.sid||syCanon(e),e));o.hist=[...h.values()].sort((x,y)=>(x.day||'')<(y.day||'')?-1:1).slice(-40);
   const d=r.last>l.last?r:l;o.last=d.last;o.streak=l.last===r.last?Math.max(l.streak,r.streak):d.streak;

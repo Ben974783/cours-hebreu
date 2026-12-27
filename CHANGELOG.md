@@ -1,6 +1,14 @@
 # Versions
 En ligne : **1.12** (numéro interne 112) depuis le 26 décembre 2026.
 
+## 1.13 — en préparation, non publiée
+
+- **Mes premiers mots avec Noa** : carte sur l'accueil et dans Apprendre, onglet « Avec Noa » dans Mots.
+- **Cinq niveaux** : statut de chaque leçon et test, filtres, nombre restant, « Reprendre ma dernière leçon », « Voir toutes les leçons du niveau » dans chaque leçon, retour à la même place.
+- La prochaine étape proposée est la première leçon non validée dans l'ordre.
+- **Ateliers** : les verbes (et les scènes des séances mélangées) récemment travaillés passent après les autres.
+- Critères de validation et progression inchangés.
+
 ## 1.12 — 26 décembre 2026
 
 - **Synchronisation Google Drive** (facultative, gratuite, sans serveur) : un profil par compte Google, deux sauvegardes au plus dans le Drive de chacun, fusion entre appareils, reprise après coupure, restauration avec aperçu. Identifiant client renseigné (`gconfig.js`) ; application Google en mode Test (comptes inscrits, accord à renouveler tous les 7 jours).

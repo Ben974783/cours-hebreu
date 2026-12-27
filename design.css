@@ -563,3 +563,15 @@ html.clavier #pf-artw:has(~ .pf-log) .noa-conv>:not(img):not(.noa-toile){display
 .sy-pb{border:2px solid var(--bad)}
 .maj{position:fixed;left:16px;right:16px;bottom:calc(84px + env(safe-area-inset-bottom,0px));z-index:5;max-width:420px;margin:0 auto}
 #app[data-w="quiz"]~.maj,html.clavier .maj{display:none}
+/* suivi des leçons, accès à Noa */
+.lv-dern{flex-direction:column;gap:2px;text-align:center;height:auto;padding-block:8px}.lv-dern span{display:block;font-weight:500}
+.lv-nx{display:block;width:100%;text-align:start}
+.lv-f{flex-wrap:wrap;overflow:visible}
+.lv-liste .item,.lv-suivi .card{width:100%}
+.lv-tout{position:sticky;bottom:calc(76px + env(safe-area-inset-bottom,0px));z-index:4;display:flex;justify-content:center;margin-top:12px;pointer-events:none}
+.lv-tout .btn{pointer-events:auto;width:auto;background:var(--surface);box-shadow:0 2px 10px rgba(0,0,0,.18)}
+.nv-card{display:flex;align-items:center;gap:12px;text-decoration:none;color:var(--fg);border:2px solid var(--accent)}
+.nv-card .grow{display:flex;flex-direction:column;gap:4px;min-width:0}
+.tabs.seg4.seg5{grid-template-columns:repeat(3,minmax(0,1fr))}
+@media (min-width:700px){.tabs.seg4.seg5{grid-template-columns:repeat(5,minmax(0,1fr))}}
+@media (min-width:1000px){.lv-tout{bottom:12px}}

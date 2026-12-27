@@ -152,15 +152,16 @@ function rDebutant(){
    <p class="note-gen"><b>Contenu en attente de validation.</b> L’hébreu, la transcription et les consignes de ce niveau n’ont pas encore été relus : signale-moi toute erreur.</p>
    <p>Ici, on apprend à <b>lire</b> : les lettres, les sons, puis tes premiers mots. Le nikoud (les voyelles) est toujours affiché dans ce niveau.</p>
    <a class="card" href="#/mots"><span class="q-label">Sans connaître l’alphabet</span><br><b>Mes premiers mots avec Noa</b><br><span class="muted small">Images, sons et premières phrases</span></a>`;
-  if(nl)h+=`<a class="card cur" href="#/debutant/${nl.id}"><span class="q-label">${n?'À faire ensuite':'Pour commencer'}</span><br><b>Leçon ${nl.n} · ${esc(nl.title)}</b></a>`;
-  DEB_MODULES.filter(m=>debModDone(m)&&!S.done['debtest'+m.n]).forEach(m=>{h+=`<button class="card cur" data-act="debtest" data-n="${m.n}"><span class="q-label">Test prêt</span><br><b>Test du module ${m.n} · ${esc(m.t)}</b></button>`});
-  DEB_MODULES.forEach(m=>{const nd=m.lessons.filter(l=>S.done[l]).length;const cur=nl&&m.lessons.includes(nl.id);const open=cur||(debModDone(m)&&!S.done['debtest'+m.n]);
+  const liste=lvListe('debutant'),dern=lvDernier('debutant');h+=lvSuivi('debutant')+liste;
+  if(!liste){DEB_MODULES.filter(m=>debModDone(m)&&!S.done['debtest'+m.n]).forEach(m=>{h+=`<button class="card cur" data-act="debtest" data-n="${m.n}"><span class="q-label">Test prêt</span><br><b>Test du module ${m.n} · ${esc(m.t)}</b></button>`})}
+  if(!liste)DEB_MODULES.forEach(m=>{const nd=m.lessons.filter(l=>S.done[l]).length;const cur=nl&&m.lessons.includes(nl.id);const open=cur||(debModDone(m)&&!S.done['debtest'+m.n]);
     h+=`<details class="card mod ${cur?'now':''}" data-dmod="${m.n}" ${open?'open':''}><summary><span class="num ${debModDone(m)&&S.done['debtest'+m.n]?'done':''}">${m.n}</span><span class="grow"><b>${esc(m.t)}</b>${cur?' <span class="pill warn">En cours</span>':''}<br><span class="muted small">${esc(m.sub)} · ${nd}/${m.lessons.length} leçons</span></span></summary>
-    ${m.lessons.map(id=>{const L=debById(id);return`<a class="item" href="#/debutant/${id}"><span class="num ${S.done[id]?'done':''}">${L.n}</span><span class="grow"><b>${esc(L.title)}</b><br><span class="muted small">${esc(L.sub)}</span></span><span class="chev" aria-hidden="true">›</span></a>`}).join('')}
-    <div class="item"><span class="num ${S.done['debtest'+m.n]?'done':''}">✓</span><span class="grow"><b>Test du module ${m.n}</b><br><span class="muted small">${S.done['debtest'+m.n]?'Réussi':debModDone(m)?'Prêt : 12 questions':'Termine d’abord les leçons du module'}</span></span>${debModDone(m)?`<button class="btn small" data-act="debtest" data-n="${m.n}">${S.done['debtest'+m.n]?'Refaire':'Commencer'}</button>`:''}</div></details>`});
+    ${m.lessons.map(id=>{const L=debById(id);return`<a class="item" href="#/debutant/${id}" data-lid="${id}"><span class="num ${S.done[id]?'done':''}">${L.n}</span><span class="grow"><b>${esc(L.title)}</b><br><span class="muted small">${esc(L.sub)}</span></span>${lvEtiq(lvSt({k:id,type:'l'},dern))}<span class="chev" aria-hidden="true">›</span></a>`}).join('')}
+    <div class="item"><span class="num ${S.done['debtest'+m.n]?'done':''}">✓</span><span class="grow"><b>Test du module ${m.n}</b><br><span class="muted small">${S.done['debtest'+m.n]?'Réussi':debModDone(m)?'Prêt : 12 questions':'Termine d’abord les leçons du module'}</span></span>${lvEtiq(lvSt({k:'debtest'+m.n,type:'t',tk:'debtest',m,ready:debModDone(m)}))}${debModDone(m)?`<button class="btn small" data-act="debtest" data-n="${m.n}">${S.done['debtest'+m.n]?'Refaire':'Commencer'}</button>`:''}</div></details>`});
   return h+`<a class="btn ghost" href="#/niveaux/debutant">Voir le programme</a></div>`}
 function rDeb(id){
   const L=debById(id);if(!L)return`<div class="top"><a class="back" href="#/debutant">‹ Débutant</a><h1>Leçon introuvable</h1></div>`;
+  lvVu(id);
   const m=debModOf(id),next=DEB[DEB.indexOf(L)+1];
   let h=`<div class="top"><a class="back" href="#/debutant">‹ Débutant</a><h1>Leçon ${L.n} · ${esc(L.title)}</h1></div><div class="stack hide-tr" id="debpage">
    <p class="note-gen"><b>En attente de validation.</b> Hébreu et transcription à relire.</p>
@@ -174,7 +175,7 @@ function rDeb(id){
    <button class="btn ghost small" data-act="debhide" aria-pressed="true">Afficher la transcription</button>
    <div class="dwords">${L.words.map((w,i)=>`<div class="wrow"><span class="he big" lang="he" dir="rtl">${esc(w[0])}</span><div class="grow"><b>${esc(w[2])}</b><br><span class="tr">${esc(w[1])}</span></div>${spk(w[0])}</div>`).join('')}</div></section>
    <section class="card stack"><h2>S’entraîner</h2><p class="muted small">${S.done[id]?'Leçon validée. Tu peux t’entraîner encore.':'Il faut au moins 70 % pour valider la leçon.'}</p><button class="btn" data-act="debpractice" data-id="${id}">S’entraîner · leçon ${L.n}</button></section>
-   ${vidCard(L.id,L.title)}${next&&S.done[id]?`<a class="btn" href="#/debutant/${next.id}">Leçon suivante : ${next.n} · ${esc(next.title)}</a>`:''}</div>`;
+   ${vidCard(L.id,L.title)}${next&&S.done[id]?`<a class="btn" href="#/debutant/${next.id}">Leçon suivante : ${next.n} · ${esc(next.title)}</a>`:''}${lvTout('debutant')}</div>`;
   return h}
 function debAct(a,b){
   switch(a){
