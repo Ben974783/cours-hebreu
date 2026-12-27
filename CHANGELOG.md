@@ -1,5 +1,5 @@
 # Versions
-En ligne : **1.16** (numéro interne 116) depuis le 27 décembre 2026.
+En ligne : **1.17** (numéro interne 117) depuis le 27 décembre 2026.
 
 ## 1.18 — à publier
 - Sauvegardes par fichier : un fichier actuel dont l'empreinte est absente ou fausse est refusé ; un ancien fichier sans empreinte demande une confirmation ; alerte si le fichier vient d'un autre compte Google.
@@ -7,7 +7,7 @@ En ligne : **1.16** (numéro interne 116) depuis le 27 décembre 2026.
 - Synchronisation automatique désactivée : les envois programmés sont annulés.
 - Accueil : « Mes leçons restantes » juste sous le titre des parcours.
 
-## 1.17 — à publier
+## 1.17 — 27 décembre 2026
 - Accueil : logo et titre descendus sous la barre d'état ; « Synchronisé » à droite, sur la même ligne.
 - « 1 maîtrisé » au singulier sur la carte Noa.
 
