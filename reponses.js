@@ -35,6 +35,7 @@ function repVerdict(raw,q){
     return{ok:true,voy:true}}
   if(!q.f&&altsOf(T).includes(v))return{ok:true,alt:true};
   if(plene(v,T)||(q.f&&plene(v,q.f.a)))return{ok:true,alt:true,plene:true};
+  const s=verdictSon(q,v,T);if(s)return s;
   if(repStricte(q))return{ok:false};
   const it=q.item;
   if(it&&it.id&&it.kind==='word'&&it.fr){const k=it.fr.trim().toLowerCase();if(Object.values(ITEMS).some(x=>x.kind==='word'&&!x.nv&&x.id!==it.id&&x.fr&&x.fr.trim().toLowerCase()===k&&(normT(x.he)===v||plene(v,x.he))))return{ok:true,alt:true,syn:true}}

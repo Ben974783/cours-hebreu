@@ -14,7 +14,7 @@ const E=(p,f,a)=>p.evaluate(f,a);
  t('débutant : conjugaison au présent seulement',await E(p,()=>{const q=cjQs(12);return q.length>=8&&q.every(x=>!x.cj||'pn'.includes(x.cj.t))&&cjTemps().join()==='p'}));
  t('aucune erreur JavaScript (débutant)',!p.errs.length,p.errs);await p.context().close()}
 /* ---- classement des erreurs, correction ---- */
-{const p=await neuf();await E(p,()=>{LESSONS.slice(0,20).forEach(L=>{S.done[L.id]=1;L.itemIds.forEach((id,i)=>S.items[id]={b:i%4,d:i%2?0:Date.now()+9e8,seen:1})});save()});
+{const p=await neuf();await E(p,()=>{LESSONS.slice(0,20).forEach(L=>{S.done[L.id]=1;L.itemIds.forEach((id,i)=>S.items[id]={b:i%4,d:i%2?0:Date.now()+9e8,seen:1})});save()});await E(p,()=>packAll());/* la règle « à l’oral » est chargée à la demande */
  const V=(he,fr,you,x)=>E(p,([he,fr,you,x])=>{const it=Object.assign({id:null,he,fr,tr:'',kind:he.split(' ').length>2?'phrase':'word'},x||{});return repVerdict(you,mkType(it))},[he,fr,you,x]);
  const ok=async(n,...a)=>{const r=await V(...a);t('accepté : '+n,r.ok,r)},non=async(n,...a)=>{const r=await V(...a);t('refusé : '+n,!r.ok,r)};
  await ok('sans voyelles','סֵפֶר','livre','ספר');await ok('avec voyelles justes','סֵפֶר','livre','סֵפֶר');await ok('espaces et ponctuation','מָה שְׁלוֹמְךָ?','Comment vas-tu ? (à un homme)','  מה   שלומך ');

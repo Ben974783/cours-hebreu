@@ -106,6 +106,7 @@ function markChars(raw,flags){let k=0,o='';
 function diffAnswer(you,target){
   const inv=/[\u200b-\u200f\u202a-\u202e\u2066-\u2069\ufeff]/g;you=String(you).replace(inv,'');const ut=String(you).trim().split(/\s+/).filter(Boolean),tt=String(target).trim().split(/\s+/).filter(Boolean);
   const nu=ut.map(normT),nt=tt.map(normT);
+  nu.forEach((x,i)=>{if(x&&!nt.includes(x)){const b=tt.findIndex(w=>plene(x,w));if(b>=0)nu[i]=nt[b]}});
   const [fu,ft]=lcsFlags(nu,nt);
   nu.forEach((x,i)=>{if(!x)fu[i]=true});nt.forEach((x,i)=>{if(!x)ft[i]=true});
   /* appariement des mots faux situés au même endroit */
@@ -142,26 +143,27 @@ function applyFb(q,live){
   const it=q.item;const he=q.f?q.f.s.replace('___',q.f.a):(q.t==='order'||q.t==='type')&&q.target?q.target:(it?it.he:'');
   const fr=q.f?q.f.fr:(it?it.fr:'');const tr=it?it.tr:'';
   const ex=expl(it),rg=!ok&&fb.te?pedRule(fb.te)+pedLesson(it&&it.id):'';const nextLbl=(Q.i+1>=Q.qs.length&&!(Q.i+1===Q.mainN&&Q.redo.length))?'Voir le bilan':'Continuer';
-  const written=!ok&&fb.you&&(q.t==='order'||q.t==='type');
+  const written=(!ok||fb.son)&&fb.you&&(q.t==='order'||q.t==='type');
   const nTok=x=>normT(x).split(' ').filter(Boolean).length;
   const wordMode=!!q.f&&q.t==='type'&&written&&nTok(fb.you)<=nTok(q.f.a);
-  const df=written?diffAnswer(fb.you,wordMode?q.f.a:he):null;
-  const you=written?`<p class="fb-you"><b>✗ Ta réponse</b><span class="he" lang="he" dir="rtl">${df.user}</span></p>`:'';
+  const df=written?diffAnswer(fb.you,wordMode?q.f.a:fb.att||he):null;
+  const you=written?`<p class="fb-you"><b>${ok?'⚠':'✗'} Ta réponse</b><span class="he" lang="he" dir="rtl">${df.user}</span></p>`:'';
   const fixes=written&&df.fix.length?`<ul class="fb-fix">${df.fix.slice(0,4).map(x=>`<li>${x}</li>`).join('')}</ul>`:'';
   const co=q.opts&&!q.vf&&!ok&&fb.chosen!=null&&fb.chosen>=0?q.opts[fb.chosen]:null;
   const gN=co&&it&&co.txt&&q.t!=='fr2he'&&glossParts(co.txt).join()===glossParts(it.fr).join()&&co.txt!==it.fr?' Attention au genre ou au nombre : regarde la terminaison.':'';
   const whyN=co&&co.he&&q.t!=='fr2he'?`<p class="fb-why">Tu as choisi « ${esc(co.txt)} » : en hébreu, c’est <span class="he" lang="he" dir="rtl">${esc(H(co.he))}</span>.${gN}</p>`:co&&co.fr&&q.t==='fr2he'?`<p class="fb-why">Tu as choisi <span class="he" lang="he" dir="rtl">${esc(H(co.txt))}</span>, qui veut dire « ${esc(co.fr)} ».</p>`:'';
+  const sonN=sonNotes(fb,fixes);
   const altN=fb.plene?'<p class="fb-alt">Accepté : tu as écrit le mot avec ou sans les lettres de lecture <span class="he" lang="he" dir="rtl">ו</span> / <span class="he" lang="he" dir="rtl">י</span> (orthographe pleine ou défective). Les deux s’écrivent.</p>':['syn','genre','ordre','voy'].some(k=>fb[k])?`<p class="fb-alt">${REP_NOTE[['syn','genre','ordre','voy'].find(k=>fb[k])]}</p>`:fb.alt?'<p class="fb-alt">Ta phrase est correcte en hébreu, mais ce n’est pas celle de l’exercice (« je suis de… » se dit avec <span class="he" lang="he" dir="rtl">מ</span>). Compare avec la phrase attendue.</p>':'';
   const sent=wordMode?`<p class="fb-sent"><span class="muted small">Phrase complète</span><span class="he" lang="he" dir="rtl">${heHtml(he)}</span></p>`:'';
   const trL=tr&&S.set.tr?`<p class="tr">${esc(tr)}</p>`:'';
-  const det=whyN+altN+fixes+sent+trL+(ex?`<p>${esc(ex)}</p>`:'')+rg+((q.opts&&!q.f&&he)?`<p class="fb-sent"><span class="he" lang="he" dir="rtl">${esc(H(he))}</span> · ${esc(fr)}</p>`:'');
+  const det=whyN+altN+(fb.son?'':fixes)+sent+trL+(ex?`<p>${esc(ex)}</p>`:'')+rg+((q.opts&&!q.f&&he)?`<p class="fb-sent"><span class="he" lang="he" dir="rtl">${esc(H(he))}</span> · ${esc(fr)}</p>`:'');
   const court=!ok?pedCourt(q,fb):'',exm=!ok?pedExemple(q):'';
-  $('#fb').innerHTML=`<div class="feedback ${ok?'ok':'ko'}"><p class="fb-h">${fb.alt?'✓ Réponse acceptable':ok?'✓ Bonne réponse':'✗ Pas tout à fait'}</p>${you}
+  $('#fb').innerHTML=`<div class="feedback ${ok?'ok':'ko'}"><p class="fb-h">${fb.son?SON_T:fb.alt||fb.adv?'✓ Réponse acceptable':ok?'✓ Bonne réponse':'✗ Pas tout à fait'}</p>${you}
     ${he&&(!q.opts||q.f)?`<p class="fb-ans"><b>${fb.alt?'Phrase attendue':ok?'Réponse':wordMode?'✓ Mot attendu':'✓ Bonne réponse'}</b>${written?`<span class="he" lang="he" dir="rtl">${df.target}</span>`:heHtml(he)}</p>`:''}${fr&&(!q.opts||q.f)?`<p class="fb-fr">${esc(fr)}</p>`:''}
-    ${court}
+    ${sonN}${court}
     ${det||exm?`<details class="fb-ex"><summary>Voir l’explication</summary>${det}${exm}</details>`:''}${!ok&&!q.redone&&q.t!=='match'?'<button type="button" class="btn ghost small" data-act="refaire">Refaire cette question</button>':''}</div>`;
   $('#nx').innerHTML=`<div class="stick"><button class="btn" data-act="next" id="nextbtn">${nextLbl}</button></div>`;
-  if(live){announce((ok?'Bonne réponse.':'Pas tout à fait. Bonne réponse : '+sansNik(correctText(q))+'.'));const nb=$('#nextbtn');if(nb)nb.focus({preventScroll:true});
+  if(live){announce((fb.son?SON_T:ok?'Bonne réponse.':'Pas tout à fait. Bonne réponse : '+sansNik(correctText(q))+'.'));const nb=$('#nextbtn');if(nb)nb.focus({preventScroll:true});
     /* la correction remonte au-dessus du bouton « Continuer » si elle est cachée */
     if(!ok){const f=$('#fb').getBoundingClientRect(),bas=innerHeight-(($('#nx .stick')||{}).offsetHeight||0)-8,d=Math.min(f.bottom-bas,f.top-12);if(d>0)window.scrollBy({top:d,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'})}}}
 function answer(ok,q,extra){
@@ -175,7 +177,7 @@ function answer(ok,q,extra){
   const it=q.item;if(S.set.autoq&&ok&&it&&it.he&&!q.f&&q.t!=='listen'&&voiceState==='ok')say(it.he)}
 function orderCheck(){
   const q=Q.qs[Q.i];if(Q.locked)return;const got=Q.sel.map(i=>q.toks[i]);const want=q.item.he.split(' ');
-  const ok=got.join(' ')===want.join(' ')||normT(got.join(' '))===normT(want.join(' ')),bouge=!ok&&!repStricte(q)&&tempsBouge(normT(got.join(' ')),normT(want.join(' ')));answer(ok||bouge,q,Object.assign({you:got.join(' ')},bouge?{alt:true,ordre:true}:{}))}
+  const adv=adverbeDeplace(q.item.he,got),ok=adv||got.join(' ')===want.join(' ')||normT(got.join(' '))===normT(want.join(' ')),bouge=!ok&&!repStricte(q)&&tempsBouge(normT(got.join(' ')),normT(want.join(' ')));answer(ok||bouge,q,Object.assign({you:got.join(' ')},bouge?{alt:true,ordre:true}:adv?{adv:true}:{}))}
 /* variantes acceptées : « pronom + מ + lieu » (je suis de…) ↔ « pronom + גר ב + lieu » (j'habite à…) */
 function altsOf(target){const t=normT(target),o=[];
   const G={'אני':['גר','גרה'],'אתה':['גר'],'את':['גרה'],'הוא':['גר'],'היא':['גרה'],'אנחנו':['גרים','גרות'],'אתמ':['גרים'],'אתנ':['גרות'],'המ':['גרים'],'הנ':['גרות']};

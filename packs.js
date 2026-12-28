@@ -15,10 +15,11 @@ const PACK_FILES={
   centre:['centre.js'],
   heure:['heure_data.js','heure.js'],
   sync:['gconfig.js','sync.js'],
+  son:['son_reponses.js'],
   mots:['mots_data.js','mots_data2.js','mots_ext.js','mots_dessins.js','mots_photos.js','mots.js']};
 if(typeof module!=='undefined')module.exports={FILES:PACK_FILES};
 /* PACK_ALL : contenus (mots et leçons) ; PACK_OUT : outils */
-const PACK_OUT=['ateliers','conj','voix','centre','sync','mots','heure'],PACK_ALL=Object.keys(PACK_FILES).filter(k=>!PACK_OUT.includes(k)),PACK_OK=new Set(),PACK_WAIT={};
+const PACK_OUT=['ateliers','conj','voix','centre','sync','mots','heure','son'],PACK_ALL=Object.keys(PACK_FILES).filter(k=>!PACK_OUT.includes(k)),PACK_OK=new Set(),PACK_WAIT={};
 const packArr=k=>k==='inter'?INTER:k==='plus'?INTERP:k==='avance'?INTERA:null;
 /* en-têtes provisoires : mêmes identifiants, numéros et titres que les leçons complètes */
 function packStubs(){PACK_ALL.forEach(k=>{const a=packArr(k);if(a)NIV_META[k].forEach(([id,n,title,he,sub,soon])=>a.push(Object.assign({id,n,title,he,stub:1,itemIds:[],text:[],words:[],phrases:[],fills:[],qs:[],trad:[]},k==='inter'?{}:{lv:k},sub?{sub}:{},soon?{soon:true}:{})))})}
@@ -53,6 +54,7 @@ function packsOfRoute(h){const{p,q}=parse(h),lv=id=>{if(/^[tf]-/.test(id||''))re
     case'':case'libre':return lv((pfCurOf('lecon')||{}).l);
     case'scenes':return lv(q.get('l')||(pfCurOf('lecon')||{}).l);case'prof':case'ecrire':return['voix'].concat(lv(q.get('l')||(pfCurOf('lecon')||{}).l));
     case'bilan-prof':return['voix'].concat(lv(((S.prof&&S.prof.last)||{}).l));
+    case'quiz':/* écrit : tous les mots */{const x=Q||S.resume;return x&&(x.qs||[]).some(y=>y&&y.t==='type')?PACK_ALL.concat('son'):['son']}
     default:return[]}}
 const packsFor=h=>packMissing([...new Set([...packsOfState(),...packsOfRoute(h)])]);
 /* écran d'attente. Chaque navigation annule l'attente précédente : sans cela, un changement de rubrique pendant un chargement

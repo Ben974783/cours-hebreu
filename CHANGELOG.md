@@ -1,5 +1,12 @@
 # Versions
-En ligne : **1.21** (numéro interne 121) depuis le 28 décembre 2026.
+En ligne : **1.22** (numéro interne 122) depuis le 28 décembre 2026.
+
+## 1.22 — 28 décembre 2026
+
+- Réponses écrites : une réponse qui se prononce comme la réponse attendue est comptée juste, la faute d’orthographe restant affichée. Un autre mot du cours qui se prononce différemment reste faux.
+- Avec le nom d’une langue, l’adverbe peut se placer avant ou après (« מדבר טוב עברית »).
+- Une orthographe pleine correcte (« חודש ») n’est plus surlignée comme une faute dans la correction.
+- Nouveau test : `tests/son.js`.
 
 ## 1.21 — 28 décembre 2026
 
