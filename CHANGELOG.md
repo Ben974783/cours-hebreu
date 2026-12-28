@@ -1,6 +1,10 @@
 # Versions
 En ligne : **1.19** (numéro interne 119) depuis le 28 décembre 2026.
 
+## 1.20 — à publier
+
+- Leçon 22 Intermédiaire : « לִשְׁלוֹשׁ » corrigé en « לְשָׁלוֹשׁ » (phrase, explication, exercice à trou). L’écran reste « En attente de validation » ; les inventaires CSV de docs/ décrivent l’ancienne forme.
+
 ## 1.19 — 28 décembre 2026
 
 - Atelier « Apprendre à dire l’heure » : horloge à aiguilles, huit étapes, huit modes d’exercice, séances, test final (70 %) et badge. Accès depuis Ateliers, Mes premiers mots avec Noa (Nombres, dates et heures) et la leçon 22 Intermédiaire. Contenu en attente de validation (`docs/atelier_heure.md`).
