@@ -32,7 +32,7 @@ const attend=(p,ms=300)=>p.waitForTimeout(ms);
    const d=JSON.parse(JSON.stringify(S));d.items={'l1-w0':{b:3,d:0,seen:1}};if(f){const q=[mkQ(ITEMS['l1-w2']),mkQ(ITEMS['l1-w3'])];d.resume={sid:'BK',ctx:{kind:'lesson',ref:'l1',label:'Séance de la sauvegarde'},qs:q.map(ser),i:1,mainN:2,ok:1,ko:0,first:1,redo:[],errs:[],fb:null}}else d.resume=null;
    const vus=[];const r=rep.slice();window.ask=async o=>{vus.push(o.title);return r.shift()};await doImport(new File([JSON.stringify({app:'hebreu-quotidien',version:2,data:d})],'s.json'));return{sid:S.resume&&S.resume.sid,b:S.items['l1-w0'].b,vus}},[f,rep,pre]);
  let r=await jeu(true,['merge'],false);t('fusion : la séance en pause de la sauvegarde est gardée',r.sid==='BK'&&r.b===3,r);
- r=await jeu(false,['merge'],true);t('fusion : la séance en pause de l’appareil est gardée',r.sid==='ICI'&&r.vus.length===1,r);
+ r=await jeu(false,['merge'],true);t('fusion : la séance en pause de l’appareil est gardée',r.sid==='ICI'&&r.vus.join('|')==='Migrer une ancienne sauvegarde ?|Créer la nouvelle sauvegarde ?',r);
  r=await jeu(true,['merge','bk'],true);t('deux séances en pause : l’application demande laquelle garder',r.sid==='BK'&&r.vus[1]==='Deux séances en pause',r);
  r=await jeu(true,['rep','ici'],true);t('remplacement : on peut garder celle de l’appareil',r.sid==='ICI'&&r.b===3,r);
  r=await jeu(false,['rep','no'],true);t('remplacement annulé : rien ne change',r.sid==='ICI'&&r.b===1,r);

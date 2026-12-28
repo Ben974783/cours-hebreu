@@ -733,12 +733,12 @@ html.clavier:has(#app[data-w="quiz"]) #nav{display:none}
 }
 .home-lv{display:flex;flex-direction:column}.home-lv>p{margin-top:8px}
 @media (min-width:700px) and (max-height:980px){
- @media (min-width:900px){#app .home{padding-top:14px}}
  header.appbar.home{margin-bottom:0;padding-bottom:0}.home{gap:10px;padding-top:0;margin-top:0}.home .greet p{margin-top:0}
  #app .home .hero-blue{padding:12px 16px;gap:8px}#app .home .hero-blue .hb-btn{min-height:44px}
  .home .nv-card{padding:10px 12px}.home .nv-card .noa-compact{width:88px;height:96px}.home .nv-card .grow{gap:1px}
  #app .home .home-lv .item.lvrow{padding-block:6px}#app .home .home-lv>.list{margin-top:6px;gap:6px}
 }
+@media (min-width:900px) and (min-height:901px) and (max-height:980px){#app .home.stack{padding-top:14px}}
 /* 1.17 : en-tête de l'accueil sous la barre d'état, synchronisation à droite */
 .appbar.home .ab-row{flex-wrap:wrap;gap:6px 8px}
 .appbar.home .ab-row>.sy-puce{margin-inline-start:auto;align-self:center;flex:1 1 130px;max-width:max-content;justify-content:center;line-height:1.2;padding:0 12px}
