@@ -1,5 +1,9 @@
 # Versions
-En ligne : **1.19** (numéro interne 119) depuis le 28 décembre 2026.
+En ligne : **1.20** (numéro interne 120) depuis le 28 décembre 2026.
+
+## 1.20 — 28 décembre 2026
+
+- Leçon 22 Intermédiaire : « לִשְׁלוֹשׁ » corrigé en « לְשָׁלוֹשׁ » (phrase, explication, exercice à trou). L’écran reste « En attente de validation » ; les inventaires CSV de docs/ décrivent l’ancienne forme.
 
 ## 1.19 — 28 décembre 2026
 

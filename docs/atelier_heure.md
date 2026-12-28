@@ -13,7 +13,7 @@ Sources consultées : leçon 22 Intermédiaire (`inter_data5.js`) ; https://elon
 ## Ce qui n'est PAS validé
 Aucune relecture par une personne compétente en hébreu n'a eu lieu : l'écran indique « en attente de validation ». À relire : nikud, phonétique, limites des moments de la journée, les six situations et les questions de Noa.
 
-**À trancher :** la leçon 22 écrit « רֶבַע לִשְׁלוֹשׁ » ; la forme standard attendue est « רֶבַע לְשָׁלוֹשׁ » (utilisée par l'atelier). La leçon n'a pas été modifiée.
+Leçon 22 : « לִשְׁלוֹשׁ » remplacé par « לְשָׁלוֹשׁ » en 1.20, à la demande de Benjamin (sans relecture par une personne compétente en hébreu).
 
 ## Progression
 `S.prog['atelier-heure']` : réussite par compétence, erreurs à revoir, meilleur test, badge, séance en pause. Sauvegardée et synchronisée ; sans effet sur les niveaux ni les trophées.
