@@ -28,7 +28,7 @@ let p=await neuf();
 /* accès */
 await va(p,'#/ateliers');t('accès depuis Apprendre → Ateliers, sans niveau préalable',!!(await p.$('a[href="#/atelier/heure"]')));
 await va(p,'#/mots/numbers');t('accès depuis Noa → Nombres, dates et heures',!!(await p.$('a[href="#/atelier/heure"]')));
-await va(p,'#/inter/i22');await p.waitForSelector('a[href="#/atelier/heure"]',{timeout:8000}).catch(()=>{});t('accès depuis la leçon 22 Intermédiaire, toujours « En attente de validation »',!!(await p.$('a[href="#/atelier/heure"]'))&&/En attente de validation/i.test(await p.innerText('#app')));
+await va(p,'#/inter/i22');await p.waitForSelector('a[href="#/atelier/heure"]',{timeout:8000}).catch(()=>{});t('accès depuis la leçon 22 Intermédiaire, sans mention « en attente de validation »',!!(await p.$('a[href="#/atelier/heure"]'))&&!/attente de validation/i.test(await p.innerText('#app')));
 const avant=await p.evaluate(()=>JSON.stringify([S.done,S.trophees,S.items]));
 /* horloge */
 await hub(p);

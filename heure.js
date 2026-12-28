@@ -110,8 +110,7 @@ function hrAccueil(){const p=hrPeek(),s=p.s,pause=s&&s.q&&s.i<s.q.length,n=hrErr
   <section class="card stack" aria-labelledby="hr-t3"><h2 id="hr-t3">S’entraîner</h2>${pause?`<a class="btn" href="#/atelier/heure/seance">Reprendre la séance (question ${s.i+1} sur ${s.q.length})</a>`:''}
   <div class="hr-durees">${[[5,10],[10,20],[15,30]].map(([m,k])=>`<button type="button" class="btn ghost" data-hr="seance" data-n="${k}"><b>${m} min</b><br><span class="small">${k} questions</span></button>`).join('')}</div>
   <button type="button" class="btn" data-hr="test">Test final (20 questions, ${HR_SEUIL} % pour réussir)</button>${p.fin?`<p class="muted small">Meilleur résultat : ${p.fin.best} %.</p>`:''}
-  ${n?`<button type="button" class="btn ghost" data-hr="revision">Revoir mes erreurs (${n})</button>`:''}</section>
-  <p class="note-gen small">Contenu rédigé pour l’application, en attente de validation.</p>`}
+  ${n?`<button type="button" class="btn ghost" data-hr="revision">Revoir mes erreurs (${n})</button>`:''}</section>`}
 function hrEtape(i){const E=HR_ETAPES[i];
   return`<section class="card stack"><h2>La règle</h2><p>${E.regle}</p></section>
   <section class="card stack"><h2>Exemples</h2>${E.ex.map(t=>{const p=hrPhrase(t,E.partie);return`<div class="hr-ex">${hrSvg(t)}<div><p><b>${hrNum(t)}</b></p><p class="hr-ph">${hrHe(p.plein)}</p><p class="muted small">${esc(p.ptr)}</p>${spk(p.plein)}</div></div>`}).join('')}</section>

@@ -214,7 +214,7 @@ function rProgram(id){
   const l=levelById(id);if(!l)return`<div class="top"><a class="back" href="#/niveaux">‹ Niveaux</a><h1>Niveau introuvable</h1></div>`;
   const p=l.program;const mods=l.id==='inter'?INTER_MODULES.map(m=>[m.t,m.sub+'.']):l.id==='interplus'?PLUS_MODULES.map(m=>[m.t,m.sub+'.']):l.id==='avance'?AVANCE_MODULES.map(m=>[m.t,m.sub+'.']):p.modules||fauxModules().map(m=>[m.t,m.lessons.length+' leçon'+(m.lessons.length>1?'s':'')+(m.test?' et un test':'')]);
   let h=`<div class="top"><a class="back" href="#/niveaux">‹ Niveaux</a><h1>${esc(l.name)} · programme</h1></div><div class="stack" style="--lv:${l.color}">
-   ${l.status==='soon'?`<p class="note-gen"><b>Programme en préparation.</b> Les contenus de ce niveau ne sont pas encore publiés ; ce programme est en attente de validation.</p>`:''}
+   ${l.status==='soon'?`<p class="note-gen"><b>Programme en préparation.</b> Les contenus de ce niveau ne sont pas encore publiés.</p>`:''}
    <section class="card stack"><h2>Prérequis</h2><ul class="plain">${p.pre.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></section>
    <section class="card stack"><h2>À la fin du parcours</h2><ul class="plain">${p.goals.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></section>
    <section class="card stack"><h2>${p.modules?'Modules proposés':'Modules'}</h2><ol class="plain steps">${mods.map(m=>`<li><b>${esc(m[0])}</b><br><span class="muted small">${esc(m[1])}</span></li>`).join('')}</ol></section>
@@ -225,7 +225,7 @@ function rPreview(){
   const P=PREVIEW;
   const hs=(s)=>`<span class="he" lang="he" dir="rtl">${esc(s)}</span>`;
   return`<div class="top"><a class="back" href="#/niveaux/debutant">‹ Programme</a><h1>Débutant · Leçon 1 · ${esc(P.title)}</h1></div><div class="stack">
-  <p class="note-gen"><b>Aperçu.</b> Cette leçon est en attente de validation (hébreu, phonétique et consignes). Elle n’est pas comptée dans ta progression.</p>
+  <p class="note-gen"><b>Aperçu.</b> Elle n’est pas comptée dans ta progression.</p>
   <section class="card stack"><h2>Objectif</h2><p>${esc(P.goal).replace(/([֐-׿])/,'$1')}</p></section>
   <section class="card stack"><h2>À lire</h2><p class="muted small">En hébreu, on lit de droite à gauche. Commence par la lettre de droite.</p>${P.read.map(r=>`<div class="wrow">${hs(r[0])}<div class="grow"><b>${esc(r[2])}</b><br>${trHtml(r[1])}</div>${spk(r[0])}</div>`).join('')}</section>
   <section class="card stack"><h2>Exemple expliqué : ${hs(P.ex1.he)}</h2><ol class="plain steps">${P.ex1.steps.map(s=>`<li>${hs(s[0])} se lit « ${esc(s[1])} ». ${esc(s[2])}</li>`).join('')}</ol><p><b>On lit : « ${esc(P.ex1.read)} »</b> (une bougie).</p></section>
