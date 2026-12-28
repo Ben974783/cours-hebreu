@@ -1,6 +1,15 @@
 # Versions
 En ligne : **1.18** (numéro interne 118) depuis le 27 décembre 2026.
 
+## 1.19 — à publier
+
+- Atelier « Apprendre à dire l’heure » : horloge à aiguilles, huit étapes, huit modes d’exercice, séances, test final (70 %) et badge. Accès depuis Ateliers, Mes premiers mots avec Noa (Nombres, dates et heures) et la leçon 22 Intermédiaire. Contenu en attente de validation (`docs/atelier_heure.md`).
+- Sauvegardes sans empreinte : migration confirmée au lieu d’une restauration ordinaire ; copie de l’ancien fichier gardée.
+- Synchronisation : copie de sécurité et écriture relues ; en cas d’échec, état précédent gardé et aucune réussite annoncée.
+- Accueil plus compact sur ordinateur : les cinq niveaux visibles à 1363×936.
+- Référence de poids total relevée (3231 → 3429 ko) à cause du nouvel atelier.
+- Fichiers : `heure_data.js`, `heure.js`, `heure.css`, `tests/heure.js` (nouveaux) ; `sync.js`, `reglages.js`, `centre.js`, `packs.js`, `app.js`, `inter.js`, `mots.js`, `niveaux.js`, `design.css`, `outils/liste.js`, `index.html`, `sw.js`, `version.js`, `tests/`.
+
 ## 1.18 — 27 décembre 2026
 - Sauvegardes par fichier : un fichier actuel dont l'empreinte est absente ou fausse est refusé ; un ancien fichier sans empreinte demande une confirmation ; alerte si le fichier vient d'un autre compte Google.
 - Drive : première synchronisation après mise à jour qui relit les deux fichiers ; « Réunir avec la précédente » si l'actuelle manque ou est abîmée ; anomalies signalées.

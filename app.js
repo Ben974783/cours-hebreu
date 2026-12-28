@@ -50,7 +50,7 @@ function route0(){
     const k=((Q.ctx||{}).kind)||'';view={tab:/^(lesson|test|atelier)$/.test(k)?'course':/^(fiche|theme)$/.test(k)?'vocab':/^(review|erreurs)$/.test(k)?'rev':'today'};$('#app').dataset.w='quiz';renderNav();return renderQ()}
   if(PT&&!(p[0]==='niveaux'&&p[1]==='test'))PT=null;
   if(p[0]==='ateliers'||p[0]==='atelier'){const A=p[0]==='atelier'&&ATELIERS.find(x=>x.id===p[1]);DEBMODE=!!A;view={tab:'course',at:p[1]||'list'};$('#app').dataset.w=A?'read':'wide';renderNav();
-    $('#app').innerHTML=p[0]==='atelier'?rAtelier(p[1]):rAteliers();window.scrollTo(0,0);const t=$('#app h1');if(t){t.tabIndex=-1;t.focus({preventScroll:true})}return}
+    $('#app').innerHTML=p[0]==='atelier'?(p[1]==='heure'?rHeure(p[2]):rAtelier(p[1])):rAteliers();window.scrollTo(0,0);const t=$('#app h1');if(t){t.tabIndex=-1;t.focus({preventScroll:true})}return}
   if(p[0]==='niveaux'){const sub=p[1]==='test'?'test':p[1]==='debutant'&&p[2]==='apercu'?'apercu':p[1]||'';
     view={tab:'course',lv:sub||'list'};$('#app').dataset.w=sub==='test'||sub==='apercu'?'read':'wide';renderNav();
     $('#app').innerHTML=sub==='test'?rTest():sub==='apercu'?rPreview():sub?rProgram(sub):rLevels();window.scrollTo(0,0);const t=$('#app h1');if(t){t.tabIndex=-1;t.focus({preventScroll:true})}return}

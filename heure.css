@@ -1,0 +1,27 @@
+/* Atelier de l'heure */
+.hr .he{unicode-bidi:isolate}
+/* cadran toujours clair, encre foncée : lisible en clair comme en sombre */
+.hr-svg{display:block;width:min(260px,72vw);margin:0 auto;aspect-ratio:1;color:#101a2b}
+.hr-svg.actif{touch-action:none;cursor:grab}
+.hr-svg .fond{fill:#fff;stroke:#5b6b85;stroke-width:3}
+.hr-svg .traits line{stroke:currentColor;stroke-width:1;opacity:.55}
+.hr-svg .nums text{fill:currentColor;font-size:15px;font-weight:700;text-anchor:middle;dominant-baseline:central}
+.hr-svg .aig{stroke-linecap:round}.hr-svg .aig.h{stroke:currentColor;stroke-width:8}.hr-svg .aig.m{stroke:#1d5fd6;stroke-width:5}
+.hr-svg .axe{fill:#1d5fd6}
+.hr-num{font-size:2rem;font-weight:800;text-align:center;font-variant-numeric:tabular-nums}
+.hr-aj,.hr-mom{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}.hr-mom{grid-template-columns:repeat(2,1fr)}
+@media (min-width:480px){.hr-aj{grid-template-columns:repeat(3,1fr)}.hr-mom{grid-template-columns:repeat(4,1fr)}}
+.hr .btn{min-height:44px}
+.hr-mom [aria-pressed=true]{border-width:3px;font-weight:800}
+.hr-champ{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:center}.hr-champ input{font:inherit;min-height:44px;padding:4px 10px}
+.hr-ph{font-size:1.45rem;text-align:center;line-height:1.7}
+.hr-lit{text-align:center}
+.hr-opts{display:grid;gap:8px}.hr-opts .btn{white-space:normal;font-size:1.15rem;line-height:1.6}.hr-opts .btn:disabled{opacity:1}
+.hr-opts .juste{border:3px solid #16803c}.hr-opts .faux{border:3px dashed #b42318}
+.hr-bon{border-left:6px solid #16803c}.hr-mal{border-left:6px solid #b42318}
+.hr-ex{display:flex;gap:14px;align-items:center}.hr-ex .hr-svg{width:120px;margin:0;flex:none}.hr-ex .hr-ph{text-align:start}
+.hr-durees{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.hr .btn{white-space:normal;min-width:0;text-align:center}.hr-durees .btn{padding-inline:4px;display:block}
+.hr-badge{font-weight:800;text-align:center;font-size:1.1rem}
+.hr-score{font-size:1.8rem;font-weight:800}
+.hr-noa{width:96px;margin:0 auto}.hr-noa svg,.hr-noa img{max-width:100%;height:auto}
