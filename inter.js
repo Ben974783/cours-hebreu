@@ -46,7 +46,7 @@ function rInter(lvl){
   const A=av?INTERA:plus?INTERP:INTER,MODS=av?AVANCE_MODULES:plus?PLUS_MODULES:INTER_MODULES,R=av?'avance':plus?'plus':'inter',NM=av?'Avancé':plus?'Intermédiaire plus':'Intermédiaire',COL=av?'#8C3A2D':plus?'#6B4A9A':'#176346',TOT=av?20:50;
   const nl=interNext(A),n=interDoneN(A),tot=interReady(A).length;
   let h=`<div class="top"><a class="back" href="#/niveaux">‹ Niveaux</a><h1>${NM}</h1></div><div class="stack" style="--lv:${COL}">${lvBandeau(av?'avance':plus?'interplus':'inter')}
-   <p class="note-gen"><b>Contenu en attente de validation.</b> L’hébreu vient des PDF « À cours d’hébreu · ${av?'Avancés':'Intermédiaires'} ». Les traductions françaises des textes, les consignes et les exercices ont été rédigés pour l’app : signale-moi toute erreur. ${tot} leçon${tot>1?'s':''} ${tot<TOT?'sur '+TOT+' sont disponibles pour l’instant.':'sont disponibles.'}</p>
+   <p class="note-gen">L’hébreu vient des PDF « À cours d’hébreu · ${av?'Avancés':'Intermédiaires'} ». Les traductions françaises des textes, les consignes et les exercices ont été rédigés pour l’app : signale-moi toute erreur. ${tot} leçon${tot>1?'s':''} ${tot<TOT?'sur '+TOT+' sont disponibles pour l’instant.':'sont disponibles.'}</p>
    <p>${av?'Ici, on lit des textes de société et d’actualité, on enrichit son vocabulaire (verbes en tous binyanim, noms, expressions) et on s’entraîne à traduire.':'Ici, on lit des textes et des dialogues, on enrichit son vocabulaire et on travaille la grammaire (participe passé, prépositions déclinées, racines, passé).'}</p>`;
   const lid=av?'avance':plus?'interplus':'inter',liste=lvListe(lid),dern=lvDernier(lid);h+=lvSuivi(lid)+liste;
   if(!liste)MODS.forEach(m=>{const ls=m.lessons.map(interById),rd=ls.filter(l=>!l.soon),nd=rd.filter(l=>S.done[l.id]).length;const cur=nl&&m.lessons.includes(nl.id);
@@ -93,8 +93,7 @@ function rIntLesson(id){
   const next=interArr(L)[interArr(L).indexOf(L)+1],R=interRoute(L),NM=interLvName(L);
   let h=`<div class="top"><a class="back" href="#/${R}">‹ ${NM}</a><h1>Leçon ${L.n} · ${esc(L.title)}</h1></div><div class="stack" id="intpage">`;
   if(L.soon)return h+`<section class="card stack"><p>${(L.lv==='inter'&&L.n===8)?'Cette leçon sera ajoutée quand le PDF correspondant sera disponible.':'Cette leçon est en préparation.'}</p></section><a class="btn ghost" href="#/pdf/${interPdfN(L)}">Lire le PDF original</a><a class="btn ghost" href="#/${R}">Retour au niveau</a></div>`;
-  h+=`<p class="note-gen"><b>En attente de validation.</b> Traductions et exercices rédigés pour l’app : à relire.</p>
-   <button class="btn ghost small" data-act="inttr" aria-pressed="false">Afficher les traductions</button>`;
+  h+=`<button class="btn ghost small" data-act="inttr" aria-pressed="false">Afficher les traductions</button>`;
   const parts=[...L.text.map(t=>({he:t[0],fr:t[1]})),...(L.dialogue||[]).map(d=>({sp:d[0],he:d[1],fr:d[2]})),...(L.after||[]).map(t=>({he:t[0],fr:t[1]}))];
   if(parts.length){const all=parts.map(p=>(p.sp?p.sp+' : ':'')+p.he).join(' ');
    h+=`<section class="card stack"><h2>Le texte</h2>

@@ -43,7 +43,6 @@ function rAtelierX(a){
   const X=ATX[a.id],items=X.data(),n=items.filter(atxOpen).length,paused=S.resume&&S.resume.ctx&&S.resume.ctx.kind==='atelier'&&S.resume.ctx.ref===a.id;
   let h=`<div class="top"><a class="back" href="#/ateliers">‹ Ateliers</a><h1>${esc(a.t)}</h1></div><div class="stack">
   <section class="card stack"><p class="muted small">Niveau conseillé : ${esc(a.lv)}</p><p><b>${esc(a.d)}</b></p><p class="muted small">${esc(X.lead)}</p>
-  <p class="note-gen small">Contenu rédigé pour l’application, en attente de validation.</p>
   ${paused?`<button class="btn" data-act="atresume">Reprendre</button>`:''}
   <button class="btn ${paused?'ghost':''}" data-act="atxgo" data-a="${a.id}" data-i="mix">Séance mélangée (10 questions)</button>
   ${a.id==='medias'?`<button class="btn ghost" data-act="atxgo" data-a="medias" data-i="voc">Réviser le vocabulaire des médias</button>`:''}

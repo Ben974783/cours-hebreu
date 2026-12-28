@@ -149,7 +149,7 @@ const hv=(s,c='')=>`<span class="he ${c}" lang="he" dir="rtl">${esc(s)}</span>`;
 function rDebutant(){
   const nl=debNext(),n=debDoneN();
   let h=`<div class="top"><a class="back" href="#/cours">‹ Niveaux</a><h1>Débutant</h1></div><div class="stack" style="--lv:#C26A1F">${lvBandeau('debutant')}
-   <p class="note-gen"><b>Contenu en attente de validation.</b> L’hébreu, la transcription et les consignes de ce niveau n’ont pas encore été relus : signale-moi toute erreur.</p>
+   
    <p>Ici, on apprend à <b>lire</b> : les lettres, les sons, puis tes premiers mots. Le nikoud (les voyelles) est toujours affiché dans ce niveau.</p>
    <a class="card" href="#/mots"><span class="q-label">Sans connaître l’alphabet</span><br><b>Mes premiers mots avec Noa</b><br><span class="muted small">Images, sons et premières phrases</span></a>`;
   const liste=lvListe('debutant'),dern=lvDernier('debutant');h+=lvSuivi('debutant')+liste;
@@ -164,7 +164,7 @@ function rDeb(id){
   lvVu(id);
   const m=debModOf(id),next=DEB[DEB.indexOf(L)+1];
   let h=`<div class="top"><a class="back" href="#/debutant">‹ Débutant</a><h1>Leçon ${L.n} · ${esc(L.title)}</h1></div><div class="stack hide-tr" id="debpage">
-   <p class="note-gen"><b>En attente de validation.</b> Hébreu et transcription à relire.</p>
+   
    <section class="card stack"><h2>Objectif</h2><p>${heWrap(L.goal)}</p></section>`;
   if(L.how&&L.how.length)h+=`<section class="card stack"><h2>À retenir</h2><ul class="plain">${L.how.map(x=>`<li>${x.replace(/([\u0590-\u05FF]+)/g,'<span class="he" lang="he" dir="rtl">$1</span>')}</li>`).join('')}</ul></section>`;
   if(L.letters.length)h+=`<section class="card stack"><h2>Les lettres</h2><div class="dletters">${L.letters.map(g=>`<div class="dlc"><span class="g he" lang="he" dir="rtl">${g}</span><b>${esc(DLET[g][0])}</b><span class="dl-s">se lit « ${esc(DLET[g][1])} »</span><span class="muted small">${heWrap(DLET[g][2])}</span></div>`).join('')}</div>

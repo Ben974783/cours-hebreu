@@ -1,5 +1,9 @@
 # Versions
-En ligne : **1.20** (numéro interne 120) depuis le 28 décembre 2026.
+En ligne : **1.21** (numéro interne 121) depuis le 28 décembre 2026.
+
+## 1.21 — 28 décembre 2026
+
+- Mentions « En attente de validation » retirées de l’écran, à la demande de Benjamin. Les contenus ne changent pas. Ce retrait ne vaut pas relecture : l’hébreu concerné n’a toujours pas été relu par une personne compétente (voir docs/). Les mentions sur les corrections faites par l’IA restent.
 
 ## 1.20 — 28 décembre 2026
 
