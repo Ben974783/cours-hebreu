@@ -65,7 +65,7 @@ async function doImport(file){
   const d=X.data,n=X.n;
   const nw={mots:Object.keys(n.items).length,lecons:LESSONS.filter(l=>n.done[l.id]).length};const cur=counts();
   const empty=!cur.mots&&!cur.lecons&&!Object.keys(S.days||{}).length;
-  const r=empty&&!X.avis.length?'rep':await ask({title:'Restaurer la sauvegarde ?',body:`<p class="muted small">${infoTxt(X.info)}</p>${X.avis.map(a=>`<p class="warn-t small">⚠ ${esc(a)}</p>`).join('')}<p>La sauvegarde contient <b>${plural(nw.mots,'mot','mots')}</b> et <b>${plural(nw.lecons,'leçon terminée','leçons terminées')}</b>, série de ${n.streak}${n.resume?', 1 séance en pause ('+esc(n.resume.ctx.label)+')':''}.</p><p>Cet appareil a déjà ${plural(cur.mots,'mot','mots')} et ${plural(cur.lecons,'leçon terminée','leçons terminées')}${S.resume&&S.resume.ctx?', 1 séance en pause ('+esc(S.resume.ctx.label)+')':''}.</p><p><b>Fusionner</b> garde le meilleur des deux. <b>Remplacer</b> efface la progression de cet appareil.</p>`,actions:[{v:'merge',l:'Fusionner (recommandé)',primary:1},{v:'rep',l:'Remplacer'},{v:'no',l:'Annuler'}]});
+  const r=empty&&!X.avis.length&&!X.ancienne?'rep':await ask({title:X.ancienne?'Migrer une ancienne sauvegarde ?':'Restaurer la sauvegarde ?',body:`<p class="muted small">${infoTxt(X.info)}</p>${X.avis.map(a=>`<p class="warn-t small">⚠ ${esc(a)}</p>`).join('')}<p>La sauvegarde contient <b>${plural(nw.mots,'mot','mots')}</b> et <b>${plural(nw.lecons,'leçon terminée','leçons terminées')}</b>, série de ${n.streak}${n.resume?', 1 séance en pause ('+esc(n.resume.ctx.label)+')':''}.</p><p>Cet appareil a déjà ${plural(cur.mots,'mot','mots')} et ${plural(cur.lecons,'leçon terminée','leçons terminées')}${S.resume&&S.resume.ctx?', 1 séance en pause ('+esc(S.resume.ctx.label)+')':''}.</p><p><b>Fusionner</b> garde le meilleur des deux. <b>Remplacer</b> efface la progression de cet appareil.</p>${X.ancienne?'<p><b>Migration :</b> l’intégrité de ce fichier ne peut pas être vérifiée, ni maintenant ni après coup. Une copie du fichier et de ton état actuel est gardée ; crée ensuite une nouvelle sauvegarde.</p>':''}`,actions:[{v:'merge',l:'Fusionner (recommandé)',primary:1},{v:'rep',l:'Remplacer'},{v:'no',l:'Annuler'}]});
   if(r!=='merge'&&r!=='rep')return;
   /* séance en pause : jamais perdue en silence. Une seule peut rester : s'il y en a deux, c'est toi qui choisis. */
   const ici=S.resume&&S.resume.ctx?S.resume:null,bk=n.resume;let garde=r==='merge'?ici||bk:bk;
@@ -75,8 +75,10 @@ async function doImport(file){
     if(c!=='ici'&&c!=='bk')return;garde=c==='ici'?ici:bk}
   /* la copie de l'état actuel est obligatoire, et ce qui est écrit est relu avant d'annoncer une réussite */
   const nv=r==='merge'?mergeProg(S,d):n;if(r!=='merge')nv.raz=Date.now();if(r==='merge')nv.set=S.set;nv.resume=garde||null;
+  if(X.ancienne){const cle=KEY+'-ancienne-copie',c=JSON.stringify({t:Date.now(),texte:X.brut});try{localStorage.setItem(cle,c)}catch(e){}if(lsG(cle)!==c){toast('Pas assez de place pour garder une copie de l’ancien fichier : rien n’a changé.');return}}
   const res=poseProgression(nv);if(!res.ok){toast(res.msg);return}storageCorrupt=false;
-  applySettings();toast((r==='merge'?'Progressions fusionnées.':'Progression restaurée.')+' L’état précédent est gardé : Réglages › Sauvegardes › « Annuler la dernière restauration ».');go('#/')}
+  applySettings();toast((r==='merge'?'Progressions fusionnées.':'Progression restaurée.')+' L’état précédent est gardé : Réglages › Sauvegardes › « Annuler la dernière restauration ».');go('#/');
+  if(X.ancienne&&await ask({title:'Créer la nouvelle sauvegarde ?',body:'<p>Elle contiendra une empreinte de contrôle. Vérifie ensuite le fichier avec « Consulter une sauvegarde ».</p>',actions:[{v:'ok',l:'Créer la sauvegarde',primary:1},{v:'no',l:'Plus tard'}]})==='ok')await doExport()}
 function undoImport(){let o;try{o=jsonSur(localStorage.getItem(KEY+'-avant-restauration')||'null')}catch(e){o=null}
   if(!o||!o.data){toast('Aucune restauration à annuler.');return}S=normalise(o.data);if(!save()){toast('L’enregistrement a échoué : la copie est gardée.');return}try{localStorage.removeItem(KEY+'-avant-restauration')}catch(e){}applySettings();toast('Progression d’avant la restauration remise en place.');go('#/')}
 const BK='hebreu-bk'+PSUF;
@@ -87,6 +89,9 @@ async function doExport(){
   if(!await centreOk())return;
   const o=await faitSauvegarde(S);if(!o.controle){toast('Sauvegarde impossible : ce navigateur ne peut pas calculer son contrôle d’intégrité.');return}if(PROFIL)o.profil=PROFIL;
   const name='hebreu-sauvegarde-'+dayKey()+'.json',txt=JSON.stringify(o,null,1);
+  /* le texte produit est relu et son empreinte recalculée avant d'être proposé */
+  let relu=null;try{relu=JSON.parse(txt)}catch(e){}
+  if(!relu||await empreinte(relu.data)!==o.controle){toast('Sauvegarde non créée : la vérification du fichier a échoué.');return}
   const file=typeof File==='function'?new File([txt],name,{type:'application/json'}):null;let done=false;
   if(file&&navigator.canShare&&navigator.canShare({files:[file]})){
     try{await navigator.share({files:[file],title:'Sauvegarde Hébreu au quotidien'});done=true}catch(e){if(e&&e.name==='AbortError')return}}
@@ -97,13 +102,16 @@ async function doExport(){
 function motsFusion(a,b){const x=Object.assign({},b,a),o=v=>v&&typeof v==='object'?v:{};x.seen=[...new Set([].concat(a.seen||[],b.seen||[]))];x.w=Object.assign({},o(b.w));
   for(const[k,v]of Object.entries(o(a.w))){const w=o(x.w[k]);x.w[k]=Object.assign({},w,v,{d:Object.assign({},o(w.d),o(o(v).d))})}
   x.t=Object.assign({},o(b.t),o(a.t));['xp','ph','best'].forEach(k=>x[k]=Math.max(+a[k]||0,+b[k]||0));return x}
+function heureFusion(a,b){const o=v=>v||{},x={...b,...a},M=Math.max,t=(k,f)=>{const r={...b[k]};for(const[i,v]of Object.entries(o(a[k])))if(!r[i]||f(v)>=f(r[i]))r[i]=v;return r};
+x.seen=[...new Set([...o(a.seen),...o(b.seen)])];x.c=t('c',v=>v[1]);x.err=t('err',v=>v.t);if(a.fin||b.fin)x.fin={best:M(o(a.fin).best|0,o(b.fin).best|0),t:M(o(a.fin).t||0,o(b.fin).t||0)};
+const d=[a.badge,b.badge].filter(Boolean);if(d.length)x.badge=Math.min(...d);if(o(b.s).t>(o(a.s).t||0))x.s=b.s;return x}
 function mergeProg(a,b){/* a = appareil, b = sauvegarde ; garde le meilleur des deux */
   const o=normalise(a);const n=normalise(b);
   for(const[id,v]of Object.entries(n.items)){const c=o.items[id];if(!c||v.b>c.b||(v.b===c.b&&v.d>c.d))o.items[id]=v}
   for(const k of Object.keys(n.done))o.done[k]=1;
   for(const[k,v]of Object.entries(n.days))o.days[k]=Math.max(o.days[k]||0,v||0);
   o.streak=Math.max(o.streak,n.streak);if(n.last>o.last)o.last=n.last;
-  for(const[k,v]of Object.entries(n.prog)){const c=o.prog[k];if(c&&/^mots-/.test(k)){o.prog[k]=motsFusion(c,v);continue}if(!c||((v.seen||[]).length>(c.seen||[]).length))o.prog[k]=v}
+  for(const[k,v]of Object.entries(n.prog)){const c=o.prog[k];if(c&&/^mots-/.test(k)){o.prog[k]=motsFusion(c,v);continue}if(c&&k==='atelier-heure'){o.prog[k]=heureFusion(c,v);continue}if(!c||((v.seen||[]).length>(c.seen||[]).length))o.prog[k]=v}
   const seen=new Set(o.hist.map(h=>JSON.stringify(h)));n.hist.forEach(h=>{if(!seen.has(JSON.stringify(h)))o.hist.push(h)});o.hist=o.hist.sort((x,y)=>(x.day||'')<(y.day||'')?-1:1).slice(-40);
   if(!o.placement&&n.placement)o.placement=n.placement;
   for(const[k,v]of Object.entries(n.trophees)){const c=o.trophees[k];if(!c||(v&&v<c))o.trophees[k]=v}

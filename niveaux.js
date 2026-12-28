@@ -38,6 +38,7 @@ const ATELIERS=[
   note:'Tu choisis le ou les temps, et un verbe ou tous. L’atelier suit ton niveau : seuls les verbes et les temps déjà étudiés (ou en cours d’étude) sont proposés.'},
  {id:'oral',t:'Compréhension orale',lv:'Dès Faux débutant',d:'Écouter de courtes scènes et répondre à des questions.',status:'open'},
  {id:'medias',t:'Les médias',lv:'Intermédiaire plus et Avancé',d:'Brèves d’actualité, vocabulaire des médias.',status:'open'},
+ {id:'heure',t:'Apprendre à dire l’heure',lv:'Dès Faux débutant',d:'Horloge interactive, huit étapes, exercices et test final avec badge.',status:'open'},
  {id:'culture',t:'Culture et traditions',lv:'Tous niveaux',d:'Fêtes, usages et repères culturels.',status:'open'}];
 const levelById=id=>LEVELS.find(l=>l.id===id);
 

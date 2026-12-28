@@ -122,7 +122,9 @@ await va(x,'#/sync');t('autre compte ou version récente : pas de bouton « Remp
 /* sans empreinte */
 const ancienne=mod(o=>{delete o.controle;o.data.done.essaiAncienne=1});let e=await pose(ancienne,n++);await va(x,'#/sync');
 t('sans empreinte : signalée, ni fusionnée ni remplacée',e.pb==='ancienne'&&actu.texte===ancienne&&prec.texte===sainePrec&&!e.done.includes('essaiAncienne')&&/intégrité ne peut pas être vérifiée/.test(await x.innerText('.sy-pb')),e);
-await x.click('.sy-pb [data-c=migre]');await calme(x);e=await etat(x);const neuve=JSON.parse(actu.texte);
+await x.click('.sy-pb [data-c=migre]');await x.waitForSelector('dialog[open]');
+t('migration : aperçu et accord demandés, rien d’écrit avant',actu.texte===ancienne&&/ne peut pas être vérifiée/.test(await x.innerText('dialog[open]')),0);
+await x.click('dialog[open] [value=ok]');await calme(x);e=await etat(x);const neuve=JSON.parse(actu.texte);
 t('migration demandée : réunie, réécrite avec empreinte, précédente intacte, copie gardée',e.e!=='erreur'&&e.done.includes('essaiAncienne')&&/^[0-9a-f]{64}$/.test(neuve.controle)&&!!neuve.data.done.essaiAncienne&&prec.texte===sainePrec&&await x.evaluate(()=>/essaiAncienne/.test(localStorage.getItem(KEY+'-drive-ecarte'))),e);
 /* les deux fichiers inutilisables */
 actu.texte='{"abime';actu.rev='r'+(++G.rev);prec.texte='{"abime aussi';await apprend(x,n++);await sync(x);await va(x,'#/sync');
@@ -147,6 +149,28 @@ t('réunir avec la précédente : rien n’est perdu, actuelle recréée',e.done
 /* écriture refusée par Drive */
 {const sa=fic2('actuelle').texte;G.panne=(m,u)=>m==='PATCH'&&u.pathname.startsWith('/upload/')?{s:403,r:'forbidden'}:0;await x.evaluate(()=>{window.SY_DELAI=150});await apprend(x,n++);await sync(x);e=await etat(x);G.panne=null;
  t('écriture Drive refusée : signalée, fichier et appareil intacts',e.e==='erreur'&&fic2('actuelle').texte===sa&&e.done.includes('essaiAuto'),e)}
+/* 1.19 : échecs locaux pendant la synchronisation — jamais de faux succès */
+{const autre=async nom=>{const g=fic2('actuelle'),o=JSON.parse(g.texte);o.data.done[nom]=1;o.sync.ancetres=[o.sync.rid,...o.sync.ancetres];o.sync.rid='x'+(++G.rev);o.controle=await x.evaluate(d=>empreinte(d),o.data);g.texte=JSON.stringify(o);g.rev='r'+(++G.rev)};
+ const casse=mode=>x.evaluate(mode=>{window.__set=window.__set||Storage.prototype.setItem;Storage.prototype.setItem=function(k,v){if(this===localStorage){if(mode==='plein'&&k===KEY)throw new DOMException('q','QuotaExceededError');if(mode==='copie'&&k===KEY+'-avant-synchro')throw new DOMException('q','QuotaExceededError');if(mode==='muet'&&k===KEY)return}return window.__set.call(this,k,v)}},mode);
+ const repare=()=>x.evaluate(()=>{Storage.prototype.setItem=window.__set});
+ const vu=()=>x.evaluate(()=>({last:syMeta().last,m:SY.msg,e:SY.etat,s:!!S.done.venuDeDrive,l:/venuDeDrive/.test(localStorage.getItem(KEY)),base:JSON.stringify(syMeta().base)}));
+ await sync(x);await autre('venuDeDrive');const av=await vu();
+ for(const[nom,mode,re]of[['copie de sécurité refusée','copie',/copie de sécurité/],['enregistrement refusé (stockage plein)','plein',/Enregistrement sur cet appareil impossible/],['écriture sans effet, détectée à la relecture','muet',/Enregistrement sur cet appareil impossible/]]){
+   await casse(mode);await sync(x);const v=await vu();await repare();
+   t('1.19 '+nom+' : signalé, état d’avant gardé, pas de date de réussite',v.e==='erreur'&&re.test(v.m)&&!v.s&&!v.l&&v.last===av.last&&v.base===av.base,v)}
+ await sync(x);let v=await vu();t('1.19 stockage rétabli : la synchronisation aboutit',v.e==='ok'&&v.s&&v.l,v);
+ /* coupure réseau au moment d'écrire */
+ const sa=fic2('actuelle').texte;await x.evaluate(()=>{window.__f=window.fetch;window.fetch=(u,o)=>o&&o.method==='PATCH'?Promise.reject(new TypeError('coupure')):window.__f(u,o);S.done.pendantCoupure=1;save()});await sync(x);v=await vu();
+ t('1.19 coupure réseau à l’écriture : hors ligne annoncé, fichier intact',v.e==='hors'&&fic2('actuelle').texte===sa,v);
+ await x.evaluate(()=>{window.fetch=window.__f});await sync(x);t('1.19 réseau revenu : changement envoyé',!!JSON.parse(fic2('actuelle').texte).data.done.pendantCoupure);
+ /* changement de compte pendant l'échange : le jeton d'un autre compte n'est jamais utilisé */
+ const avantA=fic2('actuelle').texte,avantB=lu('B','actuelle')&&JSON.stringify(lu('B','actuelle'));
+ await x.evaluate(()=>{window.__f=window.fetch;window.fetch=async(u,o)=>{const r=await window.__f(u,o);const j=JSON.parse(sessionStorage.getItem('hebreu-jeton'));j.pid='2002';sessionStorage.setItem('hebreu-jeton',JSON.stringify(j));return r};S.done.changementDeCompte=1;save()});await sync(x);v=await vu();
+ t('1.19 compte changé pendant l’échange : arrêt, rien d’écrit chez l’un ni chez l’autre',v.e==='auth'&&fic2('actuelle').texte===avantA&&(!avantB||JSON.stringify(lu('B','actuelle'))===avantB),v);
+ await x.evaluate(()=>{window.fetch=window.__f;const j=JSON.parse(sessionStorage.getItem('hebreu-jeton'));j.pid=PROFIL;sessionStorage.setItem('hebreu-jeton',JSON.stringify(j))})}
+/* 1.19 : progression de l'atelier de l'heure, fusionnée entre appareils */
+t('1.19 atelier de l’heure : fusion sans rien perdre',await x.evaluate(()=>{const b=fresh(),l=syCopie(b),r=syCopie(b);l.prog['atelier-heure']={seen:['e1'],c:{'heures pleines':[3,4]},fin:{best:60,t:1},badge:5,err:{}};r.prog['atelier-heure']={seen:['e2'],c:{quarts:[2,2]},fin:{best:80,t:2},err:{'0|lire|60':{n:1,t:3}}};
+ const o=syFusion(b,l,r).prog['atelier-heure'],m=mergeProg(syCopie(l),r).prog['atelier-heure'];return[o,m].every(p=>p.seen.length===2&&p.c['heures pleines']&&p.c.quarts&&p.fin.best===80&&p.badge===5&&p.err['0|lire|60'])}));
 t('toujours deux fichiers au plus',de('A').length<=2,de('A').length);await x.context().close()}
 /* 11. déconnexion */
 await va(cc,'#/sync');nav=cc.waitForEvent('load');await cc.click('[data-sy=sortir]');await nav;await cc.waitForTimeout(700);

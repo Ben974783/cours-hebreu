@@ -13,11 +13,12 @@ const PACK_FILES={
   conj:['dico_conj.js','dico_plus.js','dico.js','verbes_gen.js','conjug.js'],
   voix:['prof_fiab.js','prof_ia.js','prof_voix.js','prof_ecrit.js','prononcer.js'],
   centre:['centre.js'],
+  heure:['heure_data.js','heure.js'],
   sync:['gconfig.js','sync.js'],
   mots:['mots_data.js','mots_data2.js','mots_ext.js','mots_dessins.js','mots_photos.js','mots.js']};
 if(typeof module!=='undefined')module.exports={FILES:PACK_FILES};
 /* PACK_ALL : contenus (mots et leçons) ; PACK_OUT : outils */
-const PACK_OUT=['ateliers','conj','voix','centre','sync','mots'],PACK_ALL=Object.keys(PACK_FILES).filter(k=>!PACK_OUT.includes(k)),PACK_OK=new Set(),PACK_WAIT={};
+const PACK_OUT=['ateliers','conj','voix','centre','sync','mots','heure'],PACK_ALL=Object.keys(PACK_FILES).filter(k=>!PACK_OUT.includes(k)),PACK_OK=new Set(),PACK_WAIT={};
 const packArr=k=>k==='inter'?INTER:k==='plus'?INTERP:k==='avance'?INTERA:null;
 /* en-têtes provisoires : mêmes identifiants, numéros et titres que les leçons complètes */
 function packStubs(){PACK_ALL.forEach(k=>{const a=packArr(k);if(a)NIV_META[k].forEach(([id,n,title,he,sub,soon])=>a.push(Object.assign({id,n,title,he,stub:1,itemIds:[],text:[],words:[],phrases:[],fills:[],qs:[],trad:[]},k==='inter'?{}:{lv:k},sub?{sub}:{},soon?{soon:true}:{})))})}
@@ -42,7 +43,7 @@ function packsOfState(){const s=new Set(),add=id=>{const k=packOf(id);if(k)s.add
 function packsOfRoute(h){const{p,q}=parse(h),lv=id=>{if(/^[tf]-/.test(id||''))return PACK_ALL;if(id==='libre')return[];const k=id&&packOf(id);return k&&k!=='fiches'?[k]:[]};
   switch(p[0]){
     case'inter':case'plus':case'avance':return[p[0]];
-    case'dico':return PACK_ALL.concat('conj');case'atelier':return PACK_ALL.concat('conj','ateliers');
+    case'dico':return PACK_ALL.concat('conj');case'atelier':return p[1]==='heure'?['heure']:PACK_ALL.concat('conj','ateliers');
     case'vocab':case'ateliers':return PACK_ALL;
     case'cours':return p[1]&&p[1]!=='faux'?['conj']:[];case'conjuguer':return['conj'];
     case'sauvegardes':case'telechargements':case'confidentialite':return['centre'];case'diagnostic':return['centre','voix'];

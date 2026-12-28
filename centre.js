@@ -19,16 +19,16 @@ async function litSauvegarde(file){
   try{o=jsonSur(txt)}catch(e){return{err:'Ce fichier n’est pas un JSON valide.'}}
   const err=validateImport(o);if(err)return{err};
   const env=obj(o.data)&&o.app==='hebreu-quotidien',d=env?o.data:o,avis=[],n=normalise(d);
-  /* empreinte obligatoire depuis le format 3 ; les fichiers plus anciens ne passent que sur confirmation */
+  /* empreinte obligatoire depuis le format 3 ; un fichier plus ancien n'est jamais restauré : il passe par une migration confirmée */
   if(env&&o.controle){const e=await empreinte(d);if(!e)return{err:'Fichier refusé : ce navigateur ne peut pas vérifier son contrôle d’intégrité.'};if(e!==o.controle)return{err:'Fichier refusé : son contrôle d’intégrité ne correspond pas (abîmé ou modifié).'}}
   else if(env&&o.version===VER)return{err:'Fichier refusé : son contrôle d’intégrité est absent.'};
   else avis.push('Ancienne sauvegarde sans empreinte : son intégrité ne peut pas être vérifiée. Compare les nombres avant de confirmer, puis crée une nouvelle sauvegarde.');
   if(env&&o.profil&&PROFIL&&o.profil!==PROFIL)avis.push('Cette sauvegarde vient d’un autre compte Google : vérifie que c’est bien la tienne.');
   if(env&&Number.isFinite(o.version)&&o.version>VER)avis.push('Créée par une version plus récente de l’application : certains éléments peuvent être ignorés.');
-  const brut=resumeProg(d),net=resumeProg(n);if(brut.mots>net.mots)avis.push(plural(brut.mots-net.mots,'mot écarté','mots écartés')+' : enregistrement incorrect.');
+  const ancienne=!(env&&o.controle),brut=resumeProg(d),net=resumeProg(n);if(brut.mots>net.mots)avis.push(plural(brut.mots-net.mots,'mot écarté','mots écartés')+' : enregistrement incorrect.');
   if(obj(o.compte)&&o.compte.mots!==brut.mots)avis.push('Le nombre de mots annoncé ne correspond pas au contenu.');
   if(d.resume&&!n.resume)avis.push('La séance en pause est illisible : elle ne sera pas reprise.');
-  return{data:d,n,avis,info:{date:env&&typeof o.exportedAt==='string'?o.exportedAt:null,ver:env&&Number.isFinite(o.version)?o.version:2,appV:env&&typeof o.appV==='string'?o.appV.slice(0,6):null}}}
+  return{data:d,n,avis,ancienne,brut:txt,info:{date:env&&typeof o.exportedAt==='string'?o.exportedAt:null,ver:env&&Number.isFinite(o.version)?o.version:2,appV:env&&typeof o.appV==='string'?o.appV.slice(0,6):null}}}
 const infoTxt=i=>`${i.date?'Créée le '+esc(quand(i.date)):'Date inconnue'} · format ${i.ver}${i.appV?' · application '+esc(i.appV):''}`;
 /* écrit la progression choisie, relit ce qui a été écrit, et revient en arrière si ce n'est pas identique */
 function poseProgression(nv){const av=S,avB=lsG(KEY),K=KEY+'-avant-restauration';
