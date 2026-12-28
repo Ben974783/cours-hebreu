@@ -29,4 +29,12 @@ for(const[nom,you,titre]of[['capture','אחרי חודש באולפן הוא מ�
  t('écran '+nom+' : compté juste, rien à refaire',v.cls.includes(' ok')&&v.ok===1&&v.ko===0&&!v.redo&&!v.refaire&&v.txt.includes(titre),v);
  t('écran '+nom+' : '+(nom==='faute'?'la faute est montrée':'aucun surlignage rouge'),nom==='faute'?v.m.join('').includes('ת')&&/Tu as écrit/.test(v.txt):!v.m.length,v);
  await p.screenshot({path:(process.env.CAPTURES||require('os').tmpdir())+'/son_'+nom+'.png'})}
+/* page neuve, rien de préchargé : la séance attend la règle et tous les mots ; même chose après un rechargement */
+{const n=await b.newPage({serviceWorkers:'block'});n.on('pageerror',e=>err.push(e.message));await n.goto(URL);await n.waitForTimeout(800);
+ const avant=await n.evaluate(()=>typeof verdictSon);
+ await n.evaluate(PH=>{startQuiz([{t:'type',item:{he:PH,fr:'x',kind:'phrase'},target:PH,prompt:'x',label:'x'}],{kind:'hard',ref:'',label:'Essai'})},PH);
+ await n.waitForSelector('#tin');await n.reload();await n.waitForTimeout(800);await n.evaluate(()=>resumeQuiz());await n.waitForSelector('#tin');
+ const tout=await n.evaluate(()=>PACK_ALL.concat('son').every(k=>PACK_OK.has(k)));
+ await n.fill('#tin','אחרי חודש באולפן הוא מדבר טוב עברית');await n.click('#check');await n.waitForSelector('.feedback.ok');
+ t('page neuve : règle chargée avec la séance, y compris après rechargement',avant==='undefined'&&tout,{avant,tout});await n.close()}
 t('aucune erreur JavaScript',!err.length,err);console.log(ko?ko+' ÉCHEC(S)':'TOUT EST BON');await b.close();process.exit(ko?1:0)})();

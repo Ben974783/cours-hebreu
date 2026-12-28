@@ -48,7 +48,7 @@ const attend=(p,ms=300)=>p.waitForTimeout(ms);
  t('version affichée dans les réglages',await p.evaluate(()=>{go('#/reglages');return document.querySelector('#app').textContent.includes('Version '+APP_NOM)}));
  t('aucune erreur JavaScript (sauvegardes)',!p.errs.length,p.errs);await p.context().close()}
 {/* ---- pédagogie ---- */
- const p=await neuf();await p.goto(URL);await attend(p);
+ const p=await neuf();await p.goto(URL);await attend(p);await p.evaluate(()=>packAll());/* séances lancées et remplies aussitôt */
  const ty=await p.evaluate(()=>{const it=(he,fr)=>({id:null,he,fr,tr:''}),ecrit=(he,you)=>pedType(mkType(it(he,'x')),{you}),qcm=(a,c)=>pedType({t:'he2fr',item:it('x',a),opts:[{txt:a,ok:true},{txt:c}]},{chosen:1}),fr2=(a,c)=>pedType({t:'fr2he',item:it(a,'x'),opts:[{txt:a,ok:true},{txt:c}]},{chosen:1});
   return{genre:ecrit('גָּדוֹל','גדולה'),nombre:fr2('יְלָדִים','יֶלֶד'),nombre2:ecrit('סְפָרִים טוֹבִים','ספרים טוב'),ortho:ecrit('תַּפּוּחַ','טפוח'),ordre:ecrit('בַּיִת גָּדוֹל','גדול בית'),prep:ecrit('שֶׁלִּי','שלך'),genre2:qcm('grand (masc.)','grand (fém.)'),sens:qcm('maison','voiture'),conj:pedType({t:'he2fr',vf:true,item:it('x','y'),opts:[]},{chosen:0}),ecoute:pedType({t:'listen',item:it('x','maison'),opts:[{txt:'maison',ok:true},{txt:'pain'}]},{chosen:1})}});
  t('erreurs classées par type',ty.genre==='genre'&&ty.nombre==='nombre'&&ty.nombre2==='nombre'&&ty.ortho==='ortho'&&ty.ordre==='ordre'&&ty.prep==='prep'&&ty.genre2==='genre'&&ty.sens==='sens'&&ty.conj==='conj'&&ty.ecoute==='ecoute',ty);
