@@ -1,6 +1,13 @@
 # Versions
 En ligne : **1.21** (numéro interne 121) depuis le 28 décembre 2026.
 
+## 1.22 — à publier
+
+- Réponses écrites : une réponse qui se prononce comme la réponse attendue est comptée juste, la faute d’orthographe restant affichée. Un autre mot du cours qui se prononce différemment reste faux.
+- Avec le nom d’une langue, l’adverbe peut se placer avant ou après (« מדבר טוב עברית »).
+- Une orthographe pleine correcte (« חודש ») n’est plus surlignée comme une faute dans la correction.
+- Nouveau test : `tests/son.js`.
+
 ## 1.21 — 28 décembre 2026
 
 - Mentions « En attente de validation » retirées de l’écran, à la demande de Benjamin. Les contenus ne changent pas. Ce retrait ne vaut pas relecture : l’hébreu concerné n’a toujours pas été relu par une personne compétente (voir docs/). Les mentions sur les corrections faites par l’IA restent.
